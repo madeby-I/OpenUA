@@ -1,0 +1,2977 @@
+[
+  {
+    "id": "privatbank-card-rates",
+    "name": "PrivatBank card / non-cash exchange rates",
+    "name_uk": "ПриватБанк — курс валют для карток",
+    "publisher": "PrivatBank",
+    "publisher_uk": "ПриватБанк",
+    "category": "finance",
+    "subcategory": "currency",
+    "website": "https://privatbank.ua/",
+    "docs_url": "https://api.privatbank.ua/#p24/exchange",
+    "license": "Public API, no stated license",
+    "license_uk": "Публічний API",
+    "business_value": "USD/EUR buy-sell rates PrivatBank applies to card and online conversions — the rate most e-commerce and SaaS customers actually pay.",
+    "business_value_uk": "Курс долара й євро для карткових і онлайн-оплат — саме за ним платить більшість покупців інтернет-магазинів і SaaS-сервісів.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "currency",
+      "card",
+      "bank",
+      "uah"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.privatbank.ua/p24api/pubinfo",
+      "params": {
+        "json": "",
+        "exchange": "",
+        "coursid": "11"
+      },
+      "key": [
+        "ccy",
+        "base_ccy"
+      ]
+    },
+    "sample_fields": [
+      "ccy",
+      "base_ccy",
+      "buy",
+      "sale"
+    ],
+    "notes": "coursid=11 is the card/non-cash table; coursid=5 (cash offices) is the separate privatbank-cash-rates source in 00-core. Verified 2026-09-25: 2 rows (USD, EUR); the coursid=11 quotes differ from coursid=5, so it is a genuinely separate table.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "ccy",
+        "expr": "CASE ccy WHEN 'USD' THEN 'Долар США' WHEN 'EUR' THEN 'Євро' ELSE ccy END",
+        "map": {
+          "USD": {
+            "uk": "Долар США",
+            "en": "US dollar"
+          },
+          "EUR": {
+            "uk": "Євро",
+            "en": "Euro"
+          }
+        }
+      },
+      "value": {
+        "key": "sale",
+        "expr": "TRY_CAST(sale AS DOUBLE)",
+        "label": {
+          "uk": "банк продає",
+          "en": "Bank sells"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "buy",
+          "expr": "TRY_CAST(buy AS DOUBLE)",
+          "label": {
+            "uk": "Банк купує",
+            "en": "Bank buys"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        }
+      ],
+      "order_by": "ccy = 'USD' DESC"
+    }
+  },
+  {
+    "id": "world-bank-ukraine-indicators",
+    "name": "World Bank WDI — key Ukraine indicators",
+    "name_uk": "Світовий банк — ключові показники України",
+    "publisher": "World Bank",
+    "publisher_uk": "Світовий банк",
+    "category": "macro",
+    "subcategory": "indicators",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Long-run annual GDP, growth, inflation, unemployment, trade openness, lending rate, exchange rate and population for Ukraine with stable series ids — the baseline for any market-sizing deck.",
+    "business_value_uk": "Багаторічні ВВП, інфляція, безробіття, торгівля, ставки й населення України — база для оцінки ринку в будь-якій презентації.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (WDI revisions several times a year)",
+    "tags": [
+      "gdp",
+      "inflation",
+      "unemployment",
+      "population",
+      "world-bank"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/NY.GDP.MKTP.CD;NY.GDP.MKTP.KD.ZG;FP.CPI.TOTL.ZG;SL.UEM.TOTL.ZS;NE.EXP.GNFS.ZS;NE.IMP.GNFS.ZS;FR.INR.LEND;PA.NUS.FCRF;SP.POP.TOTL;GC.DOD.TOTL.GD.ZS",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "1000",
+        "date": "2000:2030"
+      },
+      "records_path": "1",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.id": "country_id",
+          "country.value": "country_name"
+        }
+      },
+      "key": [
+        "indicator_id",
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "countryiso3code",
+      "date",
+      "value",
+      "unit",
+      "obs_status"
+    ],
+    "notes": "Ten series are requested at once (semicolon-separated ids need source=2). Swap or extend the id list for any of ~1,400 WDI series; the payload is [meta, rows] so records_path is the list index 1. Verified 2026-09-25: 260 rows = 10 series x 2000-2025, value typed DOUBLE; GC.DOD.TOTL.GD.ZS has only 14 non-null years and SL.UEM.TOTL.ZS 22.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_id",
+        "expr": "CASE indicator_id WHEN 'NY.GDP.MKTP.KD.ZG' THEN 'Зростання ВВП, %' WHEN 'NY.GDP.MKTP.CD' THEN 'ВВП, млрд $' WHEN 'FP.CPI.TOTL.ZG' THEN 'Інфляція, %' WHEN 'PA.NUS.FCRF' THEN 'Середній курс, ₴ за $' WHEN 'FR.INR.LEND' THEN 'Ставка за кредитами, %' WHEN 'NE.EXP.GNFS.ZS' THEN 'Експорт, % ВВП' WHEN 'NE.IMP.GNFS.ZS' THEN 'Імпорт, % ВВП' WHEN 'GC.DOD.TOTL.GD.ZS' THEN 'Борг уряду, % ВВП' WHEN 'SL.UEM.TOTL.ZS' THEN 'Безробіття, %' WHEN 'SP.POP.TOTL' THEN 'Населення, млн' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / CASE indicator_id WHEN 'NY.GDP.MKTP.CD' THEN 1e9 WHEN 'SP.POP.TOTL' THEN 1e6 ELSE 1 END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT p.value FROM t_world_bank_ukraine_indicators p WHERE p.indicator_id = t_world_bank_ukraine_indicators.indicator_id AND p.date = CAST(TRY_CAST(t_world_bank_ukraine_indicators.date AS INT) - 1 AS VARCHAR)) / CASE indicator_id WHEN 'NY.GDP.MKTP.CD' THEN 1e9 WHEN 'SP.POP.TOTL' THEN 1e6 ELSE 1 END, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "indicator_id IN ('NY.GDP.MKTP.KD.ZG','NY.GDP.MKTP.CD','FP.CPI.TOTL.ZG','PA.NUS.FCRF','FR.INR.LEND','NE.EXP.GNFS.ZS','NE.IMP.GNFS.ZS','GC.DOD.TOTL.GD.ZS','SL.UEM.TOTL.ZS','SP.POP.TOTL') AND value IS NOT NULL AND date = (SELECT max(p.date) FROM t_world_bank_ukraine_indicators p WHERE p.indicator_id = t_world_bank_ukraine_indicators.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "list_position(['NY.GDP.MKTP.KD.ZG','NY.GDP.MKTP.CD','FP.CPI.TOTL.ZG','PA.NUS.FCRF','FR.INR.LEND','NE.EXP.GNFS.ZS','NE.IMP.GNFS.ZS','GC.DOD.TOTL.GD.ZS','SL.UEM.TOTL.ZS','SP.POP.TOTL'], indicator_id) ASC"
+    }
+  },
+  {
+    "id": "imf-weo-ukraine-forecasts",
+    "name": "IMF World Economic Outlook — Ukraine series and forecasts",
+    "name_uk": "МВФ — прогноз економіки України",
+    "publisher": "International Monetary Fund",
+    "publisher_uk": "Міжнародний валютний фонд",
+    "category": "macro",
+    "subcategory": "forecasts",
+    "website": "https://data.imf.org/",
+    "docs_url": "https://data.imf.org/en/Resource-Pages/IMF-API",
+    "license": "IMF data terms (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на МВФ)",
+    "business_value": "IMF GDP, inflation, current-account, government-debt and unemployment paths to 2031 for Ukraine — the numbers lenders and donors plan against.",
+    "business_value_uk": "Прогнози МВФ щодо ВВП, інфляції, поточного рахунку, держборгу й безробіття до 2031 року — цифри, на які дивляться кредитори й донори.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "twice a year (April and October WEO vintages)",
+    "tags": [
+      "imf",
+      "weo",
+      "forecast",
+      "gdp",
+      "inflation",
+      "debt"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/UKR..A",
+      "params": {
+        "startPeriod": "2015"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "transform": {
+        "keep": [
+          "DATAFLOW",
+          "COUNTRY",
+          "INDICATOR",
+          "SERIES_NAME",
+          "FREQUENCY",
+          "TIME_PERIOD",
+          "OBS_VALUE",
+          "SCALE",
+          "UNIT",
+          "LATEST_ACTUAL_ANNUAL_DATA",
+          "COUNTRY_UPDATE_DATE"
+        ]
+      },
+      "key": [
+        "INDICATOR",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "SERIES_NAME",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "SCALE",
+      "UNIT",
+      "LATEST_ACTUAL_ANNUAL_DATA"
+    ],
+    "notes": "SDMX 2.1 endpoint returns SDMX-CSV when asked via the Accept header (?format=csv is ignored and returns XML). Verified 2026-09-25: 767 rows = 145 indicators, TIME_PERIOD 2015-2031; rows after LATEST_ACTUAL_ANNUAL_DATA (2024) are IMF staff projections. 105 of the rows are series with no Ukraine observations (world commodity prices etc.) and carry an empty TIME_PERIOD/OBS_VALUE — filter WHERE TIME_PERIOD <> ''. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Raw payload ~1.8 MB, trimmed to 11 columns.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "CASE INDICATOR WHEN 'NGDP_RPCH' THEN 'Зростання ВВП, %' WHEN 'PCPIPCH' THEN 'Інфляція в середньому за рік, %' WHEN 'PCPIEPCH' THEN 'Інфляція грудень до грудня, %' WHEN 'LUR' THEN 'Безробіття, %' WHEN 'NGDPD' THEN 'ВВП, млрд $' WHEN 'NGDPDPC' THEN 'ВВП на особу, $' WHEN 'GGXWDG_NGDP' THEN 'Держборг, % ВВП' WHEN 'GGXCNL_NGDP' THEN 'Сальдо бюджету, % ВВП' WHEN 'BCA_NGDPD' THEN 'Поточний рахунок, % ВВП' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / CASE WHEN INDICATOR = 'NGDPD' THEN 1e9 ELSE 1 END",
+        "label": {
+          "uk": "Цей рік (прогноз)",
+          "en": "This year (forecast)"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "next",
+          "expr": "coalesce(CAST(round((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_imf_weo_ukraine_forecasts p WHERE p.INDICATOR = t_imf_weo_ukraine_forecasts.INDICATOR AND p.TIME_PERIOD = CAST(year(current_date) + (1) AS VARCHAR)) / CASE WHEN INDICATOR = 'NGDPD' THEN 1e9 ELSE 1 END, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Наступний рік",
+            "en": "Next year"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_imf_weo_ukraine_forecasts p WHERE p.INDICATOR = t_imf_weo_ukraine_forecasts.INDICATOR AND p.TIME_PERIOD = CAST(year(current_date) + (-1) AS VARCHAR)) / CASE WHEN INDICATOR = 'NGDPD' THEN 1e9 ELSE 1 END, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Минулий рік",
+            "en": "Last year"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR IN ('NGDP_RPCH','PCPIPCH','PCPIEPCH','LUR','NGDPD','NGDPDPC','GGXWDG_NGDP','GGXCNL_NGDP','BCA_NGDPD') AND TIME_PERIOD = CAST(year(current_date) AS VARCHAR)",
+      "order_by": "list_position(['NGDP_RPCH','PCPIPCH','PCPIEPCH','LUR','NGDPD','NGDPDPC','GGXWDG_NGDP','GGXCNL_NGDP','BCA_NGDPD'], INDICATOR) ASC"
+    }
+  },
+  {
+    "id": "imf-fsi-ukraine-banking",
+    "name": "IMF Financial Soundness Indicators — Ukraine banking system",
+    "name_uk": "МВФ — фінансова стійкість банків України",
+    "publisher": "International Monetary Fund",
+    "publisher_uk": "Міжнародний валютний фонд",
+    "category": "finance",
+    "subcategory": "banking",
+    "website": "https://data.imf.org/",
+    "docs_url": "https://data.imf.org/en/Resource-Pages/IMF-API",
+    "license": "IMF data terms (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на МВФ)",
+    "business_value": "System-wide non-performing loan ratio, regulatory capital, liquidity and profitability of Ukrainian banks — early warning for deposit and counterparty risk.",
+    "business_value_uk": "Частка проблемних кредитів, капітал, ліквідність і прибутковість банків — раннє попередження про ризики для депозитів і контрагентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "imf",
+      "fsi",
+      "banks",
+      "npl",
+      "capital"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,FSIC/UKR...",
+      "params": {
+        "startPeriod": "2020"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "transform": {
+        "keep": [
+          "DATAFLOW",
+          "COUNTRY",
+          "SECTOR",
+          "INDICATOR",
+          "SERIES_NAME",
+          "FSI",
+          "FSI_COMPONENT",
+          "FREQUENCY",
+          "TIME_PERIOD",
+          "OBS_VALUE",
+          "SCALE",
+          "UNIT",
+          "UPDATE_DATE"
+        ]
+      },
+      "key": [
+        "SECTOR",
+        "INDICATOR",
+        "FREQUENCY",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "SECTOR",
+      "INDICATOR",
+      "SERIES_NAME",
+      "FREQUENCY",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNIT"
+    ],
+    "notes": "Raw SDMX-CSV is ~4.4 MB (13,186 rows since 2020, annual + quarterly + monthly, latest 2026-Q2 — Verified 2026-09-25); trimmed to 13 columns. SECTOR REM = deposit takers, S1 = total economy (GDP denominators). 522 rows are series with no observations (empty TIME_PERIOD/OBS_VALUE) — filter WHERE TIME_PERIOD <> ''. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "CASE INDICATOR WHEN 'AQ12_CFSI_PT' THEN 'Проблемні кредити, частка' WHEN 'AQ14_CFSI_PT' THEN 'Резерви під проблемні кредити' WHEN 'FSI688_CFSI_PT' THEN 'Достатність капіталу' WHEN 'ROE_CFSI_PT' THEN 'Рентабельність капіталу (ROE)' WHEN 'ROA_CFSI_PT' THEN 'Рентабельність активів (ROA)' WHEN 'FSI288_CFSI_PT' THEN 'Покриття ліквідністю (LCR)' WHEN 'FSI131_AFSI_PT' THEN 'Кредити в іноземній валюті, частка' WHEN 'FSI55_AFSI_PT' THEN 'Депозити клієнтів до кредитів' WHEN 'FSI709_AFSI_PT' THEN 'Зростання кредитів бізнесу й людям' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(strptime(replace(TIME_PERIOD, '-M', '-') || '-01', '%Y-%m-%d'))] || ' ' || year(strptime(replace(TIME_PERIOD, '-M', '-') || '-01', '%Y-%m-%d'))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "yago",
+          "expr": "coalesce(CAST(round((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_imf_fsi_ukraine_banking p WHERE p.INDICATOR = t_imf_fsi_ukraine_banking.INDICATOR AND p.FREQUENCY = 'M' AND p.TIME_PERIOD = CAST(TRY_CAST(left(t_imf_fsi_ukraine_banking.TIME_PERIOD, 4) AS INT) - 1 AS VARCHAR) || substr(t_imf_fsi_ukraine_banking.TIME_PERIOD, 5)), 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Рік тому",
+            "en": "A year ago"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "FREQUENCY = 'M' AND INDICATOR IN ('AQ12_CFSI_PT','AQ14_CFSI_PT','FSI688_CFSI_PT','ROE_CFSI_PT','ROA_CFSI_PT','FSI288_CFSI_PT','FSI131_AFSI_PT','FSI55_AFSI_PT','FSI709_AFSI_PT') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_imf_fsi_ukraine_banking p WHERE p.INDICATOR = t_imf_fsi_ukraine_banking.INDICATOR AND p.FREQUENCY = 'M')",
+      "order_by": "list_position(['AQ12_CFSI_PT','AQ14_CFSI_PT','FSI688_CFSI_PT','ROE_CFSI_PT','ROA_CFSI_PT','FSI288_CFSI_PT','FSI131_AFSI_PT','FSI55_AFSI_PT','FSI709_AFSI_PT'], INDICATOR) ASC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-cpi",
+    "name": "Eurostat ENP-East — consumer price index",
+    "name_uk": "Євростат — інфляція в Україні та країнах-сусідах",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "macro",
+    "subcategory": "prices",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Annual CPI (2015=100 and annual rates) for Ukraine and its five eastern neighbors in one EU-harmonized table.",
+    "business_value_uk": "Річна інфляція в Україні та п’яти східних сусідах в одній таблиці за методикою ЄС — пряме порівняння цін між країнами.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "cpi",
+      "inflation"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_CPI",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "unit",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "unit",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: UA latest 2024. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Інфляція за рік",
+          "en": "Annual inflation"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "where": "unit = 'RCH_A_AVG' AND geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_cpi p WHERE p.geo = t_eurostat_enpe_cpi.geo AND p.unit = t_eurostat_enpe_cpi.unit AND p.OBS_VALUE <> '') AND (geo = 'UA' OR TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_cpi p WHERE p.OBS_VALUE <> '') - 2)",
+      "order_by": "geo = 'UA' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-nama-10-gdp",
+    "name": "Eurostat ENP-East — GDP and main aggregates",
+    "name_uk": "Євростат — ВВП України та країн-сусідів",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "macro",
+    "subcategory": "gdp",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "GDP levels, per-capita and real growth in EU-harmonised units — like-for-like comparison of Ukraine with Moldova, Georgia and Armenia.",
+    "business_value_uk": "ВВП, ВВП на душу населення й реальне зростання за стандартами ЄС — порівняння України з Молдовою, Грузією та Арменією на рівних.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "gdp"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_NAMA_10_GDP",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "unit",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "unit",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: 457 rows. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Реальне зростання ВВП",
+          "en": "Real GDP growth"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "up"
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "gdp",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE) / 1000, 1) FROM t_eurostat_enpe_nama_10_gdp p WHERE p.geo = t_eurostat_enpe_nama_10_gdp.geo AND p.TIME_PERIOD = t_eurostat_enpe_nama_10_gdp.TIME_PERIOD AND p.unit = 'CP_MEUR') AS VARCHAR), '–')",
+          "label": {
+            "uk": "ВВП",
+            "en": "GDP"
+          },
+          "format": "number",
+          "digits": 1,
+          "unit": "млрд €"
+        },
+        {
+          "key": "pc",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE), 1) FROM t_eurostat_enpe_nama_10_gdp p WHERE p.geo = t_eurostat_enpe_nama_10_gdp.geo AND p.TIME_PERIOD = t_eurostat_enpe_nama_10_gdp.TIME_PERIOD AND p.unit = 'CP_EUR_HAB') AS VARCHAR), '–')",
+          "label": {
+            "uk": "ВВП на особу",
+            "en": "GDP per person"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "€"
+        }
+      ],
+      "where": "unit = 'CLV_PCH_PRE' AND geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_nama_10_gdp p WHERE p.geo = t_eurostat_enpe_nama_10_gdp.geo AND p.unit = t_eurostat_enpe_nama_10_gdp.unit AND p.OBS_VALUE <> '') AND (geo = 'UA' OR TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_nama_10_gdp p WHERE p.OBS_VALUE <> '') - 2)",
+      "order_by": "geo = 'UA' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-wg-m",
+    "name": "Eurostat ENP-East — average monthly wages",
+    "name_uk": "Євростат — середня зарплата в Україні та країнах-сусідах",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Average monthly wages in national currency, EUR and USD — a payroll benchmark across the ENP-East region.",
+    "business_value_uk": "Середня місячна зарплата в нацвалюті, євро й доларах — орієнтир для фонду оплати праці в країнах Східного партнерства.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "wages",
+      "payroll"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_WG_M",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "currency",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "currency",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: 20 UA rows. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Зарплата на місяць",
+          "en": "Monthly wage"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "subtitle": {
+        "key": "cur",
+        "expr": "geo",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        },
+        "map": {
+          "UA": {
+            "uk": "гривня",
+            "en": "hryvnia"
+          },
+          "MD": {
+            "uk": "лей",
+            "en": "leu"
+          },
+          "GE": {
+            "uk": "ларі",
+            "en": "lari"
+          },
+          "AM": {
+            "uk": "драм",
+            "en": "dram"
+          },
+          "AZ": {
+            "uk": "манат",
+            "en": "manat"
+          },
+          "BY": {
+            "uk": "білоруський рубль",
+            "en": "Belarusian ruble"
+          }
+        }
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "where": "geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_wg_m p WHERE p.geo = t_eurostat_enpe_wg_m.geo AND p.currency = t_eurostat_enpe_wg_m.currency AND p.OBS_VALUE <> '') AND (geo = 'UA' OR TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_wg_m p WHERE p.OBS_VALUE <> '') - 2)",
+      "order_by": "geo = 'UA' DESC, geo ASC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-lfsa-urgan",
+    "name": "Eurostat ENP-East — unemployment rate by sex and age",
+    "name_uk": "Євростат — безробіття в Україні та країнах-сусідах",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "labor",
+    "subcategory": "unemployment",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Unemployment rates by sex and age group — labor-supply context for hiring plans.",
+    "business_value_uk": "Безробіття за статтю та віковими групами в Україні й сусідніх країнах — контекст ринку праці для планів найму.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "unemployment"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_LFSA_URGAN",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "unit",
+        "sex",
+        "age",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "unit",
+      "sex",
+      "age",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: UA series ends 2021 (LFS suspended), MD/GE/AM/AZ reach 2024. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Безробіття",
+          "en": "Unemployment"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "youth",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE), 1) FROM t_eurostat_enpe_lfsa_urgan p WHERE p.geo = t_eurostat_enpe_lfsa_urgan.geo AND p.TIME_PERIOD = t_eurostat_enpe_lfsa_urgan.TIME_PERIOD AND p.sex = 'T' AND p.age = 'Y15-24') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Молодь 15–24",
+            "en": "Youth 15–24"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE), 1) FROM t_eurostat_enpe_lfsa_urgan p WHERE p.geo = t_eurostat_enpe_lfsa_urgan.geo AND p.TIME_PERIOD = t_eurostat_enpe_lfsa_urgan.TIME_PERIOD AND p.sex = 'F' AND p.age = 'Y15-74') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "sex = 'T' AND age = 'Y15-74' AND geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_lfsa_urgan p WHERE p.geo = t_eurostat_enpe_lfsa_urgan.geo AND p.sex = t_eurostat_enpe_lfsa_urgan.sex AND p.age = t_eurostat_enpe_lfsa_urgan.age AND p.OBS_VALUE <> '') AND (geo = 'UA' OR TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_lfsa_urgan p WHERE p.OBS_VALUE <> '') - 2)",
+      "order_by": "geo = 'UA' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-gov-10dd",
+    "name": "Eurostat ENP-East — government deficit and debt",
+    "name_uk": "Євростат — дефіцит і держборг України та країн-сусідів",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "macro",
+    "subcategory": "public-finance",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "General-government deficit and gross debt as % of GDP — the sovereign-risk input behind FX and rate scenarios.",
+    "business_value_uk": "Дефіцит і борг сектору держуправління у відсотках ВВП — оцінка суверенного ризику для валютних і процентних сценаріїв.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "debt",
+      "deficit"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_GOV_10DD",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "unit",
+        "na_item",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "unit",
+      "na_item",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: 428 rows. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Сальдо бюджету",
+          "en": "Budget balance"
+        },
+        "format": "change",
+        "unit": "% ВВП",
+        "digits": 1,
+        "better": "up"
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "debt",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE), 1) FROM t_eurostat_enpe_gov_10dd p WHERE p.geo = t_eurostat_enpe_gov_10dd.geo AND p.TIME_PERIOD = t_eurostat_enpe_gov_10dd.TIME_PERIOD AND p.na_item = 'GD' AND p.unit = 'PC_GDP') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Держборг",
+            "en": "Government debt"
+          },
+          "format": "number",
+          "unit": "% ВВП",
+          "digits": 1
+        }
+      ],
+      "where": "na_item = 'B9' AND unit = 'PC_GDP' AND geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_gov_10dd p WHERE p.geo = t_eurostat_enpe_gov_10dd.geo AND p.na_item = t_eurostat_enpe_gov_10dd.na_item AND p.unit = t_eurostat_enpe_gov_10dd.unit AND p.OBS_VALUE <> '') AND (geo = 'UA' OR TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_gov_10dd p WHERE p.OBS_VALUE <> '') - 2)",
+      "order_by": "geo = 'UA' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) ASC"
+    }
+  },
+  {
+    "id": "eurostat-enpe-irt-st",
+    "name": "Eurostat ENP-East — money-market interest rates",
+    "name_uk": "Євростат — міжбанківські ставки в Україні та країнах-сусідах",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://ec.europa.eu/eurostat/web/european-neighbourhood-policy/enp-east/database",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Short-term money-market rates — the cost-of-money baseline for UAH loans and deposits.",
+    "business_value_uk": "Короткострокові ставки грошового ринку — базова вартість грошей для гривневих кредитів і депозитів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (ENP-East cooperation data)",
+    "tags": [
+      "eurostat",
+      "enp-east",
+      "benchmark",
+      "interest-rates"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ENPE_IRT_ST",
+      "params": {
+        "format": "SDMX-CSV"
+      },
+      "key": [
+        "DATAFLOW",
+        "freq",
+        "int_rt",
+        "geo",
+        "TIME_PERIOD"
+      ]
+    },
+    "sample_fields": [
+      "DATAFLOW",
+      "LAST UPDATE",
+      "freq",
+      "int_rt",
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Covers all six ENP-East countries (AM, AZ, BY, GE, MD, UA); filter geo='UA' for Ukraine only. Verified 2026-09-25: UA latest 2025. OBS_VALUE arrives as text: CAST(OBS_VALUE AS DOUBLE). Small file (<100 KB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo_term",
+        "expr": "CASE geo WHEN 'UA' THEN 'Україна' WHEN 'MD' THEN 'Молдова' WHEN 'GE' THEN 'Грузія' WHEN 'AM' THEN 'Вірменія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'BY' THEN 'Білорусь' END || ', ' || CASE int_rt WHEN 'IRT_DTD' THEN 'овернайт' WHEN 'IRT_M12' THEN '12 місяців' ELSE lower(int_rt) END",
+        "label": {
+          "uk": "Країна і строк",
+          "en": "Country and term"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Ставка",
+          "en": "Rate"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "where": "geo IN ('UA','MD','GE','AM','AZ','BY') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_enpe_irt_st p WHERE p.geo = t_eurostat_enpe_irt_st.geo AND p.int_rt = t_eurostat_enpe_irt_st.int_rt AND p.OBS_VALUE <> '') AND TRY_CAST(TIME_PERIOD AS INTEGER) >= (SELECT max(TRY_CAST(p.TIME_PERIOD AS INTEGER)) FROM t_eurostat_enpe_irt_st p WHERE p.OBS_VALUE <> '') - 1",
+      "order_by": "geo = 'UA' DESC, TIME_PERIOD DESC, TRY_CAST(OBS_VALUE AS DOUBLE) ASC"
+    }
+  },
+  {
+    "id": "ilostat-ukraine-unemployment",
+    "name": "ILOSTAT — Ukraine unemployment rate by sex and age",
+    "name_uk": "МОП — безробіття в Україні за роками",
+    "publisher": "International Labor Organization (ILOSTAT)",
+    "publisher_uk": "Міжнародна організація праці",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://ilostat.ilo.org/data/",
+    "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
+    "license": "ILO open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Unemployment rate by sex and age band on the ILO-harmonized basis, 1995-2021 — the long-run labor-supply baseline (Ukraine's statistics service has suspended its labor force survey since the invasion; ILOSTAT has nothing newer for Ukraine).",
+    "business_value_uk": "Безробіття за статтю й віком за методикою МОП у 1995–2021 роках — довгий ряд, бо обстеження Держстату після вторгнення зупинене.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "ilo",
+      "labour",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "UNE_DEAP_SEX_AGE_RT_A",
+        "ref_area": "UKR",
+        "format": ".json"
+      },
+      "key": [
+        "indicator",
+        "sex",
+        "classif1",
+        "time"
+      ]
+    },
+    "sample_fields": [
+      "ref_area",
+      "indicator",
+      "sex",
+      "classif1",
+      "time",
+      "obs_value",
+      "source"
+    ],
+    "notes": "Verified 2026-09-25: 1,130 rows, time 1995-2021 (source BA:475 = LFS). Nothing for UKR after 2021 on ILOSTAT — the ILO modelled-estimates series (UNE_2EAP_SEX_AGE_RT_A) also stops at 2021 and the quarterly UNE_DEAP_SEX_AGE_RT_Q at 2020Q2 (checked). Served as application/octet-stream but the body is a plain JSON array. Valid ids: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "time",
+        "expr": "time || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "obs_value",
+        "label": {
+          "uk": "Безробіття (15+)",
+          "en": "Unemployment (15+)"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "youth",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_unemployment p WHERE p.time = t_ilostat_ukraine_unemployment.time AND p.classif1 = 'AGE_YTHADULT_Y15-24' AND p.sex = 'SEX_T') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Молодь 15–24",
+            "en": "Youth 15–24"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_unemployment p WHERE p.time = t_ilostat_ukraine_unemployment.time AND p.classif1 = 'AGE_YTHADULT_YGE15' AND p.sex = 'SEX_F') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "classif1 = 'AGE_YTHADULT_YGE15' AND sex = 'SEX_T'",
+      "order_by": "time DESC"
+    }
+  },
+  {
+    "id": "ilostat-ukraine-employment-by-sector",
+    "name": "ILOSTAT — Ukraine employment by economic activity",
+    "name_uk": "МОП — зайнятість в Україні за галузями",
+    "publisher": "International Labor Organization (ILOSTAT)",
+    "publisher_uk": "Міжнародна організація праці",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://ilostat.ilo.org/data/",
+    "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
+    "license": "ILO open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Thousands employed per economic activity and sex, 1987-2021 — the pre-invasion size of every sector's workforce and talent pool.",
+    "business_value_uk": "Кількість зайнятих за видами діяльності та статтю в 1987–2021 роках — довоєнний розмір кадрового ринку кожної галузі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "ilo",
+      "labour",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EMP_TEMP_SEX_ECO_NB_A",
+        "ref_area": "UKR",
+        "format": ".json"
+      },
+      "key": [
+        "indicator",
+        "sex",
+        "classif1",
+        "time"
+      ]
+    },
+    "sample_fields": [
+      "ref_area",
+      "indicator",
+      "sex",
+      "classif1",
+      "time",
+      "obs_value",
+      "source"
+    ],
+    "notes": "Verified 2026-09-25: 1,614 rows, time 1987-2021; no UKR data after 2021 on ILOSTAT (the modelled EMP_2EMP_SEX_ECO_NB_A also ends 2021). Served as application/octet-stream but the body is a plain JSON array. Valid ids: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "classif1",
+        "expr": "CASE replace(classif1, 'ECO_ISIC4_', '') WHEN 'TOTAL' THEN 'Усі галузі' WHEN 'A' THEN 'Сільське господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика' WHEN 'E' THEN 'Вода й відходи' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля' WHEN 'H' THEN 'Транспорт і пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'IT і зв’язок' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні послуги' WHEN 'N' THEN 'Адміністративні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров’я' WHEN 'R' THEN 'Мистецтво, спорт, дозвілля' WHEN 'S' THEN 'Інші послуги' END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "obs_value",
+        "label": {
+          "uk": "Зайнятих",
+          "en": "Employed"
+        },
+        "format": "number",
+        "unit": "тис.",
+        "digits": 0
+      },
+      "date": {
+        "key": "time",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_employment_by_sector p WHERE p.time = t_ilostat_ukraine_employment_by_sector.time AND p.classif1 = t_ilostat_ukraine_employment_by_sector.classif1 AND p.sex = 'SEX_F') AS VARCHAR), '–')",
+          "label": {
+            "uk": "З них жінок",
+            "en": "Of which women"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 0
+        }
+      ],
+      "where": "sex = 'SEX_T' AND replace(classif1, 'ECO_ISIC4_', '') IN ('TOTAL','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND time = (SELECT max(p.time) FROM t_ilostat_ukraine_employment_by_sector p WHERE p.classif1 = 'ECO_ISIC4_TOTAL')",
+      "order_by": "classif1 = 'ECO_ISIC4_TOTAL' DESC, obs_value DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ilostat-ukraine-minimum-wage",
+    "name": "ILOSTAT — Ukraine monthly minimum wage (UAH, USD, PPP)",
+    "name_uk": "МОП — мінімальна зарплата в Україні за роками",
+    "publisher": "International Labor Organization (ILOSTAT)",
+    "publisher_uk": "Міжнародна організація праці",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://ilostat.ilo.org/data/",
+    "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
+    "license": "ILO open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Statutory monthly minimum wage in hryvnia, US dollars and PPP dollars since 1996 — the floor for any payroll model.",
+    "business_value_uk": "Мінімальна зарплата в гривнях, доларах і за ПКС з 1996 року — нижня межа для будь-якої моделі витрат на персонал.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "ilo",
+      "labour",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_INEE_CUR_NB_A",
+        "ref_area": "UKR",
+        "format": ".json"
+      },
+      "key": [
+        "indicator",
+        "classif1",
+        "time"
+      ]
+    },
+    "sample_fields": [
+      "ref_area",
+      "indicator",
+      "classif1",
+      "time",
+      "obs_value"
+    ],
+    "notes": "Verified 2026-09-25: 92 rows, time 1996-2026 (2026 LCU = 8647 UAH), classif1 = CUR_TYPE_LCU/USD/PPP. The candidate id EAR_4MTH_SEX_ECO_CUR_NB_A returns HTTP 400 'deprecated or invalid dataset id'. Served as application/octet-stream but the body is a plain JSON array. Valid ids: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "time",
+        "expr": "time || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "obs_value",
+        "label": {
+          "uk": "Мінімальна зарплата",
+          "en": "Minimum wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "usd",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_minimum_wage p WHERE p.time = t_ilostat_ukraine_minimum_wage.time AND p.classif1 = 'CUR_TYPE_USD') AS VARCHAR), '–')",
+          "label": {
+            "uk": "У доларах",
+            "en": "In US dollars"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        }
+      ],
+      "where": "classif1 = 'CUR_TYPE_LCU'",
+      "order_by": "time DESC"
+    }
+  },
+  {
+    "id": "ilostat-ukraine-monthly-earnings",
+    "name": "ILOSTAT — average monthly earnings of employees, Ukraine (UAH, USD, PPP; annual)",
+    "name_uk": "МОП — середня зарплата в Україні за роками",
+    "publisher": "International Labor Organization (ILOSTAT)",
+    "publisher_uk": "Міжнародна організація праці",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://ilostat.ilo.org/data/",
+    "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
+    "license": "ILO open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Average monthly earnings of employees per year in hryvnia, US dollars and PPP dollars, 1969-2022 — the cross-country-comparable wage level for benchmarking Ukrainian payroll against neighboring countries.",
+    "business_value_uk": "Середня зарплата в гривнях, доларах і за ПКС з 1969 до 2022 року — щоб порівняти українські зарплати із сусідніми країнами.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "ilo",
+      "labour",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_CUR_NB_A",
+        "ref_area": "UKR",
+        "format": ".json"
+      },
+      "key": [
+        "indicator",
+        "sex",
+        "classif1",
+        "time"
+      ]
+    },
+    "sample_fields": [
+      "indicator",
+      "sex",
+      "classif1",
+      "time",
+      "obs_value",
+      "source"
+    ],
+    "notes": "Verified 2026-09-25: 225 rows, time 1969-2022, classif1 = CUR_TYPE_LCU (91 rows) / CUR_TYPE_USD / CUR_TYPE_PPP. Replaced the builder's EAR_EMTA_SEX_NB_M: for UKR that monthly series ends at 2015M04 (166 rows), EAR_EMTA_SEX_NB_Q has one row (2007Q1) and EAR_EMTA_SEX_NB_A none, so no current monthly wage exists on ILOSTAT — use minfin-index-average-wage-by-region (this file) or the Ukrstat sources for 2023+. Served as application/octet-stream but the body is a plain JSON array. Valid ids: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "time",
+        "expr": "time || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "obs_value",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "usd",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_monthly_earnings p WHERE p.time = t_ilostat_ukraine_monthly_earnings.time AND p.classif1 = 'CUR_TYPE_USD' AND p.sex = 'SEX_T') AS VARCHAR), '–')",
+          "label": {
+            "uk": "У доларах",
+            "en": "In US dollars"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((SELECT round(p.obs_value, 1) FROM t_ilostat_ukraine_monthly_earnings p WHERE p.time = t_ilostat_ukraine_monthly_earnings.time AND p.classif1 = 'CUR_TYPE_LCU' AND p.sex = 'SEX_F') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "classif1 = 'CUR_TYPE_LCU' AND sex = 'SEX_T'",
+      "order_by": "time DESC"
+    }
+  },
+  {
+    "id": "ilostat-ukraine-earnings-by-sector",
+    "name": "ILOSTAT — Ukraine average monthly earnings by economic activity",
+    "name_uk": "МОП — середня зарплата в Україні за галузями",
+    "publisher": "International Labor Organization (ILOSTAT)",
+    "publisher_uk": "Міжнародна організація праці",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://ilostat.ilo.org/data/",
+    "docs_url": "https://ilostat.ilo.org/resources/sdmx-tools/",
+    "license": "ILO open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Average monthly earnings per sector and sex through 2022 — what each industry paid, on an ILO-harmonized basis.",
+    "business_value_uk": "Скільки платила кожна галузь до 2022 року, з розбивкою за статтю, за єдиною методикою МОП — для порівняння зарплат між секторами.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "ilo",
+      "labour",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://rplumber.ilo.org/data/indicator/",
+      "params": {
+        "id": "EAR_EMTA_SEX_ECO_NB_A",
+        "ref_area": "UKR",
+        "format": ".json"
+      },
+      "key": [
+        "indicator",
+        "sex",
+        "classif1",
+        "time"
+      ]
+    },
+    "sample_fields": [
+      "ref_area",
+      "indicator",
+      "sex",
+      "classif1",
+      "time",
+      "obs_value",
+      "source"
+    ],
+    "notes": "Verified 2026-09-25: 1,083 rows, time 1969-2022 (latest UKR year on ILOSTAT). Served as application/octet-stream but the body is a plain JSON array. Valid ids: https://rplumber.ilo.org/metadata/toc/indicator?lang=en&format=.csv",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "classif1",
+        "expr": "CASE replace(classif1, 'ECO_ISIC4_', '') WHEN 'TOTAL' THEN 'Усі галузі' WHEN 'A' THEN 'Сільське господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика' WHEN 'E' THEN 'Вода й відходи' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля' WHEN 'H' THEN 'Транспорт і пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'IT і зв’язок' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні послуги' WHEN 'N' THEN 'Адміністративні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров’я' WHEN 'R' THEN 'Мистецтво, спорт, дозвілля' WHEN 'S' THEN 'Інші послуги' END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "obs_value",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "time",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "where": "sex = 'SEX_T' AND replace(classif1, 'ECO_ISIC4_', '') IN ('TOTAL','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND obs_value IS NOT NULL AND time = (SELECT max(p.time) FROM t_ilostat_ukraine_earnings_by_sector p WHERE p.classif1 = t_ilostat_ukraine_earnings_by_sector.classif1 AND p.sex = 'SEX_T' AND p.obs_value IS NOT NULL)",
+      "order_by": "classif1 = 'ECO_ISIC4_TOTAL' DESC, obs_value DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "un-comtrade-ukraine-exports-by-partner",
+    "name": "UN Comtrade — Ukraine exports by partner country (2024)",
+    "name_uk": "ООН — експорт України за країнами, 2024",
+    "publisher": "United Nations Statistics Division (UN Comtrade)",
+    "publisher_uk": "Статистичний відділ ООН (UN Comtrade)",
+    "category": "trade",
+    "subcategory": "foreign-trade",
+    "website": "https://comtradeplus.un.org/",
+    "docs_url": "https://uncomtrade.org/docs/",
+    "license": "UN Comtrade terms; keyless preview capped at 500 rows per call",
+    "license_uk": "Умови використання UN Comtrade",
+    "business_value": "Ukraine's export value to every partner country — find where Ukrainian goods already sell and size new export markets.",
+    "business_value_uk": "Обсяги українського експорту в кожну країну — де наші товари вже продаються і які ринки варто відкривати.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual data, revised monthly",
+    "tags": [
+      "trade",
+      "exports",
+      "imports",
+      "hs-codes",
+      "comtrade"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+      "params": {
+        "reporterCode": "804",
+        "period": "2024",
+        "cmdCode": "TOTAL",
+        "flowCode": "X"
+      },
+      "records_path": "data",
+      "key": [
+        "period",
+        "flowCode",
+        "partnerCode",
+        "partner2Code",
+        "cmdCode"
+      ]
+    },
+    "sample_fields": [
+      "period",
+      "flowCode",
+      "partnerCode",
+      "cmdCode",
+      "primaryValue",
+      "netWgt",
+      "classificationCode"
+    ],
+    "notes": "period is pinned to 2024 (the latest annual year Comtrade holds for reporter 804; 2025 returned 0 rows on 2026-09-25) — bump when the next year appears. Every partner/commodity comes twice, once with partner2Code=0 (World) and once with partner2Code=899 (areas n.e.s.), so partner2Code is part of the key; use partner2Code=0 for headline figures. Labels (partnerDesc, cmdDesc) are null in the preview. Preview endpoint is keyless but rate-limited (HTTP 429 on rapid calls; the client retries). A free key from https://comtradedeveloper.un.org/ lifts the 500-row cap via /public/v1/get/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "partnerCode",
+        "expr": "CASE CAST(partnerCode AS VARCHAR) WHEN '616' THEN 'Польща' WHEN '724' THEN 'Іспанія' WHEN '276' THEN 'Німеччина' WHEN '156' THEN 'Китай' WHEN '792' THEN 'Туреччина' WHEN '528' THEN 'Нідерланди' WHEN '380' THEN 'Італія' WHEN '642' THEN 'Румунія' WHEN '818' THEN 'Єгипет' WHEN '348' THEN 'Угорщина' WHEN '100' THEN 'Болгарія' WHEN '699' THEN 'Індія' WHEN '498' THEN 'Молдова' WHEN '703' THEN 'Словаччина' WHEN '203' THEN 'Чехія' WHEN '842' THEN 'США' WHEN '56' THEN 'Бельгія' WHEN '251' THEN 'Франція' WHEN '40' THEN 'Австрія' WHEN '826' THEN 'Велика Британія' WHEN '440' THEN 'Литва' WHEN '360' THEN 'Індонезія' WHEN '376' THEN 'Ізраїль' WHEN '300' THEN 'Греція' WHEN '752' THEN 'Швеція' WHEN '392' THEN 'Японія' WHEN '410' THEN 'Південна Корея' WHEN '704' THEN 'В’єтнам' WHEN '757' THEN 'Швейцарія' WHEN '422' THEN 'Ліван' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "primaryValue",
+        "expr": "primaryValue / 1e6",
+        "label": {
+          "uk": "Експорт",
+          "en": "Exports"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(primaryValue / (SELECT max(p.primaryValue) FROM t_un_comtrade_ukraine_exports_by_partner p WHERE p.partnerCode = 0) * 100, 1)",
+          "label": {
+            "uk": "Частка експорту",
+            "en": "Share of exports"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "partner2Code = 0 AND CAST(partnerCode AS VARCHAR) IN ('616','724','276','156','792','528','380','642','818','348','100','699','498','703','203','842','56','251','40','826','440','360','376','300','752','392','410','704','757','422')",
+      "order_by": "primaryValue DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "un-comtrade-ukraine-imports-by-partner",
+    "name": "UN Comtrade — Ukraine imports by partner country (2024)",
+    "name_uk": "ООН — імпорт України за країнами, 2024",
+    "publisher": "United Nations Statistics Division (UN Comtrade)",
+    "publisher_uk": "Статистичний відділ ООН (UN Comtrade)",
+    "category": "trade",
+    "subcategory": "foreign-trade",
+    "website": "https://comtradeplus.un.org/",
+    "docs_url": "https://uncomtrade.org/docs/",
+    "license": "UN Comtrade terms; keyless preview capped at 500 rows per call",
+    "license_uk": "Умови використання UN Comtrade",
+    "business_value": "Ukraine's import value from every partner country — where competing goods come from and which supply routes matter.",
+    "business_value_uk": "Імпорт в Україну з кожної країни — звідки приходять конкурентні товари і які маршрути постачання важливі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual data, revised monthly",
+    "tags": [
+      "trade",
+      "exports",
+      "imports",
+      "hs-codes",
+      "comtrade"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+      "params": {
+        "reporterCode": "804",
+        "period": "2024",
+        "cmdCode": "TOTAL",
+        "flowCode": "M"
+      },
+      "records_path": "data",
+      "key": [
+        "period",
+        "flowCode",
+        "partnerCode",
+        "partner2Code",
+        "cmdCode"
+      ]
+    },
+    "sample_fields": [
+      "period",
+      "flowCode",
+      "partnerCode",
+      "cmdCode",
+      "primaryValue",
+      "netWgt",
+      "classificationCode"
+    ],
+    "notes": "period is pinned to 2024 (the latest annual year Comtrade holds for reporter 804) — bump when the next year appears. ~430 partner rows, under the 500-row preview cap. Every partner/commodity comes twice, once with partner2Code=0 (World) and once with partner2Code=899 (areas n.e.s.), so partner2Code is part of the key; use partner2Code=0 for headline figures. Labels (partnerDesc, cmdDesc) are null in the preview. Preview endpoint is keyless but rate-limited (HTTP 429 on rapid calls; the client retries). A free key from https://comtradedeveloper.un.org/ lifts the 500-row cap via /public/v1/get/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "partnerCode",
+        "expr": "CASE CAST(partnerCode AS VARCHAR) WHEN '616' THEN 'Польща' WHEN '724' THEN 'Іспанія' WHEN '276' THEN 'Німеччина' WHEN '156' THEN 'Китай' WHEN '792' THEN 'Туреччина' WHEN '528' THEN 'Нідерланди' WHEN '380' THEN 'Італія' WHEN '642' THEN 'Румунія' WHEN '818' THEN 'Єгипет' WHEN '348' THEN 'Угорщина' WHEN '100' THEN 'Болгарія' WHEN '699' THEN 'Індія' WHEN '498' THEN 'Молдова' WHEN '703' THEN 'Словаччина' WHEN '203' THEN 'Чехія' WHEN '842' THEN 'США' WHEN '56' THEN 'Бельгія' WHEN '251' THEN 'Франція' WHEN '40' THEN 'Австрія' WHEN '826' THEN 'Велика Британія' WHEN '440' THEN 'Литва' WHEN '360' THEN 'Індонезія' WHEN '376' THEN 'Ізраїль' WHEN '300' THEN 'Греція' WHEN '752' THEN 'Швеція' WHEN '392' THEN 'Японія' WHEN '410' THEN 'Південна Корея' WHEN '704' THEN 'В’єтнам' WHEN '757' THEN 'Швейцарія' WHEN '422' THEN 'Ліван' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "primaryValue",
+        "expr": "primaryValue / 1e6",
+        "label": {
+          "uk": "Імпорт",
+          "en": "Imports"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(primaryValue / (SELECT max(p.primaryValue) FROM t_un_comtrade_ukraine_imports_by_partner p WHERE p.partnerCode = 0) * 100, 1)",
+          "label": {
+            "uk": "Частка імпорту",
+            "en": "Share of imports"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "partner2Code = 0 AND CAST(partnerCode AS VARCHAR) IN ('616','724','276','156','792','528','380','642','818','348','100','699','498','703','203','842','56','251','40','826','440','360','376','300','752','392','410','704','757','422')",
+      "order_by": "primaryValue DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "un-comtrade-ukraine-trade-by-hs2",
+    "name": "UN Comtrade — Ukraine imports and exports by product group (HS chapter) (2024)",
+    "name_uk": "ООН — експорт та імпорт України за товарами, 2024",
+    "publisher": "United Nations Statistics Division (UN Comtrade)",
+    "publisher_uk": "Статистичний відділ ООН (UN Comtrade)",
+    "category": "trade",
+    "subcategory": "foreign-trade",
+    "website": "https://comtradeplus.un.org/",
+    "docs_url": "https://uncomtrade.org/docs/",
+    "license": "UN Comtrade terms; keyless preview capped at 500 rows per call",
+    "license_uk": "Умови використання UN Comtrade",
+    "business_value": "Trade value and net weight for each of the 97 HS chapters (product groups), imports and exports — which products Ukraine buys and sells abroad.",
+    "business_value_uk": "Вартість і вага імпорту та експорту за 97 товарними групами — що саме Україна купує й продає за кордоном.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual data, revised monthly",
+    "tags": [
+      "trade",
+      "exports",
+      "imports",
+      "hs-codes",
+      "comtrade"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS",
+      "params": {
+        "reporterCode": "804",
+        "period": "2024",
+        "partnerCode": "0",
+        "cmdCode": "AG2",
+        "flowCode": "M,X"
+      },
+      "records_path": "data",
+      "key": [
+        "period",
+        "flowCode",
+        "partnerCode",
+        "partner2Code",
+        "cmdCode"
+      ]
+    },
+    "sample_fields": [
+      "period",
+      "flowCode",
+      "cmdCode",
+      "primaryValue",
+      "netWgt",
+      "classificationCode"
+    ],
+    "notes": "partnerCode=0 is 'World'; cmdCode=AG2 returns 2-digit HS chapters. period pinned to 2024 — bump when the next year appears. Every partner/commodity comes twice, once with partner2Code=0 (World) and once with partner2Code=899 (areas n.e.s.), so partner2Code is part of the key; use partner2Code=0 for headline figures. Labels (partnerDesc, cmdDesc) are null in the preview. Preview endpoint is keyless but rate-limited (HTTP 429 on rapid calls; the client retries). A free key from https://comtradedeveloper.un.org/ lifts the 500-row cap via /public/v1/get/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "cmdCode",
+        "expr": "CASE cmdCode WHEN '85' THEN 'Електроніка' WHEN '10' THEN 'Зернові' WHEN '27' THEN 'Паливо, нафта, газ' WHEN '87' THEN 'Автомобілі' WHEN '84' THEN 'Машини й обладнання' WHEN '15' THEN 'Олії та жири' WHEN '72' THEN 'Чорні метали' WHEN '12' THEN 'Олійне насіння' WHEN '39' THEN 'Пластмаси' WHEN '26' THEN 'Руди' WHEN '30' THEN 'Ліки' WHEN '73' THEN 'Вироби з металу' WHEN '23' THEN 'Корми, шроти' WHEN '90' THEN 'Прилади й оптика' WHEN '44' THEN 'Деревина' WHEN '88' THEN 'Літальні апарати' WHEN '94' THEN 'Меблі' WHEN '08' THEN 'Фрукти й горіхи' END",
+        "label": {
+          "uk": "Товари",
+          "en": "Goods"
+        }
+      },
+      "value": {
+        "key": "primaryValue",
+        "expr": "primaryValue / 1e6",
+        "label": {
+          "uk": "Експорт",
+          "en": "Exports"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "imp",
+          "expr": "coalesce(CAST((SELECT round(p.primaryValue / 1e6) FROM t_un_comtrade_ukraine_trade_by_hs2 p WHERE p.cmdCode = t_un_comtrade_ukraine_trade_by_hs2.cmdCode AND p.flowCode = 'M' AND p.partner2Code = 0) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Імпорт",
+            "en": "Imports"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 0
+        }
+      ],
+      "where": "flowCode = 'X' AND partner2Code = 0 AND cmdCode IN ('85','10','27','87','84','15','72','12','39','26','30','73','23','90','44','88','94','08')",
+      "order_by": "primaryValue DESC",
+      "limit": 18
+    }
+  },
+  {
+    "id": "openbudget-state-revenues-monthly",
+    "name": "OpenBudget — state and local budget revenues, plan vs actual (monthly)",
+    "name_uk": "Відкритий бюджет — податкові надходження: план і факт",
+    "publisher": "Ministry of Finance of Ukraine (OpenBudget)",
+    "publisher_uk": "Міністерство фінансів України (Відкритий бюджет)",
+    "category": "government",
+    "subcategory": "public-finance",
+    "website": "https://openbudget.gov.ua/",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every revenue line of the state and local budgets, planned vs collected month by month — the pulse of tax revenue and VAT refund expectations.",
+    "business_value_uk": "Усі статті доходів державного й місцевих бюджетів, план і факт щомісяця — пульс податкових надходжень і відшкодування ПДВ.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "public-finance",
+      "treasury",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/generalData",
+      "params": {
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "encoding": "utf-8",
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "BUDG_TYP",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "BUDG_TYP",
+      "FUND_TYP",
+      "COD_INCO",
+      "COD_INCO_NAME",
+      "PLAN_BEGIN_YEAR_AMT",
+      "PLAN_CORR_YEAR_AMT",
+      "PLAN_CORR_PERIOD_AMT",
+      "DONE_PERIOD_AMT"
+    ],
+    "notes": "The `year` param is pinned to 2026 and must be bumped each January (the API has no 'all years' option). BUDG_TYP: M = state budget, Z = consolidated/local; FUND_TYP: T = total, S = special, C = general. Amounts in UAH. Response is 1-4 MB, semicolon-delimited; the Content-Type claims windows-1251 but the bytes are UTF-8 (decode as cp1251 gives mojibake), hence encoding=utf-8. The server can take 5-30 s. Verified 2026-09-25: REP_PERIOD 01.2026-08.2026 present, Cyrillic names decode cleanly. Amount columns arrive as text: CAST(DONE_PERIOD_AMT AS DOUBLE) before sorting or summing.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "COD_INCO",
+        "expr": "CASE COD_INCO WHEN '10000000' THEN 'Податкові надходження — усього' WHEN '11010000' THEN 'Податок на доходи фізосіб (ПДФО)' WHEN '11020000' THEN 'Податок на прибуток підприємств' WHEN '14060000' THEN 'ПДВ з товарів, вироблених в Україні' WHEN '14070000' THEN 'ПДВ з імпорту' WHEN '14020000' THEN 'Акциз з українських товарів' WHEN '14030000' THEN 'Акциз з імпорту' WHEN '15010000' THEN 'Ввізне мито' WHEN '20000000' THEN 'Неподаткові надходження' WHEN '21020000' THEN 'Прибуток НБУ' WHEN '42000000' THEN 'Міжнародна допомога' END",
+        "label": {
+          "uk": "Надходження",
+          "en": "Revenue"
+        }
+      },
+      "value": {
+        "key": "DONE_PERIOD_AMT",
+        "expr": "TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) / 1e9",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Collected"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "meta": [
+        {
+          "key": "plan",
+          "expr": "coalesce(CAST(round(TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE) / 1e9, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "pct",
+          "expr": "coalesce(CAST(round(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) / nullif(TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE), 0) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Виконано",
+            "en": "Achieved"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "BUDG_TYP = 'D' AND FUND_TYP = 'T' AND COD_INCO IN ('10000000','11010000','11020000','14060000','14070000','14020000','14030000','15010000','20000000','21020000','42000000') AND REP_PERIOD = (SELECT p.REP_PERIOD FROM t_openbudget_state_revenues_monthly p ORDER BY right(p.REP_PERIOD, 4) DESC, left(p.REP_PERIOD, 2) DESC LIMIT 1)",
+      "order_by": "list_position(['10000000','11010000','11020000','14060000','14070000','14020000','14030000','15010000','20000000','21020000','42000000'], COD_INCO) ASC"
+    }
+  },
+  {
+    "id": "openbudget-state-expenditures-functional-monthly",
+    "name": "OpenBudget — budget expenditures by function, plan vs actual (monthly)",
+    "name_uk": "Відкритий бюджет — на що витрачає держава: план і факт",
+    "publisher": "Ministry of Finance of Ukraine (OpenBudget)",
+    "publisher_uk": "Міністерство фінансів України (Відкритий бюджет)",
+    "category": "government",
+    "subcategory": "public-finance",
+    "website": "https://openbudget.gov.ua/",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly planned vs actual spending by function (defense, education, health, roads…) — where public money actually flows and which sectors get paid.",
+    "business_value_uk": "Заплановані й фактичні видатки на оборону, освіту, медицину, дороги — куди реально йдуть бюджетні гроші щомісяця.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "public-finance",
+      "treasury",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/generalData",
+      "params": {
+        "budgetItem": "EXPENSES",
+        "classificationType": "FUNCTIONAL",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "encoding": "utf-8",
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "BUDG_TYP",
+        "FUND_TYP",
+        "COD_CONS_FK"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "BUDG_TYP",
+      "FUND_TYP",
+      "COD_CONS_FK",
+      "COD_CONS_FK_NAME",
+      "PLAN_BEGIN_YEAR_AMT",
+      "PLAN_CORR_YEAR_AMT",
+      "PLAN_CORR_PERIOD_AMT",
+      "DONE_PERIOD_AMT"
+    ],
+    "notes": "The `year` param is pinned to 2026 and must be bumped each January (the API has no 'all years' option). BUDG_TYP: M = state budget, Z = consolidated/local; FUND_TYP: T = total, S = special, C = general. Amounts in UAH. Response is 1-4 MB, semicolon-delimited; the Content-Type claims windows-1251 but the bytes are UTF-8 (decode as cp1251 gives mojibake), hence encoding=utf-8. The server can take 5-30 s. Verified 2026-09-25: REP_PERIOD 01.2026-08.2026 present, Cyrillic names decode cleanly. Amount columns arrive as text: CAST(DONE_PERIOD_AMT AS DOUBLE) before sorting or summing.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "COD_CONS_FK_NAME",
+        "expr": "replace(trim(COD_CONS_FK_NAME), '''', '’')",
+        "label": {
+          "uk": "Напрям",
+          "en": "Area"
+        }
+      },
+      "value": {
+        "key": "DONE_PERIOD_AMT",
+        "expr": "TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) / 1e9",
+        "label": {
+          "uk": "Витрачено",
+          "en": "Spent"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "meta": [
+        {
+          "key": "plan",
+          "expr": "coalesce(CAST(round(TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE) / 1e9, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "pct",
+          "expr": "coalesce(CAST(round(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) / nullif(TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE), 0) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Виконано",
+            "en": "Achieved"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "BUDG_TYP = 'D' AND FUND_TYP = 'T' AND COD_CONS_FK LIKE '%00' AND REP_PERIOD = (SELECT p.REP_PERIOD FROM t_openbudget_state_expenditures_functional_monthly p ORDER BY right(p.REP_PERIOD, 4) DESC, left(p.REP_PERIOD, 2) DESC LIMIT 1)",
+      "order_by": "TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "spending-gov-ua-treasury-transactions",
+    "name": "Spending.gov.ua — Treasury payment transactions (date window)",
+    "name_uk": "Є-Data — платежі Казначейства",
+    "publisher": "Ministry of Finance of Ukraine (E-Data / spending.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України (Є-Data)",
+    "category": "government",
+    "subcategory": "public-finance",
+    "website": "https://spending.gov.ua/",
+    "docs_url": "https://spending.gov.ua/new/api",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every Treasury payment with payer and recipient EDRPOU, amount and purpose — see which state bodies pay whom and find public-sector customers.",
+    "business_value_uk": "Кожен платіж Казначейства з платником, отримувачем, сумою й призначенням — хто кому платить і де шукати державних клієнтів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "spending",
+      "treasury",
+      "e-data",
+      "payments",
+      "edrpou"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.spending.gov.ua/api/v2/api/transactions/page/",
+      "params": {
+        "startdate": "2026-09-23",
+        "enddate": "2026-09-23",
+        "page": "0",
+        "size": "100"
+      },
+      "records_path": "transactions",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 5
+      }
+    },
+    "sample_fields": [
+      "id",
+      "doc_number",
+      "trans_date",
+      "amount",
+      "currency",
+      "payer_edrpou",
+      "payer_name",
+      "recipt_edrpou",
+      "recipt_name",
+      "payment_details",
+      "region_id",
+      "kekv",
+      "kpk"
+    ],
+    "notes": "Endpoint verified live (HTTP 200, 25 s) but it REQUIRES a date window: without payers_edrpous/recipt_edrpous only a single-day window is accepted, and with an EDRPOU the window is capped at 92 days. The recipe engine cannot yet template a rolling date, so this is docs-only until date placeholders exist; the pinned sample day works for testing. Wide windows: /api/v2/api/transactions/?startdate&enddate&recipt_edrpous=<code>. The dateless /transactions/lastload registry is catalogued in 18-procurement.json as spending-gov-ua-lastload. Verified 2026-09-25: sample-day call returns 200 in ~20 s with real transactions; the recipe engine still has no date placeholder (only ${ENV} substitution), so docs-only stands."
+  },
+  {
+    "id": "minfin-state-debt-by-currency",
+    "name": "Ministry of Finance — state and guaranteed debt by repayment currency (monthly)",
+    "name_uk": "Міністерство фінансів — державний борг за валютами",
+    "publisher": "Ministry of Finance of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України",
+    "category": "macro",
+    "subcategory": "public-debt",
+    "website": "https://mof.gov.ua/uk/derzhavnij-borg-ta-garantovanij-derzhavju-borg",
+    "docs_url": "https://data.gov.ua/dataset/e1588c26-a220-4aec-9fb4-575971e45903",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official month-end state and guaranteed debt stock by repayment currency (USD, EUR, UAH, SDR, CAD, GBP, JPY) in billions of USD, EUR and UAH with shares — the sovereign-risk input behind FX scenarios.",
+    "business_value_uk": "Державний і гарантований борг на кінець місяця за валютами погашення — вхідні дані для валютних сценаріїв і оцінки суверенного ризику.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (published ~4 weeks after month-end)",
+    "tags": [
+      "debt",
+      "minfin",
+      "sovereign",
+      "ovdp",
+      "eurobonds"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/e1588c26-a220-4aec-9fb4-575971e45903/resource/51624571-2111-420d-b408-89a51b133a9c/download/-.zip",
+      "header_row": 5,
+      "max_records": 8,
+      "transform": {
+        "rename": {
+          "col_1": "item",
+          "дол. США": "usd_bn",
+          "євро": "eur_bn",
+          "грн.": "uah_bn",
+          "%": "share_pct"
+        },
+        "add": {
+          "as_of": "2026-10-31"
+        }
+      },
+      "key": [
+        "as_of",
+        "item"
+      ]
+    },
+    "sample_fields": [
+      "as_of",
+      "item",
+      "usd_bn",
+      "eur_bn",
+      "uah_bn",
+      "share_pct"
+    ],
+    "notes": "mof.gov.ua itself is Akamai-403 outside Ukraine; the same monthly ZIP (10 small XLSX tables + one 60-sheet workbook) is mirrored on data.gov.ua. The URL and `as_of` are pinned to the newest ZIP (31.07.2026) because the ZIP's CSV members are double-quoted one-column files and the ckan recipe cannot pick an XLSX member; bump both monthly from the package's resource list (newest resource is last). The xlsx recipe opens the first .xlsx member, CUR.xlsx (debt by currency); max_records=8 keeps its summary block (total + 7 currencies) and drops the stacked state/guaranteed breakdown below it, whose item names repeat. Verified 2026-09-25: 8 typed rows (usd_bn/eur_bn/uah_bn/share_pct DOUBLE, as_of DATE), total 214.18 bn USD at 31.07.2026. ZIP names are not a stable pattern (June was borg_30-06-2026_askod-mlrd.zip), so take the URL from package_show, not by guessing the date. Bumped 2026-12-24 to the ZIP created 2026-12-04 (resource 51624571, named '-.zip', CUR.xlsx says 'станом на 31.10.2026'; total 211.64 bn USD / 9,635.95 bn UAH). Its '%' column is now a fraction (1.0 = 100 %), not percent. The September file (resource ac172fb6) is a bare XLSX, not a ZIP - so sort resources by 'created', not list position.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "CASE WHEN item ILIKE 'Загальна сума%' THEN 'Увесь державний і гарантований борг' WHEN item = 'СПЗ' THEN 'СПЗ (валюта МВФ)' WHEN item = 'ЄВРО' THEN 'Євро' ELSE item END",
+        "label": {
+          "uk": "Валюта боргу",
+          "en": "Currency"
+        }
+      },
+      "value": {
+        "key": "uah_bn",
+        "label": {
+          "uk": "Борг",
+          "en": "Debt"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "as_of",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "share_pct",
+          "label": {
+            "uk": "Частка",
+            "en": "Share"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "usd_bn",
+          "label": {
+            "uk": "У доларах",
+            "en": "In US dollars"
+          },
+          "format": "number",
+          "unit": "млрд $",
+          "digits": 1
+        }
+      ],
+      "order_by": "share_pct DESC"
+    }
+  },
+  {
+    "id": "treasury-budget-execution-reports",
+    "name": "State Treasury — budget execution report files",
+    "name_uk": "Казначейство — звіти про виконання держбюджету",
+    "publisher": "State Treasury Service of Ukraine",
+    "publisher_uk": "Державна казначейська служба України",
+    "category": "government",
+    "subcategory": "public-finance",
+    "website": "https://www.treasury.gov.ua/ua",
+    "docs_url": "https://www.treasury.gov.ua/ua/file-storage/vikonannya-derzhavnogo-byudzhetu",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The Treasury's own monthly execution files — the primary source behind OpenBudget and NBU budget series, for audit-grade reconciliation.",
+    "business_value_uk": "Щомісячні звіти Казначейства про виконання бюджету — першоджерело для OpenBudget і даних НБУ, придатне для ретельної звірки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "treasury",
+      "budget",
+      "primary-source"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.treasury.gov.ua/ua/file-storage/vikonannya-derzhavnogo-byudzhetu",
+      "selectors": {
+        "rows": "a[href$='.xlsx'], a[href$='.xls'], a[href$='.zip'], a[href$='.pdf']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "Akamai 403 from non-Ukrainian IPs (same edge as mof.gov.ua); recipe is a best guess that lists the report files on the file-storage page and is unverified. The same figures are live machine-readably in the openbudget-* sources. Verified 2026-09-25: still HTTP 403 from the US. First full pull from the US development host (2026-09-26) was refused: RecipeError: treasury-budget-execution-reports: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "pfu-pension-statistics-releases",
+    "name": "Pension Fund of Ukraine — average pension statistics releases",
+    "name_uk": "Пенсійний фонд — середня пенсія",
+    "publisher": "Pension Fund of Ukraine",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "demographics",
+    "subcategory": "pensions",
+    "website": "https://www.pfu.gov.ua/statystyka/",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/dani-pro-serednij-rozmir-pensijnoyi-vyplaty/",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Average pension and pensioner counts by region and size band — the purchasing power of 10M+ consumers, released quarterly.",
+    "business_value_uk": "Середня пенсія й кількість пенсіонерів за регіонами щокварталу — купівельна спроможність понад 10 млн споживачів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "pensions",
+      "pfu",
+      "social",
+      "purchasing-power"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.pfu.gov.ua/statystyka/dani-pro-serednij-rozmir-pensijnoyi-vyplaty/2026-dani-pro-serednij-rozmir-pensijnoyi-vyplaty/",
+      "selectors": {
+        "rows": "article.post_info",
+        "fields": {
+          "title": "h2.entry-title a",
+          "link": {
+            "css": "h2.entry-title a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "The figures are published only as WordPress posts whose bodies embed a slide PDF (e.g. /content/uploads/2026/07/Slajdy-5-pf-01_07_2026.pdf) and carry no table or XLSX (checked 2026-09-25), and the wp-json REST API is blocked (401 iThemes). The recipe lists the release posts (title with the as-of date + link) from the yearly listing page; the numbers themselves need a PDF parser or a PFU upload to data.gov.ua before this can go live. Verified 2026-09-25: the listing page answers 200 from the US and the recipe yields 2 release posts (as of 01.07.2026 and 01.04.2026); kept docs-only because the lake would hold links, not the figures the business_value promises."
+  },
+  {
+    "id": "ueex-gas-standardized-products",
+    "name": "UEEX — natural gas standardized products, daily trading results",
+    "name_uk": "Енергетична біржа — ціни на природний газ",
+    "publisher": "Ukrainian Energy Exchange (UEEX)",
+    "publisher_uk": "Українська енергетична біржа",
+    "category": "energy",
+    "subcategory": "gas",
+    "website": "https://www.ueex.com.ua/eng/",
+    "docs_url": "https://www.ueex.com.ua/eng/exchange-quotations/",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі (з посиланням)",
+    "business_value": "Daily exchange gas price (UAH per thousand m³, ex and incl. VAT) and traded volume — the wholesale input cost for every gas-heavy business.",
+    "business_value_uk": "Щоденна біржова ціна газу з ПДВ і без та обсяги торгів — оптова вартість ресурсу для кожного газоємного бізнесу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (trading days)",
+    "tags": [
+      "gas",
+      "energy",
+      "exchange",
+      "prices",
+      "ueex"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.ueex.com.ua/eng/exchange-quotations/natural-gas/standardized-products",
+      "selectors": {
+        "rows": "table[data-slot=data-table] tbody tr",
+        "fields": {
+          "trade_day": "td:nth-child(1)",
+          "product": "td:nth-child(2)",
+          "delivery": "td:nth-child(3)",
+          "volume_kcm": "td:nth-child(4)",
+          "price_uah_excl_vat": "td:nth-child(5)",
+          "price_uah_incl_vat": "td:nth-child(6)"
+        }
+      },
+      "key": [
+        "trade_day",
+        "product",
+        "delivery"
+      ]
+    },
+    "sample_fields": [
+      "trade_day",
+      "product",
+      "delivery",
+      "volume_kcm",
+      "price_uah_excl_vat",
+      "price_uah_incl_vat"
+    ],
+    "notes": "Numbers use Ukrainian formatting ('17 512,78' with a non-breaking space); cast in SQL. WD = within-day product; GTS/UGS = delivery point. The page shows the last ~4 weeks; the lake accumulates history. Verified 2026-09-25: 28 rows (01.09-24.09.2026), only WD products at GTS/UGS.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "trade_day",
+        "expr": "day(strptime(trade_day, '%d.%m.%Y')) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(trade_day, '%d.%m.%Y'))] || ' ' || year(strptime(trade_day, '%d.%m.%Y'))",
+        "label": {
+          "uk": "Дата торгів",
+          "en": "Trade date"
+        }
+      },
+      "subtitle": {
+        "key": "delivery",
+        "label": {
+          "uk": "Точка поставки",
+          "en": "Delivery point"
+        },
+        "map": {
+          "GTS": {
+            "uk": "Газотранспортна система",
+            "en": "Gas transmission system"
+          },
+          "UGS": {
+            "uk": "Підземне сховище",
+            "en": "Underground storage"
+          }
+        }
+      },
+      "value": {
+        "key": "price_uah_incl_vat",
+        "expr": "TRY_CAST(replace(regexp_replace(price_uah_incl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Ціна з ПДВ",
+          "en": "Price incl. VAT"
+        },
+        "format": "money",
+        "unit": "₴/тис. м³",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "price_uah_excl_vat",
+          "expr": "TRY_CAST(replace(regexp_replace(price_uah_excl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Без ПДВ",
+            "en": "Excl. VAT"
+          },
+          "format": "money",
+          "unit": "₴/тис. м³",
+          "digits": 2
+        },
+        {
+          "key": "volume_kcm",
+          "expr": "TRY_CAST(replace(regexp_replace(volume_kcm, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Обсяг",
+            "en": "Volume"
+          },
+          "format": "number",
+          "unit": "тис. м³",
+          "digits": 0
+        }
+      ],
+      "where": "strptime(trade_day, '%d.%m.%Y') IS NOT NULL",
+      "order_by": "strptime(trade_day, '%d.%m.%Y') DESC, delivery ASC"
+    }
+  },
+  {
+    "id": "ueex-power-monthly-index",
+    "name": "UEEX — electricity bilateral-contracts market index (monthly)",
+    "name_uk": "Енергетична біржа — ціна електроенергії за місяцями",
+    "publisher": "Ukrainian Energy Exchange (UEEX)",
+    "publisher_uk": "Українська енергетична біржа",
+    "category": "energy",
+    "subcategory": "electricity",
+    "website": "https://www.ueex.com.ua/eng/",
+    "docs_url": "https://www.ueex.com.ua/eng/exchange-quotations/electric-power/indexes/",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі (з посиланням)",
+    "business_value": "Monthly base-load electricity price index (UAH/MWh) from exchange forward contracts — the benchmark for negotiating power supply contracts.",
+    "business_value_uk": "Місячний індекс ціни електроенергії в базовому навантаженні за біржовими договорами — орієнтир на переговорах з постачальником.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly index, page updated daily",
+    "tags": [
+      "electricity",
+      "energy",
+      "exchange",
+      "prices",
+      "ueex"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.ueex.com.ua/eng/exchange-quotations/electric-power/indexes/",
+      "selectors": {
+        "rows": "div[id$=\"-content-monthly\"] tbody tr",
+        "fields": {
+          "delivery_period": "td:nth-child(1)",
+          "index_uah_mwh": "td:nth-child(2)"
+        }
+      },
+      "key": [
+        "delivery_period"
+      ]
+    },
+    "sample_fields": [
+      "delivery_period",
+      "index_uah_mwh"
+    ],
+    "notes": "UEEX moved to a new (Next.js) site in late 2026: every tab is still in the HTML, each panel a div whose id ends in -content-monthly / -content-quarterly / -content-halfyear / -content-decadal (the id prefix is random, hence the [id$=] selector; rows are tbody tr, no header to skip). Checked 2026-12-24: 12 monthly rows; month names now use a non-breaking space. Cells are raw text: delivery_period like 'October 2026*' (asterisk = preliminary, so the row is re-keyed once the final value drops the asterisk) and index_uah_mwh like '6 086,5  UAH/MWh' with a thin space and unit suffix — strip non-digits and swap the decimal comma before casting. Verified 2026-09-25: 14 rows.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "delivery_period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(try_strptime(regexp_extract(delivery_period, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y'))] || ' ' || year(try_strptime(regexp_extract(delivery_period, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y'))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "index_uah_mwh",
+        "expr": "TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Індекс",
+          "en": "Index"
+        },
+        "format": "money",
+        "unit": "₴/МВт·год",
+        "digits": 1
+      },
+      "badge": {
+        "key": "prelim",
+        "expr": "CASE WHEN delivery_period LIKE '%*%' THEN 'prelim' ELSE 'final' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "prelim": {
+            "uk": "Попередній",
+            "en": "Preliminary"
+          },
+          "final": {
+            "uk": "Остаточний",
+            "en": "Final"
+          }
+        }
+      },
+      "where": "try_strptime(regexp_extract(delivery_period, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y') IS NOT NULL",
+      "order_by": "try_strptime(regexp_extract(delivery_period, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y') DESC"
+    }
+  },
+  {
+    "id": "ueex-power-decadal-index",
+    "name": "UEEX — electricity bilateral-contracts market index (10-day periods)",
+    "name_uk": "Енергетична біржа — ціна електроенергії за декадами",
+    "publisher": "Ukrainian Energy Exchange (UEEX)",
+    "publisher_uk": "Українська енергетична біржа",
+    "category": "energy",
+    "subcategory": "electricity",
+    "website": "https://www.ueex.com.ua/eng/",
+    "docs_url": "https://www.ueex.com.ua/eng/exchange-quotations/electric-power/indexes/",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі (з посиланням)",
+    "business_value": "Ten-day electricity price index (UAH/MWh) — the finest-grained public forward price for planning energy-intensive production.",
+    "business_value_uk": "Ціна електроенергії за кожну декаду — найдетальніший публічний форвардний орієнтир для енергоємного виробництва.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "every 10 days, page updated daily",
+    "tags": [
+      "electricity",
+      "energy",
+      "exchange",
+      "prices",
+      "ueex"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.ueex.com.ua/eng/exchange-quotations/electric-power/indexes/",
+      "selectors": {
+        "rows": "div[id$=\"-content-decadal\"] tbody tr",
+        "fields": {
+          "decade": "td:nth-child(1)",
+          "index_uah_mwh": "td:nth-child(2)"
+        }
+      },
+      "key": [
+        "decade"
+      ]
+    },
+    "sample_fields": [
+      "decade",
+      "index_uah_mwh"
+    ],
+    "notes": "The 'Decadal' tab (DEC 1/2/3 = first/second/third ten days of the month): since the late-2026 site rebuild it is the div whose id ends in -content-decadal (see ueex-power-monthly-index); 46 rows on 2026-12-24. Same raw-text formatting as ueex-power-monthly-index (asterisk on preliminary decades, 'UAH/MWh' suffix). Verified 2026-09-25: 37 rows.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "decade",
+        "expr": "['1-ша','2-га','3-тя'][TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INT)] || ' декада ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(try_strptime(regexp_extract(decade, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y'))] || ' ' || year(try_strptime(regexp_extract(decade, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y'))",
+        "label": {
+          "uk": "Декада",
+          "en": "Ten days"
+        }
+      },
+      "value": {
+        "key": "index_uah_mwh",
+        "expr": "TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Індекс",
+          "en": "Index"
+        },
+        "format": "money",
+        "unit": "₴/МВт·год",
+        "digits": 1
+      },
+      "badge": {
+        "key": "prelim",
+        "expr": "CASE WHEN decade LIKE '%*%' THEN 'prelim' ELSE 'final' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "prelim": {
+            "uk": "Попередній",
+            "en": "Preliminary"
+          },
+          "final": {
+            "uk": "Остаточний",
+            "en": "Final"
+          }
+        }
+      },
+      "where": "try_strptime(regexp_extract(decade, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') IS NOT NULL AND TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INT) BETWEEN 1 AND 3",
+      "order_by": "try_strptime(regexp_extract(decade, '^([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') DESC, TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INT) DESC"
+    }
+  },
+  {
+    "id": "pfts-index-latest",
+    "name": "PFTS Stock Exchange — PFTS index (daily close)",
+    "name_uk": "Біржа ПФТС — індекс акцій",
+    "publisher": "PFTS Stock Exchange",
+    "publisher_uk": "Фондова біржа ПФТС",
+    "category": "finance",
+    "subcategory": "capital-markets",
+    "website": "https://pfts.ua/",
+    "docs_url": "https://pfts.ua/trade-info/indexes/shares-indexes",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі (з посиланням)",
+    "business_value": "The PFTS equity index with previous close, daily change and 52-week range — the only live gauge of Ukraine's domestic stock market.",
+    "business_value_uk": "Індекс ПФТС із попереднім закриттям, денною зміною та діапазоном за рік — єдиний живий показник українського фондового ринку.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily (trading days)",
+    "tags": [
+      "stocks",
+      "index",
+      "pfts",
+      "capital-markets"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://webdata.pfts.ua/sitedata/rest/pfts-index/",
+      "key": [
+        "tradedate"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "tradedate",
+      "thisvalue",
+      "prevvalue",
+      "variation",
+      "max52Value",
+      "max52Date",
+      "min52Value",
+      "min52Date"
+    ],
+    "notes": "Undocumented REST behind the pfts.org.ua/tabdata iframe. Without dates it returns the latest trading day (the lake accumulates history); /pfts-index/{YYYY-MM-DD}/{YYYY-MM-DD} returns a date range, and .../{from}/{to}/pfts-index.csv a cp1251 CSV. tradedate is dd.mm.yyyy. Verified 2026-09-25: 1 row (tradedate 23.09.2026, thisvalue 480.28), numeric columns typed DOUBLE.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "'Індекс ПФТС'"
+      },
+      "value": {
+        "key": "thisvalue",
+        "label": {
+          "uk": "пунктів",
+          "en": "points"
+        },
+        "format": "number",
+        "digits": 2
+      },
+      "date": {
+        "key": "tradedate",
+        "expr": "strptime(tradedate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Торги",
+          "en": "Trading day"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "chg",
+          "expr": "round((thisvalue / nullif(prevvalue, 0) - 1) * 100, 2)",
+          "label": {
+            "uk": "За день",
+            "en": "Day change"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 2,
+          "better": "up"
+        },
+        {
+          "key": "max52Value",
+          "label": {
+            "uk": "Максимум за рік",
+            "en": "52-week high"
+          },
+          "format": "number",
+          "digits": 2
+        },
+        {
+          "key": "min52Value",
+          "label": {
+            "uk": "Мінімум за рік",
+            "en": "52-week low"
+          },
+          "format": "number",
+          "digits": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "minfin-index-cpi-monthly",
+    "name": "Minfin index — monthly consumer inflation by year (2000–)",
+    "name_uk": "Minfin.com.ua — інфляція за роками",
+    "publisher": "Minfin.com.ua (private aggregator of Ukrstat data)",
+    "publisher_uk": "Minfin.com.ua (дані Держстату)",
+    "category": "macro",
+    "subcategory": "prices",
+    "website": "https://index.minfin.com.ua/ua/economy/",
+    "docs_url": "https://index.minfin.com.ua/ua/economy/index/inflation/",
+    "license": "Site terms; cite index.minfin.com.ua / Ukrstat",
+    "license_uk": "Умови використання сайту (з посиланням)",
+    "business_value": "One row per year with each month's CPI (previous month = 100) and the annual figure — the fastest reference for indexing prices, rents and salaries.",
+    "business_value_uk": "Інфляція з 2000 року: кожен місяць до попереднього і підсумок за рік — найшвидша довідка для індексації цін, оренди й зарплат.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~10th of the month, after Ukrstat)",
+    "tags": [
+      "inflation",
+      "cpi",
+      "ukrstat",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/economy/index/inflation/",
+      "selectors": {
+        "rows": "div.idx-block-1040.compact-table table.line tr",
+        "skip": 1,
+        "fields": {
+          "year": "th",
+          "m01": "td:nth-child(2)",
+          "m02": "td:nth-child(3)",
+          "m03": "td:nth-child(4)",
+          "m04": "td:nth-child(5)",
+          "m05": "td:nth-child(6)",
+          "m06": "td:nth-child(7)",
+          "m07": "td:nth-child(8)",
+          "m08": "td:nth-child(9)",
+          "m09": "td:nth-child(10)",
+          "m10": "td:nth-child(11)",
+          "m11": "td:nth-child(12)",
+          "m12": "td:nth-child(13)",
+          "year_total": "th:nth-of-type(2)"
+        }
+      },
+      "key": [
+        "year"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "m01",
+      "m02",
+      "m12",
+      "year_total"
+    ],
+    "notes": "Values are index numbers with a decimal comma ('104,6'); cast in SQL. The year and the annual total sit in <th> cells, hence the explicit field selectors. Sibling tables on the same page give the 2015-2026 grid, CPI by goods group and by oblast. Verified 2026-09-25: 27 rows (2000-2026), 2026 filled through m08.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "year || CASE WHEN nullif(m12, '') IS NULL THEN ' (з початку року)' ELSE ' рік' END",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "year_total",
+        "expr": "round(TRY_CAST(replace(regexp_replace(year_total, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Інфляція",
+          "en": "Inflation"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "down"
+      },
+      "meta": [
+        {
+          "key": "last",
+          "expr": "round(TRY_CAST(replace(regexp_replace(coalesce(nullif(m12, ''), nullif(m11, ''), nullif(m10, ''), nullif(m09, ''), nullif(m08, ''), nullif(m07, ''), nullif(m06, ''), nullif(m05, ''), nullif(m04, ''), nullif(m03, ''), nullif(m02, ''), nullif(m01, '')), '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "За останній місяць",
+            "en": "Latest month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "nullif(year_total, '') IS NOT NULL",
+      "order_by": "TRY_CAST(year AS INT) DESC"
+    }
+  },
+  {
+    "id": "minfin-index-gdp-annual",
+    "name": "Minfin index — nominal and real GDP by year",
+    "name_uk": "Minfin.com.ua — ВВП України за роками",
+    "publisher": "Minfin.com.ua (private aggregator of Ukrstat data)",
+    "publisher_uk": "Minfin.com.ua (дані Держстату)",
+    "category": "macro",
+    "subcategory": "gdp",
+    "website": "https://index.minfin.com.ua/ua/economy/",
+    "docs_url": "https://index.minfin.com.ua/ua/economy/gdp/",
+    "license": "Site terms; cite index.minfin.com.ua / Ukrstat",
+    "license_uk": "Умови використання сайту (з посиланням)",
+    "business_value": "Annual nominal vs real GDP in UAH million with the deflator gap — the quickest sanity check for market-size and growth assumptions.",
+    "business_value_uk": "Номінальний і реальний ВВП за роками разом із дефлятором — швидка перевірка припущень щодо розміру й зростання ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "gdp",
+      "ukrstat",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/economy/gdp/",
+      "selectors": {
+        "rows": "article#idx-content > table.line:nth-of-type(2) tr",
+        "skip": 1,
+        "fields": {
+          "year": "th",
+          "nominal_gdp_uah_mn": "td:nth-child(2)",
+          "real_gdp_uah_mn": "td:nth-child(3)",
+          "difference_uah_mn": "td:nth-child(4)",
+          "difference_pct": "td:nth-child(5)"
+        }
+      },
+      "key": [
+        "year"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "nominal_gdp_uah_mn",
+      "real_gdp_uah_mn",
+      "difference_uah_mn",
+      "difference_pct"
+    ],
+    "notes": "Second table on the page (2012 onwards); the first is the current year's quarters. Real GDP is in previous-year prices. Verified 2026-09-25: 14 rows (2012-2025); difference_pct like '-12.6%'.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "year || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "nominal_gdp_uah_mn",
+        "expr": "TRY_CAST(replace(regexp_replace(nominal_gdp_uah_mn, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Номінальний ВВП",
+          "en": "Nominal GDP"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "real_gdp_uah_mn",
+          "expr": "TRY_CAST(replace(regexp_replace(real_gdp_uah_mn, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) / 1000",
+          "label": {
+            "uk": "У цінах минулого року",
+            "en": "At last year's prices"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 0
+        },
+        {
+          "key": "deflator",
+          "expr": "round((TRY_CAST(replace(regexp_replace(nominal_gdp_uah_mn, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) / nullif(TRY_CAST(replace(regexp_replace(real_gdp_uah_mn, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0) - 1) * 100, 1)",
+          "label": {
+            "uk": "Зростання цін (дефлятор)",
+            "en": "Price growth (deflator)"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "order_by": "TRY_CAST(year AS INT) DESC"
+    }
+  },
+  {
+    "id": "minfin-index-average-wage-by-region",
+    "name": "Minfin index — average monthly wage by region (latest month)",
+    "name_uk": "Minfin.com.ua — середня зарплата за областями",
+    "publisher": "Minfin.com.ua (private aggregator of Ukrstat data)",
+    "publisher_uk": "Minfin.com.ua (дані Держстату)",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://index.minfin.com.ua/ua/labour/",
+    "docs_url": "https://index.minfin.com.ua/ua/labour/salary/average/",
+    "license": "Site terms; cite index.minfin.com.ua / Ukrstat",
+    "license_uk": "Умови використання сайту (з посиланням)",
+    "business_value": "Average gross wage per region with month-on-month change and the gap to the national average — the regional salary benchmark for hiring and site selection.",
+    "business_value_uk": "Середня зарплата по кожній області зі зміною за місяць і різницею із середньою по країні — для найму й вибору локації.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "wages",
+      "salary",
+      "regions",
+      "ukrstat",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/labour/salary/average/",
+      "selectors": {
+        "rows": "div.compact-table table.line tr",
+        "skip": 1,
+        "fields": {
+          "region": "td:nth-child(1)",
+          "avg_wage_uah": "td:nth-child(2)",
+          "mom_change_uah": "td:nth-child(4)",
+          "mom_change_pct": "td:nth-child(5)",
+          "vs_ukraine_uah": "td:nth-child(6)",
+          "vs_ukraine_pct": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "region"
+      ],
+      "period": {
+        "from": "css",
+        "css": "div.compact-table table.line caption"
+      }
+    },
+    "sample_fields": [
+      "region",
+      "avg_wage_uah",
+      "mom_change_uah",
+      "mom_change_pct",
+      "vs_ukraine_uah",
+      "vs_ukraine_pct"
+    ],
+    "notes": "Snapshot of the latest month Ukrstat has published for regions — the reference month sits only in the table <caption> ('у квітні 2026' on 2026-09-25, i.e. a 4-5 month lag), not in the rows, so the lake row carries no month; key=region means each refresh overwrites, use _fetched_at for timing. The four sibling tables are the national monthly grids for the year. Column 3 is a spacer; the 'Україна' row has empty vs_ukraine columns. Verified 2026-09-25: 26 rows.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN region = 'Україна' THEN region WHEN region ILIKE 'м.%' THEN 'м. ' || trim(substr(region, 3)) ELSE region || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "avg_wage_uah",
+        "expr": "TRY_CAST(replace(regexp_replace(avg_wage_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "mom_change_pct",
+          "expr": "coalesce(CAST(TRY_CAST(replace(regexp_replace(mom_change_pct, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "vs_ukraine_pct",
+          "expr": "coalesce(CAST(TRY_CAST(replace(regexp_replace(vs_ukraine_pct, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Від середньої по Україні",
+            "en": "Compared with Ukraine's average"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "order_by": "region = 'Україна' DESC, TRY_CAST(replace(regexp_replace(avg_wage_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) DESC",
+      "limit": 26
+    }
+  },
+  {
+    "id": "minfin-index-living-wage",
+    "name": "Minfin.com.ua — statutory living wage (subsistence minimum) by period",
+    "name_uk": "Minfin.com.ua — прожитковий мінімум",
+    "publisher": "Minfin.com.ua (aggregator of budget-law figures)",
+    "publisher_uk": "Minfin.com.ua",
+    "category": "labor",
+    "subcategory": "social-standards",
+    "website": "https://index.minfin.com.ua/ua/labour/",
+    "docs_url": "https://index.minfin.com.ua/ua/labour/wagemin/",
+    "license": "Site terms; cite index.minfin.com.ua",
+    "license_uk": "Умови використання сайту (з посиланням)",
+    "business_value": "The legal subsistence minimum per demographic group since 2000 — the base for minimum wage, tax thresholds, fines and social payments.",
+    "business_value_uk": "Прожитковий мінімум для кожної групи населення з 2000 року — база для мінімалки, податкових порогів, штрафів і соцвиплат.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on each budget law change (usually 1 January)",
+    "tags": [
+      "living-wage",
+      "subsistence-minimum",
+      "social-standards",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/labour/wagemin/",
+      "selectors": {
+        "rows": "div.compact-table table.line tr",
+        "skip": 1,
+        "fields": {
+          "period_from": "td:nth-child(1)",
+          "total_uah": "td:nth-child(2)",
+          "children_under_6_uah": "td:nth-child(3)",
+          "children_6_18_uah": "td:nth-child(4)",
+          "working_age_uah": "td:nth-child(5)",
+          "disabled_uah": "td:nth-child(6)"
+        }
+      },
+      "key": [
+        "period_from"
+      ]
+    },
+    "sample_fields": [
+      "period_from",
+      "total_uah",
+      "children_under_6_uah",
+      "children_6_18_uah",
+      "working_age_uah",
+      "disabled_uah"
+    ],
+    "notes": "period_from is the raw cell text with whitespace stripped: 'з01.01.2026' for the current period and 'з01.01.2025по31.12.2025' for closed ones (the markup is <small>з</small>&nbsp;dd.mm.yyyy). Amounts in UAH per month. Verified 2026-09-25: 60 rows back to 2000.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "period_from",
+        "expr": "'З ' || day(strptime(regexp_extract(period_from, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y')) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(regexp_extract(period_from, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y'))] || ' ' || year(strptime(regexp_extract(period_from, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y'))",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "total_uah",
+        "expr": "TRY_CAST(replace(regexp_replace(total_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Загальний",
+          "en": "General"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "working_age_uah",
+          "expr": "TRY_CAST(replace(regexp_replace(working_age_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Працездатні",
+            "en": "Working age"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "disabled_uah",
+          "expr": "TRY_CAST(replace(regexp_replace(disabled_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Непрацездатні",
+            "en": "Unable to work"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "children_6_18_uah",
+          "expr": "TRY_CAST(replace(regexp_replace(children_6_18_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Діти 6–18 років",
+            "en": "Children 6–18"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "strptime(regexp_extract(period_from, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y') IS NOT NULL",
+      "order_by": "strptime(regexp_extract(period_from, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y') DESC"
+    }
+  }
+]

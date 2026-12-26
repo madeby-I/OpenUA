@@ -1,0 +1,4475 @@
+[
+  {
+    "id": "ukrstat-grain-stocks-at-storage-enterprises",
+    "name": "Ukrstat — grain and oilseed stocks and receipts at storage and processing enterprises (monthly)",
+    "name_uk": "Держстат — зерно на елеваторах: запаси, закупівлі, ціни",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "grain-stocks",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly grain and oilseed stocks, intake and average purchase prices at elevators and processors by crop and region — how much physical supply sits in storage and what storers pay for it.",
+    "business_value_uk": "Щомісячні запаси й надходження зерна та олійних на елеватори й переробку із цінами закупівлі — скільки товару реально на складах.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "grain",
+      "stocks",
+      "elevators",
+      "oilseeds",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AVAILABILITY_OF_GRAIN_AT_ENTERPRISES/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGRICULTURAL_PRODUCT_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "AGRICULTURAL_PRODUCT_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AVAILABILITY_OF_GRAIN_AT_ENTERPRISES. ~2.8k series per pull (verified 2026-09-26). SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crop",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Соняшник','Ріпак','Соя','Жито','Овес','Гречка','Горох','Просо','Усі зернові та бобові'][list_position(['WHEAT','CORN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','OAT','BUCKWHEAT','PEAS_DRIED','MILLET','CEREAL_LEGUMINOUS'], AGRICULTURAL_PRODUCT_TYPE)]",
+        "label": {
+          "uk": "Культура",
+          "en": "Crop"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(SCALE AS INT))",
+        "label": {
+          "uk": "Закупівельна ціна, за т",
+          "en": "Purchase price, per ton"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "stocks",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_grain_stocks_at_storage_enterprises s WHERE s.INDICATOR = 'APRO_GRAIN_AVA_ENT_NR' AND s.AGRICULTURAL_PRODUCT_TYPE = t_ukrstat_grain_stocks_at_storage_enterprises.AGRICULTURAL_PRODUCT_TYPE AND s.REGION = t_ukrstat_grain_stocks_at_storage_enterprises.REGION AND s.TIME_PERIOD = t_ukrstat_grain_stocks_at_storage_enterprises.TIME_PERIOD LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Запаси на елеваторах, тис. т",
+            "en": "Stocks at elevators, thousand tons"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "bought",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_grain_stocks_at_storage_enterprises s WHERE s.INDICATOR = 'APRO_GRAIN_PUR_NR' AND s.AGRICULTURAL_PRODUCT_TYPE = t_ukrstat_grain_stocks_at_storage_enterprises.AGRICULTURAL_PRODUCT_TYPE AND s.REGION = t_ukrstat_grain_stocks_at_storage_enterprises.REGION AND s.TIME_PERIOD = t_ukrstat_grain_stocks_at_storage_enterprises.TIME_PERIOD LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Закуплено, тис. т",
+            "en": "Purchased, thousand tons"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] || ' ' || split_part(TIME_PERIOD, '-M', 1)",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'APRI_GRAIN_PUR_AVRPRC' AND REGION = 'UA00000000000000000' AND AGRICULTURAL_PRODUCT_TYPE IN ('WHEAT','CORN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','OAT','BUCKWHEAT','PEAS_DRIED','MILLET','CEREAL_LEGUMINOUS') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE INDICATOR = 'APRI_GRAIN_PUR_AVRPRC')",
+      "order_by": "list_position(['WHEAT','CORN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','OAT','BUCKWHEAT','PEAS_DRIED','MILLET','CEREAL_LEGUMINOUS'], AGRICULTURAL_PRODUCT_TYPE) ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-harvest-progress-monthly",
+    "name": "Ukrstat — harvest progress: harvested area, gross harvest and yield by crop (monthly, in season)",
+    "name_uk": "Держстат — хід жнив: скільки зібрано з початку року",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "harvest",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "In-season harvested area, gross harvest and yield by crop and region as the harvest progresses — an early official read on crop size for pricing, logistics and input sales.",
+    "business_value_uk": "Зібрані площі, валовий збір і врожайність по культурах та областях під час жнив — рання офіційна оцінка врожаю для цін і логістики.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "harvest",
+      "crops",
+      "yield",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AREA_HARVESTS_CROP_YIELD_M/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN",
+        "FARM_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN",
+      "FARM_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AREA_HARVESTS_CROP_YIELD_M. ~8.8k series per pull; published during the harvest campaign (Jul-Dec). SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crop",
+        "expr": "['Пшениця','Кукурудза','Соняшник','Ячмінь','Ріпак','Соя','Цукровий буряк','Картопля','Овочі','Жито','Овес','Гречка','Горох','Просо','Плоди та ягоди','Виноград','Усі зернові та бобові'][list_position(['C_0040','C_0110','C_0520','C_0120','C_0480','C_0410','C_0750','C_1250','C_1320','C_0150','C_0210','C_0220','C_0320','C_0240','C_7260','C_3770','C_0030'], BREAKDOWN)]",
+        "label": {
+          "uk": "Культура",
+          "en": "Crop"
+        }
+      },
+      "value": {
+        "key": "volume",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(SCALE AS INT)) * CASE WHEN UNITS_OF_MEASURE = '2400' THEN 0.1 ELSE 1 END / 1000",
+        "label": {
+          "uk": "Зібрано, тис. т",
+          "en": "Harvested, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yield",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_harvest_progress_monthly s WHERE s.INDICATOR = 'YIELD_AGRICULTURAL_CROP' AND s.BREAKDOWN = t_ukrstat_harvest_progress_monthly.BREAKDOWN AND s.REGION = t_ukrstat_harvest_progress_monthly.REGION AND s.FARM_TYPE = t_ukrstat_harvest_progress_monthly.FARM_TYPE AND s.TIME_PERIOD = t_ukrstat_harvest_progress_monthly.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Урожайність, ц/га",
+            "en": "Yield, centners/ha"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "area",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_harvest_progress_monthly s WHERE s.INDICATOR = 'AREA_HARVEST_AGRICULTURAL_CROP' AND s.BREAKDOWN = t_ukrstat_harvest_progress_monthly.BREAKDOWN AND s.REGION = t_ukrstat_harvest_progress_monthly.REGION AND s.FARM_TYPE = t_ukrstat_harvest_progress_monthly.FARM_TYPE AND s.TIME_PERIOD = t_ukrstat_harvest_progress_monthly.TIME_PERIOD LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зібрана площа, тис. га",
+            "en": "Area harvested, thousand ha"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN split_part(TIME_PERIOD, '-M', 2) = '01' THEN 'січень' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] END || ' ' || split_part(TIME_PERIOD, '-M', 1)",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "INDICATOR IN ('VOL_AGRICULTURAL_CROP', 'VOL_PERENNIAL_CROPS') AND REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND BREAKDOWN IN ('C_0040','C_0110','C_0520','C_0120','C_0480','C_0410','C_0750','C_1250','C_1320','C_0150','C_0210','C_0220','C_0320','C_0240','C_7260','C_3770','C_0030') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_harvest_progress_monthly WHERE INDICATOR = 'VOL_AGRICULTURAL_CROP')",
+      "order_by": "BREAKDOWN = 'C_0030' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(SCALE AS INT)) DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "ukrstat-crop-area-harvest-yield-annual",
+    "name": "Ukrstat — crop area, gross harvest and yield (annual, all holdings, by region)",
+    "name_uk": "Держстат — урожай, площі та врожайність за рік",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "harvest",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Final official sown/harvested area, production and yield by crop and region for all farms — the baseline for sizing the farm market, input sales and land valuation.",
+    "business_value_uk": "Остаточні площі, валовий збір і врожайність за культурами й областями — база для оцінки агроринку, продажу ресурсів і ціни землі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "harvest",
+      "crops",
+      "yield",
+      "area",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AREA_HARVESTS_CROP_YIELD_A/+/*.*.*.*.ALL_AGRICULTURAL_HOLDINGS.LAND_ALL._T._Z.*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FARM_TYPE",
+        "LAND_TYPE",
+        "SIZE_AREA",
+        "AGE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FARM_TYPE",
+      "LAND_TYPE",
+      "SIZE_AREA",
+      "AGE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AREA_HARVESTS_CROP_YIELD_A. The unfiltered dataflow has well over 50k series (farm-type, farm-size, orchard-age and irrigated-land splits), above the 50k record cap, so the key filter *.*.*.*.ALL_AGRICULTURAL_HOLDINGS.LAND_ALL._T._Z.* keeps all holdings, all land, all farm sizes, no age split. Change position 5 (FARM_TYPE: ENTERPRISES, HOUSEHOLDS, PRIVATE, ENTERPRISES_UNDER_STUDY) or positions 6-8 (LAND_TYPE.SIZE_AREA.AGE) for the other splits; the 3.0 API rejects comma lists in the key (403), so one value per position. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crop",
+        "expr": "['Пшениця','Кукурудза','Соняшник','Ячмінь','Ріпак','Соя','Цукровий буряк','Картопля','Овочі','Жито','Овес','Гречка','Горох','Просо','Плоди та ягоди','Виноград','Усі зернові та бобові'][list_position(['C_0040','C_0110','C_0520','C_0120','C_0480','C_0410','C_0750','C_1250','C_1320','C_0150','C_0210','C_0220','C_0320','C_0240','C_7260','C_3770','C_0030'], BREAKDOWN)]",
+        "label": {
+          "uk": "Культура",
+          "en": "Crop"
+        }
+      },
+      "value": {
+        "key": "volume",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(SCALE AS INT)) * CASE WHEN UNITS_OF_MEASURE = '2400' THEN 0.1 ELSE 1 END / 1000",
+        "label": {
+          "uk": "Зібрано, тис. т",
+          "en": "Harvested, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yield",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_crop_area_harvest_yield_annual s WHERE s.INDICATOR = 'YIELD_AGRICULTURAL_CROP' AND s.BREAKDOWN = t_ukrstat_crop_area_harvest_yield_annual.BREAKDOWN AND s.REGION = t_ukrstat_crop_area_harvest_yield_annual.REGION AND s.FARM_TYPE = t_ukrstat_crop_area_harvest_yield_annual.FARM_TYPE AND s.TIME_PERIOD = t_ukrstat_crop_area_harvest_yield_annual.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Урожайність, ц/га",
+            "en": "Yield, centners/ha"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "area",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_crop_area_harvest_yield_annual s WHERE s.INDICATOR = 'AREA_HARVEST_AGRICULTURAL_CROP' AND s.BREAKDOWN = t_ukrstat_crop_area_harvest_yield_annual.BREAKDOWN AND s.REGION = t_ukrstat_crop_area_harvest_yield_annual.REGION AND s.FARM_TYPE = t_ukrstat_crop_area_harvest_yield_annual.FARM_TYPE AND s.TIME_PERIOD = t_ukrstat_crop_area_harvest_yield_annual.TIME_PERIOD LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зібрана площа, тис. га",
+            "en": "Area harvested, thousand ha"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR IN ('VOL_AGRICULTURAL_CROP', 'VOL_PERENNIAL_CROPS') AND REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND BREAKDOWN IN ('C_0040','C_0110','C_0520','C_0120','C_0480','C_0410','C_0750','C_1250','C_1320','C_0150','C_0210','C_0220','C_0320','C_0240','C_7260','C_3770','C_0030') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_crop_area_harvest_yield_annual WHERE INDICATOR = 'VOL_AGRICULTURAL_CROP')",
+      "order_by": "BREAKDOWN = 'C_0030' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(SCALE AS INT)) DESC",
+      "limit": 17
+    }
+  },
+  {
+    "id": "ukrstat-livestock-production-monthly",
+    "name": "Ukrstat — livestock output, animal numbers and fodder (monthly)",
+    "name_uk": "Держстат — поголів’я худоби, молоко, яйця та м’ясо",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "livestock",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly meat, milk and egg output, cattle/pig/poultry headcounts and fodder stocks by region — demand signal for feed mills, vet suppliers and meat/dairy processors.",
+    "business_value_uk": "М'ясо, молоко, яйця, поголів'я й запаси кормів по областях щомісяця — сигнал попиту для комбікормових заводів, ветеринарії й переробки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "livestock",
+      "meat",
+      "milk",
+      "eggs",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_STOCKBREEDING_FODDER_M/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FARM_TYPE",
+        "DIRECTION",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FARM_TYPE",
+      "DIRECTION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_STOCKBREEDING_FODDER_M. ~8.4k series per pull. Annual companion: DF_STOCKBREEDING_FODDER_A. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Велика рогата худоба, тис. голів','Корови, тис. голів','Свині, тис. голів','Вівці та кози, тис. голів','Птиця, тис. голів','Молоко з початку року, тис. т','Яйця з початку року, млн шт.','М''ясо всіх видів з початку року, тис. т','М''ясо птиці з початку року, тис. т','Свинина з початку року, тис. т','Яловичина з початку року, тис. т'][list_position(['APRO_LS_NR|NBR_CATTLE','APRO_LS_NR|NBR_COWS','APRO_LS_NR|NBR_PIGS','APRO_LS_NR|NBR_SHEEP','APRO_LS_NR|NBR_POULTRY','APRO_MLK_QNT|MILK_OF_ALL_KINDS','APRO_EGG_NR|EGGS_POULTRY_ALL','APRO_MT_SV|FARM_ANIMALS_OF_ALL_KINDS','APRO_MT_SV|NBR_POULTRY','APRO_MT_SV|NBR_PIGS','APRO_MT_SV|NBR_CATTLE'], INDICATOR || '|' || BREAKDOWN)]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Усі господарства",
+          "en": "All farms"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ent",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_livestock_production_monthly s WHERE s.INDICATOR = t_ukrstat_livestock_production_monthly.INDICATOR AND s.BREAKDOWN = t_ukrstat_livestock_production_monthly.BREAKDOWN AND s.DIRECTION = t_ukrstat_livestock_production_monthly.DIRECTION AND s.REGION = t_ukrstat_livestock_production_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_livestock_production_monthly.TIME_PERIOD AND s.FARM_TYPE = 'ENTERPRISES' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Підприємства",
+            "en": "Enterprises"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "hh",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_livestock_production_monthly s WHERE s.INDICATOR = t_ukrstat_livestock_production_monthly.INDICATOR AND s.BREAKDOWN = t_ukrstat_livestock_production_monthly.BREAKDOWN AND s.DIRECTION = t_ukrstat_livestock_production_monthly.DIRECTION AND s.REGION = t_ukrstat_livestock_production_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_livestock_production_monthly.TIME_PERIOD AND s.FARM_TYPE = 'HOUSEHOLDS' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Господарства населення",
+            "en": "Households"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] || ' ' || split_part(TIME_PERIOD, '-M', 1)",
+          "label": {
+            "uk": "Дані за",
+            "en": "As of"
+          }
+        }
+      ],
+      "where": "FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND REGION = 'UA00000000000000000' AND INDICATOR || '|' || BREAKDOWN IN ('APRO_LS_NR|NBR_CATTLE','APRO_LS_NR|NBR_COWS','APRO_LS_NR|NBR_PIGS','APRO_LS_NR|NBR_SHEEP','APRO_LS_NR|NBR_POULTRY','APRO_MLK_QNT|MILK_OF_ALL_KINDS','APRO_EGG_NR|EGGS_POULTRY_ALL','APRO_MT_SV|FARM_ANIMALS_OF_ALL_KINDS','APRO_MT_SV|NBR_POULTRY','APRO_MT_SV|NBR_PIGS','APRO_MT_SV|NBR_CATTLE') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_livestock_production_monthly WHERE FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS')",
+      "order_by": "strpos('LS_NR MLK_QNT EGG_NR MT_SV', replace(INDICATOR, 'APRO_', '')) ASC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-agri-product-sales-and-prices",
+    "name": "Ukrstat — sales of agricultural products and average selling prices",
+    "name_uk": "Держстат — продаж агропродукції та ціни",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "farm-gate-prices",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Volumes sold and average farm-gate selling prices of grain, oilseeds, livestock, milk and eggs by region, with price indices — official price benchmarks for contracts and procurement.",
+    "business_value_uk": "Обсяги продажу та середні ціни зерна, олійних, худоби, молока й яєць за областями — офіційний орієнтир для контрактів і закупівель.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "prices",
+      "farm-gate",
+      "sales",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SALE_AGR_PROD_BY_ENTRPRS_HSHLD/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BASE_PERIOD",
+        "AGRICULTURAL_PRODUCT_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BASE_PERIOD",
+      "AGRICULTURAL_PRODUCT_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_SALE_AGR_PROD_BY_ENTRPRS_HSHLD. ~16.4k series per pull; monthly, cumulative and annual frequencies mixed. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "product",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Соняшник','Ріпак','Соя','Жито','Картопля','Овочі','Плоди та ягоди','Молоко','Яйця, за 1000 шт.','ВРХ (жива вага)','Свині (жива вага)','Птиця (жива вага)','Цукор','Цукровий буряк'][list_position(['WHEAT','CORN_GRAIN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','POTATOES','VEGATABLES','FRUITS_BERRIES','MILK','EGGS_POULTRY_SHELL','CATTLE','PIGS','POULTRY','SUGAR_WHITE','BEET_SUGAR'], AGRICULTURAL_PRODUCT_TYPE)]",
+        "label": {
+          "uk": "Продукція",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Середня ціна продажу, за т",
+          "en": "Average selling price, per t"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "sold",
+          "expr": "coalesce(CAST((CASE WHEN AGRICULTURAL_PRODUCT_TYPE LIKE 'EGGS%' THEN NULL ELSE (SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_product_sales_and_prices s WHERE s.INDICATOR = 'APRO_AGR_OUT_ENT_NR' AND s.AGRICULTURAL_PRODUCT_TYPE = t_ukrstat_agri_product_sales_and_prices.AGRICULTURAL_PRODUCT_TYPE AND s.REGION = t_ukrstat_agri_product_sales_and_prices.REGION AND s.TIME_PERIOD = t_ukrstat_agri_product_sales_and_prices.TIME_PERIOD LIMIT 1) / 1000 END) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Продано, тис. т",
+            "en": "Sold, thousand t"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_product_sales_and_prices s WHERE s.INDICATOR = 'APRI_AGR_OUT_ENT_APRC' AND s.AGRICULTURAL_PRODUCT_TYPE = t_ukrstat_agri_product_sales_and_prices.AGRICULTURAL_PRODUCT_TYPE AND s.REGION = t_ukrstat_agri_product_sales_and_prices.REGION AND s.FREQ = 'A' AND s.TIME_PERIOD = split_part(t_ukrstat_agri_product_sales_and_prices.TIME_PERIOD, '-', 1)::INT - 1 || '' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Ціна рік тому",
+            "en": "Price a year ago"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN split_part(TIME_PERIOD, '-M', 2) = '01' THEN 'січень' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] END || ' ' || split_part(TIME_PERIOD, '-M', 1)",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'APRI_AGR_OUT_ENT_APRC' AND FREQ = 'M' AND REGION = 'UA00000000000000000' AND AGRICULTURAL_PRODUCT_TYPE IN ('WHEAT','CORN_GRAIN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','POTATOES','VEGATABLES','FRUITS_BERRIES','MILK','EGGS_POULTRY_SHELL','CATTLE','PIGS','POULTRY','SUGAR_WHITE','BEET_SUGAR') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_agri_product_sales_and_prices WHERE INDICATOR = 'APRI_AGR_OUT_ENT_APRC' AND FREQ = 'M')",
+      "order_by": "list_position(['WHEAT','CORN_GRAIN','BARLEY','SEED_SUNFLOWER','SEED_RAPES_COLZA','SOYBEANS','RYE','POTATOES','VEGATABLES','FRUITS_BERRIES','MILK','EGGS_POULTRY_SHELL','CATTLE','PIGS','POULTRY','SUGAR_WHITE','BEET_SUGAR'], AGRICULTURAL_PRODUCT_TYPE) ASC",
+      "limit": 17
+    }
+  },
+  {
+    "id": "ukrstat-livestock-delivered-to-processors",
+    "name": "Ukrstat — livestock delivered to processing enterprises and prices paid",
+    "name_uk": "Держстат — закупівля худоби й птиці переробниками",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "livestock",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Cattle, pigs and poultry delivered to meat processors and the average purchase price by region — the official farm-gate price for live animals.",
+    "business_value_uk": "Скільки ВРХ, свиней і птиці надійшло на м'ясопереробку і за якою середньою ціною по областях — офіційна ціна живої худоби.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "livestock",
+      "meat-processing",
+      "prices",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_ARRIVAL_AGR_ANIMALS_PROCESSING_ENTERPRISE/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "ARRIVAL_TYPE",
+        "REGION",
+        "ANIMAL_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "ARRIVAL_TYPE",
+      "REGION",
+      "ANIMAL_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_ARRIVAL_AGR_ANIMALS_PROCESSING_ENTERPRISE. ~1.5k series; quarterly. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "animal",
+        "expr": "['Усі тварини','Велика рогата худоба','Корови','Телята до 8 місяців','Свині','Птиця','Кури','Індики','Качки','Гуси','Вівці','Кози','Кролі','Коні'][list_position(['FARM_ANIMALS_OF_ALL_KINDS','NBR_CATTLE','NBR_COWS','CALVE_8_M','NBR_PIGS','NBR_POULTRY','CHICKEN_COCK','TURKEY','DUCK','GOOSE','SHEEP','GOAT','RABBIT','HORSE'], ANIMAL_TYPE)]",
+        "label": {
+          "uk": "Тварини",
+          "en": "Animals"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Ціна закупівлі, за т живої ваги",
+          "en": "Purchase price, per t live weight"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "mass",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_livestock_delivered_to_processors s WHERE s.INDICATOR = 'MASS_AGR_ANML' AND s.ANIMAL_TYPE = t_ukrstat_livestock_delivered_to_processors.ANIMAL_TYPE AND s.ARRIVAL_TYPE = t_ukrstat_livestock_delivered_to_processors.ARRIVAL_TYPE AND s.REGION = t_ukrstat_livestock_delivered_to_processors.REGION AND s.TIME_PERIOD = t_ukrstat_livestock_delivered_to_processors.TIME_PERIOD LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Закуплено, тис. т",
+            "en": "Purchased, thousand tons"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "weight",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_livestock_delivered_to_processors s WHERE s.INDICATOR = 'AVG_WEIGHT_HEAD_AGR_ANML' AND s.ANIMAL_TYPE = t_ukrstat_livestock_delivered_to_processors.ANIMAL_TYPE AND s.ARRIVAL_TYPE = t_ukrstat_livestock_delivered_to_processors.ARRIVAL_TYPE AND s.REGION = t_ukrstat_livestock_delivered_to_processors.REGION AND s.TIME_PERIOD = t_ukrstat_livestock_delivered_to_processors.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Середня вага голови, кг",
+            "en": "Average weight per head, kg"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "period",
+          "expr": "TRY_CAST(split_part(TIME_PERIOD, '-Q', 2) AS INT) || '-й квартал ' || split_part(TIME_PERIOD, '-Q', 1)",
+          "label": {
+            "uk": "Квартал",
+            "en": "Quarter"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'AVG_PRICE_TON_AGR_ANML' AND ARRIVAL_TYPE = 'PURCHASED_PROSC_ENTERPRISES' AND REGION = 'UA00000000000000000' AND ANIMAL_TYPE IN ('FARM_ANIMALS_OF_ALL_KINDS','NBR_CATTLE','NBR_COWS','CALVE_8_M','NBR_PIGS','NBR_POULTRY','CHICKEN_COCK','TURKEY','DUCK','GOOSE','SHEEP','GOAT','RABBIT','HORSE') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_livestock_delivered_to_processors WHERE INDICATOR = 'AVG_PRICE_TON_AGR_ANML')",
+      "order_by": "list_position(['FARM_ANIMALS_OF_ALL_KINDS','NBR_CATTLE','NBR_COWS','CALVE_8_M','NBR_PIGS','NBR_POULTRY','CHICKEN_COCK','TURKEY','DUCK','GOOSE','SHEEP','GOAT','RABBIT','HORSE'], ANIMAL_TYPE) ASC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "ukrstat-dairy-raw-milk-intake-monthly",
+    "name": "Ukrstat — raw cow's milk intake by dairies and dairy products made from it (monthly)",
+    "name_uk": "Держстат — сире молоко та молочна продукція",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "dairy",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly raw milk intake by dairies and the butter, cheese and milk products made from it, by region — supply benchmark for dairy processors, traders and farms.",
+    "business_value_uk": "Щомісячні надходження сирого молока на заводи й вироблені з нього масло та сири по областях — орієнтир для переробників і ферм.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "dairy",
+      "milk",
+      "processing",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_DELIVERY_DAIRY_MATERIALS_PROC_MILK_PROD_M/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN",
+        "RAW_MATERIAL_PRODUCTS",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN",
+      "RAW_MATERIAL_PRODUCTS",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_DELIVERY_DAIRY_MATERIALS_PROC_MILK_PROD_M. ~1.3k series. The older quarterly DF_DELIVERY_MILK_PROCESSING_ENTERPRISE (with prices) stopped at 2024-Q4. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Сире молоко','Сире молоко','Сирі вершки','Питне молоко','Кисломолочна продукція','Сири','Вершкове масло','Сухе знежирене молоко','Сухе цільне молоко','Згущене молоко','Вершки понад 29 %','Вершки до 29 %','Сухе частково знежирене молоко'][list_position(['RAW_MILK_FAT34','RAW_MILK','RAW_CREAM_FAT10','DRNK_MILK','SOUR_MILK','CHEESES','BUTTER','SK_DRY_MILK','WHOLE_DRY_MILK','CNDNSED_MILK','CREAM_M29','CREAM_LE29','PART_SK_DRY_MILK'], RAW_MATERIAL_PRODUCTS)] || CASE WHEN INDICATOR = 'AVG_PRICE_RAW_MILK' THEN CASE BREAKDOWN WHEN 'PURCHASED_PROCESSING_ENTERPRISE_ENPR' THEN ' від агропідприємств' WHEN 'PURCHASED_PROCESSING_ENTERPRISE_HOUSEHOLD' THEN ' від населення' ELSE '' END || ' — ціна, ₴/т' WHEN INDICATOR = 'AMNT_DAIRY_MATERIALS' THEN ' — надійшло на переробку, тис. т' ELSE ' — вироблено, тис. т' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / CASE WHEN INDICATOR = 'AVG_PRICE_RAW_MILK' THEN 1 ELSE 1000 END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "period",
+          "expr": "CASE WHEN split_part(TIME_PERIOD, '-M', 2) = '01' THEN 'січень' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] END || ' ' || split_part(TIME_PERIOD, '-M', 1)",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "REGION = 'UA00000000000000000' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND ((INDICATOR = 'AVG_PRICE_RAW_MILK' AND (RAW_MATERIAL_PRODUCTS = 'RAW_MILK_FAT34' OR (RAW_MATERIAL_PRODUCTS = 'RAW_CREAM_FAT10' AND BREAKDOWN = 'PURCHASED_PROCESSING_ENTERPRISE'))) OR (INDICATOR = 'AMNT_DAIRY_MATERIALS' AND BREAKDOWN = '_T' AND RAW_MATERIAL_PRODUCTS = 'RAW_MILK') OR INDICATOR = 'AMNT_DAIRY_PRODUCTS') AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_dairy_raw_milk_intake_monthly WHERE INDICATOR = 'AMNT_DAIRY_PRODUCTS')",
+      "order_by": "INDICATOR = 'AVG_PRICE_RAW_MILK' DESC, RAW_MATERIAL_PRODUCTS = 'RAW_MILK_FAT34' DESC, BREAKDOWN ASC, INDICATOR = 'AMNT_DAIRY_MATERIALS' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "ukrstat-agri-production-costs",
+    "name": "Ukrstat — production costs of agricultural products by cost item",
+    "name_uk": "Держстат — собівартість і рентабельність агропродукції",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "costs",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Cost of producing each crop and livestock product broken down by seeds, fertilizer, fuel, labor, depreciation — profitability benchmarking for farms, lenders and input suppliers.",
+    "business_value_uk": "Собівартість кожної культури й продукції тваринництва: насіння, добрива, пальне, праця, амортизація — бенчмарк рентабельності.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "costs",
+      "profitability",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_COST_AGR_PRODUCT/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGR_PROD",
+        "FARM_TYPE",
+        "COST_TYPE",
+        "DISPOSAL_PROD",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "AGR_PROD",
+      "FARM_TYPE",
+      "COST_TYPE",
+      "DISPOSAL_PROD",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_COST_AGR_PRODUCT. ~26.6k series per pull. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "product",
+        "expr": "['Пшениця','Кукурудза','Соняшник','Ячмінь','Ріпак','Соя','Жито','Гречка','Цукровий буряк','Картопля','Овочі','Плоди','Ягоди','Виноград','Молоко','Яйця','Свині на м''ясо','ВРХ на м''ясо','Птиця на м''ясо','Мед'][list_position(['WHEAT','CORN_GRAIN','SEED_SUNFLOWER','BARLEY','SEED_RAPES_COLZA','SOYBEANS','RYE','BUCKWHEAT','BEET_SUGAR','POTATOES','VEGATABLES','FRUITS','BERRIES','GRAPES','MILK','EGGS_POULTRY_SHELL','PIG_MEAT','CATTLE_MEAT','POULTRY_MEAT','HONEY'], AGR_PROD)]",
+        "label": {
+          "uk": "Продукція",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "profit",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Рентабельність підприємств",
+          "en": "Enterprise profitability"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "up"
+      },
+      "meta": [
+        {
+          "key": "farms",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_production_costs s WHERE s.INDICATOR = 'PROFITABL_AGR_RPOD' AND s.AGR_PROD = t_ukrstat_agri_production_costs.AGR_PROD AND s.REGION = t_ukrstat_agri_production_costs.REGION AND s.TIME_PERIOD = t_ukrstat_agri_production_costs.TIME_PERIOD AND s.FARM_TYPE = 'PRIVATE' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Рентабельність фермерів",
+            "en": "Family farm profitability"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "cost",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_production_costs s WHERE s.INDICATOR = 'COST_PER_UNIT_PROD' AND s.AGR_PROD = t_ukrstat_agri_production_costs.AGR_PROD AND s.REGION = t_ukrstat_agri_production_costs.REGION AND s.TIME_PERIOD = t_ukrstat_agri_production_costs.TIME_PERIOD AND s.FARM_TYPE = 'ENTERPRISES' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Собівартість 1 ц",
+            "en": "Cost per centner"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'PROFITABL_AGR_RPOD' AND FARM_TYPE = 'ENTERPRISES' AND REGION = 'UA00000000000000000' AND AGR_PROD IN ('WHEAT','CORN_GRAIN','SEED_SUNFLOWER','BARLEY','SEED_RAPES_COLZA','SOYBEANS','RYE','BUCKWHEAT','BEET_SUGAR','POTATOES','VEGATABLES','FRUITS','BERRIES','GRAPES','MILK','EGGS_POULTRY_SHELL','PIG_MEAT','CATTLE_MEAT','POULTRY_MEAT','HONEY') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_agri_production_costs WHERE INDICATOR = 'PROFITABL_AGR_RPOD')",
+      "order_by": "list_position(['WHEAT','CORN_GRAIN','SEED_SUNFLOWER','BARLEY','SEED_RAPES_COLZA','SOYBEANS','RYE','BUCKWHEAT','BEET_SUGAR','POTATOES','VEGATABLES','FRUITS','BERRIES','GRAPES','MILK','EGGS_POULTRY_SHELL','PIG_MEAT','CATTLE_MEAT','POULTRY_MEAT','HONEY'], AGR_PROD) ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ukrstat-agri-input-cost-index",
+    "name": "Ukrstat — total index of expenditures for agricultural production (input price index)",
+    "name_uk": "Держстат — індекс витрат на агровиробництво",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "costs",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official index of prices farmers pay for fuel, fertilizer, machinery and services — agri input inflation for budgeting, price-escalation clauses and credit decisions.",
+    "business_value_uk": "Офіційний індекс цін на пальне, добрива, техніку й послуги для аграріїв — інфляція витрат для бюджету, договорів і кредитування.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "input-prices",
+      "index",
+      "inflation",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_INDX_EXPENDITURE_AGR_PRODUCT/+/*",
+      "params": {
+        "lastNObservations": "8",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE",
+        "REGION",
+        "AGRICULTURAL_PRODUCT_TYPE",
+        "FARM_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "BASE",
+      "REGION",
+      "AGRICULTURAL_PRODUCT_TYPE",
+      "FARM_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_INDX_EXPENDITURE_AGR_PRODUCT. Small (16 series); lastNObservations=8 gives two years of quarterly points. Monthly until 2025, quarterly from 2026. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Усе сільське господарство','Рослинництво','Тваринництво','Ресурси: пальне, добрива, техніка'][list_position(['TOT_INDX_EXPEND|AGRICULTURE_GROUP','TOT_INDX_EXPEND|CROP_GROUP','TOT_INDX_EXPEND|ANIMAL_GROUP','PRICE_INDICES_MTR|AGRICULTURE_GROUP'], INDICATOR || '|' || AGRICULTURAL_PRODUCT_TYPE)]",
+        "label": {
+          "uk": "Витрати",
+          "en": "Costs"
+        }
+      },
+      "value": {
+        "key": "yoy",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) - 100",
+        "label": {
+          "uk": "За рік",
+          "en": "Year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "down"
+      },
+      "meta": [
+        {
+          "key": "qoq",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_input_cost_index s WHERE s.INDICATOR = t_ukrstat_agri_input_cost_index.INDICATOR AND s.AGRICULTURAL_PRODUCT_TYPE = t_ukrstat_agri_input_cost_index.AGRICULTURAL_PRODUCT_TYPE AND s.TIME_PERIOD = t_ukrstat_agri_input_cost_index.TIME_PERIOD AND s.BASE = 'PREV_QUART' LIMIT 1) - 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За квартал",
+            "en": "Quarter on quarter"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "period",
+          "expr": "TRY_CAST(split_part(TIME_PERIOD, '-Q', 2) AS INT) || '-й квартал ' || split_part(TIME_PERIOD, '-Q', 1)",
+          "label": {
+            "uk": "Квартал",
+            "en": "Quarter"
+          }
+        }
+      ],
+      "where": "FREQ = 'Q' AND BASE = 'CORPERIOD_PREV_YEAR' AND INDICATOR || '|' || AGRICULTURAL_PRODUCT_TYPE IN ('TOT_INDX_EXPEND|AGRICULTURE_GROUP','TOT_INDX_EXPEND|CROP_GROUP','TOT_INDX_EXPEND|ANIMAL_GROUP','PRICE_INDICES_MTR|AGRICULTURE_GROUP') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0",
+      "order_by": "TIME_PERIOD DESC, list_position(['TOT_INDX_EXPEND|AGRICULTURE_GROUP','TOT_INDX_EXPEND|CROP_GROUP','TOT_INDX_EXPEND|ANIMAL_GROUP','PRICE_INDICES_MTR|AGRICULTURE_GROUP'], INDICATOR || '|' || AGRICULTURAL_PRODUCT_TYPE) ASC",
+      "limit": 8
+    }
+  },
+  {
+    "id": "ukrstat-fertilizer-pesticide-use",
+    "name": "Ukrstat — fertiliser and pesticide use by crop",
+    "name_uk": "Держстат — добрива й пестициди під урожай",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "inputs",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Mineral/organic fertilizer and pesticide application by crop, product type and region — addressable-market data for agrochemical and fertilizer distributors.",
+    "business_value_uk": "Внесення мінеральних і органічних добрив та пестицидів за культурами й областями — обсяг ринку для дистриб'юторів агрохімії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "fertilizers",
+      "pesticides",
+      "agrochemicals",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_USE_FERTILIZERS_PESTICIDES_HARVEST_AGR_CROPS/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "PRODUCT_TYPE",
+        "PRODUCT_SUBTYPE",
+        "SUBSTANCE_TYPE",
+        "BY_ASSORTMENT",
+        "BY_SUBSTANCE",
+        "MASS_TYPE",
+        "AGRICULTURAL_CROP",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "PRODUCT_TYPE",
+      "PRODUCT_SUBTYPE",
+      "SUBSTANCE_TYPE",
+      "BY_ASSORTMENT",
+      "BY_SUBSTANCE",
+      "MASS_TYPE",
+      "AGRICULTURAL_CROP",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_USE_FERTILIZERS_PESTICIDES_HARVEST_AGR_CROPS. ~20k series per pull. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crop",
+        "expr": "['Усі культури','Зернові та бобові','Пшениця','Кукурудза','Соняшник','Ріпак','Соя','Цукровий буряк','Картопля та інші коренеплоди','Овочі відкритого ґрунту','Овочі закритого ґрунту','Сади, ягідники, виноградники','Кормові культури'][list_position(['C_700','C_0030','C_0040','C_0110','C_0520','C_0480','C_0410','C_135','C_1240','C_1321','C_1322','C_180','C_2160'], AGRICULTURAL_CROP)]",
+        "label": {
+          "uk": "Культура",
+          "en": "Crop"
+        }
+      },
+      "value": {
+        "key": "per_ha",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Мінеральні добрива, кг на 1 га посівів",
+          "en": "Mineral fertilizer, kg per ha sown"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "total",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) * pow(10, TRY_CAST(s.SCALE AS INT)) FROM t_ukrstat_fertilizer_pesticide_use s WHERE s.INDICATOR = 'AMOUNT_APPLIED_FERTILIZERS' AND s.AGRICULTURAL_CROP = t_ukrstat_fertilizer_pesticide_use.AGRICULTURAL_CROP AND s.REGION = t_ukrstat_fertilizer_pesticide_use.REGION AND s.TIME_PERIOD = t_ukrstat_fertilizer_pesticide_use.TIME_PERIOD AND s.PRODUCT_TYPE = 'INORGANIC_FERTILIZERS' AND s.PRODUCT_SUBTYPE = '_T' AND s.SUBSTANCE_TYPE = '_T' AND s.MASS_TYPE = 'IN_ACTIVE_SUBSTANCE' LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Усього внесено, тис. т",
+            "en": "Total applied, thousand t"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "share",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_fertilizer_pesticide_use s WHERE s.INDICATOR = 'SHARE_AREA_TREATED_FERTILIZERS' AND s.AGRICULTURAL_CROP = t_ukrstat_fertilizer_pesticide_use.AGRICULTURAL_CROP AND s.REGION = t_ukrstat_fertilizer_pesticide_use.REGION AND s.TIME_PERIOD = t_ukrstat_fertilizer_pesticide_use.TIME_PERIOD AND s.PRODUCT_TYPE = 'INORGANIC_FERTILIZERS' AND s.PRODUCT_SUBTYPE = '_T' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Удобрена площа",
+            "en": "Area fertilized"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "year",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік урожаю",
+            "en": "Harvest year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'AMOUNT_FERTILIZERS_PER_HECTARE_AREA_PLANTED' AND PRODUCT_TYPE = 'INORGANIC_FERTILIZERS' AND REGION = 'UA00000000000000000' AND AGRICULTURAL_CROP IN ('C_700','C_0030','C_0040','C_0110','C_0520','C_0480','C_0410','C_135','C_1240','C_1321','C_1322','C_180','C_2160') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_fertilizer_pesticide_use WHERE INDICATOR = 'AMOUNT_FERTILIZERS_PER_HECTARE_AREA_PLANTED')",
+      "order_by": "list_position(['C_700','C_0030','C_0040','C_0110','C_0520','C_0480','C_0410','C_135','C_1240','C_1321','C_1322','C_180','C_2160'], AGRICULTURAL_CROP) ASC",
+      "limit": 13
+    }
+  },
+  {
+    "id": "ukrstat-agri-machinery-fleet",
+    "name": "Ukrstat — agricultural machinery available at farms",
+    "name_uk": "Держстат — парк сільгосптехніки",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "machinery",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Tractors, combines, seeders and other machinery at farms by region and farm type — installed base for machinery dealers, leasing and service companies.",
+    "business_value_uk": "Трактори, комбайни, сівалки та інша техніка в господарствах за областями — парк машин для дилерів, лізингу й сервісних компаній.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "machinery",
+      "tractors",
+      "combines",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AGR_MACHINERY_AVAILABILITY/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FARM_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FARM_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AGR_MACHINERY_AVAILABILITY. ~36k series per pull, about half with empty OBS_VALUE (confidential or not collected for that oblast/machine type). SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "machine",
+        "expr": "['Трактори','Трактори понад 100 к. с.','Зернозбиральні комбайни','Кукурудзозбиральні комбайни','Сівалки','Плуги','Культиватори','Борони','Обприскувачі та інша техніка захисту','Розкидачі добрив','Вантажні автомобілі','Причепи','Техніка для поливу','Доїльне обладнання'][list_position(['TRACTORS','TRACTORS_MORE100','COMBINES_GRAINE','COMBINES_MAIZE','MACHINERY_SEEDING','PLOUGHS','CULTIVATORS','HARROWS','MACHINES_PLANT_PROTECTION','SPREADERS_MANURE_FERTILIZERS','LORRIES_TRUCKS_ESTATE_CARS','TRAILERS_SEMITRAILERS','MACHINE_IRRAGATION','MILKING_DAIRY_EQUIPMENT'], BREAKDOWN)]",
+        "label": {
+          "uk": "Техніка",
+          "en": "Machinery"
+        }
+      },
+      "value": {
+        "key": "count",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "У підприємствах на кінець року, шт.",
+          "en": "Held by enterprises at year end, units"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "new",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_machinery_fleet s WHERE s.INDICATOR = 'IFS_MAC_EQU_SUPP_NR' AND s.BREAKDOWN = t_ukrstat_agri_machinery_fleet.BREAKDOWN AND s.REGION = t_ukrstat_agri_machinery_fleet.REGION AND s.TIME_PERIOD = t_ukrstat_agri_machinery_fleet.TIME_PERIOD AND s.FARM_TYPE = 'ENTERPRISES' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Надійшло за рік",
+            "en": "Added in the year"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "farms",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_machinery_fleet s WHERE s.INDICATOR = 'IFS_MAC_EQU_NR_END' AND s.BREAKDOWN = t_ukrstat_agri_machinery_fleet.BREAKDOWN AND s.REGION = t_ukrstat_agri_machinery_fleet.REGION AND s.TIME_PERIOD = t_ukrstat_agri_machinery_fleet.TIME_PERIOD AND s.FARM_TYPE = 'PRIVATE' LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "У фермерських господарствах",
+            "en": "Held by family farms"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'IFS_MAC_EQU_NR_END' AND FARM_TYPE = 'ENTERPRISES' AND REGION = 'UA00000000000000000' AND BREAKDOWN IN ('TRACTORS','TRACTORS_MORE100','COMBINES_GRAINE','COMBINES_MAIZE','MACHINERY_SEEDING','PLOUGHS','CULTIVATORS','HARROWS','MACHINES_PLANT_PROTECTION','SPREADERS_MANURE_FERTILIZERS','LORRIES_TRUCKS_ESTATE_CARS','TRAILERS_SEMITRAILERS','MACHINE_IRRAGATION','MILKING_DAIRY_EQUIPMENT') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_agri_machinery_fleet WHERE INDICATOR = 'IFS_MAC_EQU_NR_END')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "ukrstat-agri-commodity-balances",
+    "name": "Ukrstat — supply and use balances of main crop and livestock products",
+    "name_uk": "Держстат — баланси агропродукції: виробництво, експорт, імпорт",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "balances",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official supply-and-use balance (production, stocks, imports, exports, feed, food, processing) for grain, oilseeds, meat, milk, eggs, potatoes — the national balance sheet behind export potential.",
+    "business_value_uk": "Офіційний баланс виробництва, запасів, імпорту, експорту й споживання зерна, м'яса, молока та інших продуктів — звідки береться експорт.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "balances",
+      "supply",
+      "exports",
+      "consumption",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_MAIN_PRODUCTS_OF_AGRICULTURAL_PRODUCTION/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "PRODUCT_TYPE",
+        "ELEMENT",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "PRODUCT_TYPE",
+      "ELEMENT",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_MAIN_PRODUCTS_OF_AGRICULTURAL_PRODUCTION. ~800 series. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "product",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Соняшник','Соя','Ріпак','Картопля','Овочі та баштанні','Плоди, ягоди, виноград','Молоко та молочні продукти','М''ясо всіх видів','М''ясо птиці','Свинина','Яловичина','Яйця'][list_position(['WHEAT','CORN','BARLEY','SUNFLOWER','SOY','RAPESEED','POTATOES','VGTBL','FRT_BERR_GRP','MILK_PRD','MEAT','POULTRY','PORK','BEEF_VEAL','EGGS'], PRODUCT_TYPE)]",
+        "label": {
+          "uk": "Продукт",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "prod",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Вироблено, тис. т",
+          "en": "Produced, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "export",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_commodity_balances s WHERE s.INDICATOR = 'USAGE_EXPORT' AND s.PRODUCT_TYPE = t_ukrstat_agri_commodity_balances.PRODUCT_TYPE AND s.REGION = t_ukrstat_agri_commodity_balances.REGION AND s.TIME_PERIOD = t_ukrstat_agri_commodity_balances.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Експорт, тис. т",
+            "en": "Exports, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "import",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_agri_commodity_balances s WHERE s.INDICATOR = 'INC_IMPORT' AND s.PRODUCT_TYPE = t_ukrstat_agri_commodity_balances.PRODUCT_TYPE AND s.REGION = t_ukrstat_agri_commodity_balances.REGION AND s.TIME_PERIOD = t_ukrstat_agri_commodity_balances.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Імпорт, тис. т",
+            "en": "Imports, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'INC_PROD' AND REGION = 'UA00000000000000000' AND PRODUCT_TYPE IN ('WHEAT','CORN','BARLEY','SUNFLOWER','SOY','RAPESEED','POTATOES','VGTBL','FRT_BERR_GRP','MILK_PRD','MEAT','POULTRY','PORK','BEEF_VEAL','EGGS') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_agri_commodity_balances WHERE INDICATOR = 'INC_PROD')",
+      "order_by": "list_position(['WHEAT','CORN','BARLEY','SUNFLOWER','SOY','RAPESEED','POTATOES','VGTBL','FRT_BERR_GRP','MILK_PRD','MEAT','POULTRY','PORK','BEEF_VEAL','EGGS'], PRODUCT_TYPE) ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-agri-output-index",
+    "name": "Ukrstat — agricultural output at constant prices (volume indices)",
+    "name_uk": "Держстат — зміна обсягу агровиробництва",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "output",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Real growth of crop and livestock output by product, region and farm type, updated monthly — the headline gauge of how the farm sector is doing.",
+    "business_value_uk": "Реальна динаміка рослинництва й тваринництва за продуктами, областями й типами господарств щомісяця — головний індикатор агросектору.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "output",
+      "index",
+      "gdp",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AGRICULTURAL_PRODUCTS_AT_CONSTANT_PRICES/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "CONSTANT_PRICES",
+        "BASE",
+        "REGION",
+        "AGRICULTURAL_PRODUCT_TYPE",
+        "FARM_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "CONSTANT_PRICES",
+      "BASE",
+      "REGION",
+      "AGRICULTURAL_PRODUCT_TYPE",
+      "FARM_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AGRICULTURAL_PRODUCTS_AT_CONSTANT_PRICES. ~4.4k series. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Усе сільське господарство','Рослинництво','Тваринництво'][list_position(['AGRICUTURE_GROUP','CROP_GROUP','ANIMAL_GROUP'], AGRICULTURAL_PRODUCT_TYPE)]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "value": {
+        "key": "change",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) - 100",
+        "label": {
+          "uk": "Обсяг до торішнього",
+          "en": "Output vs a year earlier"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "up"
+      },
+      "meta": [
+        {
+          "key": "period",
+          "expr": "CASE WHEN BASE = 'CORPERIOD_PREV_YEAR' THEN CASE WHEN split_part(TIME_PERIOD, '-M', 2) = '01' THEN 'січень' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] END || ' ' || split_part(TIME_PERIOD, '-M', 1) ELSE CASE WHEN TIME_PERIOD LIKE '%-M%' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(TIME_PERIOD, '-M', 2) AS INT)] || ' ' || split_part(TIME_PERIOD, '-M', 1) WHEN TIME_PERIOD LIKE '%-Q%' THEN TRY_CAST(split_part(TIME_PERIOD, '-Q', 2) AS INT) || '-й квартал ' || split_part(TIME_PERIOD, '-Q', 1) ELSE TIME_PERIOD || ' рік' END END",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'INDC_AGRCLT' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND REGION = 'UA00000000000000000' AND CONSTANT_PRICES = 'C_2021' AND BASE IN ('CORPERIOD_PREV_YEAR','CORMONTH_PREV_YEAR','PREV_YEAR') AND AGRICULTURAL_PRODUCT_TYPE IN ('AGRICUTURE_GROUP','CROP_GROUP','ANIMAL_GROUP') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0",
+      "order_by": "FREQ = 'M' DESC, TIME_PERIOD DESC, BASE = 'CORMONTH_PREV_YEAR' ASC, list_position(['AGRICUTURE_GROUP','CROP_GROUP','ANIMAL_GROUP'], AGRICULTURAL_PRODUCT_TYPE) ASC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "ukrstat-fishing-and-aquaculture",
+    "name": "Ukrstat — fishing and aquaculture activity",
+    "name_uk": "Держстат — вилов і вирощування риби",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "agriculture",
+    "subcategory": "fisheries",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/en/development-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Fish catch and aquaculture output by species group and region — supply data for fish processors, feed makers and seafood retailers.",
+    "business_value_uk": "Вилов риби й продукція аквакультури за видами та областями — дані про сировину для рибопереробників, виробників кормів і рітейлу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "agriculture",
+      "fish",
+      "aquaculture",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_FISHING_ACTIVITY/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "MAIN_INDICATORS",
+          "DYNAMICS",
+          "FREQUENCIES",
+          "DSS_TYPE",
+          "TERRITORIAL_COVERAGE"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "NOTES_TS[uk,en]": "NOTES_TS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "NOTES_OBS",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_FISHING_ACTIVITY. ~2k series. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. attributes= limits the CSV to the useful attribute columns (the bulky dataset/series notes are ~90% of the payload otherwise). Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text in the lake - TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load (minutes per dataflow) - schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "species",
+        "expr": "['Усього водних біоресурсів','Риба','Короп','Товстолобик','Карась','Лящ','Тараня','Судак','Форель','Окунь','Сом','Амур','Щука','Оселедець чорноморсько-азовський','Раки','Стерлядь','Осетер'][list_position(['AQ_BIORESOURCE_ALL','FISH','CARP_COMMON','CARP_SILVER','CARP_CRUCIAN','BREAM_FRESHWATER','ROACH','PIKE_PERCH','TROUT_SEA','PERCH_EUROPEAN','CATFISH','GRASS_CARP','PIKE_NORTHERN','SHAD_PONTIC','CRAYFISH','STERLET','OSETR'], BREAKDOWN)]",
+        "label": {
+          "uk": "Вид",
+          "en": "Species"
+        }
+      },
+      "value": {
+        "key": "catch",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Добуто, т",
+          "en": "Caught, t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "price",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_fishing_and_aquaculture s WHERE s.INDICATOR = 'AVG_PRICE_AQ_BIORESOURCE' AND s.BREAKDOWN = t_ukrstat_fishing_and_aquaculture.BREAKDOWN AND s.REGION = t_ukrstat_fishing_and_aquaculture.REGION AND s.TIME_PERIOD = t_ukrstat_fishing_and_aquaculture.TIME_PERIOD LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Середня ціна, за т",
+            "en": "Average price, per t"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'VOL_AQ_BIORESOURCE' AND REGION = 'UA00000000000000000' AND BREAKDOWN IN ('AQ_BIORESOURCE_ALL','FISH','CARP_COMMON','CARP_SILVER','CARP_CRUCIAN','BREAM_FRESHWATER','ROACH','PIKE_PERCH','TROUT_SEA','PERCH_EUROPEAN','CATFISH','GRASS_CARP','PIKE_NORTHERN','SHAD_PONTIC','CRAYFISH','STERLET','OSETR') AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_fishing_and_aquaculture WHERE INDICATOR = 'VOL_AQ_BIORESOURCE')",
+      "order_by": "BREAKDOWN IN ('AQ_BIORESOURCE_ALL', 'FISH') DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 17
+    }
+  },
+  {
+    "id": "usda-fas-psd-ukraine-grains",
+    "name": "USDA PSD — Ukraine grain supply and demand (wheat, corn, barley, rye, oats, millet, sorghum)",
+    "name_uk": "USDA — баланс зерна в Україні: урожай, експорт, запаси",
+    "publisher": "USDA Foreign Agricultural Service (PSD Online)",
+    "publisher_uk": "Міністерство сільського господарства США (USDA)",
+    "category": "agriculture",
+    "subcategory": "supply-demand",
+    "website": "https://apps.fas.usda.gov/psdonline/app/index.html",
+    "docs_url": "https://apps.fas.usda.gov/psdonline/app/index.html#/app/about",
+    "license": "Public domain (US Government work)",
+    "license_uk": "Суспільне надбання (дані уряду США)",
+    "business_value": "USDA's official Ukraine grain balance — area, production, exports, feed use and ending stocks per marketing year incl. the current WASDE forecast; the number world grain markets trade on.",
+    "business_value_uk": "Площі, врожай, експорт, фураж і запаси зерна за маркетинговими роками з прогнозом WASDE — цифри, на які дивиться світовий ринок.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (WASDE day, ~10th-12th)",
+    "tags": [
+      "usda",
+      "psd",
+      "wasde",
+      "ukraine",
+      "forecast",
+      "grain",
+      "wheat",
+      "corn",
+      "barley"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://apps.fas.usda.gov/psdonlineapi/api/query/RunQuery",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "queryId": 0,
+        "commodityGroupCode": "gra",
+        "commodities": [
+          "0410000",
+          "0440000",
+          "0430000",
+          "0451000",
+          "0452000",
+          "0459100",
+          "0459200"
+        ],
+        "attributes": [
+          4,
+          20,
+          28,
+          57,
+          81,
+          84,
+          86,
+          88,
+          113,
+          130,
+          192,
+          125,
+          176,
+          178,
+          184
+        ],
+        "countries": [
+          "UP"
+        ],
+        "marketYears": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032
+        ],
+        "chkCommoditySummary": false,
+        "chkAttribSummary": false,
+        "chkCountrySummary": false,
+        "commoditySummaryText": "",
+        "attribSummaryText": "",
+        "countrySummaryText": "",
+        "optionColumn": "country",
+        "chkTopCountry": false,
+        "topCountryCount": "",
+        "chkfileFormat": true,
+        "chkPrevMonth": false,
+        "chkMonthChange": false,
+        "chkCodes": true,
+        "chkYearChange": false,
+        "queryName": "",
+        "sortOrder": "Commodity/Attribute/Year"
+      },
+      "records_path": "queryResult",
+      "key": [
+        "commodity_code",
+        "attribute_id",
+        "market_year"
+      ],
+      "transform": {
+        "rename": {
+          "cm_Code": "commodity_code",
+          "attribute_Id": "attribute_id",
+          "year": "market_year",
+          "ukraine": "value",
+          "unit Description": "unit"
+        }
+      }
+    },
+    "sample_fields": [
+      "commodity_code",
+      "commodity",
+      "attribute_id",
+      "attribute",
+      "market_year",
+      "value",
+      "unit"
+    ],
+    "notes": "~1.1k rows: 7 grains x ~13 attributes x 12 market years (1000 MT / 1000 HA / MT/HA). Public query endpoint behind the PSD Online query builder (no key). chkfileFormat=true fills every row (otherwise repeated commodity names are blanked); marketYears 2015-2032 so new forecast years appear automatically. The keyed alternative is the PSD Data Services API (apps.fas.usda.gov/PSDOnlineDataServices, API_KEY header).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "commodity",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Жито','Овес','Просо','Сорго'][list_position(['Wheat','Corn','Barley','Rye','Oats','Millet','Sorghum'], commodity)]",
+        "label": {
+          "uk": "Товар",
+          "en": "Commodity"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value",
+        "label": {
+          "uk": "Виробництво, тис. т",
+          "en": "Production, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "export",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_grains s WHERE s.attribute = 'Exports' AND s.commodity = t_usda_fas_psd_ukraine_grains.commodity AND s.market_year = t_usda_fas_psd_ukraine_grains.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Експорт, тис. т",
+            "en": "Exports, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "stocks",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_grains s WHERE s.attribute = 'Ending Stocks' AND s.commodity = t_usda_fas_psd_ukraine_grains.commodity AND s.market_year = t_usda_fas_psd_ukraine_grains.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Запаси на кінець сезону, тис. т",
+            "en": "Ending stocks, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "season",
+          "expr": "CASE WHEN market_year LIKE '%/%' THEN left(market_year, 5) || right(market_year, 2) ELSE market_year END",
+          "label": {
+            "uk": "Сезон",
+            "en": "Season"
+          }
+        }
+      ],
+      "where": "attribute = 'Production' AND commodity IN ('Wheat','Corn','Barley','Rye','Oats','Millet','Sorghum') AND market_year = (SELECT max(m.market_year) FROM t_usda_fas_psd_ukraine_grains m)",
+      "order_by": "list_position(['Wheat','Corn','Barley','Rye','Oats','Millet','Sorghum'], commodity) ASC",
+      "limit": 7
+    }
+  },
+  {
+    "id": "usda-fas-psd-ukraine-oilseeds",
+    "name": "USDA PSD — Ukraine oilseed, vegetable oil and meal balances (sunflower, rapeseed, soybean)",
+    "name_uk": "USDA — баланс олійних в Україні: соняшник, ріпак, соя",
+    "publisher": "USDA Foreign Agricultural Service (PSD Online)",
+    "publisher_uk": "Міністерство сільського господарства США (USDA)",
+    "category": "agriculture",
+    "subcategory": "supply-demand",
+    "website": "https://apps.fas.usda.gov/psdonline/app/index.html",
+    "docs_url": "https://apps.fas.usda.gov/psdonline/app/index.html#/app/about",
+    "license": "Public domain (US Government work)",
+    "license_uk": "Суспільне надбання (дані уряду США)",
+    "business_value": "USDA's Ukraine sunflower/rapeseed/soy balance incl. crush, oil and meal exports and stocks per marketing year — Ukraine is the world's #1 sunflower oil exporter.",
+    "business_value_uk": "Переробка, експорт олії та шроту й запаси соняшника, ріпаку та сої за роками — Україна лідирує у світі з експорту соняшникової олії.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (WASDE day, ~10th-12th)",
+    "tags": [
+      "usda",
+      "psd",
+      "wasde",
+      "ukraine",
+      "forecast",
+      "oilseeds",
+      "sunflower",
+      "rapeseed",
+      "soybean",
+      "vegetable-oil"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://apps.fas.usda.gov/psdonlineapi/api/query/RunQuery",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "queryId": 0,
+        "commodityGroupCode": "oil",
+        "commodities": [
+          "2224000",
+          "4236000",
+          "0813500",
+          "2226000",
+          "4239100",
+          "0813600",
+          "2222000",
+          "4232000",
+          "0813100"
+        ],
+        "attributes": [
+          7,
+          181,
+          4,
+          20,
+          28,
+          57,
+          86,
+          88,
+          140,
+          149,
+          161,
+          125,
+          176,
+          178,
+          184,
+          194
+        ],
+        "countries": [
+          "UP"
+        ],
+        "marketYears": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032
+        ],
+        "chkCommoditySummary": false,
+        "chkAttribSummary": false,
+        "chkCountrySummary": false,
+        "commoditySummaryText": "",
+        "attribSummaryText": "",
+        "countrySummaryText": "",
+        "optionColumn": "country",
+        "chkTopCountry": false,
+        "topCountryCount": "",
+        "chkfileFormat": true,
+        "chkPrevMonth": false,
+        "chkMonthChange": false,
+        "chkCodes": true,
+        "chkYearChange": false,
+        "queryName": "",
+        "sortOrder": "Commodity/Attribute/Year"
+      },
+      "records_path": "queryResult",
+      "key": [
+        "commodity_code",
+        "attribute_id",
+        "market_year"
+      ],
+      "transform": {
+        "rename": {
+          "cm_Code": "commodity_code",
+          "attribute_Id": "attribute_id",
+          "year": "market_year",
+          "ukraine": "value",
+          "unit Description": "unit"
+        }
+      }
+    },
+    "sample_fields": [
+      "commodity_code",
+      "commodity",
+      "attribute_id",
+      "attribute",
+      "market_year",
+      "value",
+      "unit"
+    ],
+    "notes": "~1.4k rows: 9 commodities (seed, oil, meal) x ~16 attributes x 12 market years. Public query endpoint behind the PSD Online query builder (no key). chkfileFormat=true fills every row (otherwise repeated commodity names are blanked); marketYears 2015-2032 so new forecast years appear automatically. The keyed alternative is the PSD Data Services API (apps.fas.usda.gov/PSDOnlineDataServices, API_KEY header).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "commodity",
+        "expr": "['Соняшник (насіння)','Соняшникова олія','Соняшниковий шрот','Ріпак (насіння)','Ріпакова олія','Ріпаковий шрот','Соя (боби)','Соєва олія','Соєвий шрот'][list_position(['Oilseed, Sunflowerseed','Oil, Sunflowerseed','Meal, Sunflowerseed','Oilseed, Rapeseed','Oil, Rapeseed','Meal, Rapeseed','Oilseed, Soybean','Oil, Soybean','Meal, Soybean'], commodity)]",
+        "label": {
+          "uk": "Товар",
+          "en": "Commodity"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value",
+        "label": {
+          "uk": "Виробництво, тис. т",
+          "en": "Production, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "export",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_oilseeds s WHERE s.attribute = 'Exports' AND s.commodity = t_usda_fas_psd_ukraine_oilseeds.commodity AND s.market_year = t_usda_fas_psd_ukraine_oilseeds.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Експорт, тис. т",
+            "en": "Exports, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "dom",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_oilseeds s WHERE s.attribute = 'Domestic Consumption' AND s.commodity = t_usda_fas_psd_ukraine_oilseeds.commodity AND s.market_year = t_usda_fas_psd_ukraine_oilseeds.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Внутрішнє використання, тис. т",
+            "en": "Domestic use, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "season",
+          "expr": "CASE WHEN market_year LIKE '%/%' THEN left(market_year, 5) || right(market_year, 2) ELSE market_year END",
+          "label": {
+            "uk": "Сезон",
+            "en": "Season"
+          }
+        }
+      ],
+      "where": "attribute = 'Production' AND commodity IN ('Oilseed, Sunflowerseed','Oil, Sunflowerseed','Meal, Sunflowerseed','Oilseed, Rapeseed','Oil, Rapeseed','Meal, Rapeseed','Oilseed, Soybean','Oil, Soybean','Meal, Soybean') AND market_year = (SELECT max(m.market_year) FROM t_usda_fas_psd_ukraine_oilseeds m)",
+      "order_by": "list_position(['Oilseed, Sunflowerseed','Oil, Sunflowerseed','Meal, Sunflowerseed','Oilseed, Rapeseed','Oil, Rapeseed','Meal, Rapeseed','Oilseed, Soybean','Oil, Soybean','Meal, Soybean'], commodity) ASC",
+      "limit": 9
+    }
+  },
+  {
+    "id": "usda-fas-psd-ukraine-livestock",
+    "name": "USDA PSD — Ukraine livestock and meat balances (cattle, swine, beef, pork, chicken)",
+    "name_uk": "USDA — м’ясо й поголів’я в Україні",
+    "publisher": "USDA Foreign Agricultural Service (PSD Online)",
+    "publisher_uk": "Міністерство сільського господарства США (USDA)",
+    "category": "agriculture",
+    "subcategory": "supply-demand",
+    "website": "https://apps.fas.usda.gov/psdonline/app/index.html",
+    "docs_url": "https://apps.fas.usda.gov/psdonline/app/index.html#/app/about",
+    "license": "Public domain (US Government work)",
+    "license_uk": "Суспільне надбання (дані уряду США)",
+    "business_value": "USDA's Ukraine herd sizes and beef, pork and chicken production, consumption and trade by year — context for meat processors, feed makers and poultry exporters.",
+    "business_value_uk": "Поголів'я, виробництво, споживання й торгівля яловичиною, свининою та курятиною — орієнтир для м'ясопереробників і експортерів птиці.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (WASDE day, ~10th-12th)",
+    "tags": [
+      "usda",
+      "psd",
+      "wasde",
+      "ukraine",
+      "forecast",
+      "livestock",
+      "meat",
+      "poultry",
+      "pork",
+      "beef"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://apps.fas.usda.gov/psdonlineapi/api/query/RunQuery",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "queryId": 0,
+        "commodityGroupCode": "liv",
+        "commodities": [
+          "0011000",
+          "0013000",
+          "0111000",
+          "0113000",
+          "0115000"
+        ],
+        "attributes": [
+          6,
+          20,
+          22,
+          23,
+          28,
+          32,
+          49,
+          25,
+          57,
+          86,
+          88,
+          121,
+          118,
+          125,
+          122,
+          117,
+          174,
+          176,
+          172,
+          131,
+          147,
+          178,
+          158
+        ],
+        "countries": [
+          "UP"
+        ],
+        "marketYears": [
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032
+        ],
+        "chkCommoditySummary": false,
+        "chkAttribSummary": false,
+        "chkCountrySummary": false,
+        "commoditySummaryText": "",
+        "attribSummaryText": "",
+        "countrySummaryText": "",
+        "optionColumn": "country",
+        "chkTopCountry": false,
+        "topCountryCount": "",
+        "chkfileFormat": true,
+        "chkPrevMonth": false,
+        "chkMonthChange": false,
+        "chkCodes": true,
+        "chkYearChange": false,
+        "queryName": "",
+        "sortOrder": "Commodity/Attribute/Year"
+      },
+      "records_path": "queryResult",
+      "key": [
+        "commodity_code",
+        "attribute_id",
+        "market_year"
+      ],
+      "transform": {
+        "rename": {
+          "cm_Code": "commodity_code",
+          "attribute_Id": "attribute_id",
+          "year": "market_year",
+          "ukraine": "value",
+          "unit Description": "unit"
+        }
+      }
+    },
+    "sample_fields": [
+      "commodity_code",
+      "commodity",
+      "attribute_id",
+      "attribute",
+      "market_year",
+      "value",
+      "unit"
+    ],
+    "notes": "~590 rows: 5 commodities, calendar years (market_year = 'YYYY'). Public query endpoint behind the PSD Online query builder (no key). chkfileFormat=true fills every row (otherwise repeated commodity names are blanked); marketYears 2015-2032 so new forecast years appear automatically. The keyed alternative is the PSD Data Services API (apps.fas.usda.gov/PSDOnlineDataServices, API_KEY header).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "commodity",
+        "expr": "['Курятина, тис. т','Свинина, тис. т','Яловичина й телятина, тис. т','Свині на початок року, тис. голів','ВРХ на початок року, тис. голів'][list_position(['Meat, Chicken','Meat, Swine','Meat, Beef and Veal','Animal Numbers, Swine','Animal Numbers, Cattle'], commodity)]",
+        "label": {
+          "uk": "Товар",
+          "en": "Commodity"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value",
+        "label": {
+          "uk": "Обсяг",
+          "en": "Volume"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "export",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_livestock s WHERE s.attribute = 'Exports' AND s.commodity = t_usda_fas_psd_ukraine_livestock.commodity AND s.market_year = t_usda_fas_psd_ukraine_livestock.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Експорт",
+            "en": "Exports"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "import",
+          "expr": "coalesce(CAST(((SELECT s.value FROM t_usda_fas_psd_ukraine_livestock s WHERE s.attribute = 'Imports' AND s.commodity = t_usda_fas_psd_ukraine_livestock.commodity AND s.market_year = t_usda_fas_psd_ukraine_livestock.market_year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Імпорт",
+            "en": "Imports"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "season",
+          "expr": "market_year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "attribute = CASE WHEN commodity LIKE 'Animal%' THEN 'Beginning Stocks' ELSE 'Production' END AND commodity IN ('Meat, Chicken','Meat, Swine','Meat, Beef and Veal','Animal Numbers, Swine','Animal Numbers, Cattle') AND market_year = (SELECT max(m.market_year) FROM t_usda_fas_psd_ukraine_livestock m)",
+      "order_by": "list_position(['Meat, Chicken','Meat, Swine','Meat, Beef and Veal','Animal Numbers, Swine','Animal Numbers, Cattle'], commodity) ASC",
+      "limit": 5
+    }
+  },
+  {
+    "id": "fao-fpma-ukraine-grain-export-prices",
+    "name": "FAO GIEWS FPMA — Ukraine / Black Sea grain export (FOB) and urea price series",
+    "name_uk": "ФАО — експортні ціни на українське зерно",
+    "publisher": "FAO Global Information and Early Warning System (GIEWS)",
+    "publisher_uk": "Продовольча та сільськогосподарська організація ООН (ФАО)",
+    "category": "agriculture",
+    "subcategory": "export-prices",
+    "website": "https://fpma.fao.org/giews/fpmat4/",
+    "docs_url": "https://www.fao.org/giews/food-prices/price-tool/en/",
+    "license": "FAO open data (CC BY-NC-SA 3.0 IGO)",
+    "license_uk": "Відкриті дані ФАО (CC BY-NC-SA 3.0 IGO)",
+    "business_value": "Decades of weekly and monthly FOB export quotes for Ukrainian milling/feed wheat, maize and Black Sea barley plus urea — the benchmark history for pricing export contracts and hedging.",
+    "business_value_uk": "Багаторічна історія цін FOB на пшеницю, кукурудзу, ячмінь і карбамід — база для ціноутворення експортних контрактів і хеджування.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly / monthly",
+    "tags": [
+      "fao",
+      "giews",
+      "fpma",
+      "export-prices",
+      "fob",
+      "wheat",
+      "maize",
+      "barley",
+      "urea",
+      "black-sea"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://fpma.fao.org/giews/v4/global/price_module/api/v1/FpmaSerieInternational/",
+      "params": {
+        "uuid__in": "a842f91c-53f9-4952-8afe-a0a684d743d0,e49cb11d-3366-4d90-863b-f1a65fe78f09,65803ce2-90d5-4334-8ce7-675c8fd49fa0,d1e18554-1098-4822-852d-1897ef3d1d0a,1d723a09-4225-49ee-b629-2f23a7ce7fc4,f13870c3-2ab1-42b6-8127-9d940adba19b",
+        "limit": "50"
+      },
+      "records_path": "results",
+      "key": [
+        "uuid"
+      ],
+      "expand": {
+        "url": "https://fpma.fao.org/giews/v4/global/price_module/api/v1/FpmaSeriePrice/{uuid}/",
+        "records_path": "",
+        "max": 10,
+        "concurrency": 3,
+        "merge": true
+      }
+    },
+    "sample_fields": [
+      "uuid",
+      "market_name",
+      "commodity_name",
+      "commodity_info",
+      "price_type",
+      "currency",
+      "measure_unit_label",
+      "periodicity",
+      "datapoints"
+    ],
+    "notes": "One row per price series (6 series) with the full history in the nested 'datapoints' list (date, periodicity weekly|monthly, price_value in USD/t, price_value_real, price_value_dollar). Query with UNNEST(datapoints). Series picked by uuid from FpmaSerieInternational (90 international series; the other 84 are non-Ukrainian benchmarks). Weekly FOB quotes are sourced by FAO from IGC/APK-Inform-type trade reports.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "commodity",
+        "expr": "['Пшениця продовольча, FOB Україна','Пшениця фуражна, Україна','Кукурудза, FOB Україна','Кукурудза фуражна, Україна','Ячмінь фуражний, Чорне море','Карбамід (добриво), Чорне море'][list_position(['Wheat (milling, offer, f.o.b.)','Wheat (feed, <11%)','Maize (offer, f.o.b.)','Maize (feed)','Barley (feed)','Urea (N fertilizer)'], commodity_name)]",
+        "label": {
+          "uk": "Товар",
+          "en": "Commodity"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "datapoints[1].price_value",
+        "label": {
+          "uk": "Ціна за т",
+          "en": "Price per t"
+        },
+        "format": "number",
+        "unit": "$",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((datapoints[1].price_value / nullif(list_filter(datapoints, lambda x: x.date <= datapoints[1].date - INTERVAL 1 YEAR)[1].price_value, 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "date",
+          "expr": "datapoints[1].date",
+          "label": {
+            "uk": "Дата ціни",
+            "en": "Price date"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "len(datapoints) > 0 AND commodity_name IN ('Wheat (milling, offer, f.o.b.)','Wheat (feed, <11%)','Maize (offer, f.o.b.)','Maize (feed)','Barley (feed)','Urea (N fertilizer)')",
+      "order_by": "list_position(['Wheat (milling, offer, f.o.b.)','Wheat (feed, <11%)','Maize (offer, f.o.b.)','Maize (feed)','Barley (feed)','Urea (N fertilizer)'], commodity_name) ASC",
+      "limit": 6
+    }
+  },
+  {
+    "id": "fao-fpma-ukraine-domestic-food-prices",
+    "name": "FAO GIEWS FPMA — Ukraine domestic food price series (retail and wholesale, national + 8 regions)",
+    "name_uk": "ФАО — ціни на продукти в Україні",
+    "publisher": "FAO Global Information and Early Warning System (GIEWS)",
+    "publisher_uk": "Продовольча та сільськогосподарська організація ООН (ФАО)",
+    "category": "agriculture",
+    "subcategory": "food-prices",
+    "website": "https://fpma.fao.org/giews/fpmat4/",
+    "docs_url": "https://www.fao.org/giews/food-prices/price-tool/en/",
+    "license": "FAO open data (CC BY-NC-SA 3.0 IGO)",
+    "license_uk": "Відкриті дані ФАО (CC BY-NC-SA 3.0 IGO)",
+    "business_value": "Monthly retail prices of bread, flour, sunflower oil, meat, milk, eggs and vegetables by region plus wholesale EXW flour and wheat quotes, each also in USD and real terms — ready-made series for food-business pricing and inflation pass-through.",
+    "business_value_uk": "Щомісячні ціни на хліб, олію, м'ясо, молоко, яйця й овочі по областях, також у доларах — готові ряди для цін у харчовому бізнесі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "fao",
+      "giews",
+      "fpma",
+      "food-prices",
+      "retail",
+      "wholesale",
+      "flour",
+      "bread"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://fpma.fao.org/giews/v4/global/price_module/api/v1/FpmaSerieDomestic/",
+      "params": {
+        "iso3_country_code": "UKR",
+        "limit": "200"
+      },
+      "records_path": "results",
+      "key": [
+        "uuid"
+      ],
+      "expand": {
+        "url": "https://fpma.fao.org/giews/v4/global/price_module/api/v1/FpmaSeriePrice/{uuid}/",
+        "records_path": "",
+        "max": 150,
+        "concurrency": 4,
+        "merge": true
+      }
+    },
+    "sample_fields": [
+      "uuid",
+      "market_name",
+      "admin_unit",
+      "commodity_name",
+      "price_type",
+      "currency",
+      "measure_unit_label",
+      "source_name",
+      "datapoints"
+    ],
+    "notes": "129 series (2026-09): 14 foods x national average + Kyiv, Kyivska, Lvivska, Odeska, Kharkivska, Dnipropetrovska, Poltavska, Zakarpatska; source Ukrstat (retail) and APK-Inform (wholesale EXW flour/wheat). One row per series with nested 'datapoints' history (price_value in UAH, price_value_dollar, price_value_real); query with UNNEST(datapoints). expand makes ~130 small requests per fetch.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "commodity",
+        "expr": "['Хліб з борошна 1 ґатунку, кг','Борошно пшеничне, кг','Макарони, кг','Олія соняшникова, л','Цукор, кг','Молоко 2,6 %, кг','Яйця, 10 шт.','Курятина, кг','Свинина, кг','Картопля, кг','Капуста, кг','Морква, кг','Цибуля, кг','Яблука, кг','Пшениця 3 класу, гурт, т','Борошно вищого ґатунку, гурт, т','Борошно 1 ґатунку, гурт, т'][list_position(['Bread (first grade flour)','Wheat (flour)','Pasta (soft wheat)','Sunflower oil','Sugar','Milk (pasteurised, fat 2.6%)','Eggs','Chicken meat','Pork meat','Potatoes','Cabbage (white)','Carrots','Onions','Apples','Wheat (3rd class, bid, EXW, processing)','Wheat (flour, highest grade, offer, EXW)','Wheat (flour, first grade, offer, EXW)'], commodity_name)]",
+        "label": {
+          "uk": "Продукт",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "datapoints[1].price_value",
+        "label": {
+          "uk": "Середня ціна по Україні",
+          "en": "National average price"
+        },
+        "format": "number",
+        "unit": "₴"
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((datapoints[1].price_value / nullif(list_filter(datapoints, lambda x: x.date <= datapoints[1].date - INTERVAL 1 YEAR)[1].price_value, 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "date",
+          "expr": "datapoints[1].date",
+          "label": {
+            "uk": "Дата ціни",
+            "en": "Price date"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "market_name = 'National Average' AND len(datapoints) > 0 AND commodity_name IN ('Bread (first grade flour)','Wheat (flour)','Pasta (soft wheat)','Sunflower oil','Sugar','Milk (pasteurised, fat 2.6%)','Eggs','Chicken meat','Pork meat','Potatoes','Cabbage (white)','Carrots','Onions','Apples','Wheat (3rd class, bid, EXW, processing)','Wheat (flour, highest grade, offer, EXW)','Wheat (flour, first grade, offer, EXW)')",
+      "order_by": "price_type = 'RETAIL' DESC, \"title\" ASC",
+      "limit": 17
+    }
+  },
+  {
+    "id": "faostat-ukraine-crops-livestock-production",
+    "name": "FAOSTAT — Ukraine crop and livestock production (via HDX)",
+    "name_uk": "ФАО — виробництво агропродукції в Україні",
+    "publisher": "FAO Statistics Division (FAOSTAT), mirrored on HDX",
+    "publisher_uk": "Продовольча та сільськогосподарська організація ООН (ФАО)",
+    "category": "agriculture",
+    "subcategory": "production",
+    "website": "https://www.fao.org/faostat/en/#country/230",
+    "docs_url": "https://data.humdata.org/dataset/ukr-faostat-crops-livestock-production",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Harmonized area, yield and production for ~150 Ukrainian crops and livestock products since 1992 — the internationally comparable series for market studies and investor decks.",
+    "business_value_uk": "Площі, врожайність і виробництво ~150 культур і продуктів тваринництва з 1992 року — зіставні ряди для досліджень ринку та інвесторів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "faostat",
+      "fao",
+      "production",
+      "crops",
+      "livestock",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "ukr-faostat-crops-livestock-production",
+        "resource": {
+          "name_contains": "crops_livestock_products"
+        }
+      },
+      "key": [
+        "Item Code",
+        "Element Code",
+        "Year"
+      ]
+    },
+    "sample_fields": [
+      "Item",
+      "Item Code",
+      "Element",
+      "Year",
+      "Unit",
+      "Value",
+      "Flag"
+    ],
+    "notes": "~13.3k rows (1.7 MB), one per item x element x year, 1992 to latest FAOSTAT release. Replaces the FAOSTAT API, which now requires a bearer token (faostatservices.fao.org returns 401 without one). HDX sits behind AWS WAF: a burst of requests can get HTTP 202 with an empty body (x-amzn-waf-action: challenge); it clears within minutes, so a single scheduled pull is fine.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Соняшник','Соя','Ріпак','Картопля','Цукровий буряк','Молоко коров''яче','Курятина','Свинина','Яловичина','Яйця курячі','Яблука','Помідори','Капуста'][list_position(['Wheat','Maize (corn)','Barley','Sunflower seed','Soya beans','Rape or colza seed','Potatoes','Sugar beet','Raw milk of cattle','Meat of chickens, fresh or chilled','Meat of pig with the bone, fresh or chilled','Meat of cattle with the bone, fresh or chilled','Hen eggs in shell, fresh','Apples','Tomatoes','Cabbages'], Item)]",
+        "label": {
+          "uk": "Продукція",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "prod",
+        "expr": "TRY_CAST(Value AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Вироблено, тис. т",
+          "en": "Produced, thousand t"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.Value AS DOUBLE) FROM t_faostat_ukraine_crops_livestock_production s WHERE s.Element = 'Area harvested' AND s.Item = t_faostat_ukraine_crops_livestock_production.Item AND s.Year = t_faostat_ukraine_crops_livestock_production.Year LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зібрана площа, тис. га",
+            "en": "Area harvested, thousand ha"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "yield",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.Value AS DOUBLE) FROM t_faostat_ukraine_crops_livestock_production s WHERE s.Element = 'Yield' AND s.Item = t_faostat_ukraine_crops_livestock_production.Item AND s.Year = t_faostat_ukraine_crops_livestock_production.Year AND s.Unit = 'kg/ha' LIMIT 1) / 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Урожайність, ц/га",
+            "en": "Yield, centners/ha"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "year",
+          "expr": "Year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "Element = 'Production' AND Unit = 't' AND Item IN ('Wheat','Maize (corn)','Barley','Sunflower seed','Soya beans','Rape or colza seed','Potatoes','Sugar beet','Raw milk of cattle','Meat of chickens, fresh or chilled','Meat of pig with the bone, fresh or chilled','Meat of cattle with the bone, fresh or chilled','Hen eggs in shell, fresh','Apples','Tomatoes','Cabbages') AND Year = (SELECT max(m.Year) FROM t_faostat_ukraine_crops_livestock_production m WHERE m.Element = 'Production')",
+      "order_by": "TRY_CAST(Value AS DOUBLE) DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "faostat-ukraine-agri-trade",
+    "name": "FAOSTAT — Ukraine agricultural trade by product (via HDX)",
+    "name_uk": "ФАО — агроекспорт та агроімпорт України",
+    "publisher": "FAO Statistics Division (FAOSTAT), mirrored on HDX",
+    "publisher_uk": "Продовольча та сільськогосподарська організація ООН (ФАО)",
+    "category": "agriculture",
+    "subcategory": "trade",
+    "website": "https://www.fao.org/faostat/en/#data/TCL",
+    "docs_url": "https://data.humdata.org/dataset/ukr-faostat-crops-livestock-production",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Export and import quantities and values for every crop and livestock product since 2001 — sizing export niches (e.g. honey, walnuts, sunflower oil) and competitor supply.",
+    "business_value_uk": "Обсяги й вартість експорту та імпорту кожного агропродукту з 2001 року — оцініть експортні ніші на кшталт меду чи волоського горіха.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "faostat",
+      "fao",
+      "trade",
+      "exports",
+      "imports",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "ukr-faostat-crops-livestock-production",
+        "resource": {
+          "name_contains": "trade_crops_livestock"
+        }
+      },
+      "key": [
+        "Item Code",
+        "Element Code",
+        "Year"
+      ]
+    },
+    "sample_fields": [
+      "Item",
+      "Item Code",
+      "Element",
+      "Year",
+      "Unit",
+      "Value",
+      "Flag"
+    ],
+    "notes": "~38.8k rows (5.2 MB); elements = import/export quantity (t) and value (1000 USD). HDX sits behind AWS WAF: a burst of requests can get HTTP 202 with an empty body (x-amzn-waf-action: challenge); it clears within minutes, so a single scheduled pull is fine.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Кукурудза','Пшениця','Соняшникова олія','Ріпак','Соя','Соняшниковий шрот','Курятина','Ячмінь','Цукор','Соєва олія','Соєвий шрот','Уся агропродукція'][list_position(['Maize (corn)','Wheat','Sunflower-seed oil, crude','Rape or colza seed','Soya beans','Cake of sunflower seed','Meat of chickens, fresh or chilled','Barley','Refined sugar','Soya bean oil','Cake of soya beans','Crops and livestock products'], Item)]",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "export",
+        "expr": "TRY_CAST(Value AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Експорт, млн $",
+          "en": "Exports, $ million"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "qty",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.Value AS DOUBLE) FROM t_faostat_ukraine_agri_trade s WHERE s.Element = 'Export quantity' AND s.Item = t_faostat_ukraine_agri_trade.Item AND s.Year = t_faostat_ukraine_agri_trade.Year AND s.Unit = 't' LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Експорт, тис. т",
+            "en": "Exports, thousand t"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "import",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.Value AS DOUBLE) FROM t_faostat_ukraine_agri_trade s WHERE s.Element = 'Import value' AND s.Item = t_faostat_ukraine_agri_trade.Item AND s.Year = t_faostat_ukraine_agri_trade.Year LIMIT 1) / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Імпорт, млн $",
+            "en": "Imports, $ million"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "Year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "Element = 'Export value' AND Item IN ('Maize (corn)','Wheat','Sunflower-seed oil, crude','Rape or colza seed','Soya beans','Cake of sunflower seed','Meat of chickens, fresh or chilled','Barley','Refined sugar','Soya bean oil','Cake of soya beans','Crops and livestock products') AND Year = (SELECT max(m.Year) FROM t_faostat_ukraine_agri_trade m WHERE m.Element = 'Export value')",
+      "order_by": "TRY_CAST(Value AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "faostat-ukraine-producer-prices",
+    "name": "FAOSTAT — Ukraine agricultural producer prices (via HDX)",
+    "name_uk": "ФАО — ціни виробників агропродукції в Україні",
+    "publisher": "FAO Statistics Division (FAOSTAT), mirrored on HDX",
+    "publisher_uk": "Продовольча та сільськогосподарська організація ООН (ФАО)",
+    "category": "agriculture",
+    "subcategory": "farm-gate-prices",
+    "website": "https://www.fao.org/faostat/en/#data/PP",
+    "docs_url": "https://data.humdata.org/dataset/ukr-faostat-food-prices",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Annual farm-gate producer prices in UAH and USD per ton and producer price indices for every commodity since 1994 — long-run price benchmarks for feasibility studies.",
+    "business_value_uk": "Річні ціни виробників у гривнях і доларах за тонну та цінові індекси з 1994 року — довгострокові орієнтири для ТЕО нових проєктів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "faostat",
+      "fao",
+      "producer-prices",
+      "prices",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "ukr-faostat-food-prices",
+        "resource": {
+          "name_contains": "producer_prices"
+        }
+      },
+      "key": [
+        "Item Code",
+        "Element Code",
+        "Year",
+        "Months Code"
+      ]
+    },
+    "sample_fields": [
+      "Item",
+      "Element",
+      "Year",
+      "Months",
+      "Unit",
+      "Value",
+      "Flag"
+    ],
+    "notes": "~11k rows (1.7 MB). Same HDX dataset also has consumer price indices, deflators and exchange rates. HDX sits behind AWS WAF: a burst of requests can get HTTP 202 with an empty body (x-amzn-waf-action: challenge); it clears within minutes, so a single scheduled pull is fine.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "['Пшениця','Кукурудза','Ячмінь','Соняшник','Соя','Ріпак','Гречка','Картопля','Цукровий буряк','Молоко коров''яче','Яйця курячі','Яблука','Свині (жива вага)','Птиця (жива вага)','ВРХ (жива вага)'][list_position(['Wheat','Maize (corn)','Barley','Sunflower seed','Soya beans','Rape or colza seed','Buckwheat','Potatoes','Sugar beet','Raw milk of cattle','Hen eggs in shell, fresh','Apples','Meat of pig with the bone, fresh or chilled (biological)','Meat of chickens, fresh or chilled (biological)','Meat of cattle with the bone, fresh or chilled (biological)'], Item)]",
+        "label": {
+          "uk": "Продукція",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "usd",
+        "expr": "TRY_CAST(Value AS DOUBLE)",
+        "label": {
+          "uk": "Ціна виробника, $/т",
+          "en": "Producer price, $/t"
+        },
+        "format": "number",
+        "unit": "$",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "uah",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(s.Value AS DOUBLE) FROM t_faostat_ukraine_producer_prices s WHERE s.Element = 'Producer Price (LCU/tonne)' AND s.Months = 'Annual value' AND s.Item = t_faostat_ukraine_producer_prices.Item AND s.Year = t_faostat_ukraine_producer_prices.Year LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "У гривнях, за т",
+            "en": "In hryvnias, per t"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "year",
+          "expr": "Year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "Element = 'Producer Price (USD/tonne)' AND Months = 'Annual value' AND Item IN ('Wheat','Maize (corn)','Barley','Sunflower seed','Soya beans','Rape or colza seed','Buckwheat','Potatoes','Sugar beet','Raw milk of cattle','Hen eggs in shell, fresh','Apples','Meat of pig with the bone, fresh or chilled (biological)','Meat of chickens, fresh or chilled (biological)','Meat of cattle with the bone, fresh or chilled (biological)') AND Year = (SELECT max(m.Year) FROM t_faostat_ukraine_producer_prices m WHERE m.Element = 'Producer Price (USD/tonne)')",
+      "order_by": "\"title\" ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "jcc-black-sea-grain-initiative-vessel-movements",
+    "name": "UN JCC — Black Sea Grain Initiative vessel movements (2022-2023 grain corridor)",
+    "name_uk": "Зернова ініціатива ООН — рух суден 2022–2023",
+    "publisher": "UN Joint Coordination Centre (JCC), via HDX",
+    "publisher_uk": "Спільний координаційний центр Зернової ініціативи (ООН)",
+    "category": "agriculture",
+    "subcategory": "grain-corridor",
+    "website": "https://www.un.org/en/black-sea-grain-initiative/data",
+    "docs_url": "https://data.humdata.org/dataset/black-sea-grain-initiative-vessel-movements",
+    "license": "UN data (attribution)",
+    "license_uk": "Дані ООН (з посиланням на джерело)",
+    "business_value": "Every outbound grain voyage under the 2022-23 UN corridor — cargo, tonnage, departure port, destination country and income group; the reference dataset for grain-corridor logistics and buyer mapping.",
+    "business_value_uk": "Кожен рейс із зерном у коридорі ООН 2022–2023: вантаж, тоннаж, порт виходу й країна призначення — для аналізу логістики та покупців.",
+    "refresh_seconds": 2592000,
+    "upstream_refresh": "closed (static since 2023-07)",
+    "tags": [
+      "grain-corridor",
+      "black-sea",
+      "shipping",
+      "exports",
+      "ports",
+      "un",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRisnQjodySbp6-XXPGhdsVMp2stg_gyuxw42pP41tuxeic63IARau6bV1TgjLiw_ciAWsTO5LarPqT/pub",
+      "params": {
+        "gid": "0",
+        "single": "true",
+        "output": "csv"
+      },
+      "delimiter": ",",
+      "key": []
+    },
+    "sample_fields": [
+      "Status",
+      "Outbound Sequence",
+      "Vessel name",
+      "Departure port",
+      "Country",
+      "Commodity",
+      "Tonnage",
+      "Departure",
+      "Income group"
+    ],
+    "notes": "Historical and closed: the Initiative ran 2022-08-01 to 2023-07-17 (~1,000 voyages, 32.9 Mt). Reads the JCC's published Google Sheet (CSV output) directly; it is the resource behind HDX dataset black-sea-grain-initiative-vessel-movements. Resolving it through the HDX CKAN API instead kept failing on HDX's AWS WAF burst challenge (HTTP 202, empty body). Tonnage is a text column with thousands separators (\"15,553\"). No key: rows are keyed by content hash. Ukraine's own post-2023 corridor has no machine-readable feed (see minagro-agri-export-border-crossings-dashboard).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "cargo",
+        "expr": "coalesce(['Кукурудза','Пшениця','Соняшникова олія','Соняшниковий шрот','Ячмінь','Соя','Ріпак','Насіння соняшнику','Горох','Ріпак (канола)','Ріпаковий шрот','Соєва олія','Соняшникові гранули','Рослинна олія','Гранули пшеничних висівок','Змішаний вантаж','Гранули буряку'][list_position(['Corn','Wheat','Sunflower oil','Sunflower meal','Barley','Soya beans','Rapeseed','Sunflower seed','Peas','Canola','Rapeseed meal','Soya oil','Sunflower pellets','Vegetable oil','Wheat bran pellets','Mixed','Sugar beet pellets'], Commodity)], Commodity)",
+        "label": {
+          "uk": "Вантаж",
+          "en": "Cargo"
+        }
+      },
+      "subtitle": {
+        "key": "Country",
+        "label": {
+          "uk": "Країна призначення",
+          "en": "Destination"
+        },
+        "map": {
+          "Türkiye": {
+            "uk": "Туреччина",
+            "en": "Türkiye"
+          },
+          "Spain": {
+            "uk": "Іспанія",
+            "en": "Spain"
+          },
+          "China": {
+            "uk": "Китай",
+            "en": "China"
+          },
+          "Italy": {
+            "uk": "Італія",
+            "en": "Italy"
+          },
+          "Egypt": {
+            "uk": "Єгипет",
+            "en": "Egypt"
+          },
+          "The Netherlands": {
+            "uk": "Нідерланди",
+            "en": "Netherlands"
+          },
+          "Tunisia": {
+            "uk": "Туніс",
+            "en": "Tunisia"
+          },
+          "Libya": {
+            "uk": "Лівія",
+            "en": "Libya"
+          },
+          "Greece": {
+            "uk": "Греція",
+            "en": "Greece"
+          },
+          "Israel": {
+            "uk": "Ізраїль",
+            "en": "Israel"
+          },
+          "Bangladesh": {
+            "uk": "Бангладеш",
+            "en": "Bangladesh"
+          },
+          "Portugal": {
+            "uk": "Португалія",
+            "en": "Portugal"
+          },
+          "India": {
+            "uk": "Індія",
+            "en": "India"
+          },
+          "Romania": {
+            "uk": "Румунія",
+            "en": "Romania"
+          },
+          "France": {
+            "uk": "Франція",
+            "en": "France"
+          },
+          "Belgium": {
+            "uk": "Бельгія",
+            "en": "Belgium"
+          },
+          "Ethiopia": {
+            "uk": "Ефіопія",
+            "en": "Ethiopia"
+          },
+          "United Kingdom": {
+            "uk": "Велика Британія",
+            "en": "United Kingdom"
+          },
+          "Kenya": {
+            "uk": "Кенія",
+            "en": "Kenya"
+          },
+          "Lebanon": {
+            "uk": "Ліван",
+            "en": "Lebanon"
+          },
+          "Germany": {
+            "uk": "Німеччина",
+            "en": "Germany"
+          },
+          "Algeria": {
+            "uk": "Алжир",
+            "en": "Algeria"
+          },
+          "Yemen": {
+            "uk": "Ємен",
+            "en": "Yemen"
+          },
+          "Morocco": {
+            "uk": "Марокко",
+            "en": "Morocco"
+          },
+          "Indonesia": {
+            "uk": "Індонезія",
+            "en": "Indonesia"
+          },
+          "Bulgaria": {
+            "uk": "Болгарія",
+            "en": "Bulgaria"
+          },
+          "Afghanistan": {
+            "uk": "Афганістан",
+            "en": "Afghanistan"
+          },
+          "Republic of Korea": {
+            "uk": "Південна Корея",
+            "en": "South Korea"
+          },
+          "Saudi Arabia": {
+            "uk": "Саудівська Аравія",
+            "en": "Saudi Arabia"
+          },
+          "Iraq": {
+            "uk": "Ірак",
+            "en": "Iraq"
+          },
+          "Viet Nam": {
+            "uk": "В'єтнам",
+            "en": "Vietnam"
+          },
+          "Oman": {
+            "uk": "Оман",
+            "en": "Oman"
+          },
+          "Sudan": {
+            "uk": "Судан",
+            "en": "Sudan"
+          },
+          "Sri Lanka": {
+            "uk": "Шрі-Ланка",
+            "en": "Sri Lanka"
+          },
+          "Somalia": {
+            "uk": "Сомалі",
+            "en": "Somalia"
+          },
+          "United Arab Emirates": {
+            "uk": "ОАЕ",
+            "en": "UAE"
+          },
+          "Iran": {
+            "uk": "Іран",
+            "en": "Iran"
+          },
+          "Ireland": {
+            "uk": "Ірландія",
+            "en": "Ireland"
+          },
+          "Djibouti": {
+            "uk": "Джибуті",
+            "en": "Djibouti"
+          },
+          "Georgia": {
+            "uk": "Грузія",
+            "en": "Georgia"
+          },
+          "Thailand": {
+            "uk": "Таїланд",
+            "en": "Thailand"
+          },
+          "Japan": {
+            "uk": "Японія",
+            "en": "Japan"
+          },
+          "Pakistan": {
+            "uk": "Пакистан",
+            "en": "Pakistan"
+          },
+          "Jordan": {
+            "uk": "Йорданія",
+            "en": "Jordan"
+          },
+          "Malaysia": {
+            "uk": "Малайзія",
+            "en": "Malaysia"
+          }
+        }
+      },
+      "value": {
+        "key": "tonnage",
+        "expr": "TRY_CAST(replace(Tonnage, ',', '') AS DOUBLE)",
+        "label": {
+          "uk": "Тоннаж",
+          "en": "Tonnage"
+        },
+        "format": "number",
+        "unit": "т",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "try_strptime(Departure, '%d/%m/%Y')::DATE",
+        "label": {
+          "uk": "Вихід з порту",
+          "en": "Departed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "Departure port",
+          "label": {
+            "uk": "Порт",
+            "en": "Port"
+          },
+          "map": {
+            "Odesa": {
+              "uk": "Одеса",
+              "en": "Odesa"
+            },
+            "Chornomorsk": {
+              "uk": "Чорноморськ",
+              "en": "Chornomorsk"
+            },
+            "Yuzhny/Pivdennyi": {
+              "uk": "Південний",
+              "en": "Pivdennyi"
+            }
+          }
+        },
+        {
+          "key": "Vessel name",
+          "label": {
+            "uk": "Судно",
+            "en": "Vessel"
+          }
+        }
+      ],
+      "where": "TRY_CAST(replace(Tonnage, ',', '') AS DOUBLE) > 0",
+      "order_by": "try_strptime(Departure, '%d/%m/%Y')::DATE DESC, TRY_CAST(\"Outbound Sequence\" AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "worldbank-ukraine-agri-rural-indicators",
+    "name": "World Bank — Ukraine agriculture and rural development indicators (via HDX)",
+    "name_uk": "Світовий банк — агросектор і село в Україні",
+    "publisher": "World Bank (WDI), mirrored on HDX",
+    "publisher_uk": "Світовий банк",
+    "category": "agriculture",
+    "subcategory": "indicators",
+    "website": "https://data.worldbank.org/topic/agriculture-and-rural-development?locations=UA",
+    "docs_url": "https://data.humdata.org/dataset/world-bank-agriculture-and-rural-development-indicators-for-ukraine",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Long-run World Bank WDI series for Ukraine: arable land, cereal yield, fertilizer use, agricultural value added and employment, rural population — comparable with any other country for investor and donor reports.",
+    "business_value_uk": "Довгі ряди про ріллю, врожайність, добрива, додану вартість і зайнятість в аграрному секторі — зіставні з іншими країнами для звітів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (WDI releases)",
+    "tags": [
+      "world-bank",
+      "wdi",
+      "agriculture",
+      "rural",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "world-bank-agriculture-and-rural-development-indicators-for-ukraine",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "Indicator Code",
+        "Year"
+      ]
+    },
+    "sample_fields": [
+      "Indicator Name",
+      "Indicator Code",
+      "Year",
+      "Value"
+    ],
+    "notes": "~1.2k rows (105 KB), 1960 to latest WDI release. HDX sits behind AWS WAF: a burst of requests can get HTTP 202 with an empty body (x-amzn-waf-action: challenge); it clears within minutes, so a single scheduled pull is fine.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "['Частка агросектору у ВВП, %','Додана вартість агросектору, млрд $','Урожай зернових, млн т','Урожайність зернових, ц/га','Площа під зерновими, млн га','Рілля, млн га','Сільгоспугіддя, % території','Добрива, кг на 1 га ріллі','Зрошувані землі, % угідь','Зайняті в агросекторі, % працюючих','Сільське населення, млн осіб','Сільське населення, % усіх'][list_position(['NV.AGR.TOTL.ZS','NV.AGR.TOTL.CD','AG.PRD.CREL.MT','AG.YLD.CREL.KG','AG.LND.CREL.HA','AG.LND.ARBL.HA','AG.LND.AGRI.ZS','AG.CON.FERT.ZS','AG.LND.IRIG.AG.ZS','SL.AGR.EMPL.ZS','SP.RUR.TOTL','SP.RUR.TOTL.ZS'], \"Indicator Code\")]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(Value AS DOUBLE) / CASE \"Indicator Code\" WHEN 'NV.AGR.TOTL.CD' THEN 1e9 WHEN 'AG.YLD.CREL.KG' THEN 100 WHEN 'AG.PRD.CREL.MT' THEN 1e6 WHEN 'AG.LND.CREL.HA' THEN 1e6 WHEN 'AG.LND.ARBL.HA' THEN 1e6 WHEN 'SP.RUR.TOTL' THEN 1e6 ELSE 1 END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "year",
+          "expr": "Year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "\"Indicator Code\" IN ('NV.AGR.TOTL.ZS','NV.AGR.TOTL.CD','AG.PRD.CREL.MT','AG.YLD.CREL.KG','AG.LND.CREL.HA','AG.LND.ARBL.HA','AG.LND.AGRI.ZS','AG.CON.FERT.ZS','AG.LND.IRIG.AG.ZS','SL.AGR.EMPL.ZS','SP.RUR.TOTL','SP.RUR.TOTL.ZS') AND TRY_CAST(Value AS DOUBLE) IS NOT NULL AND Year = (SELECT max(w.Year) FROM t_worldbank_ukraine_agri_rural_indicators w WHERE w.\"Indicator Code\" = t_worldbank_ukraine_agri_rural_indicators.\"Indicator Code\" AND TRY_CAST(w.Value AS DOUBLE) IS NOT NULL)",
+      "order_by": "list_position(['NV.AGR.TOTL.ZS','NV.AGR.TOTL.CD','AG.PRD.CREL.MT','AG.YLD.CREL.KG','AG.LND.CREL.HA','AG.LND.ARBL.HA','AG.LND.AGRI.ZS','AG.CON.FERT.ZS','AG.LND.IRIG.AG.ZS','SL.AGR.EMPL.ZS','SP.RUR.TOTL','SP.RUR.TOTL.ZS'], \"Indicator Code\") ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "apk-inform-ukraine-milling-wheat-fob-weekly",
+    "name": "APK-Inform — Ukrainian milling wheat 12.5% FOB price (weekly, USD/t)",
+    "name_uk": "АПК-Інформ — експортна ціна продовольчої пшениці",
+    "publisher": "APK-Inform information agency (ІА «АПК-Інформ»)",
+    "publisher_uk": "ІА «АПК-Інформ»",
+    "category": "agriculture",
+    "subcategory": "commodity-prices",
+    "website": "https://www.apk-inform.com/uk/prices",
+    "docs_url": "https://www.apk-inform.com/uk/prices",
+    "license": "APK-Inform terms of use (public price monitor; attribution required)",
+    "license_uk": "Умови використання сайту (з посиланням на джерело)",
+    "business_value": "The weekly Black Sea FOB offer for Ukrainian 12.5% protein milling wheat since 2020 — the headline export price for pricing forward sales and farm budgets.",
+    "business_value_uk": "Тижнева ціна FOB на пшеницю з 12,5% протеїну з 2020 року — головний орієнтир для форвардних продажів і бюджетів господарств.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (Fridays)",
+    "tags": [
+      "apk-inform",
+      "prices",
+      "weekly",
+      "usd",
+      "wheat",
+      "fob",
+      "export-prices"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.apk-inform.com/uk/prices/get-prices",
+      "params": {
+        "prices_filter[type]": "2",
+        "prices_filter[dateFrom]": "01.01.2020",
+        "prices_filter[weeklyCommodities][]": "28"
+      },
+      "records_path": "chartData.*",
+      "key": [
+        "week"
+      ],
+      "transform": {
+        "rename": {
+          "_key": "week",
+          "value": "price"
+        },
+        "add": {
+          "series_id": "28",
+          "currency": "USD"
+        }
+      }
+    },
+    "sample_fields": [
+      "week",
+      "price",
+      "series_id",
+      "currency"
+    ],
+    "notes": "Undocumented JSON endpoint behind the public price chart (form /uk/prices/get-prices, type=2 = weekly, weeklyCommodities[]=28). chartData is {date: [price]}; 'price' is a one-element list (price[1] in DuckDB), USD/t or UAH/t (UAH quotes include VAT). dateFrom=01.01.2020 returns the full weekly history to today (~300 points). ~100 other Ukrainian series (EXW/CPT by region, flour, meal, soy, rapeseed) use the same endpoint with another weeklyCommodities id; ids are in the page's prices_filter checkboxes. APK-Inform may change the monitored list during martial law.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "week",
+        "expr": "day(week) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(week)] || ' ' || year(week)",
+        "label": {
+          "uk": "Тиждень",
+          "en": "Week"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "price[1]",
+        "label": {
+          "uk": "Ціна FOB, за т",
+          "en": "FOB price, per t"
+        },
+        "format": "number",
+        "unit": "$",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "wow",
+          "expr": "coalesce(CAST((price[1] - (SELECT p.price[1] FROM t_apk_inform_ukraine_milling_wheat_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_milling_wheat_fob_weekly.week - INTERVAL 7 DAY ORDER BY p.week DESC LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За тиждень",
+            "en": "Week on week"
+          },
+          "format": "change",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((price[1] / nullif((SELECT p.price[1] FROM t_apk_inform_ukraine_milling_wheat_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_milling_wheat_fob_weekly.week - INTERVAL 364 DAY ORDER BY p.week DESC LIMIT 1), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "len(price) > 0 AND price[1] > 0",
+      "order_by": "week DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "apk-inform-ukraine-feed-corn-fob-weekly",
+    "name": "APK-Inform — Ukrainian feed corn FOB price (weekly, USD/t)",
+    "name_uk": "АПК-Інформ — експортна ціна фуражної кукурудзи",
+    "publisher": "APK-Inform information agency (ІА «АПК-Інформ»)",
+    "publisher_uk": "ІА «АПК-Інформ»",
+    "category": "agriculture",
+    "subcategory": "commodity-prices",
+    "website": "https://www.apk-inform.com/uk/prices",
+    "docs_url": "https://www.apk-inform.com/uk/prices",
+    "license": "APK-Inform terms of use (public price monitor; attribution required)",
+    "license_uk": "Умови використання сайту (з посиланням на джерело)",
+    "business_value": "Weekly FOB offer for Ukrainian feed corn, the country's #1 export crop by volume — benchmark for corn export contracts and elevator pricing.",
+    "business_value_uk": "Щотижнева пропозиція на головну експортну культуру країни за обсягом — орієнтир для контрактів на кукурудзу та цін елеваторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (Fridays)",
+    "tags": [
+      "apk-inform",
+      "prices",
+      "weekly",
+      "usd",
+      "corn",
+      "maize",
+      "fob",
+      "export-prices"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.apk-inform.com/uk/prices/get-prices",
+      "params": {
+        "prices_filter[type]": "2",
+        "prices_filter[dateFrom]": "01.01.2020",
+        "prices_filter[weeklyCommodities][]": "31"
+      },
+      "records_path": "chartData.*",
+      "key": [
+        "week"
+      ],
+      "transform": {
+        "rename": {
+          "_key": "week",
+          "value": "price"
+        },
+        "add": {
+          "series_id": "31",
+          "currency": "USD"
+        }
+      }
+    },
+    "sample_fields": [
+      "week",
+      "price",
+      "series_id",
+      "currency"
+    ],
+    "notes": "Undocumented JSON endpoint behind the public price chart (form /uk/prices/get-prices, type=2 = weekly, weeklyCommodities[]=31). chartData is {date: [price]}; 'price' is a one-element list (price[1] in DuckDB), USD/t or UAH/t (UAH quotes include VAT). dateFrom=01.01.2020 returns the full weekly history to today (~300 points). ~100 other Ukrainian series (EXW/CPT by region, flour, meal, soy, rapeseed) use the same endpoint with another weeklyCommodities id; ids are in the page's prices_filter checkboxes. APK-Inform may change the monitored list during martial law.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "week",
+        "expr": "day(week) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(week)] || ' ' || year(week)",
+        "label": {
+          "uk": "Тиждень",
+          "en": "Week"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "price[1]",
+        "label": {
+          "uk": "Ціна FOB, за т",
+          "en": "FOB price, per t"
+        },
+        "format": "number",
+        "unit": "$",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "wow",
+          "expr": "coalesce(CAST((price[1] - (SELECT p.price[1] FROM t_apk_inform_ukraine_feed_corn_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_feed_corn_fob_weekly.week - INTERVAL 7 DAY ORDER BY p.week DESC LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За тиждень",
+            "en": "Week on week"
+          },
+          "format": "change",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((price[1] / nullif((SELECT p.price[1] FROM t_apk_inform_ukraine_feed_corn_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_feed_corn_fob_weekly.week - INTERVAL 364 DAY ORDER BY p.week DESC LIMIT 1), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "len(price) > 0 AND price[1] > 0",
+      "order_by": "week DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "apk-inform-ukraine-sunflower-oil-fob-weekly",
+    "name": "APK-Inform — Ukrainian crude sunflower oil FOB price (weekly, USD/t)",
+    "name_uk": "АПК-Інформ — експортна ціна соняшникової олії",
+    "publisher": "APK-Inform information agency (ІА «АПК-Інформ»)",
+    "publisher_uk": "ІА «АПК-Інформ»",
+    "category": "agriculture",
+    "subcategory": "commodity-prices",
+    "website": "https://www.apk-inform.com/uk/prices",
+    "docs_url": "https://www.apk-inform.com/uk/prices",
+    "license": "APK-Inform terms of use (public price monitor; attribution required)",
+    "license_uk": "Умови використання сайту (з посиланням на джерело)",
+    "business_value": "Weekly FOB offer for crude sunflower oil — Ukraine's top agri export by value; the price crushers, traders and food manufacturers budget against.",
+    "business_value_uk": "Найдорожчий агроекспорт України щотижня — ціна, під яку бюджетують олійноекстракційні заводи, трейдери й виробники харчів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (Fridays)",
+    "tags": [
+      "apk-inform",
+      "prices",
+      "weekly",
+      "usd",
+      "sunflower-oil",
+      "vegetable-oil",
+      "fob",
+      "export-prices"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.apk-inform.com/uk/prices/get-prices",
+      "params": {
+        "prices_filter[type]": "2",
+        "prices_filter[dateFrom]": "01.01.2020",
+        "prices_filter[weeklyCommodities][]": "109"
+      },
+      "records_path": "chartData.*",
+      "key": [
+        "week"
+      ],
+      "transform": {
+        "rename": {
+          "_key": "week",
+          "value": "price"
+        },
+        "add": {
+          "series_id": "109",
+          "currency": "USD"
+        }
+      }
+    },
+    "sample_fields": [
+      "week",
+      "price",
+      "series_id",
+      "currency"
+    ],
+    "notes": "Undocumented JSON endpoint behind the public price chart (form /uk/prices/get-prices, type=2 = weekly, weeklyCommodities[]=109). chartData is {date: [price]}; 'price' is a one-element list (price[1] in DuckDB), USD/t or UAH/t (UAH quotes include VAT). dateFrom=01.01.2020 returns the full weekly history to today (~300 points). ~100 other Ukrainian series (EXW/CPT by region, flour, meal, soy, rapeseed) use the same endpoint with another weeklyCommodities id; ids are in the page's prices_filter checkboxes. APK-Inform may change the monitored list during martial law.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "week",
+        "expr": "day(week) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(week)] || ' ' || year(week)",
+        "label": {
+          "uk": "Тиждень",
+          "en": "Week"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "price[1]",
+        "label": {
+          "uk": "Ціна FOB, за т",
+          "en": "FOB price, per t"
+        },
+        "format": "number",
+        "unit": "$",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "wow",
+          "expr": "coalesce(CAST((price[1] - (SELECT p.price[1] FROM t_apk_inform_ukraine_sunflower_oil_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_sunflower_oil_fob_weekly.week - INTERVAL 7 DAY ORDER BY p.week DESC LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За тиждень",
+            "en": "Week on week"
+          },
+          "format": "change",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((price[1] / nullif((SELECT p.price[1] FROM t_apk_inform_ukraine_sunflower_oil_fob_weekly p WHERE p.week <= t_apk_inform_ukraine_sunflower_oil_fob_weekly.week - INTERVAL 364 DAY ORDER BY p.week DESC LIMIT 1), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "len(price) > 0 AND price[1] > 0",
+      "order_by": "week DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "apk-inform-ukraine-sunflower-seed-cpt-weekly",
+    "name": "APK-Inform — sunflower seed demand price CPT processing plant, Ukraine (weekly, UAH/t)",
+    "name_uk": "АПК-Інформ — ціна закупівлі соняшнику заводами",
+    "publisher": "APK-Inform information agency (ІА «АПК-Інформ»)",
+    "publisher_uk": "ІА «АПК-Інформ»",
+    "category": "agriculture",
+    "subcategory": "commodity-prices",
+    "website": "https://www.apk-inform.com/uk/prices",
+    "docs_url": "https://www.apk-inform.com/uk/prices",
+    "license": "APK-Inform terms of use (public price monitor; attribution required)",
+    "license_uk": "Умови використання сайту (з посиланням на джерело)",
+    "business_value": "Weekly price crushers pay for sunflower seed delivered to the plant (UAH/t incl. VAT) — the domestic farm-gate benchmark for Ukraine's most profitable crop.",
+    "business_value_uk": "Скільки заводи платять за соняшник із доставкою, грн/т з ПДВ щотижня, — внутрішній орієнтир для найприбутковішої культури.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (Fridays)",
+    "tags": [
+      "apk-inform",
+      "prices",
+      "weekly",
+      "uah",
+      "sunflower-seed",
+      "oilseeds",
+      "cpt",
+      "domestic-prices"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.apk-inform.com/uk/prices/get-prices",
+      "params": {
+        "prices_filter[type]": "2",
+        "prices_filter[dateFrom]": "01.01.2020",
+        "prices_filter[weeklyCommodities][]": "104"
+      },
+      "records_path": "chartData.*",
+      "key": [
+        "week"
+      ],
+      "transform": {
+        "rename": {
+          "_key": "week",
+          "value": "price"
+        },
+        "add": {
+          "series_id": "104",
+          "currency": "UAH"
+        }
+      }
+    },
+    "sample_fields": [
+      "week",
+      "price",
+      "series_id",
+      "currency"
+    ],
+    "notes": "Undocumented JSON endpoint behind the public price chart (form /uk/prices/get-prices, type=2 = weekly, weeklyCommodities[]=104). chartData is {date: [price]}; 'price' is a one-element list (price[1] in DuckDB), USD/t or UAH/t (UAH quotes include VAT). dateFrom=01.01.2020 returns the full weekly history to today (~300 points). ~100 other Ukrainian series (EXW/CPT by region, flour, meal, soy, rapeseed) use the same endpoint with another weeklyCommodities id; ids are in the page's prices_filter checkboxes. APK-Inform may change the monitored list during martial law.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "week",
+        "expr": "day(week) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(week)] || ' ' || year(week)",
+        "label": {
+          "uk": "Тиждень",
+          "en": "Week"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "price[1]",
+        "label": {
+          "uk": "Ціна попиту CPT, за т",
+          "en": "CPT bid price, per t"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "wow",
+          "expr": "coalesce(CAST((price[1] - (SELECT p.price[1] FROM t_apk_inform_ukraine_sunflower_seed_cpt_weekly p WHERE p.week <= t_apk_inform_ukraine_sunflower_seed_cpt_weekly.week - INTERVAL 7 DAY ORDER BY p.week DESC LIMIT 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За тиждень",
+            "en": "Week on week"
+          },
+          "format": "change",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((price[1] / nullif((SELECT p.price[1] FROM t_apk_inform_ukraine_sunflower_seed_cpt_weekly p WHERE p.week <= t_apk_inform_ukraine_sunflower_seed_cpt_weekly.week - INTERVAL 364 DAY ORDER BY p.week DESC LIMIT 1), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "len(price) > 0 AND price[1] > 0",
+      "order_by": "week DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "prozorro-sale-land-rental-results",
+    "name": "Prozorro.Sale — completed land lease auctions with final rent (results)",
+    "name_uk": "Prozorro.Продажі — результати аукціонів з оренди землі",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "agriculture",
+    "subcategory": "land-lease",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Actual winning annual rent vs start rent and normative monetary valuation for every completed state/communal land lease auction — the only open source of real market farmland rent by village and hectare.",
+    "business_value_uk": "Реальна переможна орендна плата проти стартової та нормативної оцінки — єдине відкрите джерело ринкових ставок оренди землі по селах.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "land",
+      "lease",
+      "rent",
+      "farmland",
+      "auctions",
+      "results",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "eq",
+            "value": "landRental-english"
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "complete"
+          }
+        ],
+        "sort": [
+          {
+            "field": "dateModified",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 100,
+      "transform": {
+        "drop": [
+          "documents",
+          "bankAccounts",
+          "questions",
+          "bids",
+          "awards",
+          "disqualifiedBids",
+          "cancellations",
+          "x_documentRequirements",
+          "x_platformLegalDetails",
+          "previousAuctionBidder"
+        ]
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "dateCompleted",
+      "value.amount",
+      "normativeMonetaryValuation.amount",
+      "leaseDuration",
+      "contracts",
+      "items",
+      "sellingEntity.name.uk_UA"
+    ],
+    "notes": "~29.5k completed landRental-english auctions (2026-09); the newest 100 by dateModified each pull, accumulating in the lake. value.amount = start annual rent; the winning annual rent is contracts[1].value.amount (DuckDB list index), plot area = items[1].itemProps.landArea. Losing bids, award records and previousAuctionBidder are dropped to limit personal data. contracts[].buyers still names the winning lessee (about a quarter are private individuals, with tax number, phone and address, as published on prozorro.sale), because transform.drop only removes top-level fields.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "plot",
+        "expr": "CASE WHEN items[1].itemProps.landArea > 0 THEN 'Оренда ' || replace(rtrim(rtrim(printf('%.2f', items[1].itemProps.landArea), '0'), '.'), '.', ',') || ' га' || coalesce(' · ' || lower(regexp_replace(items[1].classification.description.uk_UA, '^Землі\\s+', '')), '') ELSE title.uk_UA END",
+        "label": {
+          "uk": "Ділянка",
+          "en": "Plot"
+        }
+      },
+      "subtitle": {
+        "key": "seller",
+        "expr": "sellingEntity.name.uk_UA || coalesce(', ' || items[1].address.region.uk_UA, '')",
+        "label": {
+          "uk": "Орендодавець",
+          "en": "Landlord"
+        }
+      },
+      "value": {
+        "key": "rent",
+        "expr": "coalesce(contracts[1].value.amount, contracts[1].contractTotalValue.amount)",
+        "label": {
+          "uk": "Річна орендна плата",
+          "en": "Annual rent"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateCompleted",
+        "label": {
+          "uk": "Завершено",
+          "en": "Completed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "winner",
+          "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(contracts[1].buyers[1].name.uk_UA, 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ФЕРМЕРСЬКЕ ГОСПОДАРСТВО', 'ФГ', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ', 'ФОП', 'i'))",
+          "label": {
+            "uk": "Орендар",
+            "en": "Lessee"
+          }
+        },
+        {
+          "key": "start",
+          "expr": "value.amount",
+          "label": {
+            "uk": "Стартова плата",
+            "en": "Starting rent"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "leaseDuration",
+          "label": {
+            "uk": "Строк",
+            "en": "Term"
+          }
+        }
+      ],
+      "link": {
+        "key": "auctionUrl",
+        "label": {
+          "uk": "Аукціон",
+          "en": "Auction"
+        },
+        "format": "link"
+      },
+      "where": "status = 'complete' AND coalesce(contracts[1].value.amount, contracts[1].contractTotalValue.amount) > 0",
+      "order_by": "dateCompleted DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dpss-veterinary-drugs-register",
+    "name": "Food Safety Service — state register of veterinary drugs, feed additives and premixes",
+    "name_uk": "Держпродспоживслужба — реєстр ветпрепаратів і кормових добавок",
+    "publisher": "State Service for Food Safety and Consumer Protection (Держпродспоживслужба), via data.gov.ua",
+    "publisher_uk": "Держпродспоживслужба",
+    "category": "agriculture",
+    "subcategory": "veterinary",
+    "website": "https://data.gov.ua/dataset/8f3e00b2-16e8-4b30-af7d-b9212837b0a6",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=33f58670-d693-4572-87fa-443af58c31b1",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every veterinary drug, disinfectant, feed additive and premix legally registered in Ukraine with registration number, validity, manufacturer and registration holder — compliance check for importers, distributors and farms.",
+    "business_value_uk": "Усі дозволені ветпрепарати, деззасоби, кормові добавки й премікси з терміном дії та власником реєстрації — перевірка для імпортерів і ферм.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last 2026-07-21)",
+    "tags": [
+      "veterinary",
+      "register",
+      "feed-additives",
+      "compliance",
+      "dpss"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "33f58670-d693-4572-87fa-443af58c31b1",
+        "resource": {
+          "name_contains": "vet-prep_20"
+        }
+      },
+      "key": [
+        "regNum"
+      ]
+    },
+    "sample_fields": [
+      "regNum",
+      "regDate",
+      "validDate",
+      "regProcedure",
+      "group",
+      "entityName",
+      "formFarm",
+      "manufact",
+      "manufactCountry",
+      "regOwner",
+      "regOwnerCountry"
+    ],
+    "notes": "Picks the vet-prep_YYYY-MM-DD.csv resource (883 KB). The same dataset holds imunobiol_prep_*.csv (immunobiological products) and older 2022/2024 snapshots.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entityName",
+        "expr": "trim(entityName)",
+        "label": {
+          "uk": "Препарат",
+          "en": "Product"
+        }
+      },
+      "subtitle": {
+        "key": "maker",
+        "expr": "trim(split_part(manufact, chr(10), 1)) || coalesce(' (' || upper(left(trim(split_part(manufactCountry, chr(10), 1)), 1)) || lower(substr(trim(split_part(manufactCountry, chr(10), 1)), 2)) || ')', '')",
+        "label": {
+          "uk": "Виробник",
+          "en": "Manufacturer"
+        }
+      },
+      "date": {
+        "key": "regDate",
+        "expr": "coalesce(try_strptime(regDate, '%d.%m.%Y'), try_strptime(regDate, '%m/%d/%Y'))::DATE",
+        "label": {
+          "uk": "Дата реєстрації",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "regProcedure",
+        "label": {
+          "uk": "Процедура",
+          "en": "Procedure"
+        },
+        "map": {
+          "Реєстрація": {
+            "uk": "Нова реєстрація",
+            "en": "New registration"
+          },
+          "Перереєстрaція": {
+            "uk": "Перереєстрація",
+            "en": "Re-registration"
+          },
+          "Перереєстрація": {
+            "uk": "Перереєстрація",
+            "en": "Re-registration"
+          },
+          "Зміни по типу «А»": {
+            "uk": "Зміни",
+            "en": "Changes"
+          },
+          "Зміни по типу «Б»": {
+            "uk": "Зміни",
+            "en": "Changes"
+          },
+          "Зміни по типу «А» і «Б»": {
+            "uk": "Зміни",
+            "en": "Changes"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "formFarm",
+          "expr": "nullif(trim(formFarm), '')",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        },
+        {
+          "key": "group",
+          "label": {
+            "uk": "Група",
+            "en": "Group"
+          },
+          "map": {
+            "1 ветеринарнi препарати": {
+              "uk": "Ветпрепарат",
+              "en": "Veterinary drug"
+            },
+            "3 дезiнфектанти, iнсекто-акарициднi, дератизацiйнi засоби": {
+              "uk": "Дезінфекція й засоби від шкідників",
+              "en": "Disinfectants and pest control"
+            },
+            "6 тест-системи, діагностикуми": {
+              "uk": "Тест-системи",
+              "en": "Test kits"
+            }
+          }
+        },
+        {
+          "key": "valid",
+          "expr": "coalesce(try_strptime(validDate, '%d.%m.%Y'), try_strptime(validDate, '%m/%d/%Y'))::DATE",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "coalesce(trim(entityName), '') <> ''",
+      "order_by": "coalesce(try_strptime(regDate, '%d.%m.%Y'), try_strptime(regDate, '%m/%d/%Y'))::DATE DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "pesticides-agrochemicals-register",
+    "name": "State register of pesticides and agrochemicals permitted for use in Ukraine (2020-2024 registrations)",
+    "name_uk": "Реєстр дозволених пестицидів і агрохімікатів (2020–2024)",
+    "publisher": "Ministry of Environmental Protection and Natural Resources (Мінприроди), via data.gov.ua",
+    "publisher_uk": "Міністерство захисту довкілля та природних ресурсів України",
+    "category": "agriculture",
+    "subcategory": "agrochemicals",
+    "website": "https://data.gov.ua/dataset/389ddb5a-ac73-44bb-9252-f899e4a97588",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=87332c79-1301-4ef9-8114-33087f9ab814",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which crop-protection products are registered, for which crops and doses, who holds the registration and until when — due diligence for agrochemical distributors, importers and farms.",
+    "business_value_uk": "Які засоби захисту рослин дозволені, для яких культур і доз, хто власник реєстрації й до коли — перевірка для дистриб'юторів і ферм.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2024-05-24)",
+    "tags": [
+      "pesticides",
+      "agrochemicals",
+      "register",
+      "crop-protection",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/87332c79-1301-4ef9-8114-33087f9ab814/resource/91d666b6-e4d4-40d7-86c3-a09a0ffa92dc/download/pesticides_24_05_2024.xlsx",
+      "sheet": "2020-2024",
+      "key": [
+        "registration_number",
+        "trade_name"
+      ],
+      "transform": {
+        "rename": {
+          "реєстраційний номер препарату": "registration_number",
+          "дата видачі": "registration_date",
+          "серія": "certificate_series",
+          "найменування та вміст діючої речовини": "active_substances",
+          "торгова назва препарату та позначення його препаративної форми": "trade_name",
+          "класифікація препарату": "hazard_class",
+          "найменування заявника та його адреса": "applicant",
+          "найменування виробника препарату": "producer",
+          "виробник діючої речовини препарату": "active_substance_producer",
+          "сфера застосування (перелік сільськогосподарських культур), норми витрати препарату (грамів, кілограмів, літрів/гектарів, кв. метрів, тонн)": "crops_and_rates",
+          "строк реєстрації препарату": "valid_until",
+          "дата скасування (призупинення) державної реєстрації препарату": "cancelled_on",
+          "примітки": "remarks"
+        },
+        "drop": [
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22"
+        ]
+      }
+    },
+    "sample_fields": [
+      "registration_number",
+      "registration_date",
+      "trade_name",
+      "active_substances",
+      "hazard_class",
+      "applicant",
+      "producer",
+      "crops_and_rates",
+      "valid_until",
+      "cancelled_on"
+    ],
+    "notes": "XLSX (2.5 MB) mislabelled as CSV on data.gov.ua, so it is fetched directly. Sheet '2020-2024' = 3.5k registrations issued 2020-2024; sheet '2008-2019' (9.9k, mostly expired) has English headers. The live register moved to the Ministry of Economy, Environment and Agriculture and has not been re-published as open data since 2024-05 — treat as a snapshot. Keyed on registration_number + trade_name: the source reuses number 12842 for three different products.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "trade_name",
+        "expr": "trim(trade_name)",
+        "label": {
+          "uk": "Препарат",
+          "en": "Product"
+        }
+      },
+      "subtitle": {
+        "key": "applicant",
+        "expr": "trim(split_part(applicant, ',', 1))",
+        "label": {
+          "uk": "Заявник",
+          "en": "Applicant"
+        }
+      },
+      "date": {
+        "key": "registration_date",
+        "label": {
+          "uk": "Дата реєстрації",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "CASE WHEN cancelled_on IS NOT NULL THEN 'анульовано' ELSE nullif(regexp_extract(lower(trade_name), '(гербіцид|фунгіцид|інсектицид|біопрепарат|протруйник|десикант|регулятор росту|добриво|родентицид|акарицид|ад''ювант|прилипач|нематицид|молюскоцид|фумігант)'), '') END",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "анульовано": {
+            "uk": "Анульовано",
+            "en": "Canceled"
+          },
+          "гербіцид": {
+            "uk": "Гербіцид",
+            "en": "Herbicide"
+          },
+          "фунгіцид": {
+            "uk": "Фунгіцид",
+            "en": "Fungicide"
+          },
+          "інсектицид": {
+            "uk": "Інсектицид",
+            "en": "Insecticide"
+          },
+          "біопрепарат": {
+            "uk": "Біопрепарат",
+            "en": "Biological"
+          },
+          "протруйник": {
+            "uk": "Протруйник",
+            "en": "Seed treatment"
+          },
+          "десикант": {
+            "uk": "Десикант",
+            "en": "Desiccant"
+          },
+          "регулятор росту": {
+            "uk": "Регулятор росту",
+            "en": "Growth regulator"
+          },
+          "добриво": {
+            "uk": "Добриво",
+            "en": "Fertilizer"
+          },
+          "родентицид": {
+            "uk": "Родентицид",
+            "en": "Rodenticide"
+          },
+          "акарицид": {
+            "uk": "Акарицид",
+            "en": "Acaricide"
+          },
+          "ад'ювант": {
+            "uk": "Ад'ювант",
+            "en": "Adjuvant"
+          },
+          "прилипач": {
+            "uk": "Прилипач",
+            "en": "Sticker"
+          },
+          "нематицид": {
+            "uk": "Нематицид",
+            "en": "Nematicide"
+          },
+          "фумігант": {
+            "uk": "Фумігант",
+            "en": "Fumigant"
+          },
+          "молюскоцид": {
+            "uk": "Молюскоцид",
+            "en": "Molluscicide"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "substance",
+          "expr": "CASE WHEN length(active_substances) > 90 THEN left(active_substances, 88) || '…' ELSE active_substances END",
+          "label": {
+            "uk": "Діюча речовина",
+            "en": "Active substance"
+          }
+        },
+        {
+          "key": "valid_until",
+          "label": {
+            "uk": "Дозвіл до",
+            "en": "Permit until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "coalesce(trim(trade_name), '') <> ''",
+      "order_by": "registration_date DESC, registration_number DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dpss-quarantine-pests-spread",
+    "name": "Food Safety Service — spread of quarantine pests, diseases and weeds by district",
+    "name_uk": "Держпродспоживслужба — карантинні шкідники й бур’яни за районами",
+    "publisher": "State Service for Food Safety and Consumer Protection (Держпродспоживслужба), via data.gov.ua",
+    "publisher_uk": "Держпродспоживслужба",
+    "category": "agriculture",
+    "subcategory": "phytosanitary",
+    "website": "https://data.gov.ua/dataset/59297f94-1289-4c8c-aacc-a360a98c4f6c",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=3f5c8aa0-2001-43b1-8175-f07231ac88ba",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which quarantine pests (e.g. American white moth, ragweed, western corn rootworm) are established in which districts and over how many hectares — phytosanitary risk for exporters, seed growers and nurseries sourcing by region.",
+    "business_value_uk": "Де поширені карантинні шкідники й бур'яни, як-от амброзія, і на скільки гектарів — фітосанітарний ризик для експортерів і розсадників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "phytosanitary",
+      "quarantine",
+      "pests",
+      "plant-health",
+      "exports"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3f5c8aa0-2001-43b1-8175-f07231ac88ba",
+        "resource": {
+          "name_contains": "ogliad_poshirennia_20"
+        }
+      },
+      "key": [
+        "Type",
+        "NameOrg",
+        "region",
+        "district"
+      ]
+    },
+    "sample_fields": [
+      "Type",
+      "NameOrg",
+      "region",
+      "district",
+      "cityInfect",
+      "settledInfect",
+      "homesteadInfect",
+      "total",
+      "NumberUnits"
+    ],
+    "notes": "2025 survey (110 KB). Type = ШКІДНИКИ / ХВОРОБИ / БУР'ЯНИ; area columns in ha with comma decimals; some header names contain a Cyrillic 'І' (farmsІnfect, privateІnfect, farmІnfection).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "NameOrg",
+        "expr": "upper(left(trim(NameOrg), 1)) || lower(substr(trim(NameOrg), 2))",
+        "label": {
+          "uk": "Карантинний організм",
+          "en": "Quarantine pest"
+        }
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "region || ' обл., ' || trim(regexp_replace(regexp_replace(district, '\\s*\\(.*$', '', 's'), '\\s+', ' ', 'g')) || ' р-н'",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "TRY_CAST(replace(total, ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Уражена площа",
+          "en": "Infested area"
+        },
+        "format": "number",
+        "unit": "га",
+        "digits": 0
+      },
+      "badge": {
+        "key": "Type",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "ШКІДНИКИ": {
+            "uk": "Шкідник",
+            "en": "Pest"
+          },
+          "ХВОРОБИ та ФІТОНЕМАТОДИ": {
+            "uk": "Хвороба",
+            "en": "Disease"
+          },
+          "БУР'ЯНИ": {
+            "uk": "Бур'ян",
+            "en": "Weed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "farms",
+          "expr": "TRY_CAST(\"farmsІnfect\" AS DOUBLE)",
+          "label": {
+            "uk": "Уражених господарств",
+            "en": "Farms affected"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "homesteads",
+          "expr": "TRY_CAST(homesteadInfect AS DOUBLE)",
+          "label": {
+            "uk": "Присадибних ділянок",
+            "en": "Home plots affected"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(replace(total, ',', '.') AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(replace(total, ',', '.') AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "latifundist-agri-news-rss",
+    "name": "Latifundist.com — Ukrainian agribusiness news (RSS)",
+    "name_uk": "Latifundist — новини агробізнесу",
+    "publisher": "Latifundist Media",
+    "publisher_uk": "Latifundist Media",
+    "category": "agriculture",
+    "subcategory": "news",
+    "website": "https://latifundist.com/",
+    "docs_url": "https://latifundist.com/rss",
+    "license": "Latifundist terms (headlines and links)",
+    "license_uk": "Авторське право (заголовки й посилання)",
+    "business_value": "Deals, land-bank changes, harvest and export news on Ukraine's agroholdings as it breaks — deal-flow and counterparty monitoring for agribusiness.",
+    "business_value_uk": "Угоди, зміни земельних банків, новини врожаю й експорту агрохолдингів одразу після виходу — моніторинг угод і контрагентів.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "news",
+      "rss",
+      "agroholdings",
+      "agribusiness"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://latifundist.com/rss/novosti/"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Other feeds: /rss/interview, /rss/story, /rss/spetsproekt, /rss/blogger. The Top-100 latifundists ranking page (latifundist.com/rating/top100) loads land-bank figures client-side, so it is not scraped. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (10 items); status set to live.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Новина",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "left(regexp_replace(trim(summary), '\\s+', ' ', 'g'), 180)",
+        "label": {
+          "uk": "Коротко",
+          "en": "In short"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL AND trim(title) <> ''",
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "minagro-agri-export-border-crossings-dashboard",
+    "name": "Ministry of Agrarian Policy — agri export border crossings dashboard (grain corridor, rail, road, Danube)",
+    "name_uk": "Мінагрополітики — агроекспорт через кордон",
+    "publisher": "Ministry of Agrarian Policy and Food of Ukraine (Мінагрополітики)",
+    "publisher_uk": "Міністерство аграрної політики та продовольства України",
+    "category": "agriculture",
+    "subcategory": "grain-exports",
+    "website": "https://public.tableau.com/app/profile/fsuw/viz/vl_Export_of_Agriproducts_v2/Dashboard1",
+    "docs_url": "https://minagro.gov.ua/",
+    "license": "Government information (Tableau Public, data download disabled)",
+    "license_uk": "Державна інформація (лише перегляд)",
+    "business_value": "The official running tally of grain, oilseed and vegetable-oil exports by product, border crossing/port and mode (sea corridor, Danube, rail, road) — the most-watched grain export tracker in Ukraine (1.3M views).",
+    "business_value_uk": "Офіційний лічильник експорту зерна, олійних та олії за продуктами, портами, переходами й видами транспорту — найпопулярніший трекер.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly/monthly (last republish 2026-08-07)",
+    "status": "docs-only",
+    "tags": [
+      "grain-exports",
+      "grain-corridor",
+      "border",
+      "ports",
+      "tableau",
+      "minagro"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://public.tableau.com/views/vl_Export_of_Agriproducts_v2/Dashboard1.csv"
+    },
+    "sample_fields": [
+      "product",
+      "crossing_point",
+      "mode",
+      "period",
+      "tonnes"
+    ],
+    "notes": "Tableau Public workbook by profile 'fsuw' (also 'ENGExportofAgriproducts', 'ExportsofUAagriproducts'). allowDataAccess=false and the .csv view export is behind an AWS WAF captcha, so there is no machine endpoint; the recipe is the standard Tableau view-CSV URL that would work if the ministry enables data access. Linked from minagro.gov.ua."
+  }
+]

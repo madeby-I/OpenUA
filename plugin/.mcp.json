@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "openua": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/madeby-I/openua", "openua", "mcp"]
+    }
+  }
+}

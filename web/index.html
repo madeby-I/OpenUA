@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OpenUA — дані України</title>
+  <meta name="description" content="Курси, ціни, тендери, компанії й ризики України з відкритих джерел. Дані перевіряються кожні 15 хвилин.">
+  <meta name="color-scheme" content="light">
+  <link rel="preload" href="fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- ₴ in the big numbers: found only when they are drawn, so without this the line jumps when it loads. -->
+  <link rel="preload" href="fonts/space-grotesk-currency.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="copilot.css">
+  <!-- Every module up front: without this the browser finds them one import level at a time. -->
+  <link rel="modulepreload" href="js/main.js">
+  <link rel="modulepreload" href="js/about.js">
+  <link rel="modulepreload" href="js/ai.js">
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/askwin.js">
+  <link rel="modulepreload" href="js/chatlist.js">
+  <link rel="modulepreload" href="js/chats.js">
+  <link rel="modulepreload" href="js/chatview.js">
+  <link rel="modulepreload" href="js/chatwords.js">
+  <link rel="modulepreload" href="js/copilot.js">
+  <link rel="modulepreload" href="js/dates.js">
+  <link rel="modulepreload" href="js/developers.js">
+  <link rel="modulepreload" href="js/dialog.js">
+  <link rel="modulepreload" href="js/dock.js">
+  <link rel="modulepreload" href="js/export.js">
+  <link rel="modulepreload" href="js/format.js">
+  <link rel="modulepreload" href="js/fresh.js">
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/icons.js">
+  <link rel="modulepreload" href="js/live.js">
+  <link rel="modulepreload" href="js/morph.js">
+  <link rel="modulepreload" href="js/notfound.js">
+  <link rel="modulepreload" href="js/ownkey.js">
+  <link rel="modulepreload" href="js/pages.js">
+  <link rel="modulepreload" href="js/pulse.js">
+  <link rel="modulepreload" href="js/search.js">
+  <link rel="modulepreload" href="js/sources.js">
+  <link rel="modulepreload" href="js/tables.js">
+  <link rel="modulepreload" href="js/title.js">
+  <link rel="modulepreload" href="js/ui.js">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f7f8fb'/%3E%3Crect x='6' y='18' width='6' height='8' fill='%23234bd6'/%3E%3Crect x='13' y='12' width='6' height='14' fill='%23234bd6'/%3E%3Crect x='20' y='6' width='6' height='20' fill='%23234bd6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#view" data-t="skip">До змісту</a>
+
+  <header class="top">
+    <div class="top__bar">
+      <a class="brand" href="#/" aria-label="OpenUA">Open<span>UA</span></a>
+      <button class="searchpill" type="button" data-open-search data-t-aria="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <span class="searchpill__text" data-t="search">Пошук</span>
+        <span class="searchpill__kbd" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+      <nav class="top__links" aria-label="Main">
+        <a href="#/data" data-nav="data" data-t="all_data">Усі дані</a>
+        <a class="btn btn--primary btn--small" id="ask-link" href="#/ask" data-nav="ask" data-t="ask" aria-controls="dock" aria-expanded="false">Запитати</a>
+        <button class="lang" type="button" lang="en" aria-label="Switch to English"><span class="lang__long">English</span><span class="lang__short" aria-hidden="true">EN</span></button>
+      </nav>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Topics"></nav>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p><b>OpenUA</b> <span id="foot-date"></span></p>
+    <nav aria-label="Footer"><a class="link" href="#/about" data-t="about">Про проєкт</a> <a class="link" href="#/data" data-t="all_data">Усі дані</a> <a class="link" href="#/developers" data-t="developers">Для розробників</a> <a class="link" href="#/about/policy" data-t="data_policy">Політика даних</a></nav>
+  </footer>
+
+  <aside class="dock" id="dock" hidden aria-labelledby="dock-title">
+    <header class="dock__head">
+      <h2 class="dock__title" id="dock-title" data-t="copilot">Копілот</h2>
+      <button class="btn btn--quiet btn--small" type="button" id="dock-new" data-t="new_chat">Нова розмова</button>
+      <button class="iconbtn" type="button" id="dock-close" data-t-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="dock__body" id="dock-body"></div>
+  </aside>
+
+  <div class="cmdk" id="cmdk" aria-hidden="true">
+    <div class="cmdk__backdrop" data-close></div>
+    <div class="cmdk__panel" role="dialog" aria-modal="true" data-t-aria="search">
+      <div class="cmdk__field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="cmdk-input" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-controls="cmdk-results" aria-expanded="true" data-t-aria="search">
+        <kbd>esc</kbd>
+      </div>
+      <div class="cmdk__results" id="cmdk-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,2900 @@
+{
+ "generated_at": "2026-12-24T22:09:24Z",
+ "robots_token": "openua",
+ "hosts": {
+  "acleddata.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "agsi.gie.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "ain.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "air-api.kyivcity.gov.ua": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 1
+  },
+  "air-quality-api.open-meteo.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "alerts.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "amcu.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "api-drs.nsdc.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "api.alerts.in.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "api.auto.ria.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "api.business.diia.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 16
+  },
+  "api.climatetrace.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.cloudflare.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 6
+  },
+  "api.coingecko.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.dane.gov.pl": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 1
+  },
+  "api.dream.gov.ua": {
+   "robots": "none (451)",
+   "http": "451",
+   "sources": 1
+  },
+  "api.ecozagroza.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "api.ehealth.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "api.ember-energy.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "api.fora.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.gdeltproject.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "api.gleif.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.hpc.tools": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "api.iatistandard.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.imf.org": {
+   "robots": "unreachable (502)",
+   "http": "502",
+   "sources": 3
+  },
+  "api.ioda.inetintel.cc.gatech.edu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 5
+  },
+  "api.lad.lviv.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "api.lardi-trans.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.madeinukraine.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "api.meest.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.minfin.com.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "api.monobank.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.novaposhta.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 4
+  },
+  "api.ooni.io": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "api.open-meteo.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.open.undp.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.openalex.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.openbudget.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 13
+  },
+  "api.openchargemap.io": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.opencorporates.com": {
+   "robots": "none (401)",
+   "http": "401",
+   "sources": 1
+  },
+  "api.opensanctions.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.privatbank.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "api.reliefweb.int": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.robota.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "api.sat.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.saveecobot.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "api.spending.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 4
+  },
+  "api.tech.ec.europa.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 6
+  },
+  "api.ted.europa.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "api.uis.unesco.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.ukrainealarm.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 2
+  },
+  "api.unhcr.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 6
+  },
+  "api.usaspending.gov": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "api.wog.ua": {
+   "robots": "ok",
+   "http": "204",
+   "sources": 2
+  },
+  "api.worldbank.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 9
+  },
+  "api.wto.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "api.youscore.com.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "app.yasno.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 4
+  },
+  "apps.fas.usda.gov": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 3
+  },
+  "apteka911.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "asvpweb.minjust.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "atlas.ripe.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "audit-api.prozorro.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "auto.ria.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "avia.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "babel.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "back.echerha.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 3
+  },
+  "bank.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 77
+  },
+  "bdf.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "bellingcat-embeds.ams3.cdn.digitaloceanspaces.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "bi.prozorro.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "biz.liga.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "brn-ybus-pubapi.sa.cz": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "bus.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 6
+  },
+  "cabinet.tax.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "cbpfapi.unocha.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "ccu.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "censor.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "cert.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "city-backend.diia.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "city.dozor.tech": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "clarity-project.info": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "clinicaltrials.gov": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "comtradeapi.un.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 6
+  },
+  "connectivity.brdo.com.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "cordis.europa.eu": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "corruptinfo.nazk.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "court.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "crt.ukrforest.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "customs.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "czo.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "d-portal.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "dashboard.gp.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 6
+  },
+  "data.carpathia.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "data.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 179
+  },
+  "data.humdata.org": {
+   "robots": "ok",
+   "http": "202",
+   "sources": 29
+  },
+  "data.kyivcity.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 15
+  },
+  "data.lutskrada.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "data.opensanctions.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 5
+  },
+  "data.rada.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 10
+  },
+  "data.sensor.community": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "data.trade.gov": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "data.unhcr.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "data1.labs.apnic.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "datacatalogapi.worldbank.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 4
+  },
+  "dczworknowbot.dcz.gov.ua:334": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "decentralization.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "deepstatemap.live": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "defence-ua.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "dev.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "developers.ria.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 2
+  },
+  "djinni.co": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "docs.google.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "dom.ria.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "dozorro.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "dp.dataocean.us": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 1
+  },
+  "dpsu.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "dsbt.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "dsp.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "dtmapi.iom.int": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "e-forest.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "earthquake.usgs.gov": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "eauto.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ec.europa.eu": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 24
+  },
+  "ecepp.ebrd.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "eco.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 7
+  },
+  "eefund.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "en.interfax.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "energy-map.info": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "epravda.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "erau.unba.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "feeds.meteoalarm.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "files.mobilitydatabase.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "finance.liga.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "fiu.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "forbes.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "fpma.fao.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "gas.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ghoapi.azureedge.net": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "gisserver-stage.kyivcity.gov.ua": {
+   "robots": "unreachable (ConnectError)",
+   "http": "ConnectError",
+   "sources": 1
+  },
+  "gisserver.kyivcity.gov.ua": {
+   "robots": "unreachable (ConnectError)",
+   "http": "ConnectError",
+   "sources": 17
+  },
+  "github.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 10
+  },
+  "global.api.flixbus.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "goadmin.ifrc.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "good.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "grants.brave1.tech": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "grants.vzaemo.diia.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "guide.diia.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "gw.x24.digital": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "hcj.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "hot.storage.heigit.org": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 2
+  },
+  "hotline.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "hromadske.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "index.minfin.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 15
+  },
+  "innovationgraph.github.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "inspections.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "interfax.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "itcluster.lviv.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "itukraine.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "jbb.ghsq.de": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "jobs.dou.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "kap.minjust.gov.ua": {
+   "robots": "unreachable (ConnectError)",
+   "http": "ConnectError",
+   "sources": 1
+  },
+  "kse.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "kyiv.digital": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "kyivindependent.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "latifundist.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "lb.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "lk.ukrforest.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "logistics.dsbt.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "lun.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 12
+  },
+  "me.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "media.githubusercontent.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "megamarket.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "mev.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "middleware.dsbt.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "mind.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "mindev.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "mine.dsns.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "mininfra.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "minjust.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "moz.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "mtsbu.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "my.prom.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "new.gp.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "news.finance.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "nrfu.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "nv.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ofac.treasury.gov": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "opendata.city-adm.lviv.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 2
+  },
+  "opendata.gov.ua": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 1
+  },
+  "opendata.hsc.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "opendata.ternopilcity.gov.ua": {
+   "robots": "unreachable (ConnectTimeout)",
+   "http": "ConnectTimeout",
+   "sources": 1
+  },
+  "opendatabot.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "osvita.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "ourairports.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "overpass-api.de": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 11
+  },
+  "p2p.binance.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "patrolpolice.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "pdd.amc.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "phc.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "politdata.nazk.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "population.un.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "power-api.loe.lviv.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "privatization.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "procedure.prozorro.sale": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 11
+  },
+  "procurement-notices.undp.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "prozorro.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "psz.zus.pl": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "pub-mex.dls.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "public-api.blablacar.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "public-api.nazk.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "public.api.openprocurement.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 5
+  },
+  "public.easyway.info": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 3
+  },
+  "public.tableau.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "rau.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "raw.githubusercontent.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 28
+  },
+  "reborn.eco-city.org.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "registry.edbo.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 13
+  },
+  "reliefweb.int": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "reyestr.court.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "rplumber.ilo.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 5
+  },
+  "rss.unian.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "russianwarship.rip": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "s.dou.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "s3.amazonaws.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "sanctionslist.fcdo.gov.uk": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "scsanctions.un.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "sdmx.oecd.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "search.rozetka.com.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "search.worldbank.org": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 4
+  },
+  "services.dsbt.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "services.dtkt.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "setam.net.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "sf-ecom-api.silpo.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 4
+  },
+  "sis.nipo.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 5
+  },
+  "smida.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "stat.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 126
+  },
+  "stat.ripe.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "statistics.measurementlab.net": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "stats.labs.apnic.net": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "storage.googleapis.com": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "stores-api.zakaz.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "suspilne.media": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "t.me": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 14
+  },
+  "tabletki.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "techukraine.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "testportal.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "thedigital.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "track.ua-gis.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "transparency.entsog.eu": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "transparency.nazk.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "tsoua.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "ua.energy": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "ua.jooble.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ubilling.net.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ucdpapi.pcr.uu.se": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "ucf.in.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ukr.warspotting.net": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "ukraineinvest.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "ukrautoprom.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "understandingwar.org": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "usf.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "usr.minjust.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "uvaga.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "uz-vezemo.uz.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "varus.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "vctr.media": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "vdexpress.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "veteranfund.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "vkursi-api.azurewebsites.net": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "war-sanctions.gur.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "web-api.brave1.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "web-api.tp.entsoe.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "webdata.pfts.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 5
+  },
+  "webgate.ec.europa.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "whitebit.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "wits.worldbank.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.apk-inform.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "www.apteka.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.atbmarket.com": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "www.caa.md": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.dcz.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.dec.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.delivery-auto.com": {
+   "robots": "unreachable (502)",
+   "http": "502",
+   "sources": 2
+  },
+  "www.dfc.gov": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.dls.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.drlz.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.drv.gov.ua": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 2
+  },
+  "www.ebrd.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.eca.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.eib.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.fg.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 5
+  },
+  "www.geo.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.hostmaster.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "www.international.gc.ca": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.kielinstitut.de": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.kmu.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "www.meteo.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "www.olx.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 3
+  },
+  "www.oree.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.oryxspioenkop.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.peeringdb.com": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "www.pfu.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "www.politiadefrontiera.ro": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.pravda.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.president.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 2
+  },
+  "www.prostir.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.rbc.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.ripe.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.sanctionsmap.eu": {
+   "robots": "none (404)",
+   "http": "404",
+   "sources": 1
+  },
+  "www.speedtest.net": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.tax.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "www.trade-tariff.service.gov.uk": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "www.treasury.gov.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "www.ueex.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 4
+  },
+  "www.ukrinform.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.ukrposhta.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.ungm.org": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "www.uspa.gov.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.uvca.eu": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 2
+  },
+  "www.work.ua": {
+   "robots": "none (403)",
+   "http": "403",
+   "sources": 1
+  },
+  "zakon.rada.gov.ua": {
+   "robots": "ok",
+   "http": "202",
+   "sources": 4
+  },
+  "zn.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  },
+  "zno.testportal.com.ua": {
+   "robots": "ok",
+   "http": "200",
+   "sources": 1
+  }
+ },
+ "disallowed": [
+  {
+   "id": "ain-ua-defense-tech-rss",
+   "host": "ain.ua",
+   "path": "/defense-tech/feed/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "ain-ua-investments-rss",
+   "host": "ain.ua",
+   "path": "/tech/investments/feed/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "ain-ua-news-rss",
+   "host": "ain.ua",
+   "path": "/feed/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "ain-ua-startups-rss",
+   "host": "ain.ua",
+   "path": "/tech/startups/feed/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "alerts-in-ua-active",
+   "host": "api.alerts.in.ua",
+   "path": "/v1/alerts/active.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "alerts-in-ua-kyiv-alerts-month",
+   "host": "api.alerts.in.ua",
+   "path": "/v1/regions/31/alerts/month_ago.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "apteka-ua-news-rss",
+   "host": "www.apteka.ua",
+   "path": "/feed",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "binance-p2p-usdt-uah-buy",
+   "host": "p2p.binance.com",
+   "path": "/bapi/c2c/v2/friendly/c2c/adv/search",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "binance-p2p-usdt-uah-sell",
+   "host": "p2p.binance.com",
+   "path": "/bapi/c2c/v2/friendly/c2c/adv/search",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bucha-gtfs-static",
+   "host": "files.mobilitydatabase.org",
+   "path": "/mdb-2945/latest.zip",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-ivano-frankivsk-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-lviv-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-rivne-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-ternopil-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-uzhhorod-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "bus-com-ua-vinnytsia-bus-station-departures",
+   "host": "bus.com.ua",
+   "path": "/cgi-bin/tablo.pl",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "clinicaltrials-gov-ukraine-active-studies",
+   "host": "clinicaltrials.gov",
+   "path": "/api/v2/studies",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "coingecko-top-coins-uah",
+   "host": "api.coingecko.com",
+   "path": "/api/v3/coins/markets",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "cordis-eu-research-projects-ukraine",
+   "host": "cordis.europa.eu",
+   "path": "/search/en",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "dataocean-pep-register",
+   "host": "dp.dataocean.us",
+   "path": "/api/pep/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "delivery-auto-settlements",
+   "host": "www.delivery-auto.com",
+   "path": "/api/v4/Public/GetAreasList",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "unreachable (502)"
+  },
+  {
+   "id": "delivery-auto-terminals",
+   "host": "www.delivery-auto.com",
+   "path": "/api/v4/Public/GetWarehousesList",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "unreachable (502)"
+  },
+  {
+   "id": "domria-kyiv-flats-rent-latest",
+   "host": "dom.ria.com",
+   "path": "/searchEngine/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "domria-kyiv-flats-sale-latest",
+   "host": "dom.ria.com",
+   "path": "/searchEngine/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "eib-ukraine-project-pipeline",
+   "host": "www.eib.org",
+   "path": "/provider-eib-plr/app/pipelines/list",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "eib-ukraine-signed-loans",
+   "host": "www.eib.org",
+   "path": "/provider-eib-plr/app/loans/list",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "eu-taric-quotas-open-to-ukraine-exhausted",
+   "host": "ec.europa.eu",
+   "path": "/taxation_customs/dds2/taric/quota_list.jsp",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "eu-taric-ukraine-dcfta-quota-balances",
+   "host": "ec.europa.eu",
+   "path": "/taxation_customs/dds2/taric/quota_list.jsp",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "imf-fsi-ukraine-banking",
+   "host": "api.imf.org",
+   "path": "/external/sdmx/2.1/data/IMF.STA,FSIC/UKR...",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (502)"
+  },
+  {
+   "id": "imf-imts-ukraine-trade-by-partner-monthly",
+   "host": "api.imf.org",
+   "path": "/external/sdmx/2.1/data/IMF.STA,IMTS/UKR.XG_FOB_USD+MG_CIF_USD+TBG_USD..M",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (502)"
+  },
+  {
+   "id": "imf-weo-ukraine-forecasts",
+   "host": "api.imf.org",
+   "path": "/external/sdmx/2.1/data/IMF.RES,WEO/UKR..A",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (502)"
+  },
+  {
+   "id": "interfax-ukraine-economy-en-rss",
+   "host": "en.interfax.com.ua",
+   "path": "/news/economic.rss",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "interfax-ukraine-economy-rss",
+   "host": "interfax.com.ua",
+   "path": "/news/economic.rss",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "interfax-ukraine-latest-rss",
+   "host": "interfax.com.ua",
+   "path": "/news/last.rss",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "kmda-kyiv-city-express-timetable",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/20/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-e-ticket-daily-rides",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kmda-kyiv-gtfs-static",
+   "host": "files.mobilitydatabase.org",
+   "path": "/mdb-3230/latest.zip",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kmda-kyiv-marshrutka-route-stops",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/1/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-metro-first-last-trains",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/13/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-metro-headways",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/14/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-metro-station-hours",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/12/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-metro-stations",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/4/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-routes-register",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kmda-kyiv-tourist-routes",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/Guide/Guide/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmda-kyiv-transit-stops",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/transport_public/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kmu-rss",
+   "host": "www.kmu.gov.ua",
+   "path": "/api/rss",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-air-quality-sensors-live",
+   "host": "air-api.kyivcity.gov.ua",
+   "path": "/api/sensors",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "kyiv-civil-protection-shelters",
+   "host": "gisserver-stage.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/Public_protection/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-communal-premises-leased",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-communal-property-for-rent",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-communal-property-rent-auctions",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-developer-shared-participation",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-energy-efficiency-cofinancing",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-fair-trade-zones-upcoming",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/Trade_api/MapServer/2/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-heritage-sites",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/monuments/OKS_Public/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-housing-maintenance-companies",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-investment-agreements",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-invincibility-points",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/Public_protection/MapServer/1/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-osbb-register",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-outdoor-advertising-permits",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-parking-lots",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/parking/Parking_ADM_INSP/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-residential-building-managers",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "kyiv-road-closures",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/KYIV_API/%D0%9F%D0%B5%D1%80%D0%B5%D0%BA%D1%80%D0%B8%D1%82%D1%82%D1%8F/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-school-catchment-zones",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/schools_db/%D0%A8%D0%BA%D0%BE%D0%BB%D0%B8/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-schools-map",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/schools_db/Schools_portal/MapServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-trade-spots-leased",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/%D0%A2%D0%BE%D1%80%D0%B3%D1%96%D0%B2%D0%BB%D1%8F/Prozorro_public/FeatureServer/2/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-trade-spots-vacant",
+   "host": "gisserver.kyivcity.gov.ua",
+   "path": "/mayno/rest/services/%D0%A2%D0%BE%D1%80%D0%B3%D1%96%D0%B2%D0%BB%D1%8F/Prozorro_public/FeatureServer/0/query",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "kyiv-utility-tariffs",
+   "host": "data.kyivcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "lutsk-communal-property-for-rent",
+   "host": "data.lutskrada.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "lutsk-communal-property-leased",
+   "host": "data.lutskrada.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "lutsk-shops-horeca-opening-hours",
+   "host": "data.lutskrada.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "lviv-it-cluster-news-rss",
+   "host": "itcluster.lviv.ua",
+   "path": "/feed/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "me-gov-ua-site-updates",
+   "host": "me.gov.ua",
+   "path": "/Search/NewOnSite",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "minjust-bankruptcy-register",
+   "host": "kap.minjust.gov.ua",
+   "path": "/",
+   "class": "web page",
+   "crawls": true,
+   "robots": "unreachable (ConnectError)"
+  },
+  {
+   "id": "minjust-civil-registration-by-oblast-latest",
+   "host": "minjust.gov.ua",
+   "path": "/files/general/2026/07/21/20260721125445-65.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "nrfu-grant-competitions",
+   "host": "nrfu.org.ua",
+   "path": "/wp-json/wp/v2/posts",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "nrfu-news-rss",
+   "host": "nrfu.org.ua",
+   "path": "/feed/",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "odesa-gtfs-static",
+   "host": "files.mobilitydatabase.org",
+   "path": "/mdb-2946/latest.zip",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "ooni-ukraine-web-connectivity-daily",
+   "host": "api.ooni.io",
+   "path": "/api/v1/aggregation",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "ooni-ukraine-website-blocking-by-domain",
+   "host": "api.ooni.io",
+   "path": "/api/v1/aggregation",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "open-meteo-ua-cities-air-quality",
+   "host": "air-quality-api.open-meteo.com",
+   "path": "/v1/air-quality",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "open-meteo-ua-cities-current-weather",
+   "host": "api.open-meteo.com",
+   "path": "/v1/forecast",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "openchargemap-ua",
+   "host": "api.openchargemap.io",
+   "path": "/v3/poi/",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "opensanctions-ch-seco-sanctions",
+   "host": "data.opensanctions.org",
+   "path": "/datasets/latest/ch_seco_sanctions/targets.simple.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "opensanctions-ua-nsdc",
+   "host": "data.opensanctions.org",
+   "path": "/datasets/latest/ua_nsdc_sanctions/targets.simple.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "opensanctions-ua-rada",
+   "host": "data.opensanctions.org",
+   "path": "/datasets/latest/ua_rada/targets.simple.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "opensanctions-ua-sfms-blacklist",
+   "host": "data.opensanctions.org",
+   "path": "/datasets/latest/ua_sfms_blacklist/targets.simple.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "opensanctions-ua-war-sanctions",
+   "host": "data.opensanctions.org",
+   "path": "/datasets/latest/ua_war_sanctions/targets.simple.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-kyiv-food-and-drink",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-overpass-ukraine-hromada-relations",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-accommodation",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-bus-stations",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-healthcare-facilities",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-marketplaces",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-museums-attractions",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-pharmacies",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-railway-stations",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-shopping-malls",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "osm-ukraine-supermarkets",
+   "host": "overpass-api.de",
+   "path": "/api/interpreter",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "poland-pesel-ukr-registrations-by-voivodeship",
+   "host": "api.dane.gov.pl",
+   "path": "/media/resources/20260908/WNIOSKI_UKR_20260908.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "politdata-party-donations",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/5_private_contributions.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-improper-donations",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.3_false_donations_info.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-in-kind-donations",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/6_in_kind_donations.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-liabilities",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/10_liabilities.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-other-income",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/8_other_income.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-private-funds-spending",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.2_expenditures_private_funds.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-public-funds-spending",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.1_expenditures_public_funding.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-real-estate",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/3.1_property_objects.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-reports-index",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/0_reports_per_period_per_party.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "politdata-party-state-funding-transactions",
+   "host": "github.com",
+   "path": "/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/7_state_funding_transactions.xlsx",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prom-ua-seller-products",
+   "host": "my.prom.ua",
+   "path": "/api/v1/products/list",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-active-auctions",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-arrested-land-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-commercial-property-lease-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-land-rental-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-land-rental-results",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-land-sale-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-procedures-latest",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-small-privatization-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-state-property-lease-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-subsoil-auctions-active",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "prozorro-sale-subsoil-auctions-results",
+   "host": "procedure.prozorro.sale",
+   "path": "/api/search/procedures",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-bills-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zpr/skl9/billinfo_list-skl9.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-legislation-daily-updates",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zak/laws/data/csv/doc-update.zip",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-legislation-publications",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zak/laws/data/csv/public.zip",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-mp-assistants-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/mps/skl9/mp-assistants.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-mp-posts-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/mps/skl9/mp-posts_full.csv",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-mps-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/mps/skl9/mps09-data.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-open-data-catalogue",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/list.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-plenary-agenda-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zal/ppz/skl9/plenary_agenda-skl9.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-plenary-votes-skl9",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zal/ppz/skl9/plenary_vote_results-skl9.zip",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "rada-primary-acts-registry",
+   "host": "data.rada.gov.ua",
+   "path": "/ogd/zak/perv/cards.json",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "reliefweb-ukraine-jobs-rss",
+   "host": "reliefweb.int",
+   "path": "/jobs/rss.xml",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "reliefweb-ukraine-reports",
+   "host": "api.reliefweb.int",
+   "path": "/v2/reports",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "reliefweb-ukraine-updates-rss",
+   "host": "reliefweb.int",
+   "path": "/updates/rss.xml",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "ripe-atlas-ukraine-probes",
+   "host": "atlas.ripe.net",
+   "path": "/api/v2/probes/",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "smida-disclosure-feed",
+   "host": "smida.gov.ua",
+   "path": "/db/feed",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "smida-nssmc-enforcement-actions",
+   "host": "smida.gov.ua",
+   "path": "/db/offence",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "smida-stake-acquisition-notices",
+   "host": "smida.gov.ua",
+   "path": "/db/buyer_mess",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "spfu-privatization-objects",
+   "host": "privatization.gov.ua",
+   "path": "/wp-json/wp/v2/product",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "suspilne-news-rss",
+   "host": "suspilne.media",
+   "path": "/rss/all.rss",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "ternopil-temporary-structures",
+   "host": "opendata.ternopilcity.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "uceqa-nmt-participants-by-region",
+   "host": "zno.testportal.com.ua",
+   "path": "/opendata/_filter",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "uceqa-testportal-news-rss",
+   "host": "testportal.gov.ua",
+   "path": "/feed/",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "uhmc-current-weather-stations",
+   "host": "www.meteo.gov.ua",
+   "path": "/_/m/current.js",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "uhmc-hydrology-daily",
+   "host": "www.meteo.gov.ua",
+   "path": "/_/m/hydroday.js",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "uhmc-radiation-background-daily",
+   "host": "www.meteo.gov.ua",
+   "path": "/_/m/radioday.js",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "ukraineinvest-news",
+   "host": "ukraineinvest.gov.ua",
+   "path": "/wp-json/wp/v2/news",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "undp-procurement-notices-ukraine",
+   "host": "procurement-notices.undp.org",
+   "path": "/search.cfm",
+   "class": "web page",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "unhcr-ukraine-refugee-daily-series",
+   "host": "data.unhcr.org",
+   "path": "/population/get/timeseries",
+   "class": "official API",
+   "crawls": false,
+   "robots": "ok"
+  },
+  {
+   "id": "usda-fas-psd-ukraine-grains",
+   "host": "apps.fas.usda.gov",
+   "path": "/psdonlineapi/api/query/RunQuery",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "usda-fas-psd-ukraine-livestock",
+   "host": "apps.fas.usda.gov",
+   "path": "/psdonlineapi/api/query/RunQuery",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "usda-fas-psd-ukraine-oilseeds",
+   "host": "apps.fas.usda.gov",
+   "path": "/psdonlineapi/api/query/RunQuery",
+   "class": "official API",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "vctr-media-defense-posts",
+   "host": "vctr.media",
+   "path": "/wp-json/wp/v2/posts",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "vctr-media-startups-posts",
+   "host": "vctr.media",
+   "path": "/wp-json/wp/v2/posts",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "vinnytsia-communal-property-leased",
+   "host": "opendata.gov.ua",
+   "path": "/api/3/action/package_show",
+   "class": "open-data portal",
+   "crawls": false,
+   "robots": "unreachable (ConnectTimeout)"
+  },
+  {
+   "id": "zakaz-metro-kyiv-milk-search",
+   "host": "stores-api.zakaz.ua",
+   "path": "/stores/48215611/products/search/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "zakaz-metro-kyiv-promotions",
+   "host": "stores-api.zakaz.ua",
+   "path": "/stores/48215611/categories/special-offers-metro/products/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  },
+  {
+   "id": "zakaz-stores",
+   "host": "stores-api.zakaz.ua",
+   "path": "/stores/",
+   "class": "unofficial endpoint",
+   "crawls": true,
+   "robots": "ok"
+  }
+ ]
+}

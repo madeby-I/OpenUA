@@ -1,0 +1,3821 @@
+[
+  {
+    "id": "eurostat-airport-passengers-neighbour-hubs-monthly",
+    "name": "Eurostat — monthly passengers at the EU airports Ukrainians fly from (Rzeszów, Kraków, Warsaw, Lublin, Košice, Budapest, Suceava, Iași…)",
+    "name_uk": "Євростат — пасажири аеропортів ЄС, звідки літають українці",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "mobility",
+    "subcategory": "air-passengers",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "With Ukrainian airspace closed, passenger counts at the 16 border-adjacent EU airports show real Ukrainian air-travel demand — size transfer, shuttle-bus and travel-agency businesses on actual volumes and seasonality.",
+    "business_value_uk": "Поки небо закрите, потік 16 прикордонних аеропортів ЄС показує реальний попит українців на перельоти — для трансферів і турагенцій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (2–4 months lag; Poland/Slovakia/Hungary/Lithuania ahead of Romania)",
+    "tags": [
+      "eurostat",
+      "aviation",
+      "airports",
+      "rzeszow",
+      "krakow",
+      "chisinau-alternative",
+      "border-hubs",
+      "passengers",
+      "avia_paoa"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/AVIA_PAOA/M.PAS.PAS_CRD.PL_EPRZ+PL_EPKK+PL_EPWA+PL_EPMO+PL_EPLB+PL_EPKT+PL_EPWR+SK_LZKZ+HU_LHBP+HU_LHDC+RO_LRSV+RO_LRIA+RO_LROP+RO_LRCL+RO_LRSM+LT_EYVI.TOTAL.TOTAL",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2019-01"
+      },
+      "delimiter": ",",
+      "key": [
+        "rep_airp",
+        "TIME_PERIOD"
+      ],
+      "max_records": 10000,
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "sample_fields": [
+      "rep_airp",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG",
+      "LAST UPDATE"
+    ],
+    "notes": "AVIA_PAOA = passengers carried (arrivals + departures) per reporting airport, all schedules/all coverage (schedule=TOTAL, tra_cov=TOTAL). Airports: PL_EPRZ Rzeszów-Jasionka, PL_EPKK Kraków, PL_EPWA Warsaw Chopin, PL_EPMO Modlin, PL_EPLB Lublin, PL_EPKT Katowice, PL_EPWR Wrocław, SK_LZKZ Košice, HU_LHBP Budapest, HU_LHDC Debrecen, RO_LRSV Suceava, RO_LRIA Iași, RO_LROP Bucharest Otopeni, RO_LRCL Cluj, RO_LRSM Satu Mare, LT_EYVI Vilnius. Chișinău (MD_LUKK) is not in Eurostat — see caa-moldova-chisinau-passengers-by-destination. 2019-01 onward gives the pre-war baseline; at the 2026-09-26 check PL/SK/HU/LT reached 2026-08 and RO 2026-06. OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). Add airports by extending the '+'-joined rep_airp list (codes = country_ICAO).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "airport",
+        "expr": "coalesce(MAP {'PL_EPWA':'Варшава (Шопен)','PL_EPMO':'Варшава (Модлін)','PL_EPKK':'Краків','PL_EPKT':'Катовіце','PL_EPWR':'Вроцлав','PL_EPRZ':'Жешув','PL_EPLB':'Люблін','SK_LZKZ':'Кошице','HU_LHBP':'Будапешт','HU_LHDC':'Дебрецен','RO_LROP':'Бухарест (Отопень)','RO_LRCL':'Клуж-Напока','RO_LRIA':'Ясси','RO_LRSV':'Сучава','RO_LRSM':'Сату-Маре','LT_EYVI':'Вільнюс'}[rep_airp], rep_airp)",
+        "label": {
+          "uk": "Аеропорт",
+          "en": "Airport"
+        }
+      },
+      "subtitle": {
+        "key": "month",
+        "expr": "MAP {'PL':'Польща','SK':'Словаччина','HU':'Угорщина','RO':'Румунія','LT':'Литва'}[left(rep_airp, 2)] || ', ' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Країна, місяць",
+          "en": "Country, month"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Пасажирів за місяць",
+          "en": "Passengers per month"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_airport_passengers_neighbour_hubs_monthly p WHERE p.rep_airp = t_eurostat_airport_passengers_neighbour_hubs_monthly.rep_airp AND p.TIME_PERIOD = CAST(TRY_CAST(left(t_eurostat_airport_passengers_neighbour_hubs_monthly.TIME_PERIOD, 4) AS INT) - 1 AS VARCHAR) || right(t_eurostat_airport_passengers_neighbour_hubs_monthly.TIME_PERIOD, 3)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "pre",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_airport_passengers_neighbour_hubs_monthly p WHERE p.rep_airp = t_eurostat_airport_passengers_neighbour_hubs_monthly.rep_airp AND p.TIME_PERIOD = '2019' || right(t_eurostat_airport_passengers_neighbour_hubs_monthly.TIME_PERIOD, 3))",
+          "label": {
+            "uk": "Той самий місяць 2019",
+            "en": "Same month 2019"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_airport_passengers_neighbour_hubs_monthly p WHERE p.rep_airp = t_eurostat_airport_passengers_neighbour_hubs_monthly.rep_airp AND TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL) AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "caa-moldova-chisinau-passengers-by-destination",
+    "name": "Civil Aviation Authority of Moldova — Chișinău airport passengers by destination (latest year vs prior year)",
+    "name_uk": "Цивільна авіація Молдови — пасажири аеропорту Кишинів",
+    "publisher": "Civil Aviation Authority of the Republic of Moldova (AAC)",
+    "publisher_uk": "Управління цивільної авіації Молдови",
+    "category": "mobility",
+    "subcategory": "air-passengers",
+    "website": "https://www.caa.md/en/statistics",
+    "docs_url": "https://www.caa.md/en/statistics",
+    "license": "Public web page (AAC)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Chișinău is the nearest open airport for Odesa and southern Ukraine — its destination-level passenger counts show which routes (Antalya, Istanbul, Warsaw, Vienna…) southern Ukrainians and transfer operators actually use.",
+    "business_value_uk": "Найближчий відкритий аеропорт для Одеси й півдня: якими напрямками справді літають і скільки пасажирів — для перевізників і трансферів.",
+    "refresh_seconds": 604800,
+    "status": "disabled",
+    "upstream_refresh": "annual (page rewritten after each year closes; 2025 results posted 2026-05)",
+    "tags": [
+      "moldova",
+      "chisinau",
+      "aviation",
+      "airports",
+      "passengers",
+      "odesa",
+      "border-hubs"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.caa.md/en/statistics",
+      "selectors": {
+        "rows": "table tbody tr",
+        "fields": {
+          "destination": "td:nth-child(1)",
+          "passengers_prior_year": "td:nth-child(2)",
+          "passengers_latest_year": "td:nth-child(3)",
+          "difference": "td:nth-child(4)",
+          "change_pct": "td:nth-child(5)"
+        }
+      },
+      "key": [
+        "destination"
+      ]
+    },
+    "sample_fields": [
+      "destination",
+      "passengers_prior_year",
+      "passengers_latest_year",
+      "difference",
+      "change_pct"
+    ],
+    "notes": "One HTML table on the English statistics page: ~75 destinations plus 'Neregulate' (non-scheduled) and 'Total' rows. At the 2026-09-26 check it compared 2024 vs 2025 (total 4,142,413 → 6,080,431 passengers, +46.8%); the years are only in the table header, so read the page when the columns roll over. Numbers are text with thousands commas: REPLACE(passengers_latest_year, ',', '')::BIGINT. The same page links the full yearly workbook (Statistica_<year>.xls, legacy BIFF format the lake cannot parse). Chișinău is absent from Eurostat and Eurocontrol daily files exceed the 50k-row fetch cap, so this is the only machine-readable Chișinău series found. Disabled 2026-12-24: the statistics page now builds its table in the browser (JavaScript templates), so the HTML holds no numbers; needs the page's data endpoint.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "destination",
+        "expr": "coalesce(MAP {'Neregulate':'Нерегулярні (чартерні) рейси','Antalya':'Анталія','Istanbul':'Стамбул','London':'Лондон','Sharm el Sheikh':'Шарм-ель-Шейх','Milano':'Мілан','Bucharest':'Бухарест','Warsaw':'Варшава','Vienna':'Відень','Tel-Aviv':'Тель-Авів','Rome':'Рим','Paris':'Париж','Dublin':'Дублін','Frankfurt':'Франкфурт','Venice':'Венеція','Bologna':'Болонья','Heraklion':'Іракліон','Berlin':'Берлін','Verona':'Верона','Barcelona':'Барселона','Brussels':'Брюссель','Larnaca':'Ларнака','Baku':'Баку','Yerevan':'Єреван','Hurghada':'Хургада','Dusseldorf':'Дюссельдорф','Dortmund':'Дортмунд','Tbilisi':'Тбілісі','Athens':'Афіни','Prague':'Прага','Memmingen':'Меммінген','Dubai':'Дубай','Nuremberg':'Нюрнберг','Abu Dhabi':'Абу-Дабі','Lisbon':'Лісабон','Budapest':'Будапешт','Nice':'Ніцца','Amsterdam':'Амстердам','Alicante':'Аліканте','Katowice':'Катовіце','Riga':'Рига','Parma':'Парма','Munich':'Мюнхен','Tivat':'Тиват','Hamburg':'Гамбург','Napoli':'Неаполь'}[trim(destination)], trim(destination))",
+        "label": {
+          "uk": "Напрямок",
+          "en": "Destination"
+        }
+      },
+      "value": {
+        "key": "passengers_latest_year",
+        "expr": "TRY_CAST(replace(passengers_latest_year, ',', '') AS DOUBLE)",
+        "label": {
+          "uk": "Пасажирів за останній рік",
+          "en": "Passengers, latest year"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "change_pct",
+          "expr": "TRY_CAST(replace(replace(change_pct, '%', ''), ',', '') AS DOUBLE)",
+          "label": {
+            "uk": "Зміна за рік",
+            "en": "Year over year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "passengers_prior_year",
+          "expr": "TRY_CAST(replace(passengers_prior_year, ',', '') AS DOUBLE)",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "trim(destination) NOT IN ('Total', '') AND destination IS NOT NULL AND TRY_CAST(replace(passengers_latest_year, ',', '') AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(replace(passengers_latest_year, ',', '') AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ourairports-ukraine-airfields",
+    "name": "OurAirports — Ukrainian airports, airfields and heliports (reference list)",
+    "name_uk": "OurAirports — аеропорти й аеродроми України",
+    "publisher": "OurAirports (community, public domain)",
+    "publisher_uk": "OurAirports",
+    "category": "mobility",
+    "subcategory": "air-infrastructure",
+    "website": "https://ourairports.com/countries/UA/",
+    "docs_url": "https://ourairports.com/help/data-dictionary.html",
+    "license": "Public domain",
+    "license_uk": "Суспільне надбання",
+    "business_value": "Every Ukrainian airport, small airfield and heliport with ICAO/IATA codes, type, region and coordinates — the reference list for air-ambulance, agri-aviation and airport-reopening planning.",
+    "business_value_uk": "Усі аеропорти, малі аеродроми й вертодроми з кодами ICAO/IATA, областю та координатами — для санавіації, агроавіації й планів відкриття.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous community edits",
+    "tags": [
+      "airports",
+      "airfields",
+      "heliports",
+      "icao",
+      "iata",
+      "reference",
+      "aviation"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ourairports.com/countries/UA/airports.csv",
+      "delimiter": ",",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "ident",
+      "type",
+      "name",
+      "latitude_deg",
+      "longitude_deg",
+      "iso_region",
+      "municipality",
+      "icao_code",
+      "iata_code",
+      "scheduled_service"
+    ],
+    "notes": "~300 rows / 64 KB (2026-09-26): 4 large, 32 medium, 117 small airports, 55 heliports, 90 closed. scheduled_service is 0 everywhere while civil airspace is closed. Static infrastructure reference only — no flights or aircraft positions. iso_region uses ISO 3166-2:UA (UA-32 Kyiv oblast, UA-30 Kyiv city).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(coalesce(nullif(regexp_extract(keywords, '((Міжнародний аеропорт|Аеропорт|Аеродром|Вертодром)[^,]*)', 1), ''), MAP {'Chernivtsi International Airport':'Міжнародний аеропорт «Чернівці»'}[name], name))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "MAP {'UA-05':'Вінницька обл.','UA-07':'Волинська обл.','UA-09':'Луганська обл.','UA-12':'Дніпропетровська обл.','UA-14':'Донецька обл.','UA-18':'Житомирська обл.','UA-21':'Закарпатська обл.','UA-23':'Запорізька обл.','UA-26':'Івано-Франківська обл.','UA-30':'Київ','UA-32':'Київська обл.','UA-35':'Кіровоградська обл.','UA-40':'Севастополь','UA-43':'АР Крим','UA-46':'Львівська обл.','UA-48':'Миколаївська обл.','UA-51':'Одеська обл.','UA-53':'Полтавська обл.','UA-56':'Рівненська обл.','UA-59':'Сумська обл.','UA-61':'Тернопільська обл.','UA-63':'Харківська обл.','UA-U-A':'Харківська обл.','UA-65':'Херсонська обл.','UA-68':'Хмельницька обл.','UA-71':'Черкаська обл.','UA-74':'Чернігівська обл.','UA-77':'Чернівецька обл.'}[iso_region]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "type",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "large_airport": {
+            "uk": "Великий аеропорт",
+            "en": "Large airport"
+          },
+          "medium_airport": {
+            "uk": "Аеропорт",
+            "en": "Airport"
+          },
+          "small_airport": {
+            "uk": "Малий аеродром",
+            "en": "Small airfield"
+          },
+          "heliport": {
+            "uk": "Вертодром",
+            "en": "Heliport"
+          },
+          "closed": {
+            "uk": "Закритий",
+            "en": "Closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "elevation",
+          "expr": "round(TRY_CAST(elevation_ft AS DOUBLE) * 0.3048)",
+          "label": {
+            "uk": "Висота над морем",
+            "en": "Elevation"
+          },
+          "format": "number",
+          "unit": "м",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "expr": "coalesce(CASE WHEN home_link LIKE 'http%' AND home_link NOT LIKE '%.ru/%' AND home_link NOT LIKE '%.ru' THEN home_link END, nullif(wikipedia_link, ''))",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "type <> 'closed' AND name IS NOT NULL",
+      "order_by": "iso_region IN ('UA-43', 'UA-40') ASC, CASE type WHEN 'large_airport' THEN 1 WHEN 'medium_airport' THEN 2 WHEN 'small_airport' THEN 3 ELSE 4 END ASC, TRY_CAST(score AS INT) DESC"
+    }
+  },
+  {
+    "id": "dasu-civil-aircraft-register",
+    "name": "State Aviation Service of Ukraine — State Register of Civil Aircraft",
+    "name_uk": "Державіаслужба — реєстр цивільних повітряних суден",
+    "publisher": "State Aviation Service of Ukraine (Державіаслужба)",
+    "publisher_uk": "Державна авіаційна служба України",
+    "category": "mobility",
+    "subcategory": "aviation-registers",
+    "website": "https://avia.gov.ua/state-civil-aircraft-register-of-ukraine/",
+    "docs_url": "https://data.gov.ua/dataset/08a647a0-7829-46ab-aa50-5afb7146a7a8",
+    "license": "Open data (data.gov.ua terms)",
+    "license_uk": "Відкриті дані",
+    "status": "docs-only",
+    "business_value": "Every civil aircraft registered in Ukraine with type, registration mark and operator — the prospect list for maintenance, leasing, insurance and agri-aviation service companies.",
+    "business_value_uk": "Усі цивільні повітряні судна з типом, реєстраційним знаком та експлуатантом — база клієнтів для ТО, лізингу, страхування й агроавіації.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "daily (per data.gov.ua metadata)",
+    "tags": [
+      "aviation",
+      "aircraft",
+      "register",
+      "dasu",
+      "leasing",
+      "mro"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://avia.gov.ua/register_of_aircraft.xls"
+    },
+    "notes": "Two blockers, both checked 2026-09-26: avia.gov.ua answers 403 from the US (likely fine from the EU), and the file is a legacy BIFF .xls, which the lake's openpyxl-based xlsx recipe cannot open. A converter (xlrd/LibreOffice) or a custom connector would make it live. Sibling Державіаслужба datasets on data.gov.ua (designated international airlines register, passenger flow by airport and airline to 2024-07, ticket-sales agents register) are also BIFF .xls. Registry data only — no aircraft positions."
+  },
+  {
+    "id": "eurostat-tourism-nights-ukrainian-residents-eu-annual",
+    "name": "Eurostat — nights spent by Ukrainian residents in EU tourist accommodation, by country (annual)",
+    "name_uk": "Євростат — ночівлі українців у готелях ЄС за країнами",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "mobility",
+    "subcategory": "tourism-demand",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_ninraw/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many hotel/camping/short-stay nights Ukrainian residents buy in each EU country per year — the outbound-tourism market size for Ukrainian tour operators, bus carriers and travel insurers.",
+    "business_value_uk": "Скільки ночей у готелях і кемпінгах українці купують у кожній країні ЄС — обсяг виїзного туризму для туроператорів і страховиків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (previous year published ~Q2–Q3)",
+    "tags": [
+      "eurostat",
+      "tourism",
+      "outbound",
+      "accommodation",
+      "nights",
+      "tour_occ_ninraw"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/TOUR_OCC_NINRAW/A.NR.I551-I553.UA.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2012"
+      },
+      "delimiter": ",",
+      "key": [
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "sample_fields": [
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG",
+      "LAST UPDATE"
+    ],
+    "notes": "c_resid=UA, nace_r2 I551-I553 (hotels + holiday/short-stay + camping), unit NR. ~35 reporting countries per year; at the 2026-09-26 check 2025 was present for most (Poland 2025: 1,996,236 nights; 2019: 1,806,457). OBS_VALUE is text; flag 'e' = estimate, 'c' = confidential. The matching arrivals series is eurostat-tourism-arrivals-ukrainian-residents-eu-annual; nights/arrivals = average length of stay.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "MAP {'AL':'Албанія','AT':'Австрія','BE':'Бельгія','BG':'Болгарія','CH':'Швейцарія','CY':'Кіпр','CZ':'Чехія','DE':'Німеччина','DK':'Данія','EE':'Естонія','EL':'Греція','ES':'Іспанія','FI':'Фінляндія','FR':'Франція','HR':'Хорватія','HU':'Угорщина','IE':'Ірландія','IS':'Ісландія','IT':'Італія','LI':'Ліхтенштейн','LT':'Литва','LU':'Люксембург','LV':'Латвія','ME':'Чорногорія','MK':'Північна Македонія','MT':'Мальта','NL':'Нідерланди','NO':'Норвегія','PL':'Польща','PT':'Португалія','RO':'Румунія','RS':'Сербія','SE':'Швеція','SI':'Словенія','SK':'Словаччина','TR':'Туреччина','UK':'Велика Британія','EU27_2020':'Увесь ЄС (27 країн)'}[geo]",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Ночівель українців",
+          "en": "Nights by Ukrainians"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_tourism_nights_ukrainian_residents_eu_annual p WHERE p.geo = t_eurostat_tourism_nights_ukrainian_residents_eu_annual.geo AND p.TIME_PERIOD = CAST(TRY_CAST(t_eurostat_tourism_nights_ukrainian_residents_eu_annual.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "pre",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_tourism_nights_ukrainian_residents_eu_annual p WHERE p.geo = t_eurostat_tourism_nights_ukrainian_residents_eu_annual.geo AND p.TIME_PERIOD = '2021')",
+          "label": {
+            "uk": "У 2021 році",
+            "en": "In 2021"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "geo IN ('AL', 'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'TR', 'UK', 'EU27_2020') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_tourism_nights_ukrainian_residents_eu_annual p WHERE TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL AND p.geo = 'DE')",
+      "order_by": "geo = 'EU27_2020' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "eurostat-tourism-arrivals-ukrainian-residents-eu-annual",
+    "name": "Eurostat — arrivals of Ukrainian residents at EU tourist accommodation, by country (annual)",
+    "name_uk": "Євростат — приїзди українців у готелі ЄС за країнами",
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "mobility",
+    "subcategory": "tourism-demand",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_arnraw/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Guest arrivals of Ukrainian residents per EU country per year — the number of trips behind outbound tourism, to size bus/rail transfer demand and destination marketing.",
+    "business_value_uk": "Кількість поїздок українців до кожної країни ЄС за рік — щоб оцінити попит на автобусні й залізничні трансфери та просування напрямків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (previous year published ~Q2–Q3)",
+    "tags": [
+      "eurostat",
+      "tourism",
+      "outbound",
+      "accommodation",
+      "arrivals",
+      "tour_occ_arnraw"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/TOUR_OCC_ARNRAW/A.NR.UA.I551-I553.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2012"
+      },
+      "delimiter": ",",
+      "key": [
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "sample_fields": [
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG",
+      "LAST UPDATE"
+    ],
+    "notes": "c_resid=UA, nace_r2 I551-I553, unit NR. Poland: 556,382 arrivals in 2019, 962,421 in 2022, 935,901 in 2025 (checked 2026-09-26). Dimension order differs from the nights dataset (c_resid before nace_r2). OBS_VALUE is text.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "MAP {'AL':'Албанія','AT':'Австрія','BE':'Бельгія','BG':'Болгарія','CH':'Швейцарія','CY':'Кіпр','CZ':'Чехія','DE':'Німеччина','DK':'Данія','EE':'Естонія','EL':'Греція','ES':'Іспанія','FI':'Фінляндія','FR':'Франція','HR':'Хорватія','HU':'Угорщина','IE':'Ірландія','IS':'Ісландія','IT':'Італія','LI':'Ліхтенштейн','LT':'Литва','LU':'Люксембург','LV':'Латвія','ME':'Чорногорія','MK':'Північна Македонія','MT':'Мальта','NL':'Нідерланди','NO':'Норвегія','PL':'Польща','PT':'Португалія','RO':'Румунія','RS':'Сербія','SE':'Швеція','SI':'Словенія','SK':'Словаччина','TR':'Туреччина','UK':'Велика Британія','EU27_2020':'Увесь ЄС (27 країн)'}[geo]",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Прибуттів українців",
+          "en": "Arrivals of Ukrainians"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual p WHERE p.geo = t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual.geo AND p.TIME_PERIOD = CAST(TRY_CAST(t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "pre",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual p WHERE p.geo = t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual.geo AND p.TIME_PERIOD = '2021')",
+          "label": {
+            "uk": "У 2021 році",
+            "en": "In 2021"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "geo IN ('AL', 'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'EL', 'ES', 'FI', 'FR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'TR', 'UK', 'EU27_2020') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_tourism_arrivals_ukrainian_residents_eu_annual p WHERE TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL AND p.geo = 'DE')",
+      "order_by": "geo = 'EU27_2020' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "dart-categorized-hotels-register",
+    "name": "DART — register of hotel star-category certificates (full register)",
+    "name_uk": "ДАРТ — готелі з офіційною зірковістю",
+    "publisher": "State Agency for Tourism Development of Ukraine (ДАРТ)",
+    "publisher_uk": "Державне агентство розвитку туризму України",
+    "category": "mobility",
+    "subcategory": "accommodation",
+    "website": "https://data.gov.ua/dataset/993e8938-5ebf-4880-a995-ee05dcbd6061",
+    "docs_url": "https://www.tourism.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every hotel that holds an official star category with operator, city, rooms, beds and certificate validity — the lead list for hotel suppliers, online travel agencies and investors, and a check on who really is a 4–5-star property.",
+    "business_value_uk": "Усі готелі з офіційною зірковістю: оператор, місто, номери, ліжка, строк свідоцтва — ліди для постачальників і перевірка «4–5 зірок».",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (per data.gov.ua metadata)",
+    "tags": [
+      "hotels",
+      "star-category",
+      "accommodation",
+      "dart",
+      "tourism",
+      "register"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "993e8938-5ebf-4880-a995-ee05dcbd6061",
+        "resource": {
+          "id": "67de0444-c581-48d9-8df7-2b0e6148fe0d"
+        }
+      },
+      "delimiter": "\t",
+      "key": [
+        "sertificateNumber",
+        "sertificateValidityPeriod",
+        "hotelName",
+        "expirationDate"
+      ]
+    },
+    "sample_fields": [
+      "number",
+      "hotelName",
+      "enterpreunerName",
+      "hotelLocation",
+      "roomsEntity",
+      "bedsEntity",
+      "sertificateNumber",
+      "category",
+      "sertificateValidityPeriod",
+      "yearOfIssue",
+      "yearOfExpiration"
+    ],
+    "notes": "Resource 'Реєстр свідоцтв про встановлення категорій 2024' — tab-separated, ~1,100 lines / 109 KB, certificates from 2016 onward including expired ones (filter on yearOfExpiration >= current year for valid categories). Row 2 repeats the header inside a quoted cell (upstream artefact) and some cells span lines. The literal string 'null' marks empty cells. Field names keep the publisher's spelling (enterpreunerName, sertificateNumber). Certificates issued in 2025–2026 are in the separate small files — see dart-categorized-hotels-latest.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "hotelName",
+        "expr": "trim(regexp_replace(hotelName, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "hotelLocation",
+        "expr": "nullif(trim(hotelLocation), 'null')",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "roomsEntity",
+        "expr": "TRY_CAST(roomsEntity AS INT)",
+        "label": {
+          "uk": "Номерів",
+          "en": "Rooms"
+        },
+        "format": "number",
+        "unit": "номерів",
+        "digits": 0
+      },
+      "badge": {
+        "key": "category",
+        "expr": "trim(category)",
+        "label": {
+          "uk": "Категорія",
+          "en": "Category"
+        },
+        "map": {
+          "5*": {
+            "uk": "5 зірок",
+            "en": "5 stars"
+          },
+          "4*": {
+            "uk": "4 зірки",
+            "en": "4 stars"
+          },
+          "3*": {
+            "uk": "3 зірки",
+            "en": "3 stars"
+          },
+          "2*": {
+            "uk": "2 зірки",
+            "en": "2 stars"
+          },
+          "1*": {
+            "uk": "1 зірка",
+            "en": "1 star"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "beds",
+          "expr": "TRY_CAST(bedsEntity AS INT)",
+          "label": {
+            "uk": "Місць",
+            "en": "Beds"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "owner",
+          "expr": "trim(regexp_replace(regexp_replace(nullif(enterpreunerName, 'null'), '\\s*\\((код ЄДРПОУ|у формі)[^)]*\\)?', '', 'g'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Власник",
+            "en": "Owner"
+          }
+        },
+        {
+          "key": "until",
+          "expr": "TRY_CAST(yearOfExpiration AS INT)::VARCHAR || ' р.'",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        }
+      ],
+      "where": "hotelName IS NOT NULL AND trim(hotelName) NOT IN ('', 'null')",
+      "order_by": "TRY_CAST(yearOfIssue AS INT) DESC NULLS LAST, TRY_CAST(number AS INT) DESC"
+    }
+  },
+  {
+    "id": "dart-categorized-hotels-latest",
+    "name": "DART — newest hotel star-category certificates (latest yearly file)",
+    "name_uk": "ДАРТ — нові присвоєння зірковості готелям",
+    "publisher": "State Agency for Tourism Development of Ukraine (ДАРТ)",
+    "publisher_uk": "Державне агентство розвитку туризму України",
+    "category": "mobility",
+    "subcategory": "accommodation",
+    "website": "https://data.gov.ua/dataset/993e8938-5ebf-4880-a995-ee05dcbd6061",
+    "docs_url": "https://www.tourism.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Hotels that were newly certified or re-certified in the latest period — fresh openings and upgrades to target with services, fit-out and distribution deals.",
+    "business_value_uk": "Готелі, що нещодавно отримали чи підтвердили категорію, — свіжі відкриття й оновлення для пропозицій з оснащення, послуг і дистрибуції.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "roughly twice a year (new file per update)",
+    "tags": [
+      "hotels",
+      "star-category",
+      "accommodation",
+      "dart",
+      "tourism",
+      "new-openings"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "993e8938-5ebf-4880-a995-ee05dcbd6061",
+        "resource": {
+          "index": -1
+        }
+      },
+      "delimiter": ";",
+      "key": [
+        "sertificateNumber",
+        "hotelName"
+      ]
+    },
+    "sample_fields": [
+      "hotelName",
+      "enterpreunerName",
+      "hotelLocation",
+      "roomsEntity",
+      "bedsEntity",
+      "sertificateNumber",
+      "category",
+      "sertificateValidityPeriod"
+    ],
+    "notes": "Takes the last resource of the package: at the 2026-09-26 check 'hotels_categorized_06.2026.csv' (~30 certificates issued 2025-09 → 2026-05, semicolon-separated, 6 KB). Same columns as the full register; row 2 again repeats the header inside a quoted cell. If DART appends a file with a different delimiter the parse will need adjusting.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "hotelName",
+        "expr": "trim(regexp_replace(hotelName, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "hotelLocation",
+        "expr": "nullif(trim(hotelLocation), 'null')",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "roomsEntity",
+        "expr": "TRY_CAST(roomsEntity AS INT)",
+        "label": {
+          "uk": "Номерів",
+          "en": "Rooms"
+        },
+        "format": "number",
+        "unit": "номерів",
+        "digits": 0
+      },
+      "badge": {
+        "key": "category",
+        "expr": "trim(category)",
+        "label": {
+          "uk": "Категорія",
+          "en": "Category"
+        },
+        "map": {
+          "5*": {
+            "uk": "5 зірок",
+            "en": "5 stars"
+          },
+          "4*": {
+            "uk": "4 зірки",
+            "en": "4 stars"
+          },
+          "3*": {
+            "uk": "3 зірки",
+            "en": "3 stars"
+          },
+          "2*": {
+            "uk": "2 зірки",
+            "en": "2 stars"
+          },
+          "1*": {
+            "uk": "1 зірка",
+            "en": "1 star"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "beds",
+          "expr": "TRY_CAST(bedsEntity AS INT)",
+          "label": {
+            "uk": "Місць",
+            "en": "Beds"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "owner",
+          "expr": "trim(regexp_replace(regexp_replace(nullif(enterpreunerName, 'null'), '\\s*\\((код ЄДРПОУ|у формі)[^)]*\\)?', '', 'g'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Власник",
+            "en": "Owner"
+          }
+        },
+        {
+          "key": "until",
+          "expr": "try_strptime(trim(split_part(expirationDate, '-', 2)), '%d.%m.%Y')",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "hotelName IS NOT NULL AND trim(hotelName) NOT IN ('', 'null')",
+      "date": {
+        "key": "issued",
+        "expr": "try_strptime(trim(split_part(expirationDate, '-', 1)), '%d.%m.%Y')",
+        "label": {
+          "uk": "Свідоцтво видано",
+          "en": "Certificate issued"
+        },
+        "format": "date"
+      },
+      "order_by": "try_strptime(trim(split_part(expirationDate, '-', 1)), '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "osm-ukraine-accommodation",
+    "name": "OpenStreetMap — hotels, hostels, guest houses, motels and holiday rentals in Ukraine",
+    "name_uk": "OpenStreetMap — готелі, хостели та інше житло для туристів",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "mobility",
+    "subcategory": "accommodation",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Key:tourism",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "About 11,000 mapped accommodation places with type, stars, rooms, operator and contacts — the broadest free map of Ukrainian hospitality supply, far beyond the few hundred officially star-rated hotels.",
+    "business_value_uk": "Близько 11 тис. закладів розміщення з типом, зірками, номерами й контактами — найширша безплатна мапа готельного ринку країни.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "hotels",
+      "hostels",
+      "guest-houses",
+      "accommodation",
+      "tourism",
+      "poi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"tourism\"~\"^(hotel|hostel|guest_house|motel|apartment|chalet)$\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.tourism",
+          "tags.name",
+          "tags.name:en",
+          "tags.stars",
+          "tags.rooms",
+          "tags.beds",
+          "tags.operator",
+          "tags.brand",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.addr:housenumber",
+          "tags.phone",
+          "tags.website",
+          "tags.wikidata"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.tourism": "tourism",
+          "tags.name": "name",
+          "tags.name:en": "name_en",
+          "tags.stars": "stars",
+          "tags.rooms": "rooms",
+          "tags.beds": "beds",
+          "tags.operator": "operator",
+          "tags.brand": "brand",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.addr:housenumber": "addr_housenumber",
+          "tags.phone": "phone",
+          "tags.website": "website",
+          "tags.wikidata": "wikidata"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "center_lat",
+      "center_lon",
+      "tourism",
+      "name",
+      "stars",
+      "rooms",
+      "addr_city",
+      "website"
+    ],
+    "notes": "Overpass count on 2026-09-26: 11,126 objects (nodes + building ways + relations). Nodes carry lat/lon, ways/relations carry center_lat/center_lon — COALESCE(lat, center_lat). Coverage of occupied territories reflects pre-2022 mapping. overpass-api.de rejects some browser-like User-Agents with 406; the lake's own UA works.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "nullif(concat_ws(', ', nullif(trim(addr_city), ''), nullif(trim(concat_ws(' ', nullif(trim(addr_street), ''), nullif(trim(addr_housenumber), ''))), '')), '')",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "badge": {
+        "key": "tourism",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "hotel": {
+            "uk": "Готель",
+            "en": "Hotel"
+          },
+          "guest_house": {
+            "uk": "Гостьовий будинок",
+            "en": "Guest house"
+          },
+          "hostel": {
+            "uk": "Хостел",
+            "en": "Hostel"
+          },
+          "motel": {
+            "uk": "Мотель",
+            "en": "Motel"
+          },
+          "chalet": {
+            "uk": "Котедж",
+            "en": "Cottage"
+          },
+          "apartment": {
+            "uk": "Апартаменти",
+            "en": "Apartment"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "stars",
+          "expr": "CASE WHEN TRY_CAST(stars AS INT) BETWEEN 1 AND 5 THEN repeat('★', TRY_CAST(stars AS INT)) END",
+          "label": {
+            "uk": "Зірок",
+            "en": "Stars"
+          }
+        },
+        {
+          "key": "rooms",
+          "expr": "TRY_CAST(rooms AS INT)",
+          "label": {
+            "uk": "Номерів",
+            "en": "Rooms"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN website LIKE 'http%' THEN website END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(name), '') IS NOT NULL AND website LIKE 'http%' AND website NOT LIKE '%.ru%' AND website NOT LIKE '%.ru/%' AND coalesce(phone, '') NOT LIKE '+7%' AND NOT (lat < 46.3 AND lon > 32.4) AND NOT (lat < 46.9 AND lon > 32.7) AND NOT (lat < 47.6 AND lon > 34.45) AND NOT (lon > 37.75 AND lat > 47.5 AND lat < 50.2)",
+      "order_by": "(nullif(concat_ws(', ', nullif(trim(addr_city), ''), nullif(trim(concat_ws(' ', nullif(trim(addr_street), ''), nullif(trim(addr_housenumber), ''))), '')), '') IS NOT NULL) DESC, TRY_CAST(stars AS INT) DESC NULLS LAST, TRY_CAST(rooms AS INT) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "osm-ukraine-museums-attractions",
+    "name": "OpenStreetMap — museums, attractions, zoos, galleries and theme parks in Ukraine",
+    "name_uk": "OpenStreetMap — музеї, пам'ятки та розваги України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "mobility",
+    "subcategory": "tourism-attractions",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Key:tourism",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Where the visitor magnets are — museums, attractions, zoos and theme parks with hours and websites — for siting cafés, souvenir shops, guided tours and tourist transport.",
+    "business_value_uk": "Де зосереджені туристичні магніти, з годинами роботи й сайтами — для кав'ярень, сувенірних крамниць, екскурсій і туристичного транспорту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "museums",
+      "attractions",
+      "tourism",
+      "poi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"tourism\"~\"^(museum|attraction|gallery|zoo|aquarium|theme_park)$\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.tourism",
+          "tags.name",
+          "tags.name:en",
+          "tags.historic",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.fee",
+          "tags.addr:city",
+          "tags.website",
+          "tags.wikidata",
+          "tags.wikipedia"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.tourism": "tourism",
+          "tags.name": "name",
+          "tags.name:en": "name_en",
+          "tags.historic": "historic",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.fee": "fee",
+          "tags.addr:city": "addr_city",
+          "tags.website": "website",
+          "tags.wikidata": "wikidata",
+          "tags.wikipedia": "wikipedia"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "center_lat",
+      "center_lon",
+      "tourism",
+      "name",
+      "opening_hours",
+      "addr_city",
+      "wikidata"
+    ],
+    "notes": "~6,000 objects at the 2026-09-26 check (museum|attraction|zoo|theme_park alone: 5,768). 'attraction' is a loose OSM tag (monuments, viewpoints, springs); filter by tourism for museums only. Nodes carry lat/lon, ways/relations center_lat/center_lon.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "coalesce(nullif(trim(addr_city), ''), nullif(trim(operator), ''))",
+        "label": {
+          "uk": "Де / хто",
+          "en": "Where / operator"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "CASE WHEN tourism = 'attraction' AND historic IN ('castle', 'fort', 'manor') THEN 'castle' WHEN tourism = 'attraction' AND historic IS NOT NULL THEN 'historic' ELSE tourism END",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "museum": {
+            "uk": "Музей",
+            "en": "Museum"
+          },
+          "attraction": {
+            "uk": "Визначне місце",
+            "en": "Attraction"
+          },
+          "zoo": {
+            "uk": "Зоопарк",
+            "en": "Zoo"
+          },
+          "theme_park": {
+            "uk": "Парк розваг",
+            "en": "Theme park"
+          },
+          "gallery": {
+            "uk": "Галерея",
+            "en": "Gallery"
+          },
+          "aquarium": {
+            "uk": "Акваріум",
+            "en": "Aquarium"
+          },
+          "castle": {
+            "uk": "Замок, палац",
+            "en": "Castle or palace"
+          },
+          "historic": {
+            "uk": "Пам'ятка історії",
+            "en": "Historic site"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "hours",
+          "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(nullif(trim(opening_hours), ''), 'Mo', 'Пн'), 'Tu', 'Вт'), 'We', 'Ср'), 'Th', 'Чт'), 'Fr', 'Пт'), 'Sa', 'Сб'), 'Su', 'Нд'), 'PH', 'святкові'), 'off', 'вихідний'), '24/7', 'цілодобово'), ';', ',')",
+          "label": {
+            "uk": "Години роботи",
+            "en": "Opening hours"
+          }
+        },
+        {
+          "key": "fee",
+          "expr": "CASE lower(fee) WHEN 'yes' THEN 'Платний' WHEN 'no' THEN 'Безкоштовний' END",
+          "label": {
+            "uk": "Вхід",
+            "en": "Entry"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "expr": "coalesce(CASE WHEN website LIKE 'http%' AND website NOT LIKE '%.рф%' AND website NOT LIKE '%.ru%' THEN website END, CASE WHEN wikipedia LIKE 'uk:%' THEN 'https://uk.wikipedia.org/wiki/' || replace(substr(wikipedia, 4), ' ', '_') WHEN wikipedia LIKE 'en:%' THEN 'https://en.wikipedia.org/wiki/' || replace(substr(wikipedia, 4), ' ', '_') END)",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(name), '') IS NOT NULL AND NOT (lat < 46.3 AND lon > 32.4) AND NOT (lat < 46.9 AND lon > 32.7) AND NOT (lat < 47.6 AND lon > 34.45) AND NOT (lon > 37.75 AND lat > 47.5 AND lat < 50.2) AND coalesce(website, '') NOT LIKE '%.ru%' AND coalesce(website, '') NOT LIKE '%.рф%'",
+      "order_by": "(nullif(trim(addr_city), '') IS NOT NULL) DESC, (nullif(opening_hours, '') IS NOT NULL) DESC, (wikipedia LIKE 'uk:%') DESC, (tourism = 'museum') DESC"
+    }
+  },
+  {
+    "id": "chernivtsi-oda-tourist-routes",
+    "name": "Chernivtsi Regional Administration — register of tourist routes",
+    "name_uk": "Чернівецька ОДА — реєстр туристичних маршрутів",
+    "publisher": "Chernivtsi Regional State Administration",
+    "publisher_uk": "Чернівецька обласна державна адміністрація",
+    "category": "mobility",
+    "subcategory": "tourism-routes",
+    "website": "https://data.gov.ua/dataset/5d204a04-4f6e-48f5-9a1e-8bd6a4c42d2d",
+    "docs_url": "https://data.gov.ua/dataset/5d204a04-4f6e-48f5-9a1e-8bd6a4c42d2d",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official hiking, cycling and horse routes in the Bukovyna Carpathians with purpose, season, marking and managing hromada — ready product lines for guides, tour operators and rural-tourism hosts.",
+    "business_value_uk": "Офіційні піші, вело- та кінні маршрути Буковинських Карпат із сезоном і маркуванням — готові продукти для гідів і сільського туризму.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (per data.gov.ua metadata)",
+    "tags": [
+      "tourism",
+      "hiking",
+      "routes",
+      "carpathians",
+      "bukovyna",
+      "chernivtsi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/60eecb32-1172-4c86-a7f3-f6911ce3dc23/resource/b91ef3db-cc73-41fa-9869-10507adc236f/download/track.json",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "balanceHolder",
+      "touristRouteName",
+      "purposeOfTravel",
+      "movementType",
+      "seasonality",
+      "duration",
+      "availabilityOfMarking",
+      "description"
+    ],
+    "notes": "Top-level JSON array, ~37 KB (updated 2026-07-13). Follows the national open-data standard for tourist-route registers. Upstream bug: the 'length' field holds a date string instead of a distance. The same ODA also publishes a tiny 'Реєстр локацій для екстремального туризму' (location.json, 2.7 KB) in package 53d84fd6-4a19-4c0a-9f0b-f3ece2e2be60.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "touristRouteName",
+        "expr": "trim(touristRouteName)"
+      },
+      "subtitle": {
+        "key": "balanceHolder",
+        "expr": "nullif(trim(balanceHolder), '')",
+        "label": {
+          "uk": "Утримувач",
+          "en": "Maintained by"
+        }
+      },
+      "badge": {
+        "key": "movementType",
+        "expr": "upper(left(trim(movementType), 1)) || substr(trim(movementType), 2)",
+        "label": {
+          "uk": "Спосіб пересування",
+          "en": "Travel mode"
+        }
+      },
+      "meta": [
+        {
+          "key": "duration",
+          "expr": "lower(nullif(trim(duration), ''))",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "map": {
+            "короткотермінові": {
+              "uk": "Короткий",
+              "en": "Short"
+            },
+            "середньотермінові": {
+              "uk": "Середній",
+              "en": "Medium"
+            },
+            "довготермінові": {
+              "uk": "Довгий",
+              "en": "Long"
+            }
+          }
+        },
+        {
+          "key": "seasonality",
+          "expr": "lower(nullif(trim(seasonality), ''))",
+          "label": {
+            "uk": "Коли можна пройти",
+            "en": "When open"
+          },
+          "map": {
+            "цілорічні": {
+              "uk": "Цілий рік",
+              "en": "All year"
+            },
+            "сезонні": {
+              "uk": "Лише в сезон",
+              "en": "Seasonal"
+            }
+          }
+        },
+        {
+          "key": "marking",
+          "expr": "CASE lower(trim(availabilityOfMarking)) WHEN 'так' THEN 'Є' WHEN 'ні' THEN 'Немає' END",
+          "label": {
+            "uk": "Маркування",
+            "en": "Waymarks"
+          }
+        }
+      ],
+      "where": "nullif(trim(touristRouteName), '') IS NOT NULL",
+      "order_by": "id ASC"
+    }
+  },
+  {
+    "id": "zakarpattia-oda-tourist-routes",
+    "name": "Zakarpattia Regional Administration — register of tourist routes",
+    "name_uk": "Закарпатська ОДА — реєстр туристичних маршрутів",
+    "publisher": "Zakarpattia Regional State Administration",
+    "publisher_uk": "Закарпатська обласна державна адміністрація",
+    "category": "mobility",
+    "subcategory": "tourism-routes",
+    "website": "https://data.gov.ua/dataset/93305811-bc7e-4184-8b54-e18befc07962",
+    "docs_url": "https://data.carpathia.gov.ua/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "status": "geo-blocked",
+    "business_value": "The official list of marked tourist routes in Zakarpattia — Ukraine's main mountain-tourism region — for guides, glamping and transfer businesses planning around trailheads.",
+    "business_value_uk": "Марковані маршрути головного гірськотуристичного регіону країни — для гідів, глемпінгів і трансферів, що будують бізнес біля стежок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (last update 2024-08)",
+    "tags": [
+      "tourism",
+      "hiking",
+      "routes",
+      "carpathians",
+      "zakarpattia"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.carpathia.gov.ua/dataset/4d67ab6c-e637-4a7e-8fe0-f4be84e19be1/resource/cc31b6ee-121f-4b3d-b884-c2c60135e133/download/regionaltouristroads.csv"
+    },
+    "notes": "data.gov.ua lists the resource (42.8 KB CSV, 2024-08-16) but the file lives on the oblast CKAN data.carpathia.gov.ua, whose Akamai edge answered 403 from the US on 2026-09-26; expected to work from the EU. Columns not verified — set a key after the first EU run. First full pull from the US development host (2026-09-26) was refused: RecipeError: zakarpattia-oda-tourist-routes: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "flixbus-ukraine-served-cities",
+    "name": "FlixBus — Ukrainian cities served, with search-demand index",
+    "name_uk": "FlixBus — міста України та попит на поїздки",
+    "publisher": "FlixBus (Flix SE)",
+    "publisher_uk": "FlixBus",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "https://www.flixbus.ua/",
+    "docs_url": "https://www.flixbus.ua/",
+    "license": "Public web API (Flix terms; undocumented)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Which Ukrainian towns Europe's largest coach network serves, ranked by FlixBus search volume — a demand signal for bus-station services, feeder shuttles and competing carriers.",
+    "business_value_uk": "Які українські міста обслуговує найбільша автобусна мережа Європи та як часто їх шукають — сигнал попиту для автостанцій і шатлів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "network changes weekly; search_volume refreshed by Flix",
+    "tags": [
+      "flixbus",
+      "intercity-bus",
+      "international-bus",
+      "network",
+      "demand"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://global.api.flixbus.com/cms/cities",
+      "params": {
+        "language": "uk",
+        "country": "UA",
+        "limit": "500"
+      },
+      "records_path": "result",
+      "key": [
+        "uuid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "uuid",
+          "id",
+          "name",
+          "slug",
+          "country",
+          "search_volume",
+          "location.lat",
+          "location.lon",
+          "transportation_category"
+        ],
+        "rename": {
+          "location.lat": "lat",
+          "location.lon": "lon"
+        }
+      }
+    },
+    "sample_fields": [
+      "uuid",
+      "id",
+      "name",
+      "slug",
+      "search_volume",
+      "lat",
+      "lon"
+    ],
+    "notes": "Undocumented public endpoint behind flixbus.ua (no key). 49 Ukrainian cities on 2026-09-26, Kyiv first (search_volume 3.46M), Lviv 1.86M. search_volume is Flix's own relative popularity metric, not tickets sold. The uuid feeds the reachable-destinations endpoint used by flixbus-destinations-fares-from-kyiv / -lviv; country=PL etc. lists other countries.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(replace(name, chr(769), ''))",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "search_volume",
+        "label": {
+          "uk": "Індекс пошукового попиту",
+          "en": "Search demand index"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(100.0 * search_volume / (SELECT max(p.search_volume) FROM t_flixbus_ukraine_served_cities p), 1)",
+          "label": {
+            "uk": "Відносно Києва",
+            "en": "Relative to Kyiv"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "nullif(trim(name), '') IS NOT NULL",
+      "order_by": "search_volume DESC NULLS LAST",
+      "limit": 15
+    }
+  },
+  {
+    "id": "flixbus-destinations-fares-from-kyiv",
+    "name": "FlixBus — destinations reachable from Kyiv with min/avg/max fares (EUR)",
+    "name_uk": "FlixBus — куди доїхати з Києва і за скільки",
+    "publisher": "FlixBus (Flix SE)",
+    "publisher_uk": "FlixBus",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "https://www.flixbus.ua/",
+    "docs_url": "https://www.flixbus.ua/",
+    "license": "Public web API (Flix terms; undocumented)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "~600 European and Ukrainian destinations bookable from Kyiv with FlixBus fare ranges — a daily price benchmark for competing bus carriers, travel agents and anyone budgeting staff travel.",
+    "business_value_uk": "Близько 600 напрямків із Києва з діапазоном цін — щоденний орієнтир для перевізників, турагентів і тих, хто рахує поїздки персоналу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (fares change daily)",
+    "tags": [
+      "flixbus",
+      "intercity-bus",
+      "international-bus",
+      "fares",
+      "prices",
+      "kyiv"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://global.api.flixbus.com/cms/cities/183cda51-3912-4707-95af-05238cd58ab8/reachable",
+      "params": {
+        "language": "uk",
+        "limit": "3000"
+      },
+      "records_path": "result",
+      "key": [
+        "uuid"
+      ],
+      "max_records": 5000,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "uuid",
+          "id",
+          "name",
+          "slug",
+          "country",
+          "search_volume",
+          "location.lat",
+          "location.lon",
+          "price.EUR.min",
+          "price.EUR.avg",
+          "price.EUR.max",
+          "transportation_category"
+        ],
+        "rename": {
+          "location.lat": "lat",
+          "location.lon": "lon",
+          "price.EUR.min": "price_eur_min",
+          "price.EUR.avg": "price_eur_avg",
+          "price.EUR.max": "price_eur_max"
+        }
+      }
+    },
+    "sample_fields": [
+      "name",
+      "country",
+      "price_eur_min",
+      "price_eur_avg",
+      "price_eur_max",
+      "search_volume",
+      "transportation_category"
+    ],
+    "notes": "598 destinations on 2026-09-26 (DE 122, PL 68, IT 63, FR 54, UA 19…); 458 carried a price block (e.g. Warsaw from €45.98, Lviv €19.48, Vinnytsia €8.48). Price window/aggregation is Flix's own (upcoming departures); rows without a price are reachable only via transfers not currently priced. currency=UAH is also accepted if hryvnia prices are preferred (the price block key then changes to UAH). Snapshot history in the lake gives a fare time series.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(replace(name, chr(769), ''))",
+        "label": {
+          "uk": "Куди",
+          "en": "Destination"
+        }
+      },
+      "subtitle": {
+        "key": "country",
+        "expr": "MAP {'AL':'Албанія','AT':'Австрія','BA':'Боснія і Герцеговина','BE':'Бельгія','BG':'Болгарія','CH':'Швейцарія','CY':'Кіпр','CZ':'Чехія','DE':'Німеччина','DK':'Данія','EE':'Естонія','EL':'Греція','GR':'Греція','ES':'Іспанія','FI':'Фінляндія','FR':'Франція','HR':'Хорватія','HU':'Угорщина','IE':'Ірландія','IS':'Ісландія','IT':'Італія','LI':'Ліхтенштейн','LT':'Литва','LU':'Люксембург','LV':'Латвія','MD':'Молдова','ME':'Чорногорія','MK':'Північна Македонія','MT':'Мальта','NL':'Нідерланди','NO':'Норвегія','PL':'Польща','PT':'Португалія','RO':'Румунія','RS':'Сербія','SE':'Швеція','SI':'Словенія','SK':'Словаччина','TR':'Туреччина','UK':'Велика Британія','GB':'Велика Британія','UA':'Україна'}[country]",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "price_eur_min",
+        "label": {
+          "uk": "Квиток від",
+          "en": "Fare from"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "price_eur_avg",
+          "label": {
+            "uk": "Зазвичай",
+            "en": "Typical fare"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        },
+        {
+          "key": "price_eur_max",
+          "label": {
+            "uk": "Найдорожчий",
+            "en": "Highest fare"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        }
+      ],
+      "where": "price_eur_min IS NOT NULL AND country <> 'UA'",
+      "order_by": "search_volume DESC NULLS LAST",
+      "limit": 15
+    }
+  },
+  {
+    "id": "flixbus-destinations-fares-from-lviv",
+    "name": "FlixBus — destinations reachable from Lviv with min/avg/max fares (EUR)",
+    "name_uk": "FlixBus — куди доїхати зі Львова і за скільки",
+    "publisher": "FlixBus (Flix SE)",
+    "publisher_uk": "FlixBus",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "https://www.flixbus.ua/",
+    "docs_url": "https://www.flixbus.ua/",
+    "license": "Public web API (Flix terms; undocumented)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Fare ranges for every FlixBus destination from Lviv, the western gateway — benchmark cross-border coach prices to Poland, Czechia and beyond.",
+    "business_value_uk": "Ціни на кожен напрямок із західних воріт країни — порівнюйте тарифи міжнародних автобусів до Польщі, Чехії та далі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (fares change daily)",
+    "tags": [
+      "flixbus",
+      "intercity-bus",
+      "international-bus",
+      "fares",
+      "prices",
+      "lviv"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://global.api.flixbus.com/cms/cities/40e2d079-8646-11e6-9066-549f350fcb0c/reachable",
+      "params": {
+        "language": "uk",
+        "limit": "3000"
+      },
+      "records_path": "result",
+      "key": [
+        "uuid"
+      ],
+      "max_records": 5000,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "uuid",
+          "id",
+          "name",
+          "slug",
+          "country",
+          "search_volume",
+          "location.lat",
+          "location.lon",
+          "price.EUR.min",
+          "price.EUR.avg",
+          "price.EUR.max",
+          "transportation_category"
+        ],
+        "rename": {
+          "location.lat": "lat",
+          "location.lon": "lon",
+          "price.EUR.min": "price_eur_min",
+          "price.EUR.avg": "price_eur_avg",
+          "price.EUR.max": "price_eur_max"
+        }
+      }
+    },
+    "sample_fields": [
+      "name",
+      "country",
+      "price_eur_min",
+      "price_eur_avg",
+      "price_eur_max",
+      "search_volume"
+    ],
+    "notes": "426 destinations on 2026-09-26. Same endpoint and caveats as flixbus-destinations-fares-from-kyiv; swap the city uuid from flixbus-ukraine-served-cities to add Odesa, Kharkiv, etc.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(replace(name, chr(769), ''))",
+        "label": {
+          "uk": "Куди",
+          "en": "Destination"
+        }
+      },
+      "subtitle": {
+        "key": "country",
+        "expr": "MAP {'AL':'Албанія','AT':'Австрія','BA':'Боснія і Герцеговина','BE':'Бельгія','BG':'Болгарія','CH':'Швейцарія','CY':'Кіпр','CZ':'Чехія','DE':'Німеччина','DK':'Данія','EE':'Естонія','EL':'Греція','GR':'Греція','ES':'Іспанія','FI':'Фінляндія','FR':'Франція','HR':'Хорватія','HU':'Угорщина','IE':'Ірландія','IS':'Ісландія','IT':'Італія','LI':'Ліхтенштейн','LT':'Литва','LU':'Люксембург','LV':'Латвія','MD':'Молдова','ME':'Чорногорія','MK':'Північна Македонія','MT':'Мальта','NL':'Нідерланди','NO':'Норвегія','PL':'Польща','PT':'Португалія','RO':'Румунія','RS':'Сербія','SE':'Швеція','SI':'Словенія','SK':'Словаччина','TR':'Туреччина','UK':'Велика Британія','GB':'Велика Британія','UA':'Україна'}[country]",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "price_eur_min",
+        "label": {
+          "uk": "Квиток від",
+          "en": "Fare from"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "price_eur_avg",
+          "label": {
+            "uk": "Зазвичай",
+            "en": "Typical fare"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        },
+        {
+          "key": "price_eur_max",
+          "label": {
+            "uk": "Найдорожчий",
+            "en": "Highest fare"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        }
+      ],
+      "where": "price_eur_min IS NOT NULL AND country <> 'UA'",
+      "order_by": "search_volume DESC NULLS LAST",
+      "limit": 15
+    }
+  },
+  {
+    "id": "blablacar-trips-kyiv-lviv",
+    "name": "BlaBlaCar Search API — upcoming carpool and bus trips Kyiv → Lviv with prices",
+    "name_uk": "BlaBlaCar — поїздки Київ → Львів і ціни",
+    "publisher": "BlaBlaCar (Comuto SA)",
+    "publisher_uk": "BlaBlaCar",
+    "category": "mobility",
+    "subcategory": "ride-sharing",
+    "website": "https://www.blablacar.com.ua/",
+    "docs_url": "https://support.blablacar.com/hc/en-gb/sections/360004167199-Documentation-BlaBlaCar-API",
+    "license": "BlaBlaCar API terms",
+    "license_uk": "Умови використання BlaBlaCar",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "BLABLACAR_API_KEY",
+      "param": "key",
+      "signup_url": "https://support.blablacar.com/hc/en-gb/sections/360004167199-Documentation-BlaBlaCar-API"
+    },
+    "business_value": "Live supply and prices of ride-share seats on Ukraine's busiest intercity corridor — the informal competitor every bus and rail operator prices against.",
+    "business_value_uk": "Живі пропозиції місць і ціни на найжвавішому міжміському маршруті — неформальний конкурент, з яким звіряють тарифи автобуси й залізниця.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "blablacar",
+      "ride-sharing",
+      "carpool",
+      "intercity",
+      "prices",
+      "kyiv",
+      "lviv"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public-api.blablacar.com/api/v3/trips",
+      "params": {
+        "key": "${BLABLACAR_API_KEY}",
+        "from_coordinate": "50.4501,30.5234",
+        "to_coordinate": "49.8397,24.0297",
+        "locale": "uk-UA",
+        "currency": "UAH",
+        "count": "100"
+      },
+      "records_path": "trips",
+      "key": [
+        "link"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "link",
+      "price.amount",
+      "price.currency",
+      "distance_in_meters",
+      "duration_in_seconds"
+    ],
+    "notes": "Endpoint verified 2026-09-26: without a key it answers 401 'No API key found in request', with key=<bad> 401 'Invalid authentication credentials' — so the key goes in the 'key' query parameter. Keys are issued through BlaBlaCar's partner/API programme (first tier ~1,000 queries/day). Trips list waypoints with date_time and place, price, vehicle; the list covers the next departures from the start date (start_date_local optional). Change the coordinates for other corridors (Kyiv–Odesa, Kyiv–Kharkiv…)."
+  },
+  {
+    "id": "dsbt-bus-stations-register",
+    "name": "Ukrtransbezpeka — register of bus stations",
+    "name_uk": "Укртрансбезпека — перелік автостанцій",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Державна служба України з безпеки на транспорті (Укртрансбезпека)",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "https://services.dsbt.gov.ua/bus-stations",
+    "docs_url": "https://services.dsbt.gov.ua/bus-stations",
+    "license": "Public register (DSBT)",
+    "license_uk": "Публічний реєстр",
+    "status": "docs-only",
+    "business_value": "The official list of certified bus stations by region and locality with address and status — the counterpart of the intercity route registers for carriers choosing terminals and for station-services businesses.",
+    "business_value_uk": "Офіційні сертифіковані автостанції за областями з адресами й статусом — для перевізників, що обирають термінал, і сервісів на станціях.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (register)",
+    "tags": [
+      "bus-stations",
+      "intercity-bus",
+      "register",
+      "dsbt",
+      "ukrtransbezpeka"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://services.dsbt.gov.ua/bus-stations"
+    },
+    "notes": "The page (reachable from the US, 2026-09-26) is an empty DataTables shell; rows come from POST https://services.dsbt.gov.ua/bus-stations/get-data (Laravel, server-side DataTables: draw/start/length, region_id[], locality_id[], state) which rejects requests without the page's session cookie + _token ('CSRF token mismatch'). A custom connector that GETs the page, keeps the cookie, extracts _token and pages through get-data would make it live. Region ids are in the page's <select name=region_id>. OSM bus stations are in osm-ukraine-bus-stations meanwhile."
+  },
+  {
+    "id": "osm-ukraine-bus-stations",
+    "name": "OpenStreetMap — intercity bus stations in Ukraine",
+    "name_uk": "OpenStreetMap — автостанції та автовокзали України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dbus_station",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "~1,260 mapped bus stations and terminals with names, operators and hours — where intercity passengers board, for kiosks, luggage, taxi and shuttle services.",
+    "business_value_uk": "Близько 1260 автостанцій з операторами й годинами роботи — точки посадки пасажирів для кіосків, камер схову, таксі й шатлів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "bus-stations",
+      "intercity-bus",
+      "poi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"amenity\"=\"bus_station\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.name",
+          "tags.name:en",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.phone",
+          "tags.website",
+          "tags.wikidata"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.name": "name",
+          "tags.name:en": "name_en",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.phone": "phone",
+          "tags.website": "website",
+          "tags.wikidata": "wikidata"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "center_lat",
+      "center_lon",
+      "name",
+      "operator",
+      "opening_hours",
+      "addr_city"
+    ],
+    "notes": "1,263 objects on 2026-09-26 (534 nodes, 713 ways, 16 relations). Nodes carry lat/lon, ways/relations center_lat/center_lon. Mixes intercity stations with some urban bus terminals; the official register is dsbt-bus-stations-register (docs-only).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "nullif(concat_ws(', ', nullif(trim(addr_city), ''), nullif(trim(addr_street), '')), '')",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "meta": [
+        {
+          "key": "operator",
+          "expr": "nullif(trim(operator), '')",
+          "label": {
+            "uk": "Власник",
+            "en": "Operator"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(nullif(trim(opening_hours), ''), 'Mo', 'Пн'), 'Tu', 'Вт'), 'We', 'Ср'), 'Th', 'Чт'), 'Fr', 'Пт'), 'Sa', 'Сб'), 'Su', 'Нд'), 'PH', 'святкові'), 'off', 'вихідний'), '24/7', 'цілодобово'), ';', ',')",
+          "label": {
+            "uk": "Години роботи",
+            "en": "Opening hours"
+          }
+        },
+        {
+          "key": "phone",
+          "expr": "replace(nullif(trim(phone), ''), ';', ', ')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN website LIKE 'http%' THEN website END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(name), '') IS NOT NULL AND NOT (lat < 46.3 AND lon > 32.4) AND NOT (lat < 46.9 AND lon > 32.7) AND NOT (lat < 47.6 AND lon > 34.45) AND NOT (lon > 37.75 AND lat > 47.5 AND lat < 50.2) AND coalesce(phone, '') NOT LIKE '+7%' AND lat IS NOT NULL",
+      "order_by": "(nullif(trim(addr_street), '') IS NOT NULL)::INT + (nullif(website, '') IS NOT NULL)::INT + (nullif(opening_hours, '') IS NOT NULL)::INT + (nullif(phone, '') IS NOT NULL)::INT DESC"
+    }
+  },
+  {
+    "id": "osm-ukraine-railway-stations",
+    "name": "OpenStreetMap — railway stations and halts in Ukraine (with UIC / ESR codes)",
+    "name_uk": "OpenStreetMap — залізничні станції та зупинки України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "mobility",
+    "subcategory": "rail-infrastructure",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Tag:railway%3Dstation",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Every mapped passenger station and halt with coordinates and UIC/ESR codes — joins Ukrzaliznytsia timetables and delays to a map for station retail, taxi and last-mile planning.",
+    "business_value_uk": "Кожна пасажирська станція й зупинка з координатами — прив'язує розклад і запізнення Укрзалізниці до мапи для рітейлу, таксі й доставки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "rail",
+      "railway-stations",
+      "ukrzaliznytsia",
+      "uic",
+      "esr",
+      "poi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"railway\"~\"^(station|halt)$\"][\"station\"!~\"^(subway|light_rail|monorail|funicular)$\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.railway",
+          "tags.name",
+          "tags.name:en",
+          "tags.uic_ref",
+          "tags.esr:user",
+          "tags.railway:ref",
+          "tags.operator",
+          "tags.train",
+          "tags.wikidata"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.railway": "railway",
+          "tags.name": "name",
+          "tags.name:en": "name_en",
+          "tags.uic_ref": "uic_ref",
+          "tags.esr:user": "esr_user",
+          "tags.railway:ref": "railway_ref",
+          "tags.operator": "operator",
+          "tags.train": "train",
+          "tags.wikidata": "wikidata"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "lat",
+      "lon",
+      "railway",
+      "name",
+      "uic_ref",
+      "esr_user",
+      "operator"
+    ],
+    "notes": "~4,700 objects (railway=station|halt, metro/light-rail/funicular excluded) on 2026-09-26. uic_ref is the 7-digit UIC code used as stop_id in the ukrzaliznytsia-gtfs-community-build feed (e.g. 2200001 Київ-Пасажирський); esr:user is the ex-USSR ЄСР station code. Includes stations in occupied territories as mapped.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "operator",
+        "expr": "CASE WHEN operator NOT LIKE '%железн%' THEN nullif(trim(operator), '') END",
+        "label": {
+          "uk": "Залізниця",
+          "en": "Railway"
+        }
+      },
+      "badge": {
+        "key": "railway",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "station": {
+            "uk": "Станція",
+            "en": "Station"
+          },
+          "halt": {
+            "uk": "Зупинний пункт",
+            "en": "Halt"
+          }
+        }
+      },
+      "link": {
+        "key": "wikidata",
+        "expr": "CASE WHEN wikidata LIKE 'Q%' THEN 'https://www.wikidata.org/wiki/' || wikidata END",
+        "label": {
+          "uk": "Довідка",
+          "en": "Reference"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(name), '') IS NOT NULL AND NOT (lat < 46.3 AND lon > 32.4) AND NOT regexp_matches(name, '^[0-9]')",
+      "order_by": "coalesce(list_position(['Київ-Пасажирський','Львів-Головний','Харків-Пасажирський','Одеса-Головна','Дніпро-Головний','Запоріжжя 1','Вінниця','Полтава-Київська','Чернівці','Івано-Франківськ','Житомир','Рівне','Луцьк'], name), 99) ASC, name COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-tourist-routes",
+    "name": "Kyiv City — official themed tourist walking routes (segments with start/end sights)",
+    "name_uk": "КМДА — туристичні маршрути Києва",
+    "publisher": "Kyiv City State Administration (KMDA), city GIS",
+    "publisher_uk": "Київська міська державна адміністрація",
+    "category": "mobility",
+    "subcategory": "tourism-routes",
+    "website": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/Guide/Guide/MapServer",
+    "docs_url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/Guide/Guide/MapServer/0",
+    "license": "Open data (Kyiv City GIS, public ArcGIS service)",
+    "license_uk": "Відкриті дані Києва",
+    "business_value": "The city's own themed walking routes (Historic Kyiv, Gastronomic Kyiv, Unbroken Kyiv…) broken into stop-to-stop segments with addresses — where guided tours, cafés and souvenir retail get guaranteed foot traffic.",
+    "business_value_uk": "Тематичні пішохідні маршрути міста, розбиті на відрізки з адресами, — де екскурсії, кав'ярні й сувеніри мають гарантований потік людей.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (layer last edited 2025)",
+    "tags": [
+      "kyiv",
+      "tourism",
+      "walking-routes",
+      "guides",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/Guide/Guide/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.routenumber",
+          "attributes.routename",
+          "attributes.fromname",
+          "attributes.fromaddress",
+          "attributes.toname",
+          "attributes.toaddress",
+          "attributes.st_length(shape)"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.routenumber": "routenumber",
+          "attributes.routename": "routename",
+          "attributes.fromname": "fromname",
+          "attributes.fromaddress": "fromaddress",
+          "attributes.toname": "toname",
+          "attributes.toaddress": "toaddress",
+          "attributes.st_length(shape)": "segment_length_m"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "routenumber",
+      "routename",
+      "fromname",
+      "fromaddress",
+      "toname",
+      "toaddress",
+      "segment_length_m"
+    ],
+    "notes": "Layer 0 'Туристичний маршрут' of the Guide/Guide map service: 140 segments across ~15 themed routes on 2026-09-26 (e.g. «Серце столиці» 18 segments, «Історичний дух Києва» 14). Layer 1 of the same service holds 467 'Спортивний маршрут' (running/cycling) segments. Geometry omitted (returnGeometry=false); request f=geojson&outSR=4326 for the line shapes. Segment length is in the service's projected units (metres). Dec 2026: gisserver.kyivcity.gov.ua no longer resolves and this layer is not on the new gis.kyivcity.gov.ua/server (checked 2026-12-26); the city's data portal still links the old address. Re-point the recipe when the city republishes it.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "segment",
+        "expr": "replace(trim(fromname) || ' → ' || trim(toname), 'цервка', 'церква')"
+      },
+      "subtitle": {
+        "key": "routename",
+        "expr": "trim(replace(routename, 'Туристичний маршрут', 'Маршрут'))",
+        "label": {
+          "uk": "Маршрут",
+          "en": "Route"
+        }
+      },
+      "value": {
+        "key": "segment_length_m",
+        "expr": "round(segment_length_m)",
+        "label": {
+          "uk": "Довжина відрізка",
+          "en": "Segment length"
+        },
+        "format": "number",
+        "unit": "м",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "fromaddress",
+          "expr": "nullif(trim(fromaddress), '')",
+          "label": {
+            "uk": "Звідки",
+            "en": "From"
+          }
+        },
+        {
+          "key": "toaddress",
+          "expr": "nullif(trim(toaddress), '')",
+          "label": {
+            "uk": "Куди",
+            "en": "To"
+          }
+        }
+      ],
+      "where": "nullif(trim(fromname), '') IS NOT NULL AND nullif(trim(toname), '') IS NOT NULL",
+      "order_by": "routenumber ASC, objectid ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-lviv-bus-station-departures",
+    "name": "bus.com.ua — Lviv (main) bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Львова: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=460100",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Lviv (main) bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — the price and reliability map of western Ukraine's main intercity and international coach hub.",
+    "business_value_uk": "Усі рейси на сьогодні й завтра з цінами, перевізниками, пунктуальністю й скасуваннями — мапа цін і надійності головного хабу заходу.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "lviv"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "460100"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=460100. 128 departures on the 2026-09-26 check (78 on sale, 10 delayed). Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-ivano-frankivsk-bus-station-departures",
+    "name": "bus.com.ua — Ivano-Frankivsk bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Івано-Франківська: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=268000",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Ivano-Frankivsk bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — gateway to Bukovel and the Carpathian resorts, so fares and cancellations here track the mountain-tourism season.",
+    "business_value_uk": "Рейси на два дні з цінами, місцями та скасуваннями — це ворота до Буковеля, тож тарифи тут повторюють сезон у Карпатах.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "ivano-frankivsk"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "268000"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=268000. 887 departures on the 2026-09-26 check — the largest board in the network (326 marked cancelled, 51 delayed); the page is ~940 KB. Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-ternopil-bus-station-departures",
+    "name": "bus.com.ua — Ternopil (main) bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Тернополя: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=610100",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Ternopil (main) bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — a dense regional hub for commuter, intercity and Poland-bound coaches.",
+    "business_value_uk": "Відправлення на сьогодні й завтра з тарифами, перевізниками й вільними місцями — щільний вузол приміських, міжміських і польських рейсів.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "ternopil"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "610100"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=610100. 466 departures on the 2026-09-26 check. Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-rivne-bus-station-departures",
+    "name": "bus.com.ua — Rivne bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Рівного: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=560100",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Rivne bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — benchmark regional fares and see which carriers actually run and which runs are canceled.",
+    "business_value_uk": "Сьогоднішні й завтрашні рейси з цінами та статусом — порівнюйте регіональні тарифи й дивіться, хто реально їздить, а що скасовано.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "rivne"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "560100"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=560100. 616 departures on the 2026-09-26 check, including Kyiv–Warsaw and Vienna–Kyiv international runs calling at Rivne. Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-vinnytsia-bus-station-departures",
+    "name": "bus.com.ua — Vinnytsia-1 bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Вінниці: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=050100",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Vinnytsia-1 bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — the central-Ukraine crossroads between Kyiv, Odesa and the west.",
+    "business_value_uk": "Розклад на два дні з цінами, перевізниками й вільними місцями — перехрестя центру країни між Києвом, Одесою та заходом.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "vinnytsia"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "050100"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=050100. 208 departures on the 2026-09-26 check. Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "bus-com-ua-uzhhorod-bus-station-departures",
+    "name": "bus.com.ua — Uzhhorod bus station live departure board (fares, carriers, free seats, status)",
+    "name_uk": "bus.com.ua — автовокзал Ужгорода: рейси і ціни квитків",
+    "publisher": "bus.com.ua (bus-station ticketing and information network)",
+    "publisher_uk": "bus.com.ua",
+    "category": "mobility",
+    "subcategory": "intercity-bus",
+    "website": "http://bus.com.ua/",
+    "docs_url": "http://bus.com.ua/cgi-bin/tablo.pl?as=210100",
+    "license": "Public web page (bus.com.ua)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every departure from the Uzhhorod bus station today and tomorrow with route, fare in UAH, carrier, bus model, punctuality rating, free seats and status (on sale / departed / canceled / delayed) — Zakarpattia's hub next to the Slovak/Hungarian border, for transfer, tourism and cross-border carriers.",
+    "business_value_uk": "Рейси на сьогодні й завтра з цінами, місцями та статусом — закарпатський вузол біля кордону зі Словаччиною й Угорщиною.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (the board changes as buses board, depart or are cancelled)",
+    "tags": [
+      "bus.com.ua",
+      "intercity-bus",
+      "bus-station",
+      "departures",
+      "fares",
+      "carriers",
+      "free-seats",
+      "uzhhorod"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "http://bus.com.ua/cgi-bin/tablo.pl",
+      "params": {
+        "as": "210100"
+      },
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "tr[bgcolor=\"#f2f9f9\"], tr[bgcolor=\"#e2f9f9\"]",
+        "fields": {
+          "departure_time": "td:nth-child(1) b",
+          "departure_date": "td:nth-child(1) font",
+          "route": "td:nth-child(2)",
+          "destination": "td:nth-child(2) a",
+          "route_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          },
+          "arrival_time": "td:nth-child(3)",
+          "fare_uah": "td:nth-child(4) b",
+          "bus": "td:nth-child(5) b",
+          "bus_model": "td:nth-child(5) a",
+          "carrier": "td:nth-child(5) font",
+          "status": "td:nth-child(6)",
+          "free_seats": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "departure_date",
+        "departure_time",
+        "route_link"
+      ]
+    },
+    "sample_fields": [
+      "departure_date",
+      "departure_time",
+      "route",
+      "destination",
+      "arrival_time",
+      "fare_uah",
+      "bus",
+      "carrier",
+      "status",
+      "free_seats"
+    ],
+    "notes": "Station code as=210100. 200 departures on the 2026-09-26 check (56 'temporarily not on sale'). Plain HTTP only (https://bus.com.ua does not answer); page is windows-1251. Rows are the zebra-striped <tr bgcolor=#f2f9f9/#e2f9f9> of the board; the two #b2faa0 rows are date separators and are skipped. departure_date is DD.MM.YY. fare_uah is text like '252.00' (empty for some international runs sold only on board). bus holds '(NN%)MODEL' where NN% is bus.com.ua's regularity rating of that run; carrier is the operator (ФОП or ТОВ). status values seen: 'У продажу', 'По прибуттю', 'На платформi…', 'Вiдправлено HH:MM', 'Вiдмiнено', 'Затримка…', 'Кв. проданi', 'Тимчасово не…'. route_link ('bus-order?b=<station>&r=<route id>') is the stable run id. Snapshots every 30 min keep the day's status history without hammering a small site; lower refresh_seconds to 900 if you need finer status timing. Other station codes are linked from any board (e.g. 560100 Rivne, 680100 Khmelnytskyi, 180100 Zhytomyr, 770100 Chernivtsi, 350100 Kropyvnytskyi, 306000 Kyiv-Vydubychi, 510100 Odesa).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "destination",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(destination), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(carrier, '_', ' '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "value": {
+        "key": "fare_uah",
+        "expr": "nullif(TRY_CAST(fare_uah AS DOUBLE), 0)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Fare"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "departure",
+        "expr": "timezone('UTC', timezone('Europe/Kyiv', try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S')))",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN status LIKE 'В_дправлено%' THEN 'departed' WHEN status LIKE 'В_дм_нено%' THEN 'cancelled' WHEN status LIKE 'Затримка%' THEN 'delayed' WHEN status LIKE 'На платформ%' THEN 'boarding' WHEN status LIKE 'Кв%продан%' THEN 'soldout' WHEN status LIKE 'Тимчасово%' THEN 'suspended' WHEN status LIKE 'У продажу%' THEN 'onsale' WHEN status LIKE 'По прибуттю%' THEN 'onarrival' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "onsale": {
+            "uk": "У продажу",
+            "en": "On sale"
+          },
+          "onarrival": {
+            "uk": "Квитки по прибуттю",
+            "en": "Tickets on arrival"
+          },
+          "boarding": {
+            "uk": "Посадка",
+            "en": "Boarding"
+          },
+          "delayed": {
+            "uk": "Затримка",
+            "en": "Delayed"
+          },
+          "soldout": {
+            "uk": "Квитки продані",
+            "en": "Sold out"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "departed": {
+            "uk": "Відправлено",
+            "en": "Departed"
+          },
+          "suspended": {
+            "uk": "Тимчасово не курсує",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "route",
+          "expr": "nullif(trim(regexp_replace(regexp_replace(regexp_replace(replace(array_to_string(list_transform(regexp_extract_all(lower(replace(trim(route), '#', '')), '[^ \\-(/]+|[ \\-(/]+'), lambda w: upper(left(w, 1)) || substr(w, 2)), ''), '(Ч/З ', ' (через '), '\"', ' ', 'g'), '''([^ЯЮЄЇяюєї]|$)', ' \\1', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Маршрут",
+            "en": "Route"
+          }
+        },
+        {
+          "key": "free_seats",
+          "expr": "TRY_CAST(free_seats AS INT)",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "arrival",
+          "expr": "left(CAST(arrival_time AS VARCHAR), 5)",
+          "label": {
+            "uk": "Прибуття",
+            "en": "Arrival"
+          }
+        }
+      ],
+      "link": {
+        "key": "route_link",
+        "expr": "CASE WHEN route_link LIKE 'bus-order%' THEN 'http://bus.com.ua/cgi-bin/' || route_link END",
+        "label": {
+          "uk": "Квитки",
+          "en": "Tickets"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(destination), '') IS NOT NULL AND status NOT LIKE 'В_дправлено%' AND status NOT LIKE 'Тимчасово%' AND try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') IS NOT NULL",
+      "order_by": "try_strptime(departure_date || ' ' || CAST(departure_time AS VARCHAR), '%d.%m.%y %H:%M:%S') ASC"
+    }
+  },
+  {
+    "id": "uz-international-train-connections",
+    "name": "Ukrzaliznytsia — international train connections board (UZ trains with EU feeder trains at Chełm, Przemyśl, Mukachevo, Chișinău…)",
+    "name_uk": "Укрзалізниця — міжнародні поїзди та пересадки в ЄС",
+    "publisher": "Ukrzaliznytsia (JSC Ukrainian Railways)",
+    "publisher_uk": "АТ «Укрзалізниця»",
+    "category": "mobility",
+    "subcategory": "rail-timetable",
+    "website": "https://uz-vezemo.uz.gov.ua/",
+    "docs_url": "https://uz-vezemo.uz.gov.ua/",
+    "license": "Public web page (Ukrzaliznytsia)",
+    "license_uk": "Публічна сторінка сайту",
+    "business_value": "Every UZ cross-border train with times and the Polish, Czech, Hungarian, Slovak, Austrian, Moldovan, Romanian and German trains that connect to it — the rail backbone for travel agents, transfer services and anyone planning staff or client trips abroad while airspace is closed.",
+    "business_value_uk": "Кожен міжнародний поїзд із часом і пересадками на потяги Польщі, Чехії, Угорщини, Молдови та інших — основа для турагентів і відряджень.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "on timetable changes (several times a month)",
+    "tags": [
+      "ukrzaliznytsia",
+      "uz",
+      "rail",
+      "international",
+      "timetable",
+      "przemysl",
+      "chelm",
+      "connections"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://uz-vezemo.uz.gov.ua/",
+      "selectors": {
+        "rows": "div.schedule-table",
+        "fields": {
+          "train": "div.schedule-table__header-number",
+          "origin": "div.schedule-table__header-from p.from",
+          "departure_time": "div.schedule-table__header-from p.time",
+          "destination": "div.schedule-table__header-from:last-child p.from",
+          "arrival_time": "div.schedule-table__header-from:last-child p.time",
+          "uz_route": "div.schedule-table__header-from-to",
+          "transfer_note": "div.schedule-table__subinfo",
+          "connecting_train": "div.schedule-footer-number",
+          "connecting_route": "div.schedule-table__footer-from-to",
+          "runs_note": "div.schedule-table__footer-subtext"
+        }
+      },
+      "key": [
+        "train",
+        "origin",
+        "departure_time",
+        "destination",
+        "connecting_train",
+        "connecting_route"
+      ]
+    },
+    "sample_fields": [
+      "train",
+      "origin",
+      "departure_time",
+      "destination",
+      "arrival_time",
+      "uz_route",
+      "transfer_note",
+      "connecting_train",
+      "connecting_route",
+      "runs_note"
+    ],
+    "notes": "The uz-vezemo.uz.gov.ua home page ('Міжнародні рейси') lists ~90 train blocks (2026-09-26) grouped by country tabs (from Poland, Czechia, Hungary, Austria, Slovakia, Moldova, Romania, Germany, plus trips abroad). Each record is one UZ train (number, first stop/time, last stop/time; uz_route keeps every intermediate stop as 'Холм10:16➔Київ22:14➔Дніпро06:12') with the first listed EU feeder train; connecting_route keeps the feeder's stops the same way. The country tab is not captured — the same UZ train appears once per feeder/country, hence the composite key. Timetable only: no train positions. The delay list on /delayform is a separate entry (uz-passenger-train-delays-live). uz.gov.ua itself did not answer from the US on 2026-09-26; this subdomain did.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "trip",
+        "expr": "trim(origin) || ' → ' || trim(destination)"
+      },
+      "subtitle": {
+        "key": "train",
+        "expr": "'Поїзд № ' || ltrim(trim(train), '0')",
+        "label": {
+          "uk": "Поїзд",
+          "en": "Train"
+        }
+      },
+      "meta": [
+        {
+          "key": "uz_route",
+          "expr": "regexp_replace(regexp_replace(uz_route, '(\\d{2}:\\d{2})', ' \\1', 'g'), '\\s*➔\\s*', ' → ', 'g')",
+          "label": {
+            "uk": "Розклад",
+            "en": "Timetable"
+          }
+        },
+        {
+          "key": "connection",
+          "expr": "(SELECT string_agg(DISTINCT trim(p.connecting_train) || ' ' || trim(regexp_extract(replace(p.connecting_route, coalesce(p.runs_note, ''), ''), '^([^0-9➔]+)', 1)) || ' → ' || trim(regexp_extract(replace(p.connecting_route, coalesce(p.runs_note, ''), ''), '([^➔0-9]+)[0-9]{2}:[0-9]{2}$', 1)), '; ') FROM t_uz_international_train_connections p WHERE ltrim(p.train, '0') = ltrim(t_uz_international_train_connections.train, '0') AND p.origin = t_uz_international_train_connections.origin AND p.destination = t_uz_international_train_connections.destination AND nullif(trim(p.connecting_train), '') IS NOT NULL)",
+          "label": {
+            "uk": "Пересадки",
+            "en": "Connections"
+          }
+        },
+        {
+          "key": "runs_note",
+          "expr": "(SELECT string_agg(DISTINCT regexp_replace(trim(p.runs_note), 'https?://(www\\.)?([^/ ]+)/?', '\\2', 'g'), '; ') FROM t_uz_international_train_connections p WHERE ltrim(p.train, '0') = ltrim(t_uz_international_train_connections.train, '0') AND p.origin = t_uz_international_train_connections.origin AND p.destination = t_uz_international_train_connections.destination AND nullif(trim(p.runs_note), '') IS NOT NULL)",
+          "label": {
+            "uk": "Примітка",
+            "en": "Note"
+          }
+        }
+      ],
+      "where": "nullif(trim(origin), '') IS NOT NULL AND nullif(trim(destination), '') IS NOT NULL AND t_uz_international_train_connections.rowid = (SELECT min(p.rowid) FROM t_uz_international_train_connections p WHERE ltrim(p.train, '0') = ltrim(t_uz_international_train_connections.train, '0') AND p.origin = t_uz_international_train_connections.origin AND p.destination = t_uz_international_train_connections.destination)",
+      "order_by": "departure_time ASC"
+    }
+  },
+  {
+    "id": "regiojet-prague-kyiv-connections-fares",
+    "name": "RegioJet — next connections Prague → Kyiv with fares and free seats (EUR)",
+    "name_uk": "RegioJet — рейси Прага → Київ: ціни та вільні місця",
+    "publisher": "RegioJet a.s. (Student Agency group)",
+    "publisher_uk": "RegioJet",
+    "category": "mobility",
+    "subcategory": "international-rail-bus",
+    "website": "https://regiojet.ua/",
+    "docs_url": "https://brn-ybus-pubapi.sa.cz/restapi/consts/locations",
+    "license": "Public web API (RegioJet terms; undocumented)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Upcoming Prague–Kyiv train/bus connections with price range and remaining seats — a live read on cross-border demand and fares that bus carriers, travel agents and employers moving staff can price against.",
+    "business_value_uk": "Найближчі потяги й автобуси з Праги до Києва з цінами та залишком місць — живий показник попиту для перевізників і роботодавців.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime (fares and free seats change with bookings)",
+    "tags": [
+      "regiojet",
+      "international",
+      "rail",
+      "bus",
+      "fares",
+      "free-seats",
+      "czechia",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://brn-ybus-pubapi.sa.cz/restapi/routes/search/simple",
+      "params": {
+        "tariffs": "REGULAR",
+        "fromLocationType": "CITY",
+        "fromLocationId": "10202003",
+        "toLocationType": "CITY",
+        "toLocationId": "271526028"
+      },
+      "headers": {
+        "X-Lang": "uk",
+        "X-Currency": "EUR"
+      },
+      "records_path": "routes",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "keep": [
+          "id",
+          "departureTime",
+          "arrivalTime",
+          "departureStationId",
+          "arrivalStationId",
+          "vehicleTypes",
+          "vehicleStandards",
+          "transfersCount",
+          "freeSeatsCount",
+          "priceFrom",
+          "priceTo",
+          "pricesCount",
+          "travelTime",
+          "bookable",
+          "notices"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "departureTime",
+      "arrivalTime",
+      "vehicleTypes",
+      "transfersCount",
+      "freeSeatsCount",
+      "priceFrom",
+      "priceTo",
+      "travelTime"
+    ],
+    "notes": "Undocumented public API behind regiojet.ua (no key). Without departureDate it returns the next few days of departures (2 connections on the 2026-09-26 check, from €53, ~143–162 free seats). City ids come from /restapi/consts/locations (Ukraine: Київ 271526028, Львів 271526030, Тернопіль 271526038, Вінниця 6133164003, Хмельницький 6133164002, Чоп 7122881001 …; hubs: Прага 10202003, Краков 1225791000, Перемишль 5990055004, Будапешт 10202091, Відень 10202052). Through tickets combine RegioJet trains with UZ trains (vehicleStandards includes UKRAINIAN_RAILWAYS). Prices in EUR (X-Currency header; CZK/UAH also accepted). Snapshots over time give a fare and seat-availability series. departureTime/arrivalTime are stored normalised to UTC (source strings carry +02:00/+03:00 offsets).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "'Прага → Київ'"
+      },
+      "date": {
+        "key": "departureTime",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "value": {
+        "key": "priceFrom",
+        "label": {
+          "uk": "Квиток від",
+          "en": "Fare from"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "badge": {
+        "key": "bookable",
+        "expr": "CAST(bookable AS VARCHAR)",
+        "label": {
+          "uk": "Продаж",
+          "en": "Sale"
+        },
+        "map": {
+          "true": {
+            "uk": "Можна купити",
+            "en": "Bookable"
+          },
+          "false": {
+            "uk": "Продаж закрито",
+            "en": "Not bookable"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "travelTime",
+          "expr": "regexp_replace(trim(travelTime), '^(\\d+):0?(\\d+).*$', '\\1 год \\2 хв')",
+          "label": {
+            "uk": "У дорозі",
+            "en": "Travel time"
+          }
+        },
+        {
+          "key": "freeSeatsCount",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "transfersCount",
+          "label": {
+            "uk": "Пересадок",
+            "en": "Transfers"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "order_by": "departureTime ASC"
+    }
+  },
+  {
+    "id": "regiojet-prague-lviv-connections-fares",
+    "name": "RegioJet — next connections Prague → Lviv with fares and free seats (EUR)",
+    "name_uk": "RegioJet — рейси Прага → Львів: ціни та вільні місця",
+    "publisher": "RegioJet a.s. (Student Agency group)",
+    "publisher_uk": "RegioJet",
+    "category": "mobility",
+    "subcategory": "international-rail-bus",
+    "website": "https://regiojet.ua/",
+    "docs_url": "https://brn-ybus-pubapi.sa.cz/restapi/consts/locations",
+    "license": "Public web API (RegioJet terms; undocumented)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Upcoming Prague–Lviv train/bus connections with price range and remaining seats — a live read on cross-border demand and fares that bus carriers, travel agents and employers moving staff can price against.",
+    "business_value_uk": "Ціни й вільні місця на найближчі рейси з Праги до Львова — орієнтир для автоперевізників, турагентів і поїздок персоналу.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime (fares and free seats change with bookings)",
+    "tags": [
+      "regiojet",
+      "international",
+      "rail",
+      "bus",
+      "fares",
+      "free-seats",
+      "czechia",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://brn-ybus-pubapi.sa.cz/restapi/routes/search/simple",
+      "params": {
+        "tariffs": "REGULAR",
+        "fromLocationType": "CITY",
+        "fromLocationId": "10202003",
+        "toLocationType": "CITY",
+        "toLocationId": "271526030"
+      },
+      "headers": {
+        "X-Lang": "uk",
+        "X-Currency": "EUR"
+      },
+      "records_path": "routes",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "keep": [
+          "id",
+          "departureTime",
+          "arrivalTime",
+          "departureStationId",
+          "arrivalStationId",
+          "vehicleTypes",
+          "vehicleStandards",
+          "transfersCount",
+          "freeSeatsCount",
+          "priceFrom",
+          "priceTo",
+          "pricesCount",
+          "travelTime",
+          "bookable",
+          "notices"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "departureTime",
+      "arrivalTime",
+      "vehicleTypes",
+      "transfersCount",
+      "freeSeatsCount",
+      "priceFrom",
+      "priceTo",
+      "travelTime"
+    ],
+    "notes": "Undocumented public API behind regiojet.ua (no key). Without departureDate it returns the next few days of departures (5 connections on the 2026-09-26 check, train+bus from €19–27 and through trains from €35). City ids come from /restapi/consts/locations (Ukraine: Київ 271526028, Львів 271526030, Тернопіль 271526038, Вінниця 6133164003, Хмельницький 6133164002, Чоп 7122881001 …; hubs: Прага 10202003, Краков 1225791000, Перемишль 5990055004, Будапешт 10202091, Відень 10202052). Through tickets combine RegioJet trains with UZ trains (vehicleStandards includes UKRAINIAN_RAILWAYS). Prices in EUR (X-Currency header; CZK/UAH also accepted). Snapshots over time give a fare and seat-availability series. departureTime/arrivalTime are stored normalised to UTC (source strings carry +02:00/+03:00 offsets).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "'Прага → Львів'"
+      },
+      "date": {
+        "key": "departureTime",
+        "label": {
+          "uk": "Відправлення",
+          "en": "Departure"
+        },
+        "format": "datetime"
+      },
+      "value": {
+        "key": "priceFrom",
+        "label": {
+          "uk": "Квиток від",
+          "en": "Fare from"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "badge": {
+        "key": "bookable",
+        "expr": "CAST(bookable AS VARCHAR)",
+        "label": {
+          "uk": "Продаж",
+          "en": "Sale"
+        },
+        "map": {
+          "true": {
+            "uk": "Можна купити",
+            "en": "Bookable"
+          },
+          "false": {
+            "uk": "Продаж закрито",
+            "en": "Not bookable"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "travelTime",
+          "expr": "regexp_replace(trim(travelTime), '^(\\d+):0?(\\d+).*$', '\\1 год \\2 хв')",
+          "label": {
+            "uk": "У дорозі",
+            "en": "Travel time"
+          }
+        },
+        {
+          "key": "freeSeatsCount",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free seats"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "transfersCount",
+          "label": {
+            "uk": "Пересадок",
+            "en": "Transfers"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "order_by": "departureTime ASC"
+    }
+  },
+  {
+    "id": "worldbank-ukraine-tourism-transport-indicators",
+    "name": "World Bank WDI — Ukraine international tourism and passenger transport indicators",
+    "name_uk": "Світовий банк — туризм і пасажирські перевезення України",
+    "publisher": "World Bank (UN Tourism, ICAO and UIC source data)",
+    "publisher_uk": "Світовий банк",
+    "category": "mobility",
+    "subcategory": "tourism-demand",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Inbound arrivals, outbound departures, tourism receipts and spending, air passengers and rail passenger-kilometers for Ukraine since 2000 — the pre-war baseline for any tourism, airline or rail business case.",
+    "business_value_uk": "В'їзд, виїзд, доходи від туризму, авіапасажири й пасажирообіг залізниці з 2000 року — довоєнна база для планів у туризмі й транспорті.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (WDI updates a few times a year)",
+    "tags": [
+      "world-bank",
+      "wdi",
+      "tourism",
+      "arrivals",
+      "departures",
+      "air-passengers",
+      "rail",
+      "baseline"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/ST.INT.ARVL;ST.INT.DPRT;ST.INT.RCPT.CD;ST.INT.XPND.CD;ST.INT.TVLR.CD;ST.INT.TVLX.CD;ST.INT.TRNR.CD;ST.INT.TRNX.CD;IS.AIR.PSGR;IS.AIR.DPRT;IS.RRS.PASG.KM",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "1000",
+        "date": "2000:2030"
+      },
+      "records_path": "1",
+      "key": [
+        "indicator_id",
+        "date"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "country.id",
+          "countryiso3code",
+          "unit",
+          "obs_status"
+        ],
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.value": "country"
+        }
+      }
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "Indicators: ST.INT.ARVL inbound arrivals, ST.INT.DPRT outbound departures, ST.INT.RCPT.CD / ST.INT.XPND.CD tourism receipts / expenditures (US$), ST.INT.TVLR.CD / TVLX.CD travel items, ST.INT.TRNR.CD / TRNX.CD passenger-transport items, IS.AIR.PSGR air passengers carried, IS.AIR.DPRT carrier departures, IS.RRS.PASG.KM rail passenger-km (millions). At the 2026-09-26 check (WDI lastupdated 2026-07-13) tourism and rail series end in 2020 and air series in 2022 — Ukraine stopped reporting after the full-scale invasion — so treat this as the historical baseline; current flows are in the Eurostat outbound-tourism, AVIA_PAOA and Ukrstat SDMX entries. Null values for recent years are expected.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "MAP {'ST.INT.ARVL':'Іноземних туристів прибуло','ST.INT.DPRT':'Українців виїхало за кордон','ST.INT.RCPT.CD':'Доходи від іноземних туристів','ST.INT.XPND.CD':'Витрати українців на подорожі','ST.INT.TVLR.CD':'Доходи: проживання, харчування, послуги','ST.INT.TVLX.CD':'Витрати: проживання, харчування, послуги','ST.INT.TRNR.CD':'Доходи від перевезення іноземців','ST.INT.TRNX.CD':'Витрати на перевезення за кордон','IS.AIR.PSGR':'Пасажирів перевезли авіакомпанії','IS.AIR.DPRT':'Рейсів українських авіакомпаній','IS.RRS.PASG.KM':'Пасажирообіг залізниці'}[indicator_id]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "subtitle": {
+        "key": "date",
+        "expr": "date || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "CASE WHEN indicator_id LIKE '%.CD' THEN replace(format('{:,}', round(value / 1e6)::BIGINT), ',', ' ') || ' млн $' WHEN indicator_id = 'IS.RRS.PASG.KM' THEN replace(format('{:,}', round(value)::BIGINT), ',', ' ') || ' млн пас.-км' WHEN indicator_id = 'IS.AIR.DPRT' THEN replace(format('{:,}', round(value)::BIGINT), ',', ' ') || ' рейсів' ELSE replace(printf('%.2f', value / 1e6), '.', ',') || ' млн ' || CASE indicator_id WHEN 'ST.INT.ARVL' THEN 'туристів' WHEN 'ST.INT.DPRT' THEN 'поїздок' ELSE 'пасажирів' END END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(100 * (value / nullif((SELECT max(p.value) FROM t_worldbank_ukraine_tourism_transport_indicators p WHERE p.indicator_id = t_worldbank_ukraine_tourism_transport_indicators.indicator_id AND p.date = CAST(TRY_CAST(t_worldbank_ukraine_tourism_transport_indicators.date AS INT) - 1 AS VARCHAR)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "value IS NOT NULL AND indicator_id IN ('ST.INT.ARVL', 'ST.INT.DPRT', 'ST.INT.RCPT.CD', 'ST.INT.XPND.CD', 'ST.INT.TVLR.CD', 'ST.INT.TVLX.CD', 'ST.INT.TRNR.CD', 'ST.INT.TRNX.CD', 'IS.AIR.PSGR', 'IS.AIR.DPRT', 'IS.RRS.PASG.KM') AND date = (SELECT max(p.date) FROM t_worldbank_ukraine_tourism_transport_indicators p WHERE p.indicator_id = t_worldbank_ukraine_tourism_transport_indicators.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "list_position(['ST.INT.ARVL','ST.INT.DPRT','ST.INT.RCPT.CD','ST.INT.XPND.CD','ST.INT.TVLR.CD','ST.INT.TVLX.CD','ST.INT.TRNR.CD','ST.INT.TRNX.CD','IS.AIR.PSGR','IS.AIR.DPRT','IS.RRS.PASG.KM'], indicator_id) ASC",
+      "limit": 11
+    }
+  }
+]

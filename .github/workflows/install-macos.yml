@@ -1,0 +1,24 @@
+name: install on macOS
+
+# Not on every push: Mac runners are often busy for hours, and a run nobody picked up shows as failed.
+on:
+  push:
+    branches: [main]
+    paths: [install.sh, hatch_build.py, pyproject.toml, openua/connect.py, openua/standalone.py]
+  schedule:
+    - cron: "20 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: OPENUA_SOURCE="$PWD" sh install.sh
+      - run: cd / && ~/.local/bin/openua mcp --check

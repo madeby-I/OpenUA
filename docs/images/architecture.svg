@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d">
+  <title id="t">How OpenUA works</title>
+  <desc id="d">Public sources are pulled by the scheduler through recipes into an archive of snapshots and a DuckDB lake. The data policy applies on every read. The portal, REST API, MCP server and copilot read the lake; an optional push keeps an online copy fresh.</desc>
+  <style>
+    .box { fill: #f4f6fb; stroke: #c9d1e3; stroke-width: 1.2; }
+    .key { fill: #eaf0ff; stroke: #3d6fe0; stroke-width: 1.6; }
+    .gate { fill: #fff6e8; stroke: #c98a1b; stroke-width: 1.4; }
+    .h { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+    .t { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #4a5366; }
+    .s { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #6a7387; }
+    .line { stroke: #7d879c; stroke-width: 1.6; fill: none; }
+    .dash { stroke: #7d879c; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+    .head { fill: #7d879c; }
+    .go { fill: #0076ed; offset-rotate: 0deg; animation: go 3.2s linear infinite; }
+    .out { fill: #c98a1b; }
+    .b { animation-delay: -1.07s; } .c { animation-delay: -2.13s; }
+    @keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12%, 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .go { display: none; } }
+    @media (prefers-color-scheme: dark) {
+      .box { fill: #1b2030; stroke: #39425a; }
+      .key { fill: #18264a; stroke: #7aa0ff; }
+      .gate { fill: #2e2414; stroke: #e0a640; }
+      .h { fill: #e8ebf2; }
+      .t { fill: #b9c0d0; }
+      .s { fill: #9aa3b5; }
+      .line, .dash { stroke: #8c96ab; }
+      .head { fill: #8c96ab; }
+      .go { fill: #62acff; }
+      .out { fill: #f4cd4b; }
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+
+  <!-- sources -->
+  <rect class="box" x="20" y="40" width="190" height="300" rx="10"/>
+  <text class="h" x="36" y="68">Public sources</text>
+  <text class="t" x="36" y="96">Official APIs</text>
+  <text class="t" x="36" y="118">Open-data portals (CKAN)</text>
+  <text class="t" x="36" y="140">CSV and Excel files</text>
+  <text class="t" x="36" y="162">RSS feeds, XML, GeoJSON</text>
+  <text class="t" x="36" y="184">Web pages (robots.txt</text>
+  <text class="t" x="36" y="202">checked first)</text>
+  <text class="t" x="36" y="224">MCP servers</text>
+  <text class="s" x="36" y="262">declared in catalog/*.json:</text>
+  <text class="s" x="36" y="280">one JSON entry per source</text>
+
+  <!-- scheduler -->
+  <rect class="box" x="250" y="40" width="190" height="130" rx="10"/>
+  <text class="h" x="266" y="68">Scheduler</text>
+  <text class="t" x="266" y="94">what is due, when</text>
+  <text class="t" x="266" y="114">two pulls per host at once</text>
+  <text class="t" x="266" y="134">backoff after failures</text>
+  <text class="t" x="266" y="154">shrink guard</text>
+
+  <rect class="box" x="250" y="200" width="190" height="140" rx="10"/>
+  <text class="h" x="266" y="228">Recipes</text>
+  <text class="t" x="266" y="254">http_json, csv, xlsx, rss,</text>
+  <text class="t" x="266" y="274">xml, geojson, ckan, html,</text>
+  <text class="t" x="266" y="294">mcp, custom Python</text>
+  <text class="s" x="266" y="322">fetch, parse, paginate</text>
+
+  <!-- lake -->
+  <rect class="key" x="480" y="40" width="210" height="300" rx="10"/>
+  <text class="h" x="496" y="68">The lake</text>
+  <text class="t" x="496" y="96">Snapshot archive</text>
+  <text class="s" x="496" y="114">every pull as .jsonl.gz;</text>
+  <text class="s" x="496" y="130">an identical pull writes nothing</text>
+  <text class="t" x="496" y="162">DuckDB, one writer</text>
+  <text class="s" x="496" y="180">records: every row, first and</text>
+  <text class="s" x="496" y="196">last seen</text>
+  <text class="s" x="496" y="214">t_&lt;source&gt;: typed columns</text>
+  <text class="s" x="496" y="230">per source</text>
+  <rect class="gate" x="496" y="256" width="178" height="68" rx="8"/>
+  <text class="h" x="510" y="280">Data policy</text>
+  <text class="s" x="510" y="300">applied on every read:</text>
+  <text class="s" x="510" y="316">people, robots.txt, wartime</text>
+
+  <!-- surfaces -->
+  <rect class="box" x="730" y="40" width="210" height="62" rx="10"/>
+  <text class="h" x="746" y="66">Portal</text>
+  <text class="t" x="746" y="88">topics and plain pages, uk + en</text>
+  <rect class="box" x="730" y="114" width="210" height="62" rx="10"/>
+  <text class="h" x="746" y="140">REST API</text>
+  <text class="t" x="746" y="162">/api/…, OpenAPI at /api/docs</text>
+  <rect class="box" x="730" y="188" width="210" height="62" rx="10"/>
+  <text class="h" x="746" y="214">MCP server</text>
+  <text class="t" x="746" y="236">/mcp or openua mcp (stdio)</text>
+  <rect class="box" x="730" y="262" width="210" height="78" rx="10"/>
+  <text class="h" x="746" y="288">Copilot</text>
+  <text class="t" x="746" y="310">Claude with read-only tools</text>
+  <text class="s" x="746" y="328">answers from the pages first</text>
+
+  <!-- online copy -->
+  <rect class="box" x="480" y="372" width="460" height="44" rx="10"/>
+  <text class="h" x="496" y="399">Online copy (optional)</text>
+  <text class="t" x="680" y="399">Cloudflare Worker; changed pages only</text>
+
+  <!-- arrows -->
+  <path class="line" d="M210,110 H248" marker-end="url(#a)"/>
+  <path class="line" d="M345,170 V198" marker-end="url(#a)"/>
+  <path class="line" d="M440,270 H478" marker-end="url(#a)"/>
+  <path class="line" d="M690,71 H728" marker-end="url(#a)"/>
+  <path class="line" d="M690,145 H728" marker-end="url(#a)"/>
+  <path class="line" d="M690,219 H728" marker-end="url(#a)"/>
+  <path class="line" d="M690,300 H728" marker-end="url(#a)"/>
+  <path class="dash" d="M585,340 V370" marker-end="url(#a)"/>
+
+  <!-- records on their way: blue goes in, yellow has passed the data policy -->
+  <circle class="go" r="3.6" style="offset-path: path('M210,110 H248')"/>
+  <circle class="go b" r="3.6" style="offset-path: path('M210,110 H248')"/>
+  <circle class="go c" r="3.6" style="offset-path: path('M210,110 H248')"/>
+  <circle class="go" r="3.6" style="offset-path: path('M345,170 V198')"/>
+  <circle class="go b" r="3.6" style="offset-path: path('M345,170 V198')"/>
+  <circle class="go c" r="3.6" style="offset-path: path('M345,170 V198')"/>
+  <circle class="go" r="3.6" style="offset-path: path('M440,270 H478')"/>
+  <circle class="go b" r="3.6" style="offset-path: path('M440,270 H478')"/>
+  <circle class="go c" r="3.6" style="offset-path: path('M440,270 H478')"/>
+  <circle class="go out" r="3.6" style="offset-path: path('M690,71 H728')"/>
+  <circle class="go out b" r="3.6" style="offset-path: path('M690,71 H728')"/>
+  <circle class="go out c" r="3.6" style="offset-path: path('M690,71 H728')"/>
+  <circle class="go out" r="3.6" style="offset-path: path('M690,145 H728')"/>
+  <circle class="go out b" r="3.6" style="offset-path: path('M690,145 H728')"/>
+  <circle class="go out c" r="3.6" style="offset-path: path('M690,145 H728')"/>
+  <circle class="go out" r="3.6" style="offset-path: path('M690,219 H728')"/>
+  <circle class="go out b" r="3.6" style="offset-path: path('M690,219 H728')"/>
+  <circle class="go out c" r="3.6" style="offset-path: path('M690,219 H728')"/>
+  <circle class="go out" r="3.6" style="offset-path: path('M690,300 H728')"/>
+  <circle class="go out b" r="3.6" style="offset-path: path('M690,300 H728')"/>
+  <circle class="go out c" r="3.6" style="offset-path: path('M690,300 H728')"/>
+  <circle class="go out" r="3.6" style="offset-path: path('M585,340 V370')"/>
+  <circle class="go out b" r="3.6" style="offset-path: path('M585,340 V370')"/>
+  <circle class="go out c" r="3.6" style="offset-path: path('M585,340 V370')"/>
+</svg>

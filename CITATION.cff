@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use OpenUA in your work, please cite it as below."
+title: "OpenUA: Ukraine's public data, kept fresh and explained in plain words"
+type: software
+authors:
+  - family-names: Serediuk
+    given-names: Ivan
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/madeby-I/openua"
+keywords:
+  - open data
+  - Ukraine
+  - DuckDB
+  - data lake
+  - Model Context Protocol
+abstract: >-
+  OpenUA pulls Ukrainian public data sources on a schedule into a DuckDB lake and presents them as
+  plain bilingual pages, a REST API, an MCP server and a copilot, with a data policy applied on every read.

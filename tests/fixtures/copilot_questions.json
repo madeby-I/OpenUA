@@ -1,0 +1,436 @@
+{
+ "_comment": "30 questions a visitor might ask; the search behind list_views (pages) or list_sources (sources) must rank one of the expected ids in the top 3 (pages) or top 5 (sources) for the question as typed. Run by tests/test_search.py and cloudflare/test/search.test.js. `stems` pins the stemmer so both implementations stay identical. `orders` are the Python search's exact top results (regenerate them when the words or weights change: see tests/test_search.py).",
+ "stems": [
+  [
+   "доларів",
+   "долар"
+  ],
+  [
+   "долара",
+   "долар"
+  ],
+  [
+   "ціни",
+   "цін"
+  ],
+  [
+   "тендерів",
+   "тендер"
+  ],
+  [
+   "пального",
+   "пальн"
+  ],
+  [
+   "києві",
+   "києв"
+  ],
+  [
+   "тривоги",
+   "тривог"
+  ],
+  [
+   "prices",
+   "pric"
+  ],
+  [
+   "companies",
+   "company"
+  ],
+  [
+   "rates",
+   "rat"
+  ],
+  [
+   "address",
+   "address"
+  ],
+  [
+   "usd",
+   "usd"
+  ],
+  [
+   "зв'язок",
+   "звязок"
+  ],
+  [
+   "ґанок",
+   "ганок"
+  ]
+ ],
+ "pages": [
+  {
+   "q": "Скільки коштує долар у банках зараз?",
+   "expect": [
+    "exchange-rates"
+   ]
+  },
+  {
+   "q": "What is the NBU key rate?",
+   "expect": [
+    "finance-rates"
+   ]
+  },
+  {
+   "q": "Де найдешевший бензин?",
+   "expect": [
+    "prices-fuel",
+    "energy-fuel"
+   ]
+  },
+  {
+   "q": "Which are the biggest tenders open this week?",
+   "expect": [
+    "latest-tenders",
+    "tenders-winners"
+   ]
+  },
+  {
+   "q": "Де зараз повітряна тривога?",
+   "expect": [
+    "security-alerts-now"
+   ]
+  },
+  {
+   "q": "Коли вимкнуть світло в Києві?",
+   "expect": [
+    "energy-outages"
+   ]
+  },
+  {
+   "q": "How long do trucks wait at the border?",
+   "expect": [
+    "transport-border"
+   ]
+  },
+  {
+   "q": "Скільки коштує оренда квартири у Львові?",
+   "expect": [
+    "realestate-housing-prices"
+   ]
+  },
+  {
+   "q": "What's the average salary by region?",
+   "expect": [
+    "jobs-regions",
+    "jobs-pay"
+   ]
+  },
+  {
+   "q": "Яка зараз інфляція в Україні?",
+   "expect": [
+    "economy-inflation"
+   ]
+  },
+  {
+   "q": "Which companies are going bankrupt?",
+   "expect": [
+    "business-bankruptcy"
+   ]
+  },
+  {
+   "q": "Які гранти для бізнесу відкриті?",
+   "expect": [
+    "business-grants"
+   ]
+  },
+  {
+   "q": "Яка ціна пшениці на експорт?",
+   "expect": [
+    "agro-grain-prices"
+   ]
+  },
+  {
+   "q": "How many drones were shot down last night?",
+   "expect": [
+    "security-night-attacks"
+   ]
+  },
+  {
+   "q": "Які поїзди Укрзалізниці запізнюються?",
+   "expect": [
+    "transport-train-delays"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "q": "Офіційний курс гривні до долара від НБУ",
+   "expect": [
+    "nbu-exchange-rates"
+   ]
+  },
+  {
+   "q": "ЄДР реєстр компаній",
+   "expect": [
+    "edr-minjust-weekly-dump",
+    "usr-minjust-edr-search"
+   ]
+  },
+  {
+   "q": "NSDC sanctions list",
+   "expect": [
+    "opensanctions-ua-nsdc",
+    "nsdc-sanctions-legal-entities",
+    "nsdc-sanctions-individuals"
+   ]
+  },
+  {
+   "q": "черги вантажівок на кордоні",
+   "expect": [
+    "echerha-truck-queues",
+    "echerha-border-queues"
+   ]
+  },
+  {
+   "q": "Ціни на ліки в аптеках",
+   "expect": [
+    "tabletki-ua-drug-prices",
+    "moz-drug-wholesale-prices"
+   ]
+  },
+  {
+   "q": "Nova Poshta delivery price",
+   "expect": [
+    "novaposhta-delivery-price-kyiv-lviv"
+   ]
+  },
+  {
+   "q": "car registrations",
+   "expect": [
+    "mvs-vehicle-registrations"
+   ]
+  },
+  {
+   "q": "Ціни на квартири в новобудовах",
+   "expect": [
+    "lun-stat-newbuild-price-by-city"
+   ]
+  },
+  {
+   "q": "IT salaries survey",
+   "expect": [
+    "dou-it-salary-survey-2026-june"
+   ]
+  },
+  {
+   "q": "minimum wage history",
+   "expect": [
+    "minfin-index-minimum-wage-history",
+    "ilostat-ukraine-minimum-wage"
+   ]
+  },
+  {
+   "q": "Податковий борг",
+   "expect": [
+    "dps-tax-debt-monthly-totals",
+    "dps-tax-debtors-2022"
+   ]
+  },
+  {
+   "q": "Графік відключень Yasno Дніпро",
+   "expect": [
+    "yasno-dnipro-planned-outages"
+   ]
+  },
+  {
+   "q": "Біржова ціна газу",
+   "expect": [
+    "ueex-natural-gas-quotations"
+   ]
+  },
+  {
+   "q": "Внутрішньо переміщені особи по областях",
+   "expect": [
+    "iom-dtm-ukraine-idp-estimates-by-oblast"
+   ]
+  },
+  {
+   "q": "court decisions register",
+   "expect": [
+    "reyestr-court-gov-ua",
+    "court-decisions-register-2022",
+    "dsa-court-decisions-2026"
+   ]
+  }
+ ],
+ "orders": [
+  {
+   "q": "Скільки коштує долар у банках зараз?",
+   "pages": [
+    "exchange-rates",
+    "finance-banks",
+    "finance-crypto"
+   ],
+   "sources": [
+    "binance-p2p-usdt-uah-buy",
+    "nbu-usd-reference-intraday",
+    "apk-inform-ukraine-milling-wheat-fob-weekly",
+    "apk-inform-ukraine-feed-corn-fob-weekly",
+    "apk-inform-ukraine-sunflower-oil-fob-weekly"
+   ]
+  },
+  {
+   "q": "What is the NBU key rate?",
+   "pages": [
+    "finance-rates",
+    "exchange-rates",
+    "transport-shipping-costs"
+   ],
+   "sources": [
+    "nbu-key-policy-rate",
+    "nbu-news-releases",
+    "nbu-telegram-posts",
+    "nbu-usd-reference-intraday",
+    "nbu-uonia-overnight-rate"
+   ]
+  },
+  {
+   "q": "Де найдешевший бензин?",
+   "pages": [
+    "prices-categories",
+    "prices-fuel",
+    "energy-fuel"
+   ],
+   "sources": [
+    "wog-station-fuel-prices",
+    "autoria-fuel-prices-by-region",
+    "wog-fuel-stations",
+    "minfin-fuel-prices-average",
+    "minfin-fuel-prices-by-network"
+   ]
+  },
+  {
+   "q": "Which are the biggest tenders open this week?",
+   "pages": [
+    "tenders-winners",
+    "realestate-rebuild-tenders",
+    "prices-discounts"
+   ],
+   "sources": [
+    "prozorro-portal-active-tenders",
+    "prozorro-portal-open-tenders-by-region",
+    "prozorro-portal-open-tenders-by-kind",
+    "prozorro-portal-medical-tenders",
+    "prozorro-war-damage-repair-tenders-active"
+   ]
+  },
+  {
+   "q": "Офіційний курс гривні до долара від НБУ",
+   "pages": [
+    "exchange-rates",
+    "finance-crypto",
+    "news-official"
+   ],
+   "sources": [
+    "nbu-exchange-rates",
+    "nbu-usd-reference-intraday",
+    "nbu-cash-fx-market-daily",
+    "minfin-nbu-rates",
+    "whitebit-market-tickers"
+   ]
+  },
+  {
+   "q": "ЄДР реєстр компаній",
+   "pages": [
+    "business-bankruptcy",
+    "jobs-it",
+    "business-grants-who"
+   ],
+   "sources": [
+    "edr-minjust-weekly-dump",
+    "nsdc-sanctions-legal-entities",
+    "nbu-debt-collection-agencies-register",
+    "fdmu-state-property-register",
+    "minsotspolityky-humanitarian-aid-recipients-register"
+   ]
+  },
+  {
+   "q": "NSDC sanctions list",
+   "pages": [
+    "business-sanctions"
+   ],
+   "sources": [
+    "opensanctions-ua-nsdc",
+    "nsdc-sanctions-legal-entities",
+    "nsdc-sanctions-individuals",
+    "zakon-rada-president-decrees-latest",
+    "fiu-terror-sanctions-list"
+   ]
+  },
+  {
+   "q": "черги вантажівок на кордоні",
+   "pages": [
+    "transport-border",
+    "transport-car-registrations"
+   ],
+   "sources": [
+    "echerha-border-queues",
+    "echerha-truck-queues",
+    "romania-border-wait-times",
+    "echerha-bus-queues",
+    "dpsu-border-checkpoints"
+   ]
+  },
+  {
+   "q": "бензин",
+   "pages": [
+    "prices-fuel",
+    "energy-fuel",
+    "transport-shipping-costs"
+   ],
+   "sources": [
+    "wog-fuel-stations",
+    "wog-station-fuel-prices",
+    "minfin-fuel-prices-average",
+    "minfin-fuel-prices-by-network",
+    "minfin-fuel-prices-by-region"
+   ]
+  },
+  {
+   "q": "зарплата IT",
+   "pages": [
+    "jobs-regions",
+    "jobs-pay",
+    "jobs-it"
+   ],
+   "sources": [
+    "dou-it-salary-survey-2026-june",
+    "dou-jobs-vacancies-rss",
+    "diia-city-residents",
+    "ukrstat-wage-arrears",
+    "dsz-vacancy-wages-by-profession"
+   ]
+  },
+  {
+   "q": "petrol prices by region",
+   "pages": [
+    "prices-fuel",
+    "energy-fuel",
+    "tenders-by-region-kind"
+   ],
+   "sources": [
+    "minfin-fuel-prices-by-region",
+    "autoria-fuel-prices-by-region",
+    "lun-stat-house-prices-by-city",
+    "fao-fpma-ukraine-domestic-food-prices",
+    "wog-station-fuel-prices"
+   ]
+  },
+  {
+   "q": "Києві тривоги",
+   "pages": [
+    "security-kyiv-alerts",
+    "security-alerts-now",
+    "regions-kyiv-spots"
+   ],
+   "sources": [
+    "alerts-in-ua-kyiv-alerts-month",
+    "kyiv-digital-air-alert-history",
+    "alerts-in-ua-active",
+    "ukrainealarm-alerts",
+    "yasno-kyiv-planned-outages"
+   ]
+  }
+ ]
+}

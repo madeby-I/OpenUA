@@ -1,0 +1,1592 @@
+{
+  "id": "security",
+  "title": {
+    "uk": "Безпека",
+    "en": "Security"
+  },
+  "summary": {
+    "uk": "Тривоги, удари, злочинність і тиск на бізнес",
+    "en": "Air alerts, strikes, crime and pressure on business"
+  },
+  "icon": "shield",
+  "also": ["regions-outages", "energy-outages"],
+  "order": 100,
+  "categories": [
+    "security"
+  ],
+  "ask": [
+    {
+      "uk": "Де зараз повітряна тривога?",
+      "en": "Where is an air-raid alert on right now?"
+    },
+    {
+      "uk": "Які області найспокійніші для відкриття бізнесу?",
+      "en": "Which regions are calmest for opening a business?"
+    }
+  ],
+  "views": [
+    {
+      "id": "security-alerts-now",
+      "title": {
+        "uk": "Тривоги зараз",
+        "en": "Air-raid alerts now"
+      },
+      "summary": {
+        "uk": "Де саме зараз оголошено повітряну тривогу",
+        "en": "Where an air-raid alert is on right now"
+      },
+      "size": "l",
+      "sources": [
+        "ubilling-aerial-alerts-mirror"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) FILTER (WHERE alertnow) AS on_now FROM t_ubilling_aerial_alerts_mirror WHERE region IS NOT NULL AND alertnow IS NOT NULL AND region NOT IN ('Луганська область', 'Севастополь', 'АР Крим')", "as_of": "live",
+        "value": {
+          "key": "on_now",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Регіонів під тривогою зараз",
+          "en": "Regions under alert now"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Стан по країні",
+            "en": "Across the country"
+          },
+          "sql": "SELECT count(*) FILTER (WHERE NOT alertnow) AS off_now, (SELECT max(last_success_at) FROM source_state WHERE source_id = 'ubilling-aerial-alerts-mirror') AS updated FROM t_ubilling_aerial_alerts_mirror WHERE region IS NOT NULL AND alertnow IS NOT NULL AND region NOT IN ('Луганська область', 'Севастополь', 'АР Крим')", "as_of": "updated",
+          "fields": [
+            {
+              "key": "off_now",
+              "label": {
+                "uk": "Регіонів без тривоги",
+                "en": "Regions with all clear"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Зараз тривога",
+            "en": "Alert on now"
+          },
+          "note": {
+            "uk": "Без окупованих Луганщини і Криму: там тривога не знімається",
+            "en": "Occupied Luhansk region and Crimea left out: the alert there never lifts"
+          },
+          "sql": "SELECT region FROM t_ubilling_aerial_alerts_mirror WHERE alertnow AND region IS NOT NULL AND region NOT IN ('Луганська область', 'Севастополь', 'АР Крим') ORDER BY region COLLATE uk", "as_of": "live",
+          "limit": 30,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Регіон",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька область": {
+                  "uk": "Вінницька область",
+                  "en": "Vinnytsia region"
+                },
+                "Волинська область": {
+                  "uk": "Волинська область",
+                  "en": "Volyn region"
+                },
+                "Дніпропетровська область": {
+                  "uk": "Дніпропетровська область",
+                  "en": "Dnipropetrovsk region"
+                },
+                "Донецька область": {
+                  "uk": "Донецька область",
+                  "en": "Donetsk region"
+                },
+                "Житомирська область": {
+                  "uk": "Житомирська область",
+                  "en": "Zhytomyr region"
+                },
+                "Закарпатська область": {
+                  "uk": "Закарпатська область",
+                  "en": "Zakarpattia region"
+                },
+                "Запорізька область": {
+                  "uk": "Запорізька область",
+                  "en": "Zaporizhzhia region"
+                },
+                "Івано-Франківська область": {
+                  "uk": "Івано-Франківська область",
+                  "en": "Ivano-Frankivsk region"
+                },
+                "Київська область": {
+                  "uk": "Київська область",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська область": {
+                  "uk": "Кіровоградська область",
+                  "en": "Kirovohrad region"
+                },
+                "Луганська область": {
+                  "uk": "Луганська область",
+                  "en": "Luhansk region"
+                },
+                "Львівська область": {
+                  "uk": "Львівська область",
+                  "en": "Lviv region"
+                },
+                "м. Київ": {
+                  "uk": "м. Київ",
+                  "en": "Kyiv city"
+                },
+                "Миколаївська область": {
+                  "uk": "Миколаївська область",
+                  "en": "Mykolaiv region"
+                },
+                "Одеська область": {
+                  "uk": "Одеська область",
+                  "en": "Odesa region"
+                },
+                "Полтавська область": {
+                  "uk": "Полтавська область",
+                  "en": "Poltava region"
+                },
+                "Рівненська область": {
+                  "uk": "Рівненська область",
+                  "en": "Rivne region"
+                },
+                "Севастополь": {
+                  "uk": "Севастополь",
+                  "en": "Sevastopol"
+                },
+                "Сумська область": {
+                  "uk": "Сумська область",
+                  "en": "Sumy region"
+                },
+                "Тернопільська область": {
+                  "uk": "Тернопільська область",
+                  "en": "Ternopil region"
+                },
+                "Харківська область": {
+                  "uk": "Харківська область",
+                  "en": "Kharkiv region"
+                },
+                "Херсонська область": {
+                  "uk": "Херсонська область",
+                  "en": "Kherson region"
+                },
+                "Хмельницька область": {
+                  "uk": "Хмельницька область",
+                  "en": "Khmelnytskyi region"
+                },
+                "Черкаська область": {
+                  "uk": "Черкаська область",
+                  "en": "Cherkasy region"
+                },
+                "Чернівецька область": {
+                  "uk": "Чернівецька область",
+                  "en": "Chernivtsi region"
+                },
+                "Чернігівська область": {
+                  "uk": "Чернігівська область",
+                  "en": "Chernihiv region"
+                },
+                "АР Крим": {
+                  "uk": "АР Крим",
+                  "en": "Crimea"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Відбій",
+            "en": "All clear"
+          },
+          "sql": "SELECT region FROM t_ubilling_aerial_alerts_mirror WHERE alertnow = false AND region IS NOT NULL AND region NOT IN ('Луганська область', 'Севастополь', 'АР Крим') ORDER BY region COLLATE uk", "as_of": "live",
+          "limit": 30,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Регіон",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька область": {
+                  "uk": "Вінницька область",
+                  "en": "Vinnytsia region"
+                },
+                "Волинська область": {
+                  "uk": "Волинська область",
+                  "en": "Volyn region"
+                },
+                "Дніпропетровська область": {
+                  "uk": "Дніпропетровська область",
+                  "en": "Dnipropetrovsk region"
+                },
+                "Донецька область": {
+                  "uk": "Донецька область",
+                  "en": "Donetsk region"
+                },
+                "Житомирська область": {
+                  "uk": "Житомирська область",
+                  "en": "Zhytomyr region"
+                },
+                "Закарпатська область": {
+                  "uk": "Закарпатська область",
+                  "en": "Zakarpattia region"
+                },
+                "Запорізька область": {
+                  "uk": "Запорізька область",
+                  "en": "Zaporizhzhia region"
+                },
+                "Івано-Франківська область": {
+                  "uk": "Івано-Франківська область",
+                  "en": "Ivano-Frankivsk region"
+                },
+                "Київська область": {
+                  "uk": "Київська область",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська область": {
+                  "uk": "Кіровоградська область",
+                  "en": "Kirovohrad region"
+                },
+                "Луганська область": {
+                  "uk": "Луганська область",
+                  "en": "Luhansk region"
+                },
+                "Львівська область": {
+                  "uk": "Львівська область",
+                  "en": "Lviv region"
+                },
+                "м. Київ": {
+                  "uk": "м. Київ",
+                  "en": "Kyiv city"
+                },
+                "Миколаївська область": {
+                  "uk": "Миколаївська область",
+                  "en": "Mykolaiv region"
+                },
+                "Одеська область": {
+                  "uk": "Одеська область",
+                  "en": "Odesa region"
+                },
+                "Полтавська область": {
+                  "uk": "Полтавська область",
+                  "en": "Poltava region"
+                },
+                "Рівненська область": {
+                  "uk": "Рівненська область",
+                  "en": "Rivne region"
+                },
+                "Севастополь": {
+                  "uk": "Севастополь",
+                  "en": "Sevastopol"
+                },
+                "Сумська область": {
+                  "uk": "Сумська область",
+                  "en": "Sumy region"
+                },
+                "Тернопільська область": {
+                  "uk": "Тернопільська область",
+                  "en": "Ternopil region"
+                },
+                "Харківська область": {
+                  "uk": "Харківська область",
+                  "en": "Kharkiv region"
+                },
+                "Херсонська область": {
+                  "uk": "Херсонська область",
+                  "en": "Kherson region"
+                },
+                "Хмельницька область": {
+                  "uk": "Хмельницька область",
+                  "en": "Khmelnytskyi region"
+                },
+                "Черкаська область": {
+                  "uk": "Черкаська область",
+                  "en": "Cherkasy region"
+                },
+                "Чернівецька область": {
+                  "uk": "Чернівецька область",
+                  "en": "Chernivtsi region"
+                },
+                "Чернігівська область": {
+                  "uk": "Чернігівська область",
+                  "en": "Chernihiv region"
+                },
+                "АР Крим": {
+                  "uk": "АР Крим",
+                  "en": "Crimea"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи є зараз тривога в моїй області?",
+          "en": "Is there an alert in my region right now?"
+        },
+        {
+          "uk": "Які області зараз без тривоги?",
+          "en": "Which regions are all clear right now?"
+        }
+      ]
+    },
+    {
+      "id": "security-strikes-by-oblast",
+      "title": {
+        "uk": "Удари по областях",
+        "en": "Strikes by region"
+      },
+      "summary": {
+        "uk": "Де цього місяця найчастіше атакують цивільних",
+        "en": "Where civilians are attacked most this month"
+      },
+      "size": "m",
+      "sources": [
+        "acled-hdx-ukraine-civilian-targeting-monthly",
+        "acled-hdx-ukraine-political-violence-monthly",
+        "who-ssa-attacks-on-healthcare-ukraine"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1)), '%Y-%m') FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Events > 0) AS as_of FROM (WITH m AS (SELECT Admin1, Events, Fatalities, make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1) AS d FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Year IS NOT NULL AND Month IS NOT NULL AND Admin1 IS NOT NULL), lm AS (SELECT max(d) AS d FROM m WHERE Events > 0) SELECT sum(Events) AS events FROM m WHERE d = (SELECT d FROM lm))", "as_of": "as_of",
+        "value": {
+          "key": "events",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Нападів на цивільних з початку місяця",
+          "en": "Attacks on civilians so far this month"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "По всій країні",
+            "en": "Nationwide"
+          },
+          "note": {
+            "uk": "Поточний місяць ще неповний",
+            "en": "The current month is incomplete"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1)), '%Y-%m') FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Events > 0) AS as_of FROM (WITH m AS (SELECT Admin1, Events, Fatalities, make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1) AS d FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Year IS NOT NULL AND Month IS NOT NULL AND Admin1 IS NOT NULL), lm AS (SELECT max(d) AS d FROM m WHERE Events > 0) SELECT strftime((SELECT d FROM lm), '%m') AS mon, sum(Events) FILTER (WHERE d = (SELECT d FROM lm)) AS events, sum(Fatalities) FILTER (WHERE d = (SELECT d FROM lm)) AS killed, sum(Events) FILTER (WHERE d = (SELECT d FROM lm) - INTERVAL 1 MONTH) AS prev_events, (SELECT sum(Events) FROM t_acled_hdx_ukraine_political_violence_monthly WHERE make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1) = (SELECT d FROM lm)) AS all_events FROM m)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "killed",
+              "label": {
+                "uk": "Загиблих",
+                "en": "Killed"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "prev_events",
+              "label": {
+                "uk": "Нападів за минулий місяць",
+                "en": "Attacks last month"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "all_events",
+              "label": {
+                "uk": "Усіх бойових подій",
+                "en": "All combat events"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше нападів на цивільних",
+            "en": "Most attacks on civilians"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1)), '%Y-%m') FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Events > 0) AS as_of FROM (WITH m AS (SELECT Admin1, Events, Fatalities, make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1) AS d FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Year IS NOT NULL AND Month IS NOT NULL AND Admin1 IS NOT NULL), lm AS (SELECT max(d) AS d FROM m WHERE Events > 0) SELECT Admin1 AS region, sum(Events) AS events FROM m WHERE d = (SELECT d FROM lm) GROUP BY 1 HAVING sum(Events) > 0 ORDER BY 2 DESC, 1)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Cherkasy": {
+                  "uk": "Черкаська область",
+                  "en": "Cherkasy region"
+                },
+                "Chernihiv": {
+                  "uk": "Чернігівська область",
+                  "en": "Chernihiv region"
+                },
+                "Chernivtsi": {
+                  "uk": "Чернівецька область",
+                  "en": "Chernivtsi region"
+                },
+                "Crimea": {
+                  "uk": "АР Крим",
+                  "en": "Crimea"
+                },
+                "Dnipropetrovsk": {
+                  "uk": "Дніпропетровська область",
+                  "en": "Dnipropetrovsk region"
+                },
+                "Donetsk": {
+                  "uk": "Донецька область",
+                  "en": "Donetsk region"
+                },
+                "Ivano-Frankivsk": {
+                  "uk": "Івано-Франківська область",
+                  "en": "Ivano-Frankivsk region"
+                },
+                "Kharkiv": {
+                  "uk": "Харківська область",
+                  "en": "Kharkiv region"
+                },
+                "Kherson": {
+                  "uk": "Херсонська область",
+                  "en": "Kherson region"
+                },
+                "Khmelnytskyi": {
+                  "uk": "Хмельницька область",
+                  "en": "Khmelnytskyi region"
+                },
+                "Kirovograd": {
+                  "uk": "Кіровоградська область",
+                  "en": "Kirovohrad region"
+                },
+                "Kyiv": {
+                  "uk": "Київська область",
+                  "en": "Kyiv region"
+                },
+                "Kyiv City": {
+                  "uk": "м. Київ",
+                  "en": "Kyiv city"
+                },
+                "Luhansk": {
+                  "uk": "Луганська область",
+                  "en": "Luhansk region"
+                },
+                "Lviv": {
+                  "uk": "Львівська область",
+                  "en": "Lviv region"
+                },
+                "Mykolaiv": {
+                  "uk": "Миколаївська область",
+                  "en": "Mykolaiv region"
+                },
+                "Odesa": {
+                  "uk": "Одеська область",
+                  "en": "Odesa region"
+                },
+                "Poltava": {
+                  "uk": "Полтавська область",
+                  "en": "Poltava region"
+                },
+                "Rivne": {
+                  "uk": "Рівненська область",
+                  "en": "Rivne region"
+                },
+                "Sumy": {
+                  "uk": "Сумська область",
+                  "en": "Sumy region"
+                },
+                "Ternopil": {
+                  "uk": "Тернопільська область",
+                  "en": "Ternopil region"
+                },
+                "Vinnytsia": {
+                  "uk": "Вінницька область",
+                  "en": "Vinnytsia region"
+                },
+                "Volyn": {
+                  "uk": "Волинська область",
+                  "en": "Volyn region"
+                },
+                "Zakarpattia": {
+                  "uk": "Закарпатська область",
+                  "en": "Zakarpattia region"
+                },
+                "Zaporizhia": {
+                  "uk": "Запорізька область",
+                  "en": "Zaporizhzhia region"
+                },
+                "Zhytomyr": {
+                  "uk": "Житомирська область",
+                  "en": "Zhytomyr region"
+                },
+                "Black Sea": {
+                  "uk": "Чорне море",
+                  "en": "Black Sea"
+                },
+                "Sea of Azov": {
+                  "uk": "Азовське море",
+                  "en": "Sea of Azov"
+                }
+              }
+            },
+            {
+              "key": "events",
+              "label": {
+                "uk": "Нападів",
+                "en": "Attacks"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ],
+          "note": {
+            "uk": "З початку місяця",
+            "en": "So far this month"
+          }
+        },
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Атаки на медицину за 30 днів",
+            "en": "Attacks on healthcare, last 30 days"
+          },
+          "note": {
+            "uk": "Лікарні, поліклініки, склади та швидкі",
+            "en": "Hospitals, clinics, warehouses and ambulances"
+          },
+          "sql": "SELECT count(*) AS attacks, sum(TRY_CAST(VICTIMSTOTALDEATH AS INTEGER)) AS killed, sum(TRY_CAST(VICTIMSTOTALINJURED AS INTEGER)) AS injured, max(ATTACKTIMESTAMP) AS latest FROM t_who_ssa_attacks_on_healthcare_ukraine WHERE ATTACKTIMESTAMP >= CAST(now() AS TIMESTAMP) - INTERVAL 30 DAY", "as_of": "latest",
+          "fields": [
+            {
+              "key": "attacks",
+              "label": {
+                "uk": "Атак",
+                "en": "Attacks"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "killed",
+              "label": {
+                "uk": "Загинуло",
+                "en": "Killed"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "injured",
+              "label": {
+                "uk": "Поранено",
+                "en": "Injured"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які області найбезпечніші для складу чи виробництва?",
+          "en": "Which regions are safest for a warehouse or plant?"
+        },
+        {
+          "uk": "Як змінилась кількість ударів по Харківщині за пів року?",
+          "en": "How have strikes on Kharkiv region changed over six months?"
+        }
+      ]
+    },
+    {
+      "id": "security-kyiv-alerts",
+      "title": {
+        "uk": "Тривоги в Києві",
+        "en": "Alerts in Kyiv"
+      },
+      "summary": {
+        "uk": "Скільки тривог і годин у тривозі за тиждень",
+        "en": "How many alerts and hours under alert this week"
+      },
+      "size": "s",
+      "sources": [
+        "kyiv-digital-air-alert-history",
+        "kyiv-civil-protection-shelters"
+      ],
+      "headline": {
+        "sql": "WITH ch AS (SELECT created_at AS t, state FROM (SELECT created_at, state, lag(state) OVER (ORDER BY created_at) AS prev FROM t_kyiv_digital_air_alert_history WHERE created_at IS NOT NULL AND state IN (0, 1)) WHERE prev IS NULL OR state <> prev), a AS (SELECT t AS started, lead(t) OVER (ORDER BY t) AS ended, state FROM ch), k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS TIMESTAMP) AS now_k), al AS (SELECT started, ended, date_diff('minute', started, coalesce(ended, (SELECT now_k FROM k))) AS minutes FROM a WHERE state = 1) SELECT count(*) AS week FROM al WHERE started >= (SELECT CAST(now_k AS DATE) FROM k) - INTERVAL 6 DAY", "as_of": "live",
+        "value": {
+          "key": "week",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Тривог у Києві за 7 днів",
+          "en": "Alerts in Kyiv in 7 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зараз і за тиждень",
+            "en": "Now and this week"
+          },
+          "sql": "WITH ch AS (SELECT created_at AS t, state FROM (SELECT created_at, state, lag(state) OVER (ORDER BY created_at) AS prev FROM t_kyiv_digital_air_alert_history WHERE created_at IS NOT NULL AND state IN (0, 1)) WHERE prev IS NULL OR state <> prev), a AS (SELECT t AS started, lead(t) OVER (ORDER BY t) AS ended, state FROM ch), k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS TIMESTAMP) AS now_k), al AS (SELECT started, ended, date_diff('minute', started, coalesce(ended, (SELECT now_k FROM k))) AS minutes FROM a WHERE state = 1) , lst AS (SELECT started, ended FROM al ORDER BY started DESC LIMIT 1) SELECT CASE WHEN (SELECT ended FROM lst) IS NULL THEN 'alert' ELSE 'calm' END AS status, CAST(timezone('UTC', timezone('Europe/Kyiv', coalesce((SELECT ended FROM lst), (SELECT started FROM lst)))) AS TIMESTAMP) AS since, count(*) FILTER (WHERE CAST(started AS DATE) = (SELECT CAST(now_k AS DATE) FROM k)) AS today, round(sum(minutes) FILTER (WHERE started >= (SELECT CAST(now_k AS DATE) FROM k) - INTERVAL 6 DAY) / 60.0, 1) AS hours_week, round(avg(minutes) FILTER (WHERE started >= (SELECT CAST(now_k AS DATE) FROM k) - INTERVAL 6 DAY)) AS avg_min FROM al", "as_of": "since",
+          "fields": [
+            {
+              "key": "status",
+              "label": {
+                "uk": "Зараз у Києві",
+                "en": "Kyiv now"
+              },
+              "map": {
+                "alert": {
+                  "uk": "Тривога",
+                  "en": "Alert"
+                },
+                "calm": {
+                  "uk": "Відбій",
+                  "en": "All clear"
+                }
+              }
+            },
+            {
+              "key": "since",
+              "label": {
+                "uk": "Від",
+                "en": "Since"
+              },
+              "format": "datetime"
+            },
+            {
+              "key": "hours_week",
+              "label": {
+                "uk": "У тривозі за 7 днів",
+                "en": "Under alert in 7 days"
+              },
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            },
+            {
+              "key": "avg_min",
+              "label": {
+                "uk": "Середня тривога",
+                "en": "Average alert"
+              },
+              "format": "number",
+              "unit": "хв",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "По днях",
+            "en": "By day"
+          },
+          "sql": "WITH ch AS (SELECT created_at AS t, state FROM (SELECT created_at, state, lag(state) OVER (ORDER BY created_at) AS prev FROM t_kyiv_digital_air_alert_history WHERE created_at IS NOT NULL AND state IN (0, 1)) WHERE prev IS NULL OR state <> prev), a AS (SELECT t AS started, lead(t) OVER (ORDER BY t) AS ended, state FROM ch), k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS TIMESTAMP) AS now_k), al AS (SELECT started, ended, date_diff('minute', started, coalesce(ended, (SELECT now_k FROM k))) AS minutes FROM a WHERE state = 1), dd AS (SELECT CAST(started AS DATE) AS d, count(*) AS alerts, round(sum(minutes) / 60.0, 1) AS hours, max(minutes) AS longest FROM al WHERE started >= (SELECT CAST(now_k AS DATE) FROM k) - INTERVAL 6 DAY GROUP BY 1), cal AS (SELECT CAST(x AS DATE) AS d FROM range((SELECT CAST(now_k AS DATE) FROM k) - INTERVAL 6 DAY, (SELECT CAST(now_k AS DATE) FROM k) + INTERVAL 1 DAY, INTERVAL 1 DAY) r(x)) SELECT cal.d AS day, coalesce(dd.alerts, 0) AS alerts, coalesce(dd.hours, 0) AS hours, dd.longest AS longest FROM cal LEFT JOIN dd USING (d) ORDER BY cal.d DESC", "as_of": "day",
+          "limit": 7,
+          "fields": [
+            {
+              "key": "day",
+              "label": {
+                "uk": "День",
+                "en": "Day"
+              },
+              "format": "date"
+            },
+            {
+              "key": "alerts",
+              "label": {
+                "uk": "Тривог",
+                "en": "Alerts"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "hours",
+              "label": {
+                "uk": "У тривозі",
+                "en": "Under alert"
+              },
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            },
+            {
+              "key": "longest",
+              "label": {
+                "uk": "Найдовша",
+                "en": "Longest"
+              },
+              "format": "number",
+              "unit": "хв",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Останні тривоги",
+            "en": "Latest alerts"
+          },
+          "sql": "WITH ch AS (SELECT created_at AS t, state FROM (SELECT created_at, state, lag(state) OVER (ORDER BY created_at) AS prev FROM t_kyiv_digital_air_alert_history WHERE created_at IS NOT NULL AND state IN (0, 1)) WHERE prev IS NULL OR state <> prev), a AS (SELECT t AS started, lead(t) OVER (ORDER BY t) AS ended, state FROM ch), k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS TIMESTAMP) AS now_k), al AS (SELECT started, ended, date_diff('minute', started, coalesce(ended, (SELECT now_k FROM k))) AS minutes FROM a WHERE state = 1) SELECT CAST(timezone('UTC', timezone('Europe/Kyiv', started)) AS TIMESTAMP) AS started_at, CAST(timezone('UTC', timezone('Europe/Kyiv', ended)) AS TIMESTAMP) AS ended_at, minutes FROM al ORDER BY started DESC", "as_of": "started_at",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "started_at",
+              "label": {
+                "uk": "Початок",
+                "en": "Started"
+              },
+              "format": "datetime"
+            },
+            {
+              "key": "ended_at",
+              "label": {
+                "uk": "Відбій",
+                "en": "All clear"
+              },
+              "format": "datetime"
+            },
+            {
+              "key": "minutes",
+              "label": {
+                "uk": "Тривала",
+                "en": "Lasted"
+              },
+              "format": "number",
+              "unit": "хв",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Укриття за районами",
+            "en": "Shelters by district"
+          },
+          "note": {
+            "uk": "Діючі укриття Києва; решта здебільшого у школах і відкриті лише для учнів",
+            "en": "Kyiv's working shelters; most of the rest are in schools and open to pupils only"
+          },
+          "sql": "SELECT district, count(*) AS shelters, count(*) FILTER (WHERE working_time ILIKE 'цілодоб%') AS allday FROM t_kyiv_civil_protection_shelters WHERE district IS NOT NULL AND actual = 1 GROUP BY 1 ORDER BY 2 DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "district",
+              "label": {
+                "uk": "Район",
+                "en": "District"
+              },
+              "map": {
+                "Голосіївський": {
+                  "uk": "Голосіївський",
+                  "en": "Holosiivskyi"
+                },
+                "Дарницький": {
+                  "uk": "Дарницький",
+                  "en": "Darnytskyi"
+                },
+                "Деснянський": {
+                  "uk": "Деснянський",
+                  "en": "Desnianskyi"
+                },
+                "Дніпровський": {
+                  "uk": "Дніпровський",
+                  "en": "Dniprovskyi"
+                },
+                "Оболонський": {
+                  "uk": "Оболонський",
+                  "en": "Obolonskyi"
+                },
+                "Печерський": {
+                  "uk": "Печерський",
+                  "en": "Pecherskyi"
+                },
+                "Подільський": {
+                  "uk": "Подільський",
+                  "en": "Podilskyi"
+                },
+                "Святошинський": {
+                  "uk": "Святошинський",
+                  "en": "Sviatoshynskyi"
+                },
+                "Солом'янський": {
+                  "uk": "Солом'янський",
+                  "en": "Solomianskyi"
+                },
+                "Шевченківський": {
+                  "uk": "Шевченківський",
+                  "en": "Shevchenkivskyi"
+                }
+              }
+            },
+            {
+              "key": "shelters",
+              "label": {
+                "uk": "Укриттів",
+                "en": "Shelters"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "allday",
+              "label": {
+                "uk": "З них цілодобово",
+                "en": "Open 24/7"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "О котрій годині в Києві найчастіше тривоги?",
+          "en": "At what time of day are Kyiv alerts most frequent?"
+        },
+        {
+          "uk": "Скільки робочих годин Київ втратив через тривоги цього місяця?",
+          "en": "How many working hours did Kyiv lose to alerts this month?"
+        }
+      ]
+    },
+    {
+      "id": "security-night-attacks",
+      "title": {
+        "uk": "Атаки за добу",
+        "en": "Attacks in the past day"
+      },
+      "summary": {
+        "uk": "Дрони-камікадзе, авіаудари й обстріли за звітом Генштабу",
+        "en": "Kamikaze drones, air strikes and shelling, per the General Staff"
+      },
+      "size": "s",
+      "sources": [
+        "general-staff-telegram-posts"
+      ],
+      "headline": {
+        "sql": "SELECT drones FROM (SELECT TRY_CAST(regexp_extract(text, '(\\d+)\\s+дрон\\S*камікадзе', 1) AS INTEGER) AS drones, published_at FROM t_general_staff_telegram_posts WHERE text LIKE 'Оперативна інформація станом на 08:00%' AND published_at IS NOT NULL) WHERE drones IS NOT NULL ORDER BY published_at DESC LIMIT 1", "as_of": "live",
+        "value": {
+          "key": "drones",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Дронів-камікадзе за минулу добу",
+          "en": "Kamikaze drones in the past day"
+        }
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {
+            "uk": "Останні дні",
+            "en": "Recent days"
+          },
+          "sql": "WITH p AS (SELECT data->>'text' AS text FROM records WHERE source_id = 'general-staff-telegram-posts' AND data->>'text' LIKE 'Оперативна інформація станом на 08:00%'), r AS (SELECT CAST(try_strptime(regexp_extract(text, 'станом на 08:00 (\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') AS DATE) AS day, TRY_CAST(regexp_extract(text, '(\\d+)\\s+дрон\\S*камікадзе', 1) AS INTEGER) AS drones, TRY_CAST(regexp_extract(text, '(\\d+)\\s+бойов\\S*\\s+зіткн', 1) AS INTEGER) AS clashes, TRY_CAST(regexp_extract(text, '(\\d+)\\s+авіаційн\\S*\\s+удар', 1) AS INTEGER) AS air_strikes, TRY_CAST(regexp_extract(text, '(\\d+)\\s+обстріл', 1) AS INTEGER) AS shelling FROM p) SELECT day, max(drones) AS drones, max(clashes) AS clashes, max(air_strikes) AS air_strikes, max(shelling) AS shelling FROM r WHERE day IS NOT NULL AND day >= current_date - INTERVAL 14 DAY GROUP BY 1 ORDER BY 1 DESC", "as_of": "day",
+          "limit": 7,
+          "fields": [
+            {
+              "key": "day",
+              "label": {
+                "uk": "Звіт від",
+                "en": "Report dated"
+              },
+              "format": "date"
+            },
+            {
+              "key": "drones",
+              "label": {
+                "uk": "Дронів-камікадзе",
+                "en": "Kamikaze drones"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "clashes",
+              "label": {
+                "uk": "Зіткнень",
+                "en": "Clashes"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "air_strikes",
+              "label": {
+                "uk": "Авіаударів",
+                "en": "Air strikes"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "shelling",
+              "label": {
+                "uk": "Обстрілів",
+                "en": "Shelling"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ],
+          "note": {
+            "uk": "Дані Генштабу за попередню добу",
+            "en": "General Staff figures for the day before"
+          }
+        },
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Минула доба на фронті",
+            "en": "Past day at the front"
+          },
+          "sql": "SELECT CAST(try_strptime(regexp_extract(text, 'станом на 08:00 (\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') AS DATE) AS day, TRY_CAST(regexp_extract(text, '(\\d+)\\s+бойов\\S*\\s+зіткн', 1) AS INTEGER) AS clashes, TRY_CAST(regexp_extract(text, '(\\d+)\\s+авіаційн\\S*\\s+удар', 1) AS INTEGER) AS air_strikes, TRY_CAST(regexp_extract(text, '(\\d+)\\s+керован\\S*\\s+авіабомб', 1) AS INTEGER) AS bombs, TRY_CAST(regexp_extract(text, '(\\d+)\\s+обстріл', 1) AS INTEGER) AS shelling FROM t_general_staff_telegram_posts WHERE text LIKE 'Оперативна інформація станом на 08:00%' AND published_at IS NOT NULL ORDER BY published_at DESC LIMIT 1", "as_of": "day",
+          "fields": [
+            {
+              "key": "clashes",
+              "label": {
+                "uk": "Бойових зіткнень",
+                "en": "Combat clashes"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "air_strikes",
+              "label": {
+                "uk": "Авіаударів",
+                "en": "Air strikes"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "bombs",
+              "label": {
+                "uk": "Керованих авіабомб",
+                "en": "Guided bombs"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "shelling",
+              "label": {
+                "uk": "Обстрілів",
+                "en": "Shelling attacks"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи масованішими стали нічні атаки за останній тиждень?",
+          "en": "Have overnight attacks grown heavier over the past week?"
+        },
+        {
+          "uk": "Що атаки означають для енергопостачання бізнесу?",
+          "en": "What do the attacks mean for power supply to businesses?"
+        }
+      ]
+    },
+    {
+      "id": "security-crime",
+      "title": {
+        "uk": "Злочинність в Україні",
+        "en": "Crime in Ukraine"
+      },
+      "summary": {
+        "uk": "Які злочини найчастіше зачіпають бізнес",
+        "en": "Which crimes hit businesses most often"
+      },
+      "size": "m",
+      "sources": [
+        "ogp-form1-criminal-offences-national",
+        "ogp-form5-offences-at-enterprises-by-kved"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(period) FROM t_ogp_form1_criminal_offences_national) AS period FROM (SELECT max(value) AS total FROM t_ogp_form1_criminal_offences_national WHERE tableCode = '1' AND metricCode = 'm1' AND level1 = 'Усього кримінальних правопорушень' AND level2 IS NULL)", "as_of": "period",
+        "value": {
+          "key": "total",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Злочинів з початку року, за останнім звітом",
+          "en": "Offenses since January, all Ukraine"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "З початку року",
+            "en": "Since January"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_ogp_form1_criminal_offences_national) AS as_of FROM (SELECT max(value) FILTER (WHERE level1 = 'Усього кримінальних правопорушень' AND level2 IS NULL) AS total, max(value) FILTER (WHERE level1 = 'Усього кримінальних правопорушень' AND level2 IS NULL AND subtable_name LIKE '%Кримінальні правопорушення проти власності') AS property, max(value) FILTER (WHERE level1 = 'за видами правопорушень' AND level2 = 'Шахрайство, ст. 190' AND level3 IS NULL) AS fraud FROM t_ogp_form1_criminal_offences_national WHERE tableCode = '1' AND metricCode = 'm1')", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "property",
+              "label": {
+                "uk": "Проти власності",
+                "en": "Against property"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "stats",
+          "title": {
+            "uk": "На підприємствах з початку року",
+            "en": "At companies since January"
+          },
+          "note": {
+            "uk": "Без держуправління та оборони",
+            "en": "Excludes public administration and defense"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_ogp_form5_offences_at_enterprises_by_kved) AS as_of FROM (SELECT (SELECT max(value) FILTER (WHERE level1 LIKE 'Усього%') - coalesce(sum(value) FILTER (WHERE level1 LIKE 'Державне управління%' OR level1 LIKE 'Діяльність екстериторіальних%'), 0) FROM t_ogp_form5_offences_at_enterprises_by_kved WHERE tableCode = '1' AND metricCode = 'm1' AND level2 IS NULL) AS at_companies)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "at_companies",
+              "label": {
+                "uk": "Злочинів на підприємствах",
+                "en": "Offenses at companies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Злочини проти майна і бізнесу",
+            "en": "Crimes against property and business"
+          },
+          "note": {
+            "uk": "Зареєстровано від січня",
+            "en": "Registered since January"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_ogp_form1_criminal_offences_national) AS period FROM (SELECT kind, sum(value) AS cases FROM (SELECT CASE regexp_extract(level2, 'ст\\.\\s?([0-9]+(?:-[0-9]+)?)\\*?\\s*$', 1) WHEN '190' THEN 'fraud' WHEN '185' THEN 'theft' WHEN '358' THEN 'forgery' WHEN '191' THEN 'embezzlement' WHEN '368' THEN 'bribery' WHEN '369' THEN 'bribery' WHEN '368-3' THEN 'bribery' WHEN '368-4' THEN 'bribery' WHEN '364' THEN 'abuse' WHEN '197-1' THEN 'land' WHEN '209' THEN 'laundering' WHEN '361' THEN 'hacking' WHEN '361-1' THEN 'hacking' WHEN '361-2' THEN 'hacking' WHEN '186' THEN 'robbery' WHEN '187' THEN 'robbery' WHEN '194' THEN 'damage' WHEN '212' THEN 'tax' WHEN '289' THEN 'car' WHEN '204' THEN 'excise' WHEN '189' THEN 'extortion' END AS kind, value FROM t_ogp_form1_criminal_offences_national WHERE tableCode = '1' AND metricCode = 'm1' AND level1 = 'за видами правопорушень' AND level3 IS NULL AND value IS NOT NULL) WHERE kind IS NOT NULL GROUP BY 1 HAVING sum(value) > 0 ORDER BY 2 DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "kind",
+              "label": {
+                "uk": "Злочин",
+                "en": "Offense"
+              },
+              "map": {
+                "fraud": {
+                  "uk": "Шахрайство",
+                  "en": "Fraud"
+                },
+                "theft": {
+                  "uk": "Крадіжки",
+                  "en": "Theft"
+                },
+                "forgery": {
+                  "uk": "Підроблення документів",
+                  "en": "Forged documents"
+                },
+                "embezzlement": {
+                  "uk": "Привласнення і розтрата",
+                  "en": "Embezzlement"
+                },
+                "bribery": {
+                  "uk": "Хабарі",
+                  "en": "Bribery"
+                },
+                "abuse": {
+                  "uk": "Зловживання службовим становищем",
+                  "en": "Abuse of office"
+                },
+                "land": {
+                  "uk": "Самовільне захоплення землі",
+                  "en": "Land grabbing"
+                },
+                "laundering": {
+                  "uk": "Відмивання коштів",
+                  "en": "Money laundering"
+                },
+                "hacking": {
+                  "uk": "Злами й кібератаки",
+                  "en": "Hacking and cyberattacks"
+                },
+                "robbery": {
+                  "uk": "Грабежі й розбої",
+                  "en": "Robbery"
+                },
+                "damage": {
+                  "uk": "Пошкодження майна",
+                  "en": "Property damage"
+                },
+                "tax": {
+                  "uk": "Ухилення від податків",
+                  "en": "Tax evasion"
+                },
+                "car": {
+                  "uk": "Викрадення авто",
+                  "en": "Car theft"
+                },
+                "excise": {
+                  "uk": "Нелегальний алкоголь і тютюн",
+                  "en": "Illegal alcohol and tobacco"
+                },
+                "extortion": {
+                  "uk": "Вимагання",
+                  "en": "Extortion"
+                }
+              }
+            },
+            {
+              "key": "cases",
+              "label": {
+                "uk": "Справ",
+                "en": "Cases"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "На підприємствах: за галузями",
+            "en": "At companies: by industry"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_ogp_form5_offences_at_enterprises_by_kved) AS period FROM (SELECT level1 AS industry, max(value) AS cases FROM t_ogp_form5_offences_at_enterprises_by_kved WHERE tableCode = '1' AND metricCode = 'm1' AND level2 IS NULL AND value IS NOT NULL AND level1 NOT LIKE 'Усього%' AND level1 NOT LIKE 'Державне управління%' AND level1 NOT LIKE 'Діяльність екстериторіальних%' AND level1 <> 'Інші' GROUP BY 1 HAVING max(value) > 0 ORDER BY 2 DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "industry",
+              "label": {
+                "uk": "Галузь",
+                "en": "Industry"
+              },
+              "map": {
+                "Сільське господарство, лісове господарство та рибне господарство": {
+                  "uk": "Сільське господарство",
+                  "en": "Agriculture"
+                },
+                "Переробна промисловість": {
+                  "uk": "Промисловість",
+                  "en": "Manufacturing"
+                },
+                "Постачання електроенергії, газу, пари та кондиційованого повітря": {
+                  "uk": "Енергетика",
+                  "en": "Energy supply"
+                },
+                "Будівництво": {
+                  "uk": "Будівництво",
+                  "en": "Construction"
+                },
+                "Інформація та телекомунікації": {
+                  "uk": "ІТ і зв'язок",
+                  "en": "IT and telecom"
+                },
+                "Фінансова та страхова діяльність": {
+                  "uk": "Фінанси і страхування",
+                  "en": "Finance and insurance"
+                },
+                "Добувна промисловість і розроблення кар'єрів": {
+                  "uk": "Видобування",
+                  "en": "Mining"
+                },
+                "Водопостачання; каналізація, поводження з відходами": {
+                  "uk": "Вода і відходи",
+                  "en": "Water and waste"
+                },
+                "Тимчасове розміщування й організація харчування": {
+                  "uk": "Готелі й ресторани",
+                  "en": "Hotels and restaurants"
+                },
+                "Операції з нерухомим майном": {
+                  "uk": "Нерухомість",
+                  "en": "Real estate"
+                },
+                "Професійна, наукова та технічна діяльність": {
+                  "uk": "Професійні послуги",
+                  "en": "Professional services"
+                },
+                "Охорона здоров'я та надання соціальної допомоги": {
+                  "uk": "Охорона здоров'я",
+                  "en": "Healthcare"
+                },
+                "Транспорт, складське господарство, поштова та кур'єрська діяльність": {
+                  "uk": "Транспорт і склади",
+                  "en": "Transport and storage"
+                },
+                "Діяльність у сфері адміністративного та допоміжного обслуговування": {
+                  "uk": "Адміністративні послуги",
+                  "en": "Admin and support services"
+                },
+                "Мистецтво, спорт, розваги та відпочинок": {
+                  "uk": "Розваги і спорт",
+                  "en": "Arts and leisure"
+                },
+                "Надання інших видів послуг": {
+                  "uk": "Інші послуги",
+                  "en": "Other services"
+                },
+                "Оптова та роздрібна торгівля; ремонт автотранспортних засобів і мотоциклів": {
+                  "uk": "Торгівля",
+                  "en": "Trade"
+                },
+                "Освіта": {
+                  "uk": "Освіта",
+                  "en": "Education"
+                }
+              }
+            },
+            {
+              "key": "cases",
+              "label": {
+                "uk": "Злочинів",
+                "en": "Offenses"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які шахрайські схеми найчастіше спрямовані проти підприємців?",
+          "en": "Which fraud schemes target entrepreneurs most?"
+        },
+        {
+          "uk": "Наскільки безпечна роздрібна торгівля порівняно з іншими галузями?",
+          "en": "How safe is retail compared with other industries?"
+        }
+      ]
+    },
+    {
+      "id": "security-business-pressure",
+      "title": {
+        "uk": "Тиск на бізнес",
+        "en": "Pressure on business"
+      },
+      "summary": {
+        "uk": "Скарги підприємців на тиск силовиків",
+        "en": "Business complaints about law-enforcement pressure"
+      },
+      "size": "m",
+      "sources": [
+        "ogp-stoppressure-reports-by-region",
+        "ogp-stoppressure-reports-monthly"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(max(pt.x), '%Y-%m') FROM (SELECT unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly)) AS period FROM (WITH p AS (SELECT label, unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly), r AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Отримано повідомлень' AND pt.y IS NOT NULL), v AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Розглянуто повідомлень' AND pt.y IS NOT NULL) SELECT y AS received FROM r ORDER BY x DESC LIMIT 1)", "as_of": "period",
+        "value": {
+          "key": "received",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Скарг на тиск від старту «СтопТиску»",
+          "en": "Pressure complaints since StopTysk launched"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Портал «СтопТиск»",
+            "en": "StopTysk portal"
+          },
+          "note": {
+            "uk": "Скарги бізнесу на тиск поліції, податкової, СБУ та інших органів",
+            "en": "Business complaints about police, tax, security service and other bodies"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(pt.x), '%Y-%m') FROM (SELECT unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly)) AS period FROM (WITH p AS (SELECT label, unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly), r AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Отримано повідомлень' AND pt.y IS NOT NULL), v AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Розглянуто повідомлень' AND pt.y IS NOT NULL) SELECT (SELECT y FROM r ORDER BY x DESC LIMIT 1) AS received, (SELECT y FROM v ORDER BY x DESC LIMIT 1) AS reviewed, (SELECT y FROM r ORDER BY x DESC LIMIT 1) - (SELECT y FROM r ORDER BY x DESC LIMIT 1 OFFSET 1) AS last_month, (SELECT value FROM t_ogp_stoppressure_reports_by_region WHERE id = 'primary') AS central)", "as_of": "period",
+          "fields": [
+            {
+              "key": "reviewed",
+              "label": {
+                "uk": "Розглянуто",
+                "en": "Reviewed"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "central",
+              "label": {
+                "uk": "Розглядав Офіс Генпрокурора",
+                "en": "Handled by the Prosecutor General"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де скаржаться найчастіше",
+            "en": "Where businesses complain most"
+          },
+          "sql": "SELECT label AS region, value AS complaints FROM t_ogp_stoppressure_reports_by_region WHERE id <> 'primary' AND label IS NOT NULL AND value > 0 ORDER BY value DESC, label", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Регіон",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька область": {
+                  "uk": "Вінницька область",
+                  "en": "Vinnytsia region"
+                },
+                "Волинська область": {
+                  "uk": "Волинська область",
+                  "en": "Volyn region"
+                },
+                "Дніпропетровська область": {
+                  "uk": "Дніпропетровська область",
+                  "en": "Dnipropetrovsk region"
+                },
+                "Донецька область": {
+                  "uk": "Донецька область",
+                  "en": "Donetsk region"
+                },
+                "Житомирська область": {
+                  "uk": "Житомирська область",
+                  "en": "Zhytomyr region"
+                },
+                "Закарпатська область": {
+                  "uk": "Закарпатська область",
+                  "en": "Zakarpattia region"
+                },
+                "Запорізька область": {
+                  "uk": "Запорізька область",
+                  "en": "Zaporizhzhia region"
+                },
+                "Івано-Франківська область": {
+                  "uk": "Івано-Франківська область",
+                  "en": "Ivano-Frankivsk region"
+                },
+                "Київська область": {
+                  "uk": "Київська область",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська область": {
+                  "uk": "Кіровоградська область",
+                  "en": "Kirovohrad region"
+                },
+                "Луганська область": {
+                  "uk": "Луганська область",
+                  "en": "Luhansk region"
+                },
+                "Львівська область": {
+                  "uk": "Львівська область",
+                  "en": "Lviv region"
+                },
+                "м. Київ": {
+                  "uk": "м. Київ",
+                  "en": "Kyiv city"
+                },
+                "Миколаївська область": {
+                  "uk": "Миколаївська область",
+                  "en": "Mykolaiv region"
+                },
+                "Одеська область": {
+                  "uk": "Одеська область",
+                  "en": "Odesa region"
+                },
+                "Полтавська область": {
+                  "uk": "Полтавська область",
+                  "en": "Poltava region"
+                },
+                "Рівненська область": {
+                  "uk": "Рівненська область",
+                  "en": "Rivne region"
+                },
+                "Севастополь": {
+                  "uk": "Севастополь",
+                  "en": "Sevastopol"
+                },
+                "Сумська область": {
+                  "uk": "Сумська область",
+                  "en": "Sumy region"
+                },
+                "Тернопільська область": {
+                  "uk": "Тернопільська область",
+                  "en": "Ternopil region"
+                },
+                "Харківська область": {
+                  "uk": "Харківська область",
+                  "en": "Kharkiv region"
+                },
+                "Херсонська область": {
+                  "uk": "Херсонська область",
+                  "en": "Kherson region"
+                },
+                "Хмельницька область": {
+                  "uk": "Хмельницька область",
+                  "en": "Khmelnytskyi region"
+                },
+                "Черкаська область": {
+                  "uk": "Черкаська область",
+                  "en": "Cherkasy region"
+                },
+                "Чернівецька область": {
+                  "uk": "Чернівецька область",
+                  "en": "Chernivtsi region"
+                },
+                "Чернігівська область": {
+                  "uk": "Чернігівська область",
+                  "en": "Chernihiv region"
+                },
+                "АР Крим": {
+                  "uk": "АР Крим",
+                  "en": "Crimea"
+                }
+              }
+            },
+            {
+              "key": "complaints",
+              "label": {
+                "uk": "Скарг",
+                "en": "Complaints"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "По місяцях",
+            "en": "By month"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(pt.x), '%Y-%m') FROM (SELECT unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly)) AS period FROM (WITH p AS (SELECT label, unnest(points) AS pt FROM t_ogp_stoppressure_reports_monthly), r AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Отримано повідомлень' AND pt.y IS NOT NULL), v AS (SELECT pt.x AS x, pt.y AS y FROM p WHERE label = 'Розглянуто повідомлень' AND pt.y IS NOT NULL) SELECT strftime(r.x, '%m') AS mon, r.y - lag(r.y) OVER (ORDER BY r.x) AS received, v.y - lag(v.y) OVER (ORDER BY r.x) AS reviewed, r.x AS x FROM r LEFT JOIN v ON v.x = r.x QUALIFY received IS NOT NULL ORDER BY x DESC)", "as_of": "period",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "mon",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              },
+              "map": {
+                "01": {
+                  "uk": "січень",
+                  "en": "January"
+                },
+                "02": {
+                  "uk": "лютий",
+                  "en": "February"
+                },
+                "03": {
+                  "uk": "березень",
+                  "en": "March"
+                },
+                "04": {
+                  "uk": "квітень",
+                  "en": "April"
+                },
+                "05": {
+                  "uk": "травень",
+                  "en": "May"
+                },
+                "06": {
+                  "uk": "червень",
+                  "en": "June"
+                },
+                "07": {
+                  "uk": "липень",
+                  "en": "July"
+                },
+                "08": {
+                  "uk": "серпень",
+                  "en": "August"
+                },
+                "09": {
+                  "uk": "вересень",
+                  "en": "September"
+                },
+                "10": {
+                  "uk": "жовтень",
+                  "en": "October"
+                },
+                "11": {
+                  "uk": "листопад",
+                  "en": "November"
+                },
+                "12": {
+                  "uk": "грудень",
+                  "en": "December"
+                }
+              }
+            },
+            {
+              "key": "received",
+              "label": {
+                "uk": "Нових скарг",
+                "en": "New complaints"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "reviewed",
+              "label": {
+                "uk": "Розглянуто",
+                "en": "Reviewed"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Куди скаржитися, якщо на бізнес тиснуть правоохоронці?",
+          "en": "Where do I complain if law enforcement pressures my business?"
+        },
+        {
+          "uk": "У яких областях бізнес найчастіше скаржиться на тиск?",
+          "en": "In which regions do businesses complain about pressure most?"
+        }
+      ]
+    }
+  ]
+}

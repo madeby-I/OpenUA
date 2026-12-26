@@ -1,0 +1,43 @@
+{
+  "_about": "Fixed Ukrainian -> English vocabulary applied to page data in English mode (openua/vocab.py). Regions use the standard English names.",
+  "regions": {
+    "Вінницька": "Vinnytsia", "Волинська": "Volyn", "Дніпропетровська": "Dnipropetrovsk", "Донецька": "Donetsk",
+    "Житомирська": "Zhytomyr", "Закарпатська": "Zakarpattia", "Запорізька": "Zaporizhzhia", "Івано-Франківська": "Ivano-Frankivsk",
+    "Київська": "Kyiv", "Кіровоградська": "Kirovohrad", "Луганська": "Luhansk", "Львівська": "Lviv",
+    "Миколаївська": "Mykolaiv", "Одеська": "Odesa", "Полтавська": "Poltava", "Рівненська": "Rivne",
+    "Сумська": "Sumy", "Тернопільська": "Ternopil", "Харківська": "Kharkiv", "Херсонська": "Kherson",
+    "Хмельницька": "Khmelnytskyi", "Черкаська": "Cherkasy", "Чернівецька": "Chernivtsi", "Чернігівська": "Chernihiv"
+  },
+  "exact": {
+    "м. Київ": "Kyiv city", "м.Київ": "Kyiv city", "Київ (місто)": "Kyiv city", "місто Київ": "Kyiv city",
+    "м. Севастополь": "Sevastopol city", "м.Севастополь": "Sevastopol city",
+    "АР Крим": "Crimea", "Автономна Республіка Крим": "Autonomous Republic of Crimea", "Крим": "Crimea",
+    "Україна": "Ukraine", "Вся Україна": "All of Ukraine", "Уся Україна": "All of Ukraine", "По Україні": "All of Ukraine",
+    "Київ": "Kyiv", "Харків": "Kharkiv", "Одеса": "Odesa", "Дніпро": "Dnipro", "Львів": "Lviv", "Запоріжжя": "Zaporizhzhia",
+    "Вінниця": "Vinnytsia", "Луцьк": "Lutsk", "Житомир": "Zhytomyr", "Ужгород": "Uzhhorod", "Івано-Франківськ": "Ivano-Frankivsk",
+    "Кропивницький": "Kropyvnytskyi", "Миколаїв": "Mykolaiv", "Полтава": "Poltava", "Рівне": "Rivne", "Суми": "Sumy",
+    "Тернопіль": "Ternopil", "Херсон": "Kherson", "Хмельницький": "Khmelnytskyi", "Черкаси": "Cherkasy",
+    "Чернівці": "Chernivtsi", "Чернігів": "Chernihiv", "Донецьк": "Donetsk", "Луганськ": "Luhansk", "Кривий Ріг": "Kryvyi Rih",
+    "Біла Церква": "Bila Tserkva", "Бровари": "Brovary", "Бориспіль": "Boryspil", "Ірпінь": "Irpin", "Буча": "Bucha",
+    "Кременчук": "Kremenchuk", "Кам'янське": "Kamianske", "Мукачево": "Mukachevo", "Дрогобич": "Drohobych", "Ізмаїл": "Izmail",
+    "Інше": "Other", "Інші": "Other", "Різне": "Miscellaneous", "Невідомо": "Unknown", "Не вказано": "Not stated",
+    "Так": "Yes", "Ні": "No", "Усього": "Total", "Всього": "Total", "Разом": "Total",
+    "Приватна особа": "Private individual", "Фізична особа": "Individual", "Юридична особа": "Legal entity",
+    "гривня": "hryvnia", "долар США": "US dollar", "євро": "euro", "злотий": "zloty", "фунт стерлінгів": "pound sterling"
+  },
+  "legal_forms": {
+    "ТОВ": "LLC", "ТзОВ": "LLC", "Товариство з обмеженою відповідальністю": "LLC",
+    "ПрАТ": "JSC", "ПАТ": "JSC", "АТ": "JSC", "ВАТ": "JSC", "ЗАТ": "JSC", "ТДВ": "Company",
+    "ПП": "Private enterprise", "ФОП": "Sole proprietor", "ДП": "State enterprise", "КП": "Municipal enterprise",
+    "КНП": "Municipal non-profit", "ДУ": "State institution", "КУ": "Municipal institution",
+    "ОСББ": "Homeowners' association", "ГО": "NGO", "БФ": "Charity", "СФГ": "Family farm", "ФГ": "Farm",
+    "Державне підприємство": "State enterprise", "Комунальне підприємство": "Municipal enterprise",
+    "Приватне підприємство": "Private enterprise", "Акціонерне товариство": "JSC",
+    "Приватне акціонерне товариство": "JSC", "Публічне акціонерне товариство": "JSC"
+  },
+  "months": [
+    ["січень", "січня"], ["лютий", "лютого"], ["березень", "березня"], ["квітень", "квітня"], ["травень", "травня"],
+    ["червень", "червня"], ["липень", "липня"], ["серпень", "серпня"], ["вересень", "вересня"], ["жовтень", "жовтня"],
+    ["листопад", "листопада"], ["грудень", "грудня"]
+  ]
+}

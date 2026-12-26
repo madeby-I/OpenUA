@@ -1,0 +1,3997 @@
+[
+  {
+    "id": "diia-business-grant-programs",
+    "name": "Diia.Business — grant programs, eRobota and international support programs",
+    "name_uk": "Дія.Бізнес — гранти та програми підтримки",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "grants",
+    "website": "https://business.diia.gov.ua/finance",
+    "docs_url": "https://business.diia.gov.ua/finance",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every open grant for Ukrainian businesses in one list — state eRobota grants, donor and foundation grants, EU/international programs — with amount, currency, deadline and eligibility.",
+    "business_value_uk": "Усі відкриті гранти для бізнесу в одному списку — «єРобота», донорські та програми ЄС із сумою, дедлайном і умовами участі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "edited by Diia.Business content team; several changes a week",
+    "tags": [
+      "grants",
+      "erobota",
+      "donors",
+      "sme",
+      "diia-business",
+      "funding"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/finance",
+      "params": {
+        "filter": "{\"category\":[10,11,12]}",
+        "order": "{\"id\":\"DESC\"}"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "companyName",
+      "title",
+      "description",
+      "externalLink",
+      "statusId",
+      "category",
+      "serviceAttributes"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA (api.business.diia.gov.ua/api/front/finance). filter is a JSON string {\"category\":[ids]}; category ids verified 2026-09-25: 1 leasing, 2 credits, 3 deposits, 4 5-7-9-program, 5 factoring, 6 acquiring, 8 document-operations, 9 regional-programs, 10 grant-programs, 11 global-programs, 12 erobota, 16 foreign_economic_activity. The whole list comes back in one response (no take/skip needed). Terms (amount, currency, rate, deadline, who can apply) live in serviceAttributes[] as {value, categoryAttribute.attribute.name} pairs — unnest in SQL. Categories 10+11+12 = 119 records on 2026-09-25 (84 grant programs, 28 global programs, 7 eRobota grants). Key attributes: grantAmount, currency, finalProgramTerm, nazvagrantodavcya (grantor), 'Для кого'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(\"title\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "subtitle": {
+        "key": "companyName",
+        "expr": "nullif(trim(regexp_replace(\"companyName\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Грантодавець",
+          "en": "Grantor"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "expr": "CASE WHEN NOT regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '\\d') THEN NULL ELSE trim(replace(replace(replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", 'UAH', '₴'), 'USD', '$'), 'EUR', '€')) || CASE WHEN regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '(UAH|USD|EUR|грн)') THEN '' ELSE CASE trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currency')[1].\"value\") WHEN 'UAH' THEN ' ₴' WHEN 'USD' THEN ' $' WHEN 'EUR' THEN ' €' ELSE '' END END END",
+        "label": {
+          "uk": "Сума гранту",
+          "en": "Grant amount"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "\"category\".\"slug\"",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "grant-programs": {
+            "uk": "Грант",
+            "en": "Grant"
+          },
+          "global-programs": {
+            "uk": "Міжнародна програма",
+            "en": "International program"
+          },
+          "erobota": {
+            "uk": "єРобота",
+            "en": "eRobota"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "deadline",
+          "expr": "try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y')",
+          "label": {
+            "uk": "Подати до",
+            "en": "Apply by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "term_text",
+          "expr": "CASE WHEN try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y') IS NULL THEN nullif(trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\"), '') END",
+          "label": {
+            "uk": "Строк",
+            "en": "Deadline"
+          }
+        }
+      ],
+      "link": {
+        "key": "externalLink",
+        "label": {
+          "uk": "Сторінка програми",
+          "en": "Program page"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y') >= current_date, true)",
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-regional-sme-programs",
+    "name": "Diia.Business — regional and municipal small business support programs",
+    "name_uk": "Дія.Бізнес — регіональні програми для малого бізнесу",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "regional-programs",
+    "website": "https://business.diia.gov.ua/finance",
+    "docs_url": "https://business.diia.gov.ua/finance",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Local-government small business support programs (region, city and community budgets): compensation for loan interest, equipment, rent and startup costs you can claim where you operate.",
+    "business_value_uk": "Компенсації відсотків за кредитами, обладнання, оренди й витрат на старт від областей, міст і громад — там, де ви працюєте.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "edited by Diia.Business content team; several changes a week",
+    "tags": [
+      "sme",
+      "regional",
+      "hromada",
+      "subsidies",
+      "diia-business"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/finance",
+      "params": {
+        "filter": "{\"category\":[9]}",
+        "order": "{\"id\":\"DESC\"}"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "companyName",
+      "title",
+      "description",
+      "externalLink",
+      "statusId",
+      "category",
+      "serviceAttributes"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA (api.business.diia.gov.ua/api/front/finance). filter is a JSON string {\"category\":[ids]}; category ids verified 2026-09-25: 1 leasing, 2 credits, 3 deposits, 4 5-7-9-program, 5 factoring, 6 acquiring, 8 document-operations, 9 regional-programs, 10 grant-programs, 11 global-programs, 12 erobota, 16 foreign_economic_activity. The whole list comes back in one response (no take/skip needed). Terms (amount, currency, rate, deadline, who can apply) live in serviceAttributes[] as {value, categoryAttribute.attribute.name} pairs — unnest in SQL. Category 9 = 245 programs on 2026-09-25; companyName is the council/administration running the program.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "subtitle": {
+        "key": "companyName",
+        "expr": "nullif(trim(regexp_replace(\"companyName\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Хто проводить",
+          "en": "Run by"
+        }
+      },
+      "meta": [
+        {
+          "key": "region",
+          "expr": "list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'Область')[1].\"value\"",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "until",
+          "expr": "coalesce(try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y'), try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{4}-\\d{2}-\\d{2}'), '%Y-%m-%d'))",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "term",
+          "expr": "CASE WHEN coalesce(try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y'), try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{4}-\\d{2}-\\d{2}'), '%Y-%m-%d')) IS NULL THEN nullif(trim(replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '-', '–')), '') END",
+          "label": {
+            "uk": "Строк дії",
+            "en": "Runs"
+          }
+        },
+        {
+          "key": "amount",
+          "expr": "CASE WHEN NOT regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '\\d') THEN NULL ELSE trim(replace(replace(replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", 'UAH', '₴'), 'USD', '$'), 'EUR', '€')) || CASE WHEN regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '(UAH|USD|EUR|грн)') THEN '' ELSE CASE trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currency')[1].\"value\") WHEN 'UAH' THEN ' ₴' WHEN 'USD' THEN ' $' WHEN 'EUR' THEN ' €' ELSE '' END END END",
+          "label": {
+            "uk": "Сума",
+            "en": "Amount"
+          }
+        }
+      ],
+      "link": {
+        "key": "externalLink",
+        "label": {
+          "uk": "Сторінка програми",
+          "en": "Program page"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(coalesce(try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{2}\\.\\d{2}\\.\\d{4}'), '%d.%m.%Y'), try_strptime(regexp_extract(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\", '\\d{4}-\\d{2}-\\d{2}'), '%Y-%m-%d')) >= current_date, TRY_CAST(regexp_extract(trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\"), '(\\d{4})$', 1) AS INTEGER) >= year(current_date), true)",
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-loan-offers",
+    "name": "Diia.Business — business loan, 5-7-9%, leasing and factoring offers by bank",
+    "name_uk": "Дія.Бізнес — кредити, 5-7-9%, лізинг і факторинг від банків",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "sme-lending",
+    "website": "https://business.diia.gov.ua/finance",
+    "docs_url": "https://business.diia.gov.ua/finance",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Side-by-side bank offers for small business credit, state-subsidized 5-7-9% loans, leasing and factoring with rates, terms and collateral — shop for financing without calling ten banks.",
+    "business_value_uk": "Кредити для МСП, «5-7-9%», лізинг і факторинг зі ставками, строками й заставою поруч — порівняйте без дзвінків у десять банків.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "edited by Diia.Business content team; several changes a week",
+    "tags": [
+      "loans",
+      "5-7-9",
+      "leasing",
+      "factoring",
+      "banks",
+      "sme"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/finance",
+      "params": {
+        "filter": "{\"category\":[1,2,4,5]}",
+        "order": "{\"id\":\"DESC\"}"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "companyName",
+      "title",
+      "description",
+      "externalLink",
+      "statusId",
+      "category",
+      "serviceAttributes"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA (api.business.diia.gov.ua/api/front/finance). filter is a JSON string {\"category\":[ids]}; category ids verified 2026-09-25: 1 leasing, 2 credits, 3 deposits, 4 5-7-9-program, 5 factoring, 6 acquiring, 8 document-operations, 9 regional-programs, 10 grant-programs, 11 global-programs, 12 erobota, 16 foreign_economic_activity. The whole list comes back in one response (no take/skip needed). Terms (amount, currency, rate, deadline, who can apply) live in serviceAttributes[] as {value, categoryAttribute.attribute.name} pairs — unnest in SQL. Categories 1+2+4+5 = 98 offers on 2026-09-25 (56 credits, 15 5-7-9 program, 15 leasing, 12 factoring).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Пропозиція",
+          "en": "Offer"
+        }
+      },
+      "subtitle": {
+        "key": "companyName",
+        "expr": "nullif(trim(regexp_replace(\"companyName\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "expr": "CASE WHEN NOT regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '\\d') THEN NULL ELSE trim(replace(replace(replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", 'UAH', '₴'), 'USD', '$'), 'EUR', '€')) || CASE WHEN regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '(UAH|USD|EUR|грн)') THEN '' ELSE CASE trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currency')[1].\"value\") WHEN 'UAH' THEN ' ₴' WHEN 'USD' THEN ' $' WHEN 'EUR' THEN ' €' ELSE '' END END END",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "\"category\".\"slug\"",
+        "label": {
+          "uk": "Продукт",
+          "en": "Product"
+        },
+        "format": "badge",
+        "map": {
+          "credits": {
+            "uk": "Кредит",
+            "en": "Loan"
+          },
+          "5-7-9-program": {
+            "uk": "Кредит 5-7-9 %",
+            "en": "5-7-9 % loan"
+          },
+          "leasing": {
+            "uk": "Лізинг",
+            "en": "Leasing"
+          },
+          "factoring": {
+            "uk": "Факторинг",
+            "en": "Factoring"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "rate",
+          "expr": "trim(coalesce(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'UAH Ставка % річних (від)')[1].\"value\", list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currencystavka')[1].\"value\", CASE WHEN length(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'stavka')[1].\"value\") <= 60 THEN list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'stavka')[1].\"value\" END))",
+          "label": {
+            "uk": "Ставка",
+            "en": "Rate"
+          }
+        },
+        {
+          "key": "term",
+          "expr": "trim(coalesce(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'strokdomisyaciv')[1].\"value\", CASE WHEN list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\" ILIKE '%міс%' THEN list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\" END))",
+          "label": {
+            "uk": "Строк",
+            "en": "Term"
+          }
+        },
+        {
+          "key": "collateral",
+          "expr": "CASE WHEN length(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'zabezpechennya')[1].\"value\") <= 40 THEN trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'zabezpechennya')[1].\"value\") END",
+          "label": {
+            "uk": "Застава",
+            "en": "Collateral"
+          }
+        }
+      ],
+      "link": {
+        "key": "externalLink",
+        "label": {
+          "uk": "Сторінка банку",
+          "en": "Bank page"
+        },
+        "format": "link"
+      },
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-banking-services",
+    "name": "Diia.Business — bank fees for acquiring, deposits, settlement accounts and FX services",
+    "name_uk": "Дія.Бізнес — еквайринг, депозити, РКО та ЗЕД-послуги банків",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "banking-tariffs",
+    "website": "https://business.diia.gov.ua/finance",
+    "docs_url": "https://business.diia.gov.ua/finance",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Bank fees for card acquiring (% of turnover), business deposits, current-account (RKO) servicing and foreign-trade services — compare fees before opening an account or a POS terminal.",
+    "business_value_uk": "Тарифи банків на еквайринг, депозити, РКО та ЗЕД-обслуговування — порівняйте комісії перед відкриттям рахунку чи POS-термінала.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "edited by Diia.Business content team; several changes a week",
+    "tags": [
+      "acquiring",
+      "deposits",
+      "rko",
+      "fx",
+      "banks",
+      "tariffs"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/finance",
+      "params": {
+        "filter": "{\"category\":[3,6,8,16]}",
+        "order": "{\"id\":\"DESC\"}"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "companyName",
+      "title",
+      "description",
+      "externalLink",
+      "statusId",
+      "category",
+      "serviceAttributes"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA (api.business.diia.gov.ua/api/front/finance). filter is a JSON string {\"category\":[ids]}; category ids verified 2026-09-25: 1 leasing, 2 credits, 3 deposits, 4 5-7-9-program, 5 factoring, 6 acquiring, 8 document-operations, 9 regional-programs, 10 grant-programs, 11 global-programs, 12 erobota, 16 foreign_economic_activity. The whole list comes back in one response (no take/skip needed). Terms (amount, currency, rate, deadline, who can apply) live in serviceAttributes[] as {value, categoryAttribute.attribute.name} pairs — unnest in SQL. Categories 3+6+8+16 = 99 offers on 2026-09-25 (33 deposits, 19 acquiring, 33 document operations/RKO, 14 foreign economic activity).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Послуга",
+          "en": "Service"
+        }
+      },
+      "subtitle": {
+        "key": "companyName",
+        "expr": "nullif(trim(regexp_replace(\"companyName\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "expr": "CASE WHEN NOT regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '\\d') THEN NULL ELSE trim(replace(replace(replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", 'UAH', '₴'), 'USD', '$'), 'EUR', '€')) || CASE WHEN regexp_matches(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'grantAmount')[1].\"value\", '(UAH|USD|EUR|грн)') THEN '' ELSE CASE left(trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currency')[1].\"value\"), 3) WHEN 'UAH' THEN ' ₴' WHEN 'USD' THEN ' $' WHEN 'EUR' THEN ' €' ELSE '' END END END",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "\"category\".\"slug\"",
+        "label": {
+          "uk": "Послуга",
+          "en": "Service"
+        },
+        "format": "badge",
+        "map": {
+          "deposits": {
+            "uk": "Депозит",
+            "en": "Deposit"
+          },
+          "acquiring": {
+            "uk": "Еквайринг",
+            "en": "Acquiring"
+          },
+          "document-operations": {
+            "uk": "Гарантії та акредитиви",
+            "en": "Guarantees & letters of credit"
+          },
+          "foreign_economic_activity": {
+            "uk": "ЗЕД і валюта",
+            "en": "Foreign trade & FX"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "currency",
+          "expr": "nullif(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'currency')[1].\"value\"), 'UAH', 'гривня'), 'USD', 'долар'), 'EUR', 'євро'), 'GBP', 'фунт'), 'PLN', 'злотий'), 'CHF', 'франк'), 'CAD', 'канадський долар'), 'CNY', 'юань'), 'CZK', 'чеська крона'), 'TRY', 'ліра'), '')",
+          "label": {
+            "uk": "Валюта",
+            "en": "Currency"
+          }
+        },
+        {
+          "key": "term",
+          "expr": "trim(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'finalProgramTerm')[1].\"value\")",
+          "label": {
+            "uk": "Строк",
+            "en": "Term"
+          }
+        },
+        {
+          "key": "fee",
+          "expr": "trim(coalesce(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'tarifvidoborotu')[1].\"value\", CASE WHEN length(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'komisiya')[1].\"value\") <= 90 AND list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'komisiya')[1].\"value\" NOT LIKE '%<%' THEN list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'komisiya')[1].\"value\" END))",
+          "label": {
+            "uk": "Тариф",
+            "en": "Fee"
+          }
+        }
+      ],
+      "link": {
+        "key": "externalLink",
+        "label": {
+          "uk": "Сторінка банку",
+          "en": "Bank page"
+        },
+        "format": "link"
+      },
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-export-tenders",
+    "name": "Diia.Business / EPO — foreign tenders and buyer requests for Ukrainian exporters",
+    "name_uk": "Дія.Бізнес — іноземні тендери та запити покупців",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "trade",
+    "subcategory": "export-leads",
+    "website": "https://business.diia.gov.ua/export/tenders",
+    "docs_url": "https://business.diia.gov.ua/export/tenders",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Foreign public tenders and B2B purchase requests (EU and beyond) hand-picked for Ukrainian suppliers, with country, industry, budget and deadline — a ready export lead list.",
+    "business_value_uk": "Іноземні тендери й запити покупців, відібрані для українських постачальників, з бюджетом і дедлайном — готовий список експортних лідів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "export",
+      "tenders",
+      "b2b",
+      "leads",
+      "epo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/tender",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "type",
+      "companyName",
+      "country",
+      "industry",
+      "sector",
+      "amount",
+      "currency",
+      "startDate",
+      "endDate",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 45 open items on 2026-09-25, whole list in one response; type 1 = public tender, 2 = buyer request. amount 0 means not disclosed; currency is free text (e.g. 'євро'). Title/description are in translations[].data.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Тендер",
+          "en": "Tender"
+        }
+      },
+      "subtitle": {
+        "key": "buyer",
+        "expr": "trim(\"companyName\") || coalesce(' · ' || coalesce(list_filter(\"country\".translations, lambda t: t.locale = 'ua')[1].title, \"country\".translations[1].title), '')",
+        "label": {
+          "uk": "Замовник",
+          "en": "Buyer"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "expr": "CASE WHEN \"amount\" > 0 AND \"currency\" = 'євро' THEN \"amount\" END",
+        "label": {
+          "uk": "бюджет",
+          "en": "budget"
+        },
+        "format": "number",
+        "unit": "€",
+        "digits": 0
+      },
+      "badge": {
+        "key": "type",
+        "expr": "CAST(\"type\" AS VARCHAR)",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Тендер",
+            "en": "Tender"
+          },
+          "2": {
+            "uk": "Запит покупця",
+            "en": "Buyer request"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "deadline",
+          "expr": "\"endDate\"",
+          "label": {
+            "uk": "Подати до",
+            "en": "Apply by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "sector",
+          "expr": "coalesce(list_filter(\"sector\".translations, lambda t: t.locale = 'ua')[1].title, \"sector\".translations[1].title)",
+          "label": {
+            "uk": "Галузь",
+            "en": "Sector"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://export.gov.ua/tenders/' || \"slug\"",
+        "label": {
+          "uk": "Тендер",
+          "en": "Tender"
+        },
+        "format": "link"
+      },
+      "where": "\"endDate\" >= now()",
+      "order_by": "\"endDate\" ASC"
+    }
+  },
+  {
+    "id": "diia-business-events",
+    "name": "Diia.Business — upcoming trade fairs, B2B missions and business events",
+    "name_uk": "Дія.Бізнес — виставки, бізнес-місії та події для підприємців",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "events",
+    "website": "https://business.diia.gov.ua/events",
+    "docs_url": "https://business.diia.gov.ua/events",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Upcoming international trade fairs, EU info days, B2B missions and training events with dates and registration links — plan export marketing and funding pitches.",
+    "business_value_uk": "Міжнародні виставки, інфодні ЄС, бізнес-місії та навчання з датами й реєстрацією — плануйте експортний маркетинг і пошук фінансування.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "events",
+      "trade-fairs",
+      "export",
+      "b2b",
+      "horizon-europe"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/event",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      },
+      "params": {
+        "filter": "{\"websiteId\":1}"
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "startAt",
+      "endAt",
+      "regEndAt",
+      "country",
+      "formatTypeId",
+      "registrationLink",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). Returns only future events (Sept 2026 - Apr 2027 on 2026-09-26), so the lake accumulates history by id. Title/city/organisation live in translations[].data. Filtered to websiteId 1 = business.diia.gov.ua events (55 on 2026-09-26); websiteId 2 = export.gov.ua trade missions belongs to the trade catalogue (export events feed), so it is excluded here.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Подія",
+          "en": "Event"
+        }
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "CASE WHEN \"formatTypeId\" = 2 THEN 'Онлайн' ELSE concat_ws(', ', nullif(trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".city, translations[1].\"data\".city)), ''), coalesce(list_filter(\"country\".translations, lambda t: t.locale = 'ua')[1].title, \"country\".translations[1].title)) END",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "startAt",
+        "label": {
+          "uk": "Початок",
+          "en": "Starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "theme",
+        "expr": "coalesce(list_filter(\"themes\"[1].translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"themes\"[1].translations[1].\"data\".title)",
+        "label": {
+          "uk": "Формат",
+          "en": "Format"
+        },
+        "format": "badge",
+        "map": {
+          "Виставка": {
+            "uk": "Виставка",
+            "en": "Exhibition"
+          },
+          "Конференція": {
+            "uk": "Конференція",
+            "en": "Conference"
+          },
+          "Вебінар": {
+            "uk": "Вебінар",
+            "en": "Webinar"
+          },
+          "Бізнес-місія": {
+            "uk": "Бізнес-місія",
+            "en": "Business mission"
+          },
+          "Форум": {
+            "uk": "Форум",
+            "en": "Forum"
+          },
+          "Воркшоп": {
+            "uk": "Воркшоп",
+            "en": "Workshop"
+          },
+          "Семінар": {
+            "uk": "Семінар",
+            "en": "Seminar"
+          },
+          "Тренінг": {
+            "uk": "Тренінг",
+            "en": "Training"
+          },
+          "Навчання": {
+            "uk": "Навчання",
+            "en": "Training"
+          },
+          "Саміт": {
+            "uk": "Саміт",
+            "en": "Summit"
+          },
+          "Місія": {
+            "uk": "Місія",
+            "en": "Mission"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "regEnd",
+          "expr": "\"regEndAt\"",
+          "label": {
+            "uk": "Реєстрація до",
+            "en": "Register by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "industry",
+          "expr": "list_transform([coalesce(list_filter(\"categories\"[1].translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"categories\"[1].translations[1].\"data\".title)], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+          "label": {
+            "uk": "Галузь",
+            "en": "Industry"
+          }
+        }
+      ],
+      "link": {
+        "key": "registrationLink",
+        "label": {
+          "uk": "Сторінка події",
+          "en": "Event page"
+        },
+        "format": "link"
+      },
+      "where": "\"endAt\" >= now()",
+      "order_by": "\"startAt\" ASC"
+    }
+  },
+  {
+    "id": "diia-business-support-centers",
+    "name": "Diia.Business — regional entrepreneur support centers",
+    "name_uk": "Дія.Бізнес — центри підтримки підприємців",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "support-centres",
+    "website": "https://business.diia.gov.ua/centers",
+    "docs_url": "https://business.diia.gov.ua/centers",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Addresses, coordinates, contacts and services of the Diia.Business centers that give free consultations and grant-application help in each region.",
+    "business_value_uk": "Де у вашому регіоні безкоштовно проконсультують і допоможуть із грантовою заявкою: адреси, контакти та послуги центрів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "support-centres",
+      "consultations",
+      "regions",
+      "katottg"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/center",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "mappoint",
+      "regionKatottg",
+      "settlementKatottg",
+      "website",
+      "email",
+      "centerServices",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 16 centres on 2026-09-25; mappoint is 'lat,lon' text; region/settlement carry KATOTTG codes.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Центр",
+          "en": "Center"
+        }
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".address, translations[1].\"data\".address))",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "meta": [
+        {
+          "key": "schedule",
+          "expr": "nullif(trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".schedule, translations[1].\"data\".schedule)), '')",
+          "label": {
+            "uk": "Графік",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "region",
+          "expr": "\"regionKatottg\".title || CASE WHEN \"regionKatottg\".title LIKE '%ська' OR \"regionKatottg\".title LIKE '%цька' THEN ' обл.' ELSE '' END",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "email",
+          "expr": "nullif(trim(\"email\"), '')",
+          "label": {
+            "uk": "Пошта",
+            "en": "Email"
+          }
+        }
+      ],
+      "link": {
+        "key": "website",
+        "label": {
+          "uk": "Сайт центру",
+          "en": "Center website"
+        },
+        "format": "link"
+      },
+      "order_by": "\"establishedAt\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-market-research",
+    "name": "Diia.Business / EPO — export market research library",
+    "name_uk": "Дія.Бізнес — дослідження ринків",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "trade",
+    "subcategory": "market-research",
+    "website": "https://business.diia.gov.ua/export/research",
+    "docs_url": "https://business.diia.gov.ua/export/research",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Library of export market studies by country and industry (wine, organic food, furniture...) with links to the full reports — free desk research before entering a market.",
+    "business_value_uk": "Дослідження експортних ринків за країнами й галузями — вино, органіка, меблі — безкоштовна аналітика перед виходом на новий ринок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "research",
+      "export",
+      "markets",
+      "industries"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/research",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      },
+      "params": {
+        "order": "{\"id\":\"ASC\"}"
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "skip",
+        "limit_param": "take",
+        "limit": 20,
+        "max_pages": 30
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "type",
+      "country",
+      "industry",
+      "researchUpdatedAt",
+      "authOnly",
+      "file",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 159 studies on 2026-09-25. The single-call response is ~10 MB and takes ~60 s, so the recipe pages with take/skip (20 per page, ~1 MB, ~5 s each), ordered by id. file holds an embed iframe (often Google Drive); authOnly=true reports need a Diia.Business login to open.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Дослідження",
+          "en": "Study"
+        }
+      },
+      "subtitle": {
+        "key": "scope",
+        "expr": "nullif(concat_ws(' · ', coalesce(list_filter(\"country\".translations, lambda t: t.locale = 'ua')[1].title, \"country\".translations[1].title), coalesce(list_filter(\"industry\".translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"industry\".translations[1].\"data\".title)), '')",
+        "label": {
+          "uk": "Ринок",
+          "en": "Market"
+        }
+      },
+      "date": {
+        "key": "researchUpdatedAt",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "\"type\".slug",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "research": {
+            "uk": "Дослідження",
+            "en": "Research"
+          },
+          "survey": {
+            "uk": "Опитування",
+            "en": "Survey"
+          }
+        }
+      },
+      "link": {
+        "key": "file",
+        "expr": "CASE WHEN NOT \"authOnly\" THEN nullif(regexp_extract(\"file\", 'src=\"(https?://[^\"]+)\"', 1), '') END",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "order_by": "\"researchUpdatedAt\" DESC NULLS LAST, \"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-business-ideas",
+    "name": "Diia.Business — business ideas with start-up budgets",
+    "name_uk": "Дія.Бізнес — бізнес-ідеї з бюджетом старту",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "startups",
+    "subcategory": "business-ideas",
+    "website": "https://business.diia.gov.ua/ideas",
+    "docs_url": "https://business.diia.gov.ua/ideas",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "200+ ready business ideas (coffee shop, e-commerce logistics, mini-farm...) with estimated start-up budget in UAH and USD and a step-by-step launch plan — a benchmark for new-venture costs.",
+    "business_value_uk": "Понад 200 готових ідей — кав'ярня, логістика для e-commerce, міні-ферма — з бюджетом запуску в гривнях і доларах та покроковим планом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "startups",
+      "business-ideas",
+      "capex",
+      "fop"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/idea",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "priceUahFrom",
+      "priceUahTo",
+      "priceUsdFrom",
+      "priceUsdTo",
+      "category",
+      "documents",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 200 ideas on 2026-09-25 (~1 MB, ~17 s in one call). priceUahFrom/priceUsdFrom = minimum launch budget; 0 in *To fields means open-ended.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Ідея",
+          "en": "Idea"
+        }
+      },
+      "subtitle": {
+        "key": "short",
+        "expr": "nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".shortDescription, translations[1].\"data\".shortDescription), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Суть",
+          "en": "Summary"
+        }
+      },
+      "value": {
+        "key": "priceUahFrom",
+        "expr": "nullif(\"priceUahFrom\", 0)",
+        "label": {
+          "uk": "мінімальний бюджет старту",
+          "en": "minimum start-up budget"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "category",
+          "expr": "coalesce(list_filter(\"category\".translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"category\".translations[1].\"data\".title)",
+          "label": {
+            "uk": "Сфера",
+            "en": "Field"
+          }
+        }
+      ],
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-partner-offers",
+    "name": "Diia.Business — partner discounts and offers for entrepreneurs",
+    "name_uk": "Дія.Бізнес — пропозиції та знижки партнерів для бізнесу",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "partner-offers",
+    "website": "https://business.diia.gov.ua/proposals",
+    "docs_url": "https://business.diia.gov.ua/proposals",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Current partner deals for small businesses (marketplace onboarding, software, logistics, advertising) with promo codes and end dates.",
+    "business_value_uk": "Актуальні знижки для малого бізнесу на маркетплейси, софт, логістику й рекламу — з промокодами та датами завершення.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "offers",
+      "discounts",
+      "promo",
+      "sme"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/proposal",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "assistanceType",
+      "promocode",
+      "discountRange",
+      "link",
+      "endDate",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 30 offers on 2026-09-25 with promocode, discountRange, link and endDate.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Пропозиція",
+          "en": "Offer"
+        }
+      },
+      "subtitle": {
+        "key": "about",
+        "expr": "nullif(trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".description, translations[1].\"data\".description)), '')",
+        "label": {
+          "uk": "Що пропонують",
+          "en": "What is offered"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "\"assistanceType\".slug",
+        "label": {
+          "uk": "Напрям",
+          "en": "Area"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Корисні сервіси",
+            "en": "Useful services"
+          },
+          "2": {
+            "uk": "Підтримка бізнесу",
+            "en": "Business support"
+          },
+          "3": {
+            "uk": "Фінанси",
+            "en": "Finance"
+          },
+          "legal-services": {
+            "uk": "Юридичні послуги",
+            "en": "Legal services"
+          },
+          "consulting": {
+            "uk": "Консалтинг",
+            "en": "Consulting"
+          },
+          "marketing": {
+            "uk": "Маркетинг",
+            "en": "Marketing"
+          },
+          "digital": {
+            "uk": "Діджиталізація",
+            "en": "Digital"
+          },
+          "Масштабування, експорт": {
+            "uk": "Масштабування, експорт",
+            "en": "Scaling, export"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "promocode",
+          "expr": "nullif(trim(\"promocode\"), '')",
+          "label": {
+            "uk": "Промокод",
+            "en": "Promo code"
+          }
+        },
+        {
+          "key": "endDate",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Сайт партнера",
+          "en": "Partner site"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(\"endDate\" >= now(), true)",
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-it-market",
+    "name": "Diia.Business — marketplace of digital solutions for business",
+    "name_uk": "Дія.Бізнес — маркетплейс цифрових рішень",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "digital-tools",
+    "website": "https://business.diia.gov.ua/it-market",
+    "docs_url": "https://business.diia.gov.ua/it-market",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Catalog of SaaS and digital tools vetted for Ukrainian SMEs (ERP, CRM, e-commerce, accounting, cash register software/PRRO) with prices — shortlist software and see who sells to SMEs.",
+    "business_value_uk": "SaaS і цифрові інструменти для МСП — ERP, CRM, e-commerce, облік, ПРРО — з цінами: підберіть софт і подивіться, хто продає малому бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "saas",
+      "software",
+      "digitalisation",
+      "crm",
+      "erp"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/it-market",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "comment",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "companyName",
+      "externalLink",
+      "statusId",
+      "categories",
+      "serviceAttributes",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 269 solutions on 2026-09-25 (~2.6 MB, ~30 s in one call). Pricing and features are in serviceAttributes[].",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Рішення",
+          "en": "Solution"
+        }
+      },
+      "subtitle": {
+        "key": "companyName",
+        "expr": "nullif(nullif(trim(regexp_replace(\"companyName\", '\\s+', ' ', 'g')), ''), nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title), '\\s+', ' ', 'g')), ''))",
+        "label": {
+          "uk": "Розробник",
+          "en": "Vendor"
+        }
+      },
+      "badge": {
+        "key": "origin",
+        "expr": "list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'softwareOrigin')[1].\"value\"",
+        "label": {
+          "uk": "Походження",
+          "en": "Origin"
+        },
+        "format": "badge",
+        "map": {
+          "Україна": {
+            "uk": "Українське",
+            "en": "Ukrainian"
+          },
+          "Решта світу": {
+            "uk": "Іноземне",
+            "en": "Foreign"
+          },
+          "Решта світу, Україна": {
+            "uk": "Українське та іноземне",
+            "en": "Ukrainian & foreign"
+          },
+          "Україна, Решта світу": {
+            "uk": "Українське та іноземне",
+            "en": "Ukrainian & foreign"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "purpose",
+          "expr": "array_to_string([coalesce(list_filter(c.translations, lambda t: t.locale = 'ua')[1].title, c.translations[1].title) for c in \"categories\"], ', ')",
+          "label": {
+            "uk": "Для чого",
+            "en": "For"
+          }
+        },
+        {
+          "key": "price",
+          "expr": "list_transform([trim(regexp_replace(regexp_replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'minPrice')[1].\"value\", '<[^>]+>', ' ', 'g'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 110 THEN rtrim(left(s, 109)) || '…' ELSE s END)[1]",
+          "label": {
+            "uk": "Ціна",
+            "en": "Price"
+          }
+        },
+        {
+          "key": "discount",
+          "expr": "list_transform([trim(regexp_replace(regexp_replace(list_filter(\"serviceAttributes\", lambda a: a.categoryAttribute.attribute.\"name\" = 'discounts')[1].\"value\", '<[^>]+>', ' ', 'g'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 110 THEN rtrim(left(s, 109)) || '…' ELSE s END)[1]",
+          "label": {
+            "uk": "Знижка",
+            "en": "Discount"
+          }
+        }
+      ],
+      "link": {
+        "key": "externalLink",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-news",
+    "name": "Diia.Business — news, grant announcements and opportunity digests",
+    "name_uk": "Дія.Бізнес — новини та анонси грантів",
+    "publisher": "Diia.Business — Ministry of Digital Transformation / Export Promotion Office",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "news",
+    "website": "https://business.diia.gov.ua/news",
+    "docs_url": "https://business.diia.gov.ua/news",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Daily feed of new grant competitions, state-program changes, tax and export news and 'opportunity digests' curated for entrepreneurs by the Diia.Business team.",
+    "business_value_uk": "Щоденна стрічка нових грантових конкурсів, змін держпрограм, податкових і експортних новин та дайджестів можливостей для підприємців.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "edited continuously by the Diia.Business / EPO content team",
+    "tags": [
+      "news",
+      "grants",
+      "opportunities",
+      "digest",
+      "diia-business"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/blog-post",
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "content"
+        ]
+      },
+      "params": {
+        "order": "{\"id\":\"DESC\"}",
+        "filter": "{\"websiteId\":1}"
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "skip",
+        "limit_param": "take",
+        "limit": 50,
+        "max_pages": 2
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "publishedAt",
+      "viewType",
+      "categories",
+      "partners",
+      "experts",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Angular SPA; returns {count, data[]} and accepts take/skip, filter and order (JSON strings). 3,406 posts on 2026-09-25 (websiteId 1 = business.diia.gov.ua; 2 = export.gov.ua with 41 posts). The recipe reads the newest 100 (2 pages of 50, id DESC); older posts stay in the lake. Title and body are in translations[].data.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "lead",
+        "expr": "nullif(nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".subtitle, translations[1].\"data\".subtitle), '\\s+', ' ', 'g')), ''), nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title), '\\s+', ' ', 'g')), ''))",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "publishedAt",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "topic",
+        "expr": "coalesce(list_filter(\"categories\"[1].translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"categories\"[1].translations[1].\"data\".title)",
+        "label": {
+          "uk": "Тема",
+          "en": "Topic"
+        },
+        "format": "badge",
+        "map": {
+          "Гранти": {
+            "uk": "Гранти",
+            "en": "Grants"
+          },
+          "Експорт": {
+            "uk": "Експорт",
+            "en": "Export"
+          },
+          "Ініціативи": {
+            "uk": "Ініціативи",
+            "en": "Initiatives"
+          },
+          "Новини": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "Бізнес-процеси": {
+            "uk": "Бізнес-процеси",
+            "en": "Business processes"
+          },
+          "Фінанси": {
+            "uk": "Фінанси",
+            "en": "Finance"
+          },
+          "Події": {
+            "uk": "Події",
+            "en": "Events"
+          },
+          "Аналітика": {
+            "uk": "Аналітика",
+            "en": "Analytics"
+          },
+          "Законодавство": {
+            "uk": "Законодавство",
+            "en": "Law"
+          },
+          "Навчання": {
+            "uk": "Навчання",
+            "en": "Learning"
+          },
+          "Історії успіху": {
+            "uk": "Історії успіху",
+            "en": "Success stories"
+          },
+          "Кейси": {
+            "uk": "Кейси",
+            "en": "Cases"
+          },
+          "Інвестиції": {
+            "uk": "Інвестиції",
+            "en": "Investment"
+          },
+          "Оподаткування": {
+            "uk": "Оподаткування",
+            "en": "Taxation"
+          },
+          "Імпорт": {
+            "uk": "Імпорт",
+            "en": "Import"
+          }
+        }
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://business.diia.gov.ua/news/' || \"slug\"",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"publishedAt\" DESC"
+    }
+  },
+  {
+    "id": "madeinukraine-cashback-sellers",
+    "name": "National Cashback — participating retail outlets",
+    "name_uk": "Національний кешбек — магазини-учасники",
+    "publisher": "Ministry of Economy of Ukraine — 'Made in Ukraine' portal (madeinukraine.gov.ua)",
+    "publisher_uk": "Мінекономіки — портал «Зроблено в Україні»",
+    "category": "retail",
+    "subcategory": "national-cashback",
+    "website": "https://madeinukraine.gov.ua/national-cashback/perelik-prodavtsiv",
+    "docs_url": "https://madeinukraine.gov.ua/national-cashback",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Which retail chains and shops (brand, legal entity, EDRPOU, address) sell goods under the state 'National Cashback' program — the distribution map for a Ukrainian manufacturer joining the program.",
+    "business_value_uk": "Які мережі й магазини продають товари за програмою, з адресами — карта збуту для виробника, що хоче долучитися до «Національного кешбеку».",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily export (file Last-Modified 2026-09-25 07:17 UTC)",
+    "tags": [
+      "national-cashback",
+      "made-in-ukraine",
+      "retail",
+      "outlets",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://api.madeinukraine.gov.ua/storage/exports/perelik-prodavtsiv.xlsx",
+      "header_row": 0,
+      "max_records": 110000,
+      "transform": {
+        "drop": [
+          "РНОКПП"
+        ],
+        "rename": {
+          "Бренд": "brand",
+          "Юридична назва": "legal_name",
+          "Адрес": "address",
+          "ЄДРПОУ": "edrpou",
+          "Торгових точок": "outlets",
+          "Оновлено": "updated_at",
+          "Створено": "created_at"
+        }
+      }
+    },
+    "sample_fields": [
+      "brand",
+      "legal_name",
+      "address",
+      "edrpou",
+      "outlets",
+      "updated_at",
+      "created_at"
+    ],
+    "notes": "Official 'Завантажити перелік' export linked from the national-cashback page (4.7 MB, ~22 s download). 105,552 rows on 2026-09-25 but only 39,380 distinct (many exact duplicates), 1,107 EDRPOUs; no key, so records are keyed by row hash and duplicates collapse. The file is sorted by brand, so the default 50k-row OPENUA_MAX_RECORDS cap keeps only ~13k distinct outlets of ~134 legal entities — raise OPENUA_MAX_RECORDS to >=110000 for the full list (recipe max_records already allows it). The RNOKPP column (tax number of sole-proprietor sellers, 854 rows) is dropped on purpose. cashback.gov.ua itself is unreachable from outside Ukraine.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "brand",
+        "expr": "trim(regexp_replace(\"brand\", '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Мережа",
+          "en": "Chain"
+        }
+      },
+      "subtitle": {
+        "key": "legal",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"legal_name\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Продавець",
+          "en": "Seller"
+        }
+      },
+      "value": {
+        "key": "outlets",
+        "expr": "TRY_CAST(\"outlets\" AS INTEGER)",
+        "label": {
+          "uk": "торгових точок",
+          "en": "outlets"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "since",
+          "expr": "TRY_CAST(\"created_at\" AS TIMESTAMP)",
+          "label": {
+            "uk": "У програмі з",
+            "en": "In the program since"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "rowid IN (SELECT min(rowid) FROM \"t_madeinukraine_cashback_sellers\" GROUP BY lower(trim(regexp_replace(\"brand\", '\\s+', ' ', 'g'))))",
+      "order_by": "TRY_CAST(\"outlets\" AS INTEGER) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "madeinukraine-cashback-products-latest",
+    "name": "National Cashback — newest products added to the registry",
+    "name_uk": "Національний кешбек — нові товари",
+    "publisher": "Ministry of Economy of Ukraine — 'Made in Ukraine' portal (madeinukraine.gov.ua)",
+    "publisher_uk": "Мінекономіки — портал «Зроблено в Україні»",
+    "category": "retail",
+    "subcategory": "national-cashback",
+    "website": "https://madeinukraine.gov.ua/national-cashback/perelik-tovariv",
+    "docs_url": "https://madeinukraine.gov.ua/national-cashback/instruction",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Newly registered Ukrainian-made products eligible for National Cashback with barcode, cashback %, brand, category and the manufacturer's EDRPOU — see which competitors join the program and in which categories.",
+    "business_value_uk": "Свіжі українські товари в програмі зі штрихкодом, відсотком кешбеку й брендом — бачите, які конкуренти заходять і в яких категоріях.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (manufacturers add products daily)",
+    "tags": [
+      "national-cashback",
+      "made-in-ukraine",
+      "products",
+      "barcodes",
+      "manufacturers"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.madeinukraine.gov.ua/api/products",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "data.data",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 20400,
+        "max_pages": 400
+      },
+      "max_records": 8000,
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "legalPerson.rnokpp",
+          "brand"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "barCode",
+      "cashbackPercent",
+      "legalPerson.name",
+      "legalPerson.edrpou",
+      "brand.name",
+      "category.name",
+      "subcategory.name"
+    ],
+    "notes": "Public Laravel API behind madeinukraine.gov.ua (/api/products, simple pagination, 20 per page, ascending id, no sort/filter params; search= does full-text lookup). The registry holds ~411k products (last page 20,549 on 2026-09-25), too many to crawl daily, so this recipe reads the tail from page 20,400 onward (~3k newest products) and stops at the first empty page. Because ids grow, the start page must be bumped every few months (max_pages 400 leaves ~5k products of headroom) — otherwise the window drifts into older products. legalPerson.rnokpp (personal tax number of sole-proprietor manufacturers, ~9% of products) is dropped on purpose, as in madeinukraine-cashback-sellers; legalPerson.edrpou is null for sole proprietors.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "nullif(trim(regexp_replace(\"name\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "subtitle": {
+        "key": "brand.name",
+        "expr": "trim(regexp_replace(\"brand.name\", '^\\s*ТМ\\s*|[\"«»]', '', 'g'))",
+        "label": {
+          "uk": "Бренд",
+          "en": "Brand"
+        }
+      },
+      "value": {
+        "key": "cashbackPercent",
+        "label": {
+          "uk": "кешбек",
+          "en": "cashback"
+        },
+        "format": "number",
+        "unit": "%",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "category",
+          "expr": "coalesce(\"subcategory.name\", \"category.name\")",
+          "label": {
+            "uk": "Категорія",
+            "en": "Category"
+          }
+        },
+        {
+          "key": "maker",
+          "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"legalPerson.name\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Виробник",
+            "en": "Maker"
+          }
+        }
+      ],
+      "where": "\"id\" IN (SELECT max(\"id\") FROM \"t_madeinukraine_cashback_products_latest\" GROUP BY \"brand.id\")",
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "me-public-investment-portfolio",
+    "name": "Ministry of Economy — Single project portfolio of public investments",
+    "name_uk": "Мінекономіки — державні інвестиційні проєкти",
+    "publisher": "Ministry of Economy of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "recovery",
+    "subcategory": "public-investment",
+    "website": "https://data.gov.ua/dataset/6743c265-2ccc-4d47-adca-0e6efbbc40d3",
+    "docs_url": "https://data.gov.ua/dataset/6743c265-2ccc-4d47-adca-0e6efbbc40d3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The state's ranked pipeline of public investment projects (initiator, budget, score, regions, readiness stage) — an early view of what ministries plan to build and procure before tenders appear.",
+    "business_value_uk": "Рейтинговий перелік державних інвестпроєктів з бюджетом, регіонами й стадією готовності — що будуватимуть і закуповуватимуть до тендерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "public-investment",
+      "recovery",
+      "pipeline",
+      "budget",
+      "projects"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "6743c265-2ccc-4d47-adca-0e6efbbc40d3",
+        "resource": {
+          "name_contains": "portfolio.csv"
+        }
+      },
+      "key": [
+        "projectId"
+      ]
+    },
+    "sample_fields": [
+      "projectId",
+      "projectName",
+      "initiatorName",
+      "initiatorEdrpou",
+      "projectType",
+      "status",
+      "budgetTotalUah",
+      "budgetPreparationUah",
+      "budgetImplementationUah",
+      "score",
+      "geography",
+      "goal"
+    ],
+    "notes": "CSV (~150 KB, comma-separated) last replaced 2026-06-25. name_contains 'portfolio.csv' selects publicInvestmentProjectPortfolio.csv, not the ...Structure.csv field dictionary. Budgets are UAH floats; geography is a comma-separated oblast list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "projectName",
+        "expr": "trim(\"projectName\")",
+        "label": {
+          "uk": "Проєкт",
+          "en": "Project"
+        }
+      },
+      "subtitle": {
+        "key": "initiator",
+        "expr": "CASE WHEN \"initiatorName\" LIKE 'МІНІСТЕРСТВО %' THEN 'Міністерство ' || replace(lower(substr(\"initiatorName\", 14)), 'україни', 'України') ELSE trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"initiatorName\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Ініціатор",
+          "en": "Initiator"
+        }
+      },
+      "value": {
+        "key": "budget",
+        "expr": "TRY_CAST(\"budgetTotalUah\" AS DOUBLE)",
+        "label": {
+          "uk": "загальний бюджет",
+          "en": "total budget"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "status",
+          "expr": "\"status\"",
+          "label": {
+            "uk": "Стадія",
+            "en": "Stage"
+          },
+          "map": {
+            "Повне ТЕО": {
+              "uk": "повне техніко-економічне обґрунтування",
+              "en": "full feasibility study"
+            },
+            "Попереднє ТЕО": {
+              "uk": "попереднє ТЕО",
+              "en": "pre-feasibility study"
+            },
+            "Інвестиційне ТЕО": {
+              "uk": "інвестиційне ТЕО",
+              "en": "investment feasibility study"
+            },
+            "Попереднє інвестиційне ТЕО": {
+              "uk": "попереднє інвестиційне ТЕО",
+              "en": "preliminary investment feasibility study"
+            },
+            "Програма": {
+              "uk": "програма",
+              "en": "program"
+            }
+          }
+        },
+        {
+          "key": "geography",
+          "expr": "trim(\"geography\")",
+          "label": {
+            "uk": "Де",
+            "en": "Where"
+          }
+        },
+        {
+          "key": "score",
+          "expr": "TRY_CAST(\"score\" AS DOUBLE)",
+          "label": {
+            "uk": "Оцінка, з 100",
+            "en": "Score (out of 100)"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(\"budgetTotalUah\" AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(\"budgetTotalUah\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "bdf-nur-news",
+    "name": "National Development Institution (BDF) — news and program announcements",
+    "name_uk": "Національна установа розвитку (ФРП) — новини програм",
+    "publisher": "National Development Institution (NUR, formerly Entrepreneurship Development Fund / BDF)",
+    "publisher_uk": "Національна установа розвитку (колишній ФРП)",
+    "category": "finance",
+    "subcategory": "state-programs",
+    "website": "https://bdf.gov.ua/news/",
+    "docs_url": "https://bdf.gov.ua/programs/",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Launches and rule changes of state SME finance programs (5-7-9%, Energy-credit 0%, portfolio guarantees, donor grant lines via partner banks) straight from the institution that runs them.",
+    "business_value_uk": "Запуски й зміни держпрограм фінансування МСП — «5-7-9%», «Енергокредит 0%», гарантії, донорські лінії через банки — напряму від оператора.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts a week",
+    "status": "live",
+    "tags": [
+      "5-7-9",
+      "sme-finance",
+      "guarantees",
+      "grants",
+      "news"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://bdf.gov.ua/feed/"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "WordPress site (wp-json and /feed/ linked from the homepage per the 2026-09-20 Wayback copy); unreachable from outside Ukraine, so the feed could not be test-fetched here. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (10 items); status set to live.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "usf-news",
+    "name": "Ukrainian Startup Fund — grant calls, pitch-day results and news",
+    "name_uk": "Український фонд стартапів — гранти та новини",
+    "publisher": "Ukrainian Startup Fund (Ministry of Digital Transformation)",
+    "publisher_uk": "Український фонд стартапів",
+    "category": "startups",
+    "subcategory": "grants",
+    "website": "https://usf.com.ua/news",
+    "docs_url": "https://usf.com.ua/about/documentation",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Open grant programs (Startup EDGE, Seeds of Bravery, prosthetics grants up to UAH 8m...) and lists of pitch-day winners from the state startup fund — the main source of non-dilutive pre-seed money in Ukraine.",
+    "business_value_uk": "Відкриті гранти й переможці пітч-днів державного фонду — головне в Україні джерело грошей без частки в компанії для стартапів на старті.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a week",
+    "tags": [
+      "startups",
+      "grants",
+      "pitch-day",
+      "usf",
+      "venture"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://usf.com.ua/news",
+      "selectors": {
+        "rows": "a.post-block",
+        "fields": {
+          "title": "h3.name",
+          "date": "p.info",
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "date",
+      "link"
+    ],
+    "notes": "No API or RSS: /feed, /rss and /wp-json return a Cloudflare interstitial to non-browser clients, but /news is served plain (100 newest posts, verified 2026-09-25). link is site-relative (prefix https://usf.com.ua); date is dd.mm.yyyy text.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "date": {
+        "key": "date",
+        "expr": "try_strptime(\"date\", '%d.%m.%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN \"link\" LIKE 'http%' THEN \"link\" ELSE 'https://usf.com.ua' || \"link\" END",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "try_strptime(\"date\", '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "veteranfund-news",
+    "name": "Ukrainian Veterans Fund — grant competitions and veteran-business news",
+    "name_uk": "Український ветеранський фонд — гранти та новини",
+    "publisher": "Ukrainian Veterans Fund (Ministry of Veterans Affairs)",
+    "publisher_uk": "Український ветеранський фонд",
+    "category": "government",
+    "subcategory": "grants",
+    "website": "https://veteranfund.com.ua/",
+    "docs_url": "https://veteranfund.com.ua/",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Grant competitions for veteran-owned businesses (VARTO, micro-grants) and their results — funding for veteran entrepreneurs and a partner list for companies hiring veterans.",
+    "business_value_uk": "Гранти для бізнесу ветеранів, зокрема «Варто» й мікрогранти, та їхні результати — гроші для ветеранів-підприємців і список партнерів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "veterans",
+      "grants",
+      "sme",
+      "news"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://veteranfund.com.ua/feed/"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "tags"
+    ],
+    "notes": "WordPress RSS, 10 newest posts (2026-09-25). For deeper history the WP REST API is open: /wp-json/wp/v2/posts?categories=10 (Новини, 617 posts) or 37 (Історії переможців).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "mintsyfra-business-news",
+    "name": "Ministry of Digital Transformation — business news (Diia services, grants)",
+    "name_uk": "Мінцифри — новини для бізнесу",
+    "publisher": "Ministry of Digital Transformation of Ukraine",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "government",
+    "subcategory": "diia-ecosystem",
+    "website": "https://thedigital.gov.ua/news/business",
+    "docs_url": "https://thedigital.gov.ua/news",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Announcements of new Diia services for sole proprietors (FOPs) and companies, Diia.City and startup-fund grants, and e-government changes that alter how you register, report or apply for state support.",
+    "business_value_uk": "Нові послуги Дії для ФОП і компаній, гранти Дія.City та фонду стартапів, зміни, що впливають на реєстрацію, звітність і держпідтримку.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a week",
+    "tags": [
+      "diia",
+      "e-government",
+      "grants",
+      "news",
+      "fop"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://thedigital.gov.ua/news/business",
+      "selectors": {
+        "rows": "article.card",
+        "fields": {
+          "title": "a.card__link",
+          "link": {
+            "css": "a.card__link",
+            "attr": "href"
+          },
+          "published_at": {
+            "css": "time",
+            "attr": "datetime"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at"
+    ],
+    "notes": "React Router SSR site with no RSS (/rss is 404) and a turbo-stream /news.data endpoint that is not plain JSON, so the server-rendered HTML is scraped: 12 newest business posts per page with ISO datetime. link is site-relative.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN \"link\" LIKE 'http%' THEN \"link\" ELSE 'https://thedigital.gov.ua' || \"link\" END",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "eefund-news",
+    "name": "Energy Efficiency Fund — Energodim / GreenDim grant program news",
+    "name_uk": "Фонд енергоефективності — новини грантових програм",
+    "publisher": "Energy Efficiency Fund of Ukraine",
+    "publisher_uk": "Фонд енергоефективності",
+    "category": "energy",
+    "subcategory": "grants",
+    "website": "https://eefund.org.ua/",
+    "docs_url": "https://eefund.org.ua/energodim/",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Rule changes, application windows and funded projects of the state grant programs for condominium energy retrofits — a source of clients for contractors, auditors and equipment suppliers.",
+    "business_value_uk": "Правила, вікна подачі заявок і профінансовані проєкти енергомодернізації ОСББ — клієнти для підрядників, аудиторів і постачальників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "energy-efficiency",
+      "grants",
+      "osbb",
+      "retrofit",
+      "construction"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://eefund.org.ua/feed/"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "WordPress RSS, 10 newest posts.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "diia-guide-admin-services-registry",
+    "name": "Diia Guide — Register of administrative services (permits, licenses, registrations)",
+    "name_uk": "Дія — довідник державних послуг",
+    "publisher": "Ministry of Digital Transformation — Diia Guide to public services (guide.diia.gov.ua)",
+    "publisher_uk": "Мінцифри — Гід з державних послуг",
+    "category": "government",
+    "subcategory": "administrative-services",
+    "website": "https://guide.diia.gov.ua/",
+    "docs_url": "https://guide.diia.gov.ua/technical-information/",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "All ~1,900 state and municipal administrative services with provider, required documents, legal basis, processing time and fee — know what a permit, license or registration costs and how long it takes before you plan a launch.",
+    "business_value_uk": "Близько 1900 адмінпослуг із надавачем, документами, строками й вартістю — знайте ціну й час отримання дозволу чи ліцензії до запуску.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "live register; the export is regenerated on request (file name carries the timestamp)",
+    "tags": [
+      "administrative-services",
+      "permits",
+      "licences",
+      "fees",
+      "diia",
+      "cnap"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://guide.diia.gov.ua/register/download/xlsx/",
+      "header_row": 1,
+      "key": [
+        "identifier"
+      ]
+    },
+    "sample_fields": [
+      "identifier",
+      "thematic_area",
+      "sector",
+      "name",
+      "level",
+      "owner",
+      "service_provider",
+      "applicant_type",
+      "access_link",
+      "input",
+      "application_ways",
+      "processing_durations",
+      "costs",
+      "legal_base"
+    ],
+    "notes": "Official download link on the guide homepage. XLSX (2.1 MB, ~14 s) is used instead of the JSON export (/register/download/json/, 18.5 MB, ~105 s from the US — over the HTTP timeout); same 27 fields, flattened to text. Row 1 = Ukrainian labels, row 2 = machine names (header_row 1). 1,923 services on 2026-09-26; 151 in 'Діяльність бізнесу та громадських формувань', 105 'Фінанси та податки', 45 'Зовнішньоекономічна діяльність'. costs and processing_durations are free text like 'Звичайне надання: 20 днів (робочі)'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(\"name\")",
+        "label": {
+          "uk": "Послуга",
+          "en": "Service"
+        }
+      },
+      "subtitle": {
+        "key": "owner",
+        "expr": "trim(regexp_replace(\"owner\", ',\\s*(вся україна)\\s*$', '', 'i'))",
+        "label": {
+          "uk": "Хто надає",
+          "en": "Provided by"
+        }
+      },
+      "meta": [
+        {
+          "key": "cost",
+          "expr": "CASE WHEN regexp_extract(\"costs\", 'Звичайне надання: ([^;]+)', 1) ILIKE '%безоплатн%' THEN 'Безоплатно' WHEN regexp_extract(\"costs\", 'Звичайне надання: ([^;]+)', 1) <> '' THEN replace(replace(regexp_extract(\"costs\", 'Звичайне надання: ([^;]+)', 1), '.0 UAH', ' ₴'), ' UAH', ' ₴') WHEN \"costs\" ILIKE '%безоплатн%' AND \"costs\" NOT LIKE '%UAH%' THEN 'Безоплатно' END",
+          "label": {
+            "uk": "Вартість",
+            "en": "Cost"
+          }
+        },
+        {
+          "key": "duration",
+          "expr": "nullif(trim(regexp_extract(\"processing_durations\", 'Звичайне надання: ([^;]+)', 1)), '')",
+          "label": {
+            "uk": "Строк",
+            "en": "Processing time"
+          }
+        },
+        {
+          "key": "who",
+          "expr": "trim(\"applicant_type\")",
+          "label": {
+            "uk": "Для кого",
+            "en": "For"
+          }
+        }
+      ],
+      "link": {
+        "key": "access_link",
+        "label": {
+          "uk": "Отримати онлайн",
+          "en": "Apply online"
+        },
+        "format": "link"
+      },
+      "order_by": "CASE \"thematic_area\" WHEN 'Діяльність бізнесу та громадських формувань' THEN 0 WHEN 'Фінанси та податки' THEN 1 ELSE 2 END ASC, (\"access_link\" IS NULL) ASC, \"identifier\" ASC"
+    }
+  },
+  {
+    "id": "diia-guide-cnap-registry",
+    "name": "Diia Guide — Register of administrative service centers (CNAP)",
+    "name_uk": "Дія — довідник ЦНАПів",
+    "publisher": "Ministry of Digital Transformation — Diia Guide to public services (guide.diia.gov.ua)",
+    "publisher_uk": "Мінцифри — Гід з державних послуг",
+    "category": "government",
+    "subcategory": "administrative-services",
+    "website": "https://guide.diia.gov.ua/asc/",
+    "docs_url": "https://guide.diia.gov.ua/asc/",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every CNAP office with address, opening hours, staff, card-payment and e-queue availability — where to register as a sole proprietor (FOP), file permits or get Diia services offline in each community.",
+    "business_value_uk": "Кожен ЦНАП з адресою, графіком, оплатою карткою та е-чергою — де офлайн зареєструвати ФОП чи отримати дозвіл у своїй громаді.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "updated by hromadas; export regenerated on request",
+    "tags": [
+      "cnap",
+      "administrative-services",
+      "offices",
+      "hromada",
+      "diia"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://guide.diia.gov.ua/asc/download/xlsx/",
+      "header_row": 1,
+      "key": [
+        "idf"
+      ]
+    },
+    "sample_fields": [
+      "code",
+      "name",
+      "idf",
+      "address",
+      "formation_form",
+      "workers_total",
+      "square_total",
+      "state",
+      "web",
+      "timetable",
+      "tel_consul",
+      "e_registr",
+      "pay_card",
+      "pay_terminal",
+      "free_wifi",
+      "disability"
+    ],
+    "notes": "Official download on the CNAP register page. XLSX (740 KB, ~12 s) instead of JSON (/asc/download/json/, 5.7 MB, ~65 s). 5,812 centres and remote workplaces on 2026-09-26, all state 'Діючий'. Booleans arrive as 'True'/'False' text; address is one free-text line (street, settlement, hromada, oblast). No coordinates.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(\"name\")",
+        "label": {
+          "uk": "ЦНАП",
+          "en": "Service center"
+        }
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(trim(\"address\"), ',\\s*[^,]*територіальна громада,.*$', ''), '(,\\s*Київ)?,\\s*м\\. Київ,\\s*м\\. Київ\\s*$', ', м. Київ')), '')",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "meta": [
+        {
+          "key": "hours",
+          "expr": "nullif(trim(regexp_extract(\"timetable\", '^[^;]+')), '')",
+          "label": {
+            "uk": "Графік",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "phone",
+          "expr": "nullif(trim(\"tel_consul\"), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        },
+        {
+          "key": "staff",
+          "expr": "\"workers_total\"",
+          "label": {
+            "uk": "Працівників",
+            "en": "Staff"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "web",
+        "expr": "CASE WHEN trim(\"web\") ILIKE 'http%' THEN trim(\"web\") WHEN regexp_matches(trim(\"web\"), '^[\\w.-]+\\.[a-z]{2,}(/\\S*)?$') THEN 'https://' || trim(\"web\") END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "\"state\" = 'Діючий'",
+      "order_by": "\"workers_total\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "zakon-rada-kmu-acts-latest",
+    "name": "Cabinet of Ministers — newest resolutions and orders (zakon.rada.gov.ua feed)",
+    "name_uk": "Кабмін — нові постанови та розпорядження",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine (publisher feed for the Cabinet of Ministers)",
+    "publisher_uk": "Апарат Верховної Ради України (портал «Законодавство України»)",
+    "category": "government",
+    "subcategory": "government decisions",
+    "website": "https://zakon.rada.gov.ua/laws/main/o2",
+    "docs_url": "https://zakon.rada.gov.ua/laws/main/o2.xml",
+    "license": "Official texts; site terms",
+    "license_uk": "Офіційні тексти (умови сайту)",
+    "business_value": "Every new Cabinet resolution and order (grant procedures, subsidy rules, 5-7-9 changes, compensation programs) with number, date and subject, as soon as it is registered.",
+    "business_value_uk": "Кожна нова постанова й розпорядження уряду — порядки грантів, субсидій, «5-7-9%», компенсацій — з номером і датою одразу після реєстрації.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several acts a day on working days",
+    "tags": [
+      "kmu",
+      "cabinet",
+      "resolutions",
+      "government-decisions",
+      "rss",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://zakon.rada.gov.ua/laws/main/o2.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "summary",
+      "link",
+      "published_at"
+    ],
+    "notes": "Publisher feed o2 = Кабінет Міністрів України (o1/o6 Verkhovna Rada, o4 President). RSS 2.0, 50 newest acts (~1 week). title = act type, date and number (e.g. 'Постанова Кабінету Міністрів України від 17.09.2026 № 1157'); summary = subject line; id = nreg (e.g. 1157-2026-п, 932-2026-р). Full text: https://zakon.rada.gov.ua/laws/show/{id}. kmu.gov.ua itself renders its acts timeline in JS behind bot protection, so this is the machine-readable path. Distinct from zakon-rada-new-acts (all issuers). First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectError: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host.",
+    "status": "geo-blocked",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Про що",
+          "en": "Subject"
+        }
+      },
+      "subtitle": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст документа",
+          "en": "Full text"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "zakon-rada-president-decrees-latest",
+    "name": "President of Ukraine — newest decrees and orders (zakon.rada.gov.ua feed)",
+    "name_uk": "Президент України — нові укази та розпорядження",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine (publisher feed for the President of Ukraine)",
+    "publisher_uk": "Апарат Верховної Ради України (портал «Законодавство України»)",
+    "category": "government",
+    "subcategory": "government decisions",
+    "website": "https://zakon.rada.gov.ua/laws/main/o4",
+    "docs_url": "https://zakon.rada.gov.ua/laws/main/o4.xml",
+    "license": "Official texts; site terms",
+    "license_uk": "Офіційні тексти (умови сайту)",
+    "business_value": "Presidential decrees the day they are registered — NSDC sanctions enactments, martial-law and mobilization extensions, economic-policy decisions that change business rules.",
+    "business_value_uk": "Укази в день реєстрації: санкції РНБО, продовження воєнного стану й мобілізації, економічні рішення, що змінюють правила для бізнесу.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several documents a week",
+    "tags": [
+      "president",
+      "decrees",
+      "nsdc",
+      "sanctions",
+      "government-decisions",
+      "rss",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://zakon.rada.gov.ua/laws/main/o4.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "summary",
+      "link",
+      "published_at"
+    ],
+    "notes": "Publisher feed o4 = Президент України; 50 newest documents. Reachable from outside Ukraine, unlike president.gov.ua RSS (see president-ua-decrees-rss, geo-blocked). id = nreg (e.g. 950/2026); full text https://zakon.rada.gov.ua/laws/show/{id}. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectError: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host.",
+    "status": "geo-blocked",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Про що",
+          "en": "Subject"
+        }
+      },
+      "subtitle": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст документа",
+          "en": "Full text"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "madeinukraine-cashback-legal-entities",
+    "name": "National Cashback — participating seller legal entities and brands",
+    "name_uk": "Національний кешбек — компанії-продавці та бренди",
+    "publisher": "Ministry of Economy of Ukraine (Made in Ukraine portal)",
+    "publisher_uk": "Мінекономіки — портал «Зроблено в Україні»",
+    "category": "retail",
+    "subcategory": "national cashback",
+    "website": "https://madeinukraine.gov.ua/national-cashback/perelik-prodavtsiv",
+    "docs_url": "https://api.madeinukraine.gov.ua/api/legal_persons",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Complete list of retailers (legal entity + trading brand) that accept National Cashback — who a Ukrainian producer can sell through so that buyers get 10% cashback.",
+    "business_value_uk": "Повний перелік рітейлерів — юрособа й торговий бренд, — через яких варто продавати, щоб покупці отримували 10% кешбеку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (sellers join continuously)",
+    "tags": [
+      "national-cashback",
+      "made-in-ukraine",
+      "retail",
+      "sellers",
+      "brands"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.madeinukraine.gov.ua/api/legal_persons",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "data.fullCoincidence",
+      "key": [
+        "id",
+        "brand_id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "brand"
+        ],
+        "rename": {
+          "brand.id": "brand_id",
+          "brand.name": "brand_name"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "brand_id",
+      "brand_name"
+    ],
+    "notes": "Public Laravel API behind the seller search page. Without a search term data.fullCoincidence returns every seller/brand pair in one response (2,345 on 2026-09-26, ~420 KB); data.partCoincidence is a paginated duplicate and is ignored. A legal entity with several brands appears once per brand (key id + brand_id; flattened brand.id/brand.name are renamed to brand_id/brand_name so the key resolves — with a dotted key on flattened records every brand of a legal entity collapsed into one record). No EDRPOU here — join to madeinukraine-cashback-sellers (outlet-level XLSX, which has EDRPOU and addresses) by legal name. 14 legal entities have no brand (brand null).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "brand_name",
+        "expr": "trim(regexp_replace(\"brand_name\", '^\\s*ТМ\\s*|[\"«»]', '', 'g'))",
+        "label": {
+          "uk": "Бренд",
+          "en": "Brand"
+        }
+      },
+      "subtitle": {
+        "key": "name",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"name\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "order_by": "\"id\" DESC"
+    }
+  },
+  {
+    "id": "eca-export-credit-agency-news",
+    "name": "Export Credit Agency (ECA) — news and monthly export-support results",
+    "name_uk": "Експортно-кредитне агентство — новини та підсумки",
+    "publisher": "Export Credit Agency of Ukraine (PrJSC ECA)",
+    "publisher_uk": "Експортно-кредитне агентство",
+    "category": "trade",
+    "subcategory": "export support",
+    "website": "https://www.eca.gov.ua/",
+    "docs_url": "https://www.eca.gov.ua/wp-json/wp/v2/posts",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Monthly volume of export contracts insured by the state ECA, new bank partners and insurance products for exporters — how to get export credits and pre-export financing guaranteed.",
+    "business_value_uk": "Щомісячні обсяги застрахованих експортних контрактів, нові банки-партнери й страхові продукти — як отримати експортний кредит із гарантією.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a month (monthly results mid-month)",
+    "tags": [
+      "eca",
+      "export-credit",
+      "insurance",
+      "exporters",
+      "state-support"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.eca.gov.ua/wp-json/wp/v2/posts",
+      "params": {
+        "per_page": "100",
+        "orderby": "date",
+        "order": "desc",
+        "_fields": "id,date,modified,link,title,excerpt,categories"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "title.rendered",
+      "excerpt.rendered",
+      "link",
+      "categories"
+    ],
+    "notes": "WordPress REST API, open. 279 posts in category 25 'Новини' and 23 in 582 'Історії успіху' (2026-09-26); the recipe reads the 100 newest of all categories. Monthly result posts have titles like 'У серпні ЕКА підтримало 587,32 млн експортних контрактів'. /feed/ redirects (301), so the JSON API is used.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title.rendered\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"excerpt.rendered\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"date\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-eu-programs",
+    "name": "Diia.Business — EU funding programs open to Ukrainian businesses",
+    "name_uk": "Дія.Бізнес — програми ЄС для українського бізнесу",
+    "publisher": "Ministry of Digital Transformation of Ukraine (Diia.Business)",
+    "publisher_uk": "Дія.Бізнес",
+    "category": "business",
+    "subcategory": "grants / EU programmes",
+    "website": "https://business.diia.gov.ua/finance/programs",
+    "docs_url": "https://api.business.diia.gov.ua/api/front/finance/programs",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Plain-language guides to the EU programs Ukrainian firms can join (Single Market Programme, Horizon Europe, Digital Europe, Creative Europe, LIFE and others) — who is eligible and how to apply.",
+    "business_value_uk": "Прості гіди програмами ЄС для українських компаній, як-от Horizon Europe, Digital Europe чи LIFE: хто може податися і як це зробити.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "rarely (reference pages)",
+    "tags": [
+      "eu",
+      "grants",
+      "horizon-europe",
+      "smp",
+      "diia-business"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/finance/programs",
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "publishedAt",
+      "translations"
+    ],
+    "notes": "Undocumented public JSON API behind the Diia.Business SPA; returns {count, data[]} with 10 programmes (2026-09-26, ~175 KB). Title, description and the long HTML guide live in translations[].data (meta.title, meta.description, content blocks) — unnest in SQL. Individual open calls are in diia-business-grant-programs (category 11 global programmes).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "subtitle": {
+        "key": "about",
+        "expr": "nullif(nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".meta.description, translations[1].\"data\".meta.description), '\\s+', ' ', 'g')), ''), nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title), '\\s+', ' ', 'g')), ''))",
+        "label": {
+          "uk": "Про програму",
+          "en": "About"
+        }
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://business.diia.gov.ua/finance/program/' || \"slug\"",
+        "label": {
+          "uk": "Докладніше",
+          "en": "Details"
+        },
+        "format": "link"
+      },
+      "order_by": "\"publishedAt\" DESC NULLS LAST, \"id\" DESC"
+    }
+  },
+  {
+    "id": "diia-business-export-gov-news",
+    "name": "Entrepreneurship and Export Promotion Office (export.gov.ua) — news and export analytics",
+    "name_uk": "Офіс розвитку підприємництва та експорту — новини",
+    "publisher": "State Institution 'Entrepreneurship and Export Promotion Office' (formerly EPO)",
+    "publisher_uk": "ДУ «Офіс з розвитку підприємництва та експорту»",
+    "category": "trade",
+    "subcategory": "export promotion",
+    "website": "https://export.gov.ua/",
+    "docs_url": "https://api.business.diia.gov.ua/api/front/blog-post",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "The state export promotion office's trade-mission calls, program results and quarterly export analytics (goods and services by market) — where the next state-backed export opportunities are.",
+    "business_value_uk": "Набір на торгові місії, результати програм і квартальна аналітика експорту за ринками — де з'являться нові експортні можливості від держави.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a month",
+    "tags": [
+      "export",
+      "epo",
+      "eepo",
+      "trade-missions",
+      "export-analytics"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.business.diia.gov.ua/api/front/blog-post",
+      "params": {
+        "filter": "{\"websiteId\":2}",
+        "order": "{\"id\":\"DESC\"}",
+        "take": "100"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "isFavorite",
+          "content"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "publishedAt",
+      "categories",
+      "translations"
+    ],
+    "notes": "export.gov.ua is served from the Diia.Business backend: blog posts with websiteId 2 belong to export.gov.ua (41 posts on 2026-09-26; websiteId 1 = business.diia.gov.ua, see diia-business-news). Title/lead are in translations[].data (ua and en). The office's other feeds on the same API: export tenders and market research (diia-business-export-tenders, diia-business-market-research) and the exporters catalogue (/api/front/user-export-catalog-profile).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title))",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "lead",
+        "expr": "nullif(nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".subtitle, translations[1].\"data\".subtitle), '\\s+', ' ', 'g')), ''), nullif(trim(regexp_replace(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, translations[1].\"data\".title), '\\s+', ' ', 'g')), ''))",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "publishedAt",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "topic",
+        "expr": "coalesce(list_filter(\"categories\"[1].translations, lambda t: t.locale = 'ua')[1].\"data\".title, \"categories\"[1].translations[1].\"data\".title)",
+        "label": {
+          "uk": "Тема",
+          "en": "Topic"
+        },
+        "format": "badge",
+        "map": {
+          "Гранти": {
+            "uk": "Гранти",
+            "en": "Grants"
+          },
+          "Експорт": {
+            "uk": "Експорт",
+            "en": "Export"
+          },
+          "Ініціативи": {
+            "uk": "Ініціативи",
+            "en": "Initiatives"
+          },
+          "Новини": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "Бізнес-процеси": {
+            "uk": "Бізнес-процеси",
+            "en": "Business processes"
+          },
+          "Фінанси": {
+            "uk": "Фінанси",
+            "en": "Finance"
+          },
+          "Події": {
+            "uk": "Події",
+            "en": "Events"
+          },
+          "Аналітика": {
+            "uk": "Аналітика",
+            "en": "Analytics"
+          },
+          "Законодавство": {
+            "uk": "Законодавство",
+            "en": "Law"
+          },
+          "Навчання": {
+            "uk": "Навчання",
+            "en": "Learning"
+          },
+          "Історії успіху": {
+            "uk": "Історії успіху",
+            "en": "Success stories"
+          },
+          "Кейси": {
+            "uk": "Кейси",
+            "en": "Cases"
+          },
+          "Інвестиції": {
+            "uk": "Інвестиції",
+            "en": "Investment"
+          },
+          "Оподаткування": {
+            "uk": "Оподаткування",
+            "en": "Taxation"
+          },
+          "Імпорт": {
+            "uk": "Імпорт",
+            "en": "Import"
+          }
+        }
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://export.gov.ua/news/' || \"slug\"",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"publishedAt\" DESC",
+      "where": "regexp_matches(coalesce(list_filter(translations, lambda t: t.locale = 'ua')[1].\"data\".title, ''), '[а-яіїєґА-ЯІЇЄҐ]')"
+    }
+  },
+  {
+    "id": "diia-vzaemodiia-grant-contests",
+    "name": "VzaemoDiia e-competitions — state and local grant contests for civil-society organizations",
+    "name_uk": "ВзаємоДія — грантові конкурси для громадських організацій",
+    "publisher": "Ministry of Digital Transformation of Ukraine (Diia / VzaemoDiia platform)",
+    "publisher_uk": "Мінцифри — платформа «ВзаємоДія»",
+    "category": "government",
+    "subcategory": "grants / budget support for NGOs",
+    "website": "https://grants.vzaemo.diia.gov.ua/contests",
+    "docs_url": "https://grants.vzaemo.diia.gov.ua/api/search?type=contests",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every budget-funded grant contest run online by ministries, regional administrations and city councils (veterans, youth, disability, culture) with organizer, region, fields and application deadline — funding calls for NGOs and social enterprises.",
+    "business_value_uk": "Бюджетні конкурси для ГО від міністерств, ОДА й міськрад — ветерани, молодь, інклюзія, культура — з організатором, регіоном і дедлайном.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "new contests every few weeks",
+    "tags": [
+      "grants",
+      "ngo",
+      "civil-society",
+      "budget-support",
+      "diia",
+      "contests"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://grants.vzaemo.diia.gov.ua/api/search",
+      "params": {
+        "type": "contests",
+        "per_page": "100"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 5
+      }
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "currentStatus",
+      "spheres",
+      "region",
+      "dateCreated",
+      "registrationEnd",
+      "periodContest",
+      "organizer",
+      "url"
+    ],
+    "notes": "Public JSON search API used by the site's own list pages (Laravel paginator: current_page, last_page, total). type=contests returned all 71 contests (2021-2026) in one page of 100 on 2026-09-26; per_page above 100 silently falls back to 10, so the recipe pages (max 5 pages). currentStatus is Ukrainian text ('Активний', 'Завершений' ...); registrationEnd is local 'YYYY-MM-DD HH:MM'; spheres is a list. Other types on the same endpoint: projects (see diia-vzaemodiia-grant-projects), participants (1,276 NGOs), organizers (33). Do not add order_by/order_direction for this type: with them the API answers an empty {} (verified 2026-09-26); the default order is newest first.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(\"title\")",
+        "label": {
+          "uk": "Конкурс",
+          "en": "Contest"
+        }
+      },
+      "subtitle": {
+        "key": "organizer",
+        "expr": "trim(\"organizer\")",
+        "label": {
+          "uk": "Організатор",
+          "en": "Organizer"
+        }
+      },
+      "badge": {
+        "key": "currentStatus",
+        "expr": "CASE WHEN \"currentStatus\" = 'Активний' AND try_strptime(\"registrationEnd\", '%Y-%m-%d %H:%M') < now() THEN 'closed' ELSE \"currentStatus\" END",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "closed": {
+            "uk": "Прийом заявок завершено",
+            "en": "Applications closed"
+          },
+          "Активний": {
+            "uk": "Приймає заявки",
+            "en": "Open"
+          },
+          "Проведений": {
+            "uk": "Завершений",
+            "en": "Completed"
+          },
+          "Відмінений": {
+            "uk": "Скасований",
+            "en": "Canceled"
+          },
+          "Завершений": {
+            "uk": "Завершений",
+            "en": "Completed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "region",
+          "expr": "trim(\"region\")",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "regEnd",
+          "expr": "try_strptime(\"registrationEnd\", '%Y-%m-%d %H:%M')",
+          "label": {
+            "uk": "Заявки до",
+            "en": "Apply by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "sphere",
+          "expr": "\"spheres\"[1]",
+          "label": {
+            "uk": "Сфера",
+            "en": "Area"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Сторінка конкурсу",
+          "en": "Contest page"
+        },
+        "format": "link"
+      },
+      "order_by": "\"dateCreated\" DESC"
+    }
+  },
+  {
+    "id": "diia-vzaemodiia-grant-projects",
+    "name": "VzaemoDiia e-competitions — submitted projects, budgets and outcomes",
+    "name_uk": "ВзаємоДія — подані проєкти та їхні бюджети",
+    "publisher": "Ministry of Digital Transformation of Ukraine (Diia / VzaemoDiia platform)",
+    "publisher_uk": "Мінцифри — платформа «ВзаємоДія»",
+    "category": "government",
+    "subcategory": "grants / budget support for NGOs",
+    "website": "https://grants.vzaemo.diia.gov.ua/projects",
+    "docs_url": "https://grants.vzaemo.diia.gov.ua/api/search?type=projects",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Each project submitted to a state or local grant contest with requested budget (UAH) and outcome (winner, rejected, not admitted) — shows what gets funded, typical grant sizes and success rates.",
+    "business_value_uk": "Кожен поданий на конкурс проєкт із запитаним бюджетом і результатом — видно, що фінансують, типові суми грантів і шанси на перемогу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily during open contests",
+    "tags": [
+      "grants",
+      "ngo",
+      "projects",
+      "budgets",
+      "winners",
+      "diia"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://grants.vzaemo.diia.gov.ua/api/search",
+      "params": {
+        "type": "projects",
+        "per_page": "100",
+        "order_by": "date",
+        "order_direction": "desc"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 25
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "currentStatus",
+      "dateCreated",
+      "number",
+      "budget",
+      "url"
+    ],
+    "notes": "Same public search API as diia-vzaemodiia-grant-contests. 1,496 projects on 2026-09-26 (15 pages of 100, ~115 KB and 4-6 s each, ~90 s in total), newest first; max_pages 25 leaves headroom and pagination stops on the first empty page. currentStatus values: 'Учасник' (under review), 'Переможець' (won), 'Відхилено', 'Не допущено'. budget = requested amount in UAH. The contest id is the first UUID in url (/contests/{contest_id}/{project_id}); the applicant NGO is not in the list payload. Since about 2026-10-22 the search answers 404 [] for type=projects, with or without the order parameters (checked 2026-12-26); type=contests still answers (diia-vzaemodiia-grant-contests). The project list may have left the public search.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(\"name\")",
+        "label": {
+          "uk": "Проєкт",
+          "en": "Project"
+        }
+      },
+      "subtitle": {
+        "key": "contest",
+        "expr": "(SELECT trim(c.organizer) FROM \"t_diia_vzaemodiia_grant_contests\" c WHERE \"t_diia_vzaemodiia_grant_projects\".\"url\" LIKE c.url || '/%' LIMIT 1)",
+        "label": {
+          "uk": "Конкурс оголосив",
+          "en": "Contest by"
+        }
+      },
+      "value": {
+        "key": "budget",
+        "label": {
+          "uk": "запитано",
+          "en": "requested"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateCreated",
+        "label": {
+          "uk": "Подано",
+          "en": "Submitted"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "currentStatus",
+        "label": {
+          "uk": "Результат",
+          "en": "Result"
+        },
+        "format": "badge",
+        "map": {
+          "Учасник": {
+            "uk": "На розгляді",
+            "en": "Under review"
+          },
+          "Переможець": {
+            "uk": "Переможець",
+            "en": "Winner"
+          },
+          "Відхилено": {
+            "uk": "Відхилено",
+            "en": "Rejected"
+          },
+          "Не допущено": {
+            "uk": "Не допущено",
+            "en": "Not admitted"
+          }
+        }
+      },
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Сторінка проєкту",
+          "en": "Project page"
+        },
+        "format": "link"
+      },
+      "order_by": "\"dateCreated\" DESC"
+    }
+  },
+  {
+    "id": "prostir-ngo-tenders-and-grant-calls",
+    "name": "Civic Space (prostir.ua) — NGO and donor-project tenders, price requests and grant calls",
+    "name_uk": "Громадський Простір — тендери та гранти ГО й донорів",
+    "publisher": "Civic Space portal (ISAR Ednannia)",
+    "publisher_uk": "Громадський Простір (ІСАР Єднання)",
+    "category": "procurement",
+    "subcategory": "NGO / donor-project procurement and grant calls",
+    "website": "https://www.prostir.ua/category/grants/",
+    "docs_url": "https://www.prostir.ua/feed/?post_type=grants",
+    "license": "Site terms (announcements republished by the posting organisations)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Daily requests for quotes and tenders from NGOs, international organizations and donor projects (catering, venues, accommodation, equipment, vehicles, consulting) plus grant calls — a large non-Prozorro sales channel for small suppliers.",
+    "business_value_uk": "Щоденні запити цін і тендери від ГО та донорських проєктів — кейтеринг, зали, авто, консалтинг — великий канал продажів поза Prozorro.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "10-30 announcements a day",
+    "tags": [
+      "tenders",
+      "ngo",
+      "donors",
+      "grants",
+      "rfq",
+      "small-business"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.prostir.ua/feed/",
+      "params": {
+        "post_type": "grants"
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published",
+      "published_at",
+      "summary"
+    ],
+    "notes": "WordPress feed of the 'grants' custom post type (the site's 'Конкурси' section). Only the 10 newest items are served per request and there is no public REST API (/wp-json/ answers 404), so the short refresh lets the lake accumulate the stream. Posting organisations are NGOs, UN agencies and donor projects; most items are procurement requests with deadlines in the text, the rest are grant calls. Not a state source; complements Prozorro (procurement) and diia-business-grant-programs.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Конкурс",
+          "en": "Call"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "author",
+          "expr": "CASE WHEN regexp_matches(\"author\", '[\\s«\"]') THEN trim(\"author\") END",
+          "label": {
+            "uk": "Хто оголосив",
+            "en": "Posted by"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "ukraineinvest-news",
+    "name": "UkraineInvest (investment promotion office) — news and investor announcements",
+    "name_uk": "UkraineInvest — новини про інвестиції",
+    "publisher": "UkraineInvest — Office for Attracting and Supporting Investments (Cabinet of Ministers of Ukraine)",
+    "publisher_uk": "UkraineInvest",
+    "category": "business",
+    "subcategory": "investment promotion",
+    "website": "https://ukraineinvest.gov.ua/news/",
+    "docs_url": "https://ukraineinvest.gov.ua/wp-json/wp/v2/news",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "The government investment-promotion office's announcements — significant-investment projects getting state support, investor forums, new incentive rules and foreign investor deals by sector and region.",
+    "business_value_uk": "Проєкти зі значними інвестиціями на держпідтримці, інвестфоруми, нові стимули й угоди іноземних інвесторів за галузями та регіонами.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a week",
+    "tags": [
+      "investment",
+      "fdi",
+      "ukraineinvest",
+      "incentives",
+      "significant-investments"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://ukraineinvest.gov.ua/wp-json/wp/v2/news",
+      "params": {
+        "per_page": "100",
+        "_fields": "id,date,modified,link,title,excerpt"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "modified",
+      "link",
+      "title.rendered",
+      "excerpt.rendered"
+    ],
+    "notes": "WordPress REST API; news is a custom post type (rest_base 'news', 1,457 posts on 2026-09-26, X-WP-Total header). The 100 newest reach back ~14 months. /wp-json/wp/v2/posts is empty on this site. The 'points' type (interactive map of investment sites, 133 objects) was not added: last edited in 2021.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title.rendered\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"excerpt.rendered\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "\"date\" DESC"
+    }
+  },
+  {
+    "id": "me-agri-machinery-25pct-compensation-list",
+    "name": "Ministry of Economy — Ukrainian agri machinery and equipment eligible for 25% state compensation",
+    "name_uk": "Мінекономіки — агротехніка з компенсацією 25 %",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine ('Made in Ukraine' programme)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "agriculture",
+    "subcategory": "state-compensation-programs",
+    "website": "https://madeinukraine.gov.ua/kompensatsiya-25-ukr-obladnannya",
+    "docs_url": "https://me.gov.ua/Documents/List?lang=uk-UA&id=db6ade26-b223-4214-9caf-b9f8b73b4d28",
+    "license": "Public information (annex to a ministerial order), no explicit license",
+    "license_uk": "Публічна інформація (додаток до наказу)",
+    "business_value": "Every Ukrainian-made tractor, seeder, dryer, silo or processing line whose buyer gets 25% of the price back from the state — with manufacturer EDRPOU, authorized dealers, product code and indicative price incl. VAT; a price benchmark and dealer map for the whole domestic agri-machinery market.",
+    "business_value_uk": "Трактори, сівалки, сушарки й лінії, за які держава повертає покупцю 25%, з дилерами та цінами — бенчмарк і карта ринку агротехніки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "amended every 1-2 months by ministerial order (a new file each time)",
+    "tags": [
+      "made-in-ukraine",
+      "compensation",
+      "agri-machinery",
+      "subsidies",
+      "prices",
+      "dealers",
+      "manufacturers"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://me.gov.ua/download/e9cf8743-8c2d-483e-ac03-1b5c51ad81e2/file.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "rename": {
+          "2": "manufacturer",
+          "3": "branches_and_dealers",
+          "4": "product_code_npp",
+          "5": "equipment_type",
+          "6": "model",
+          "7": "price_uah_incl_vat",
+          "8": "note"
+        }
+      }
+    },
+    "sample_fields": [
+      "manufacturer",
+      "branches_and_dealers",
+      "product_code_npp",
+      "equipment_type",
+      "model",
+      "price_uah_incl_vat",
+      "note"
+    ],
+    "notes": "Annex to Mineconomy order No. 8677 of 08.04.2024 as amended by order No. 1349 of 08.09.2026 (1.1 MB XLSX, 18,933 records incl. 2 footer lines, about 195 manufacturers on 2026-09-26). Each amendment is published as a NEW file under a new UUID on the commission page (docs_url, newest 'Оновлений перелік...' item -> /view/<uuid> -> /download/<uuid>/file.xlsx), so the url must be bumped when a new order appears; the old file keeps serving. Spreadsheet row 3 holds the long Ukrainian column titles and row 4 the column numbers '1'..'8'; the recipe uses the number row as header (header_row 3) and renames '2'..'8', so text columns type as VARCHAR. Column 1 (row number) is dropped: it carries the signature text in the footer and would change every row hash on each amendment. The last two records are the signature/footer lines; filter on trim(product_code_npp) LIKE '__.__.__.__' (some codes carry stray spaces/newlines). manufacturer is free text 'Name (EDRPOU)'; three sole-proprietor manufacturers (in manufacturer) and ~50 sole-proprietor dealers (in branches_and_dealers) carry their 10-digit RNOKPP in the text, as published by the ministry; there is no column to drop. price_uah_incl_vat is mostly numeric but ~180 cells are text with non-breaking-space thousands separators, so the column types as JSON; cast with TRY_CAST(regexp_replace(price_uah_incl_vat::VARCHAR, '[^0-9.]', '', 'g') AS DOUBLE) (parses all but one row). No stable key, records are keyed by row hash, so a changed price becomes a new record. The 15% list for non-agri equipment is me-equipment-15pct-compensation-list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "model",
+        "expr": "nullif(trim(regexp_replace(\"model\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Модель",
+          "en": "Model"
+        }
+      },
+      "subtitle": {
+        "key": "maker",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"manufacturer\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Виробник",
+          "en": "Maker"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(json_extract_string(\"price_uah_incl_vat\", '$') AS DOUBLE)",
+        "label": {
+          "uk": "ціна з ПДВ",
+          "en": "price incl. VAT"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "type",
+          "expr": "list_transform([nullif(trim(regexp_replace(\"equipment_type\", '\\s+', ' ', 'g')), '')], lambda s: CASE WHEN length(s) > 70 THEN rtrim(left(s, 69)) || '…' ELSE s END)[1]",
+          "label": {
+            "uk": "Вид техніки",
+            "en": "Equipment"
+          }
+        },
+        {
+          "key": "comp",
+          "expr": "round(TRY_CAST(json_extract_string(\"price_uah_incl_vat\", '$') AS DOUBLE) * 0.25)",
+          "label": {
+            "uk": "Компенсація 25 %",
+            "en": "25 % refund"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "hash(t_me_agri_machinery_25pct_compensation_list) IN (SELECT arg_max(hash(p), TRY_CAST(json_extract_string(\"price_uah_incl_vat\", '$') AS DOUBLE)) FROM t_me_agri_machinery_25pct_compensation_list p WHERE TRY_CAST(json_extract_string(\"price_uah_incl_vat\", '$') AS DOUBLE) > 0 AND nullif(trim(\"model\"), '') IS NOT NULL GROUP BY \"equipment_type\")",
+      "order_by": "TRY_CAST(json_extract_string(\"price_uah_incl_vat\", '$') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "me-equipment-15pct-compensation-list",
+    "name": "Ministry of Economy — Ukrainian machinery and equipment eligible for 15% state compensation ('industrial cashback')",
+    "name_uk": "Мінекономіки — обладнання з компенсацією 15 %",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine ('Made in Ukraine' programme)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "business",
+    "subcategory": "state-compensation-programs",
+    "website": "https://madeinukraine.gov.ua/",
+    "docs_url": "https://me.gov.ua/Documents/List?id=1ca5c31f-1f70-4c81-b8a5-6f93a92e4b32&lang=uk-UA",
+    "license": "Public information (annex to a ministerial order), no explicit license",
+    "license_uk": "Публічна інформація (додаток до наказу)",
+    "business_value": "Ukrainian-made excavators, loaders, lifts, buses, machine tools and other capital equipment whose buyer gets 15% of the price back from the state, with manufacturer EDRPOU, authorized dealers, product code and indicative price — shortlist eligible equipment purchases and benchmark domestic equipment prices.",
+    "business_value_uk": "Екскаватори, навантажувачі, автобуси й верстати, за які держава повертає 15% ціни, з дилерами й цінами — оберіть обладнання з компенсацією.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "amended every 1-2 months by ministerial order (a new file each time)",
+    "tags": [
+      "made-in-ukraine",
+      "compensation",
+      "industrial-cashback",
+      "equipment",
+      "capex",
+      "prices",
+      "manufacturers"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://me.gov.ua/download/ddfffb5f-865a-468f-9793-1e2564c304ed/file.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "rename": {
+          "2": "manufacturer",
+          "3": "branches_and_dealers",
+          "4": "product_code_npp",
+          "5": "equipment_type",
+          "6": "model",
+          "7": "price_uah",
+          "8": "note"
+        }
+      }
+    },
+    "sample_fields": [
+      "manufacturer",
+      "branches_and_dealers",
+      "product_code_npp",
+      "equipment_type",
+      "model",
+      "price_uah",
+      "note"
+    ],
+    "notes": "Annex to Mineconomy order No. 24459 of 22.10.2024 as amended through order No. 1544 of 22.09.2026 (114 KB XLSX, ~1,546 product rows on 2026-09-26). Each amendment is published as a NEW file under a new UUID on the commission page (docs_url, newest 'Перелік техніки і обладнання...' item -> /view/<uuid> -> /download/<uuid>/file.xlsx), so the url must be bumped when a new order appears. Spreadsheet row 3 holds the long column titles and row 4 the column numbers '1'..'8'; the recipe uses the number row as header (header_row 3) and renames '2'..'8'; the row-number column is dropped so row hashes stay stable across amendments. The last record is a footer line; filter on trim(product_code_npp) LIKE '__.__.__.__' (some codes carry stray spaces/newlines). manufacturer is free text 'Name (EDRPOU)'; a few sole-proprietor dealers carry their RNOKPP in branches_and_dealers, as published. price_uah is numeric except ~40 text cells, so the column types as JSON; cast with TRY_CAST(regexp_replace(price_uah::VARCHAR, '[^0-9.]', '', 'g') AS DOUBLE). Records are keyed by row hash. The agri list with 25% compensation is me-agri-machinery-25pct-compensation-list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "model",
+        "expr": "nullif(trim(regexp_replace(\"model\", '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Модель",
+          "en": "Model"
+        }
+      },
+      "subtitle": {
+        "key": "maker",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(\"manufacturer\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТДВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ', 'ФОП'), 'Фізична особа-підприємець', 'ФОП'), 'Фізична особа підприємець', 'ФОП'), '\\s*\\(\\d{6,10}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Виробник",
+          "en": "Maker"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(json_extract_string(\"price_uah\", '$') AS DOUBLE)",
+        "label": {
+          "uk": "ціна",
+          "en": "price"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "type",
+          "expr": "list_transform([nullif(trim(regexp_replace(\"equipment_type\", '\\s+', ' ', 'g')), '')], lambda s: CASE WHEN length(s) > 70 THEN rtrim(left(s, 69)) || '…' ELSE s END)[1]",
+          "label": {
+            "uk": "Вид техніки",
+            "en": "Equipment"
+          }
+        },
+        {
+          "key": "comp",
+          "expr": "round(TRY_CAST(json_extract_string(\"price_uah\", '$') AS DOUBLE) * 0.15)",
+          "label": {
+            "uk": "Компенсація 15 %",
+            "en": "15 % refund"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "hash(t_me_equipment_15pct_compensation_list) IN (SELECT arg_max(hash(p), TRY_CAST(json_extract_string(\"price_uah\", '$') AS DOUBLE)) FROM t_me_equipment_15pct_compensation_list p WHERE TRY_CAST(json_extract_string(\"price_uah\", '$') AS DOUBLE) > 0 AND nullif(trim(\"model\"), '') IS NOT NULL GROUP BY \"equipment_type\")",
+      "order_by": "TRY_CAST(json_extract_string(\"price_uah\", '$') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "madeinukraine-news",
+    "name": "'Made in Ukraine' portal — program news (grants, compensations, industrial parks)",
+    "name_uk": "Зроблено в Україні — новини програм підтримки",
+    "publisher": "Ministry of Economy of Ukraine — 'Made in Ukraine' portal (madeinukraine.gov.ua)",
+    "publisher_uk": "Мінекономіки — портал «Зроблено в Україні»",
+    "category": "government",
+    "subcategory": "support-programs",
+    "website": "https://madeinukraine.gov.ua/news",
+    "docs_url": "https://madeinukraine.gov.ua/news",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Launches and rule changes of the 'Made in Ukraine' support instruments — 'Vlasna Sprava' grants up to UAH 2.5m, 15%/25% equipment compensation list updates, industrial-park incentive windows — straight from the program portal.",
+    "business_value_uk": "Старт і зміни програм підтримки: гранти «Власна справа» до 2,5 млн грн, переліки компенсацій 15/25%, вікна для індустріальних парків.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few posts a month",
+    "tags": [
+      "made-in-ukraine",
+      "grants",
+      "compensation",
+      "industrial-parks",
+      "news"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.madeinukraine.gov.ua/api/news",
+      "params": {
+        "headerId": "4",
+        "footerId": "5"
+      },
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "data.news.data",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 5
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "date",
+      "title",
+      "shortDescription",
+      "categories",
+      "img"
+    ],
+    "notes": "Public Laravel API behind the Nuxt site. headerId/footerId are mandatory (422 without them; 4/5 are the main-page header/footer ids from /api/pages) and make every page carry ~200 KB of header/footer markup next to the news list. Paginator: 6 posts per page, 23 posts in total on 2026-09-26 (4 pages); the recipe stops at the first empty page. date is dd.mm.yyyy text; full post at https://madeinukraine.gov.ua/news/{slug}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(\"title\")",
+        "label": {
+          "uk": "Новина",
+          "en": "News"
+        }
+      },
+      "subtitle": {
+        "key": "shortDescription",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"shortDescription\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "date",
+        "expr": "try_strptime(\"date\", '%d.%m.%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://madeinukraine.gov.ua/news/' || \"slug\"",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "try_strptime(\"date\", '%d.%m.%Y') DESC NULLS LAST, \"id\" DESC"
+    }
+  },
+  {
+    "id": "ucf-grant-programme-lots",
+    "name": "Ukrainian Cultural Foundation — current grant program lots",
+    "name_uk": "Український культурний фонд — гранти цього сезону",
+    "publisher": "Ukrainian Cultural Foundation (state institution under the Ministry of Culture)",
+    "publisher_uk": "Український культурний фонд",
+    "category": "government",
+    "subcategory": "grants",
+    "website": "https://ucf.in.ua/",
+    "docs_url": "https://ucf.in.ua/p/how_to_apply",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "The state culture fund's open grant lots (audiovisual content, music, heritage digitization, flagship events, regional culture, stipends) — non-repayable money for creative-industry companies, studios, producers and event agencies.",
+    "business_value_uk": "Відкриті лоти фонду — аудіовізуал, музика, оцифрування спадщини, події, стипендії — безповоротні гроші для студій, продюсерів та івентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "new season's programmes once or twice a year; lots added during the season",
+    "tags": [
+      "grants",
+      "culture",
+      "creative-industries",
+      "ucf",
+      "audiovisual"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://ucf.in.ua/",
+      "selectors": {
+        "rows": "a.header__subLink-sub",
+        "fields": {
+          "lot": {
+            "css": ""
+          },
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "lot",
+      "link"
+    ],
+    "notes": "No API or feed; the site header menu 'Грантові програми' lists every lot of the current season (about 25 on 2026-09-26) as links to /m_lots/<id>. Lot titles start with 'ЛОТ n.' and are short; the parent programme and the deadlines are on the lot page (link). Supported projects are listed at /archive (30 per page, ~1.4k projects).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "lot",
+        "expr": "nullif(trim(regexp_replace(regexp_replace(\"lot\", '^\\s*(ЛОТ|Лот|Конкурс)\\s*\\d+\\.?\\s*', ''), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Лот",
+          "en": "Lot"
+        }
+      },
+      "subtitle": {
+        "key": "number",
+        "expr": "list_transform([nullif(trim(regexp_replace(lower(regexp_replace(regexp_extract(\"lot\", '^\\s*((ЛОТ|Лот|Конкурс)\\s*\\d+)', 1), '(\\D)(\\d)', '\\1 \\2')), '\\s+', ' ', 'g')), '')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Номер",
+          "en": "Number"
+        }
+      },
+      "date": {
+        "key": "created",
+        "expr": "CAST(to_timestamp(CAST('0x' || substr(regexp_extract(\"link\", 'm_lots/([0-9a-f]{24})', 1), 1, 8) AS BIGINT)) AS TIMESTAMP)",
+        "label": {
+          "uk": "Оголошено",
+          "en": "Announced"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Умови лота",
+          "en": "Lot terms"
+        },
+        "format": "link"
+      },
+      "order_by": "regexp_extract(\"link\", 'm_lots/([0-9a-f]{24})', 1) DESC"
+    }
+  },
+  {
+    "id": "zakon-rada-small-business-support-acts",
+    "name": "Legislation of Ukraine — new acts on small business and state SME support",
+    "name_uk": "Законодавство України — нові акти для малого бізнесу",
+    "publisher": "Verkhovna Rada of Ukraine — Legislation of Ukraine portal (zakon.rada.gov.ua)",
+    "publisher_uk": "Верховна Рада України (портал «Законодавство України»)",
+    "category": "government",
+    "subcategory": "sme-support-rules",
+    "website": "https://zakon.rada.gov.ua/laws/main/jj685",
+    "docs_url": "https://zakon.rada.gov.ua/laws/main/klas",
+    "license": "Public legal information",
+    "license_uk": "Публічна правова інформація",
+    "business_value": "Every new Cabinet resolution, ministry order or law tagged 'small enterprises' — amendments to the 5-7-9% state-support procedure (Cabinet Resolution No. 28), eRobota / 'Vlasna Sprava' grant rules and grant ceilings, micro-business bankruptcy — the moment the rules of state SME programs change.",
+    "business_value_uk": "Нові акти про малий бізнес: зміни в «5-7-9%», «єРобота», «Власна справа» та банкрутстві мікробізнесу — одразу, як змінюються правила.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "a few acts a month",
+    "tags": [
+      "legislation",
+      "sme",
+      "5-7-9",
+      "erobota",
+      "grants",
+      "state-support",
+      "kmu"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://zakon.rada.gov.ua/laws/main/jj685.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Thematic RSS of the legal classifier node jj685 'Малі підприємства' [код 150 80 20] (channel docs: /laws/main/jj685). 50 newest acts by any issuer (KMU, Rada, Mineconomy, NBU...), reaching back about a year (Oct 2025 - Sep 2026 on 2026-09-26). title = issuer, act type, date and number; summary = subject line; id = act number/nreg (e.g. 4987-IX, 1012-2026-п). The same classifier exposes other feeds at /laws/main/<code>.xml (j681 entrepreneurial activity, jj707 investments), which largely overlap with this one. Issuer-level feeds: zakon-rada-kmu-acts-latest (o2).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "summary",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"summary\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Про що",
+          "en": "Subject"
+        }
+      },
+      "subtitle": {
+        "key": "title",
+        "expr": "nullif(trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(\"title\", '<[^>]+>', ' ', 'g'), '&nbsp;', ' '), '&quot;', '\"'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '[&hellip;]', '…'), '&hellip;', '…'), '&#039;', '’'), '&amp;', '&'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст документа",
+          "en": "Full text"
+        },
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  }
+]

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenUA: copy for your AI</title>
+  <meta name="description" content="One button. Your AI installs OpenUA and answers questions about Ukraine from its public data.">
+  <meta property="og:title" content="OpenUA: Ukraine's public data for your AI">
+  <meta property="og:description" content="One button. Your AI installs it and answers from the data.">
+  <meta property="og:image" content="https://madeby-i.github.io/OpenUA/images/home.png">
+  <!-- Published by GitHub Pages from docs/: the README cannot copy on a click, this page can. No tracking, no outside files. -->
+  <style>
+    :root { --paper: #f8fafd; --ink: #192029; --ink-2: #323841; --rule: #dadee3; --fill: #0051cc; --fill-2: #0046b0; --on-fill: #f8fafd; --card: #fff; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #0d1117; --ink: #e4e8ed; --ink-2: #c3c9d1; --rule: #333840; --card: #161b22; color-scheme: dark; } }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 60rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 3rem; }
+    img { display: block; width: 100%; height: auto; }
+    h1 { margin: 2rem 0 1rem; font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+    button { font: inherit; cursor: pointer; }
+    .big { width: 100%; min-height: clamp(7rem, 22vw, 11rem); padding: 1rem; border: 0; border-radius: 1.25rem; background: var(--fill); color: var(--on-fill); font-size: clamp(1.75rem, 1rem + 4.4vw, 3.75rem); font-weight: 650; line-height: 1.15; letter-spacing: -0.03em; }
+    .big:hover { background: var(--fill-2); }
+    .big:active { transform: translateY(2px); }
+    .big.is-said { font-size: clamp(1.25rem, 0.9rem + 2vw, 2.25rem); }
+    :focus-visible { outline: 3px solid #62acff; outline-offset: 3px; }
+    pre { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--rule); border-radius: 0.75rem; background: var(--card); color: var(--ink-2); font: 0.875rem/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    h2 { margin-top: 2.5rem; font-size: 1.25rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: stretch; margin-top: 1rem; }
+    .row pre { flex: 1 1 18rem; margin: 0; }
+    .small { padding: 0.5rem 1.25rem; min-height: 2.75rem; min-width: 6.5rem; border: 1px solid var(--rule); border-radius: 0.75rem; background: var(--card); color: var(--ink); font-weight: 600; }
+    footer { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+    a { color: inherit; text-underline-offset: 0.2em; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="images/hero.svg" width="1200" height="500" alt="OpenUA: Ukraine's public data, explained in plain words. 1,161 public sources in 26 subjects.">
+    <h1>Let your AI install it and answer from it</h1>
+    <button class="big" type="button" data-copy="prompt" data-said="Copied. Paste it into Claude Code or Codex">Copy for your AI</button>
+    <pre id="prompt">Install OpenUA (Ukraine's public data) on this computer and connect it to yourself.
+Follow these steps: https://raw.githubusercontent.com/madeby-I/openua/main/docs/AI_SETUP.md</pre>
+    <h2>Or install it yourself</h2>
+    <div class="row">
+      <pre id="install">curl -LsSf https://raw.githubusercontent.com/madeby-I/openua/main/install.sh | sh</pre>
+      <button class="small" type="button" data-copy="install" data-said="Copied" aria-label="Copy the install command">Copy</button>
+    </div>
+    <p class="sr" role="status" id="status"></p>
+    <footer>
+      <a href="https://openua.pages.dev/?lang=en">Open the live site</a>
+      <a href="https://github.com/madeby-I/openua">Code on GitHub</a>
+      <a href="https://github.com/madeby-I/openua/blob/main/docs/AI_SETUP.md">The steps your AI follows</a>
+    </footer>
+  </main>
+  <script>
+    const status = document.getElementById('status');
+    for (const button of document.querySelectorAll('[data-copy]')) {
+      const label = button.textContent;
+      let timer;
+      button.addEventListener('click', async () => {
+        const source = document.getElementById(button.dataset.copy);
+        let said = button.dataset.said;
+        try {
+          await navigator.clipboard.writeText(source.textContent);
+        } catch (_) { // the browser refused: select the text, so one shortcut finishes the job
+          getSelection().selectAllChildren(source);
+          said = 'Selected. Press Ctrl+C or ⌘C';
+        }
+        button.textContent = said;
+        button.classList.add('is-said');
+        status.textContent = said;
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = label; button.classList.remove('is-said'); status.textContent = ''; }, 6000);
+      });
+    }
+  </script>
+</body>
+</html>

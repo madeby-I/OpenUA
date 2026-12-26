@@ -1,0 +1,240 @@
+[
+  {
+    "id": "usgs-earthquakes-vrancea-carpathians",
+    "name": "USGS earthquakes — Vrancea and Carpathian zones (last 30 days)",
+    "name_uk": "Землетруси у Вранчі й Карпатах за 30 днів",
+    "publisher": "U.S. Geological Survey",
+    "publisher_uk": "Геологічна служба США",
+    "category": "environment",
+    "subcategory": "seismic",
+    "website": "https://earthquake.usgs.gov/",
+    "docs_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+    "license": "Public domain (US federal data)",
+    "license_uk": "Суспільне надбання",
+    "business_value": "The quakes that damage Ukraine come from Romania's Vrancea zone and the Carpathians — insurance, construction and continuity planning for Odesa, Chernivtsi, Zakarpattia and Ivano-Frankivsk.",
+    "business_value_uk": "Руйнівні для України поштовхи йдуть з румунської Вранчі й Карпат — для страховиків, будівельників і планів безперервності бізнесу.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime (minutes after an event)",
+    "tags": [
+      "earthquake",
+      "seismic",
+      "vrancea",
+      "risk",
+      "insurance",
+      "osiris-upstream"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+      "params": {
+        "format": "geojson",
+        "eventtype": "earthquake",
+        "minlatitude": "44.0",
+        "maxlatitude": "48.6",
+        "minlongitude": "22.0",
+        "maxlongitude": "28.0",
+        "minmagnitude": "2.0",
+        "orderby": "time"
+      },
+      "records_path": "features",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "mag",
+      "place",
+      "time",
+      "felt",
+      "tsunami",
+      "type",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "Deliberately excludes Ukraine's interior and east: there, seismic detections are often explosions, and a live feed of them would locate strike impacts (wartime OPSEC). The box covers Romania's Vrancea zone, the Carpathians and Ukraine's far west. No starttime means USGS's default rolling 30-day window. Timestamps are epoch milliseconds.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "place",
+        "expr": "'Біля ' || regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"place\", '^\\d+\\s*km\\s+[NSEW]+\\s+of\\s+', ''), 'Romania$', 'Румунія'), 'Ukraine$', 'Україна'), 'Moldova$', 'Молдова'), 'Bulgaria$', 'Болгарія'), 'Hungary$', 'Угорщина'), 'Serbia$', 'Сербія'), 'Slovakia$', 'Словаччина'), 'Poland$', 'Польща')"
+      },
+      "value": {
+        "key": "mag",
+        "label": {
+          "uk": "магнітуда",
+          "en": "magnitude"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "date": {
+        "key": "time",
+        "expr": "make_timestamp(CAST(\"time\" AS BIGINT) * 1000)",
+        "label": {
+          "uk": "Коли",
+          "en": "When"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "depth",
+          "expr": "\"_geometry\".\"coordinates\"[3]",
+          "label": {
+            "uk": "Глибина",
+            "en": "Depth"
+          },
+          "format": "number",
+          "unit": "км",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "url",
+        "format": "link"
+      },
+      "where": "\"mag\" IS NOT NULL",
+      "order_by": "\"time\" DESC"
+    }
+  },
+  {
+    "id": "gdelt-ukraine-business-news",
+    "name": "GDELT — Ukrainian-source business and economy articles (last 24 h)",
+    "name_uk": "GDELT — статті українських медіа про бізнес за добу",
+    "publisher": "The GDELT Project",
+    "publisher_uk": "GDELT",
+    "category": "media",
+    "subcategory": "news-monitoring",
+    "website": "https://www.gdeltproject.org/",
+    "docs_url": "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/",
+    "license": "Open (GDELT terms: attribution; one request every 5 seconds)",
+    "license_uk": "Відкриті дані, з посиланням на GDELT",
+    "business_value": "Every article from Ukrainian outlets about the economy, business, investment, exports or tenders in the last day, across hundreds of sites GDELT monitors — a wider net than any single RSS feed.",
+    "business_value_uk": "За добу — усі статті українських медіа про економіку, інвестиції, експорт і тендери із сотень сайтів: ширше, ніж будь-яка RSS-стрічка.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "every 15 minutes",
+    "tags": [
+      "news",
+      "media-monitoring",
+      "gdelt",
+      "economy",
+      "osiris-upstream"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+      "params": {
+        "query": "(economy OR business OR investment OR exports OR tender) sourcecountry:ukraine",
+        "mode": "artlist",
+        "maxrecords": "250",
+        "timespan": "24h",
+        "sort": "datedesc",
+        "format": "json"
+      },
+      "records_path": "articles",
+      "key": [
+        "url"
+      ]
+    },
+    "sample_fields": [
+      "url",
+      "title",
+      "seendate",
+      "domain",
+      "language",
+      "sourcecountry"
+    ],
+    "notes": "GDELT allows one request every 5 seconds per IP; the HTTP layer paces api.gdeltproject.org at 6 s. GDELT also returns an empty body instead of JSON when it throttles. Status disabled on 2026-09-26: GDELT refuses the development machine (HTTPS connection reset; plain HTTP answers every request with its rate-limit notice even after long pauses), so the recipe is unverified. On the production host run `openua probe gdelt-ukraine-business-news`; if it returns 200 JSON, set status to live.",
+    "status": "disabled"
+  },
+  {
+    "id": "gdelt-ukraine-economy-tone",
+    "name": "GDELT — tone of global coverage of Ukraine's economy (daily, 3 months)",
+    "name_uk": "GDELT — тон світових медіа про економіку України",
+    "publisher": "The GDELT Project",
+    "publisher_uk": "GDELT",
+    "category": "media",
+    "subcategory": "news-monitoring",
+    "website": "https://www.gdeltproject.org/",
+    "docs_url": "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/",
+    "license": "Open (GDELT terms: attribution; one request every 5 seconds)",
+    "license_uk": "Відкриті дані, з посиланням на GDELT",
+    "business_value": "Is the world's press getting more positive or negative about Ukraine's economy? A daily sentiment line investors and exporters can set against their own pipeline.",
+    "business_value_uk": "Щоденна лінія настроїв світової преси щодо економіки України — інвестори й експортери можуть зіставити її зі своєю воронкою угод.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "every 15 minutes",
+    "tags": [
+      "news",
+      "sentiment",
+      "gdelt",
+      "economy",
+      "osiris-upstream"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+      "params": {
+        "query": "ukraine (economy OR business OR investment)",
+        "mode": "timelinetone",
+        "timespan": "3m",
+        "format": "json"
+      },
+      "records_path": "timeline.0.data",
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "value"
+    ],
+    "notes": "Average tone of matching articles per time bucket, roughly -10 (very negative) to +10. Status disabled on 2026-09-26: GDELT refuses the development machine (HTTPS connection reset; plain HTTP answers every request with its rate-limit notice even after long pauses), so the recipe is unverified. On the production host run `openua probe gdelt-ukraine-economy-tone`; if it returns 200 JSON, set status to live.",
+    "status": "disabled"
+  },
+  {
+    "id": "gdelt-ukraine-reconstruction-coverage",
+    "name": "GDELT — volume of global coverage of investment in Ukraine's reconstruction (3 months)",
+    "name_uk": "GDELT — світові публікації про відбудову України",
+    "publisher": "The GDELT Project",
+    "publisher_uk": "GDELT",
+    "category": "recovery",
+    "subcategory": "news-monitoring",
+    "website": "https://www.gdeltproject.org/",
+    "docs_url": "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/",
+    "license": "Open (GDELT terms: attribution; one request every 5 seconds)",
+    "license_uk": "Відкриті дані, з посиланням на GDELT",
+    "business_value": "How much the world's press is writing about investing in Ukraine's reconstruction, day by day — a leading signal for donor conferences, tenders and investor attention.",
+    "business_value_uk": "Скільки у світі щодня пишуть про вкладення у відбудову України — ранній сигнал донорських конференцій, тендерів та інтересу інвесторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "every 15 minutes",
+    "tags": [
+      "news",
+      "reconstruction",
+      "gdelt",
+      "investment",
+      "osiris-upstream"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc",
+      "params": {
+        "query": "ukraine (reconstruction OR recovery) (investment OR investors OR tender)",
+        "mode": "timelinevolraw",
+        "timespan": "3m",
+        "format": "json"
+      },
+      "records_path": "timeline.0.data",
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "value",
+      "norm"
+    ],
+    "notes": "Raw article counts per time bucket (value) and the total monitored volume for normalising (norm). Status disabled on 2026-09-26: GDELT refuses the development machine (HTTPS connection reset; plain HTTP answers every request with its rate-limit notice even after long pauses), so the recipe is unverified. On the production host run `openua probe gdelt-ukraine-reconstruction-coverage`; if it returns 200 JSON, set status to live.",
+    "status": "disabled"
+  }
+]

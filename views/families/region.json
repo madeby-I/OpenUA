@@ -1,0 +1,586 @@
+{
+  "hub": "regions",
+  "parent": "regions-compared",
+  "members": [
+    {
+      "id": "vinnytsia",
+      "name_uk": "Вінницька область",
+      "name_en": "Vinnytsia region",
+      "short": "Вінницька",
+      "pcode": "UA05",
+      "lun": 103,
+      "city_uk": "Вінниця",
+      "city_en": "Vinnytsia"
+    },
+    {
+      "id": "volyn",
+      "name_uk": "Волинська область",
+      "name_en": "Volyn region",
+      "short": "Волинська",
+      "pcode": "UA07",
+      "lun": 104,
+      "city_uk": "Луцьк",
+      "city_en": "Lutsk"
+    },
+    {
+      "id": "dnipropetrovsk",
+      "name_uk": "Дніпропетровська область",
+      "name_en": "Dnipropetrovsk region",
+      "short": "Дніпропетровська",
+      "pcode": "UA12",
+      "lun": 105,
+      "city_uk": "Дніпро",
+      "city_en": "Dnipro"
+    },
+    {
+      "id": "donetsk",
+      "name_uk": "Донецька область",
+      "name_en": "Donetsk region",
+      "short": "Донецька",
+      "pcode": "UA14",
+      "lun": null,
+      "city_uk": null,
+      "city_en": null
+    },
+    {
+      "id": "zhytomyr",
+      "name_uk": "Житомирська область",
+      "name_en": "Zhytomyr region",
+      "short": "Житомирська",
+      "pcode": "UA18",
+      "lun": 107,
+      "city_uk": "Житомир",
+      "city_en": "Zhytomyr"
+    },
+    {
+      "id": "zakarpattia",
+      "name_uk": "Закарпатська область",
+      "name_en": "Zakarpattia region",
+      "short": "Закарпатська",
+      "pcode": "UA21",
+      "lun": 108,
+      "city_uk": "Ужгород",
+      "city_en": "Uzhhorod"
+    },
+    {
+      "id": "zaporizhzhia",
+      "name_uk": "Запорізька область",
+      "name_en": "Zaporizhzhia region",
+      "short": "Запорізька",
+      "pcode": "UA23",
+      "lun": 109,
+      "city_uk": "Запоріжжя",
+      "city_en": "Zaporizhzhia"
+    },
+    {
+      "id": "ivano-frankivsk",
+      "name_uk": "Івано-Франківська область",
+      "name_en": "Ivano-Frankivsk region",
+      "short": "Івано-Франківська",
+      "pcode": "UA26",
+      "lun": 110,
+      "city_uk": "Івано-Франківськ",
+      "city_en": "Ivano-Frankivsk"
+    },
+    {
+      "id": "kyiv-region",
+      "name_uk": "Київська область",
+      "name_en": "Kyiv region",
+      "short": "Київська",
+      "pcode": "UA32",
+      "lun": null,
+      "city_uk": null,
+      "city_en": null
+    },
+    {
+      "id": "kirovohrad",
+      "name_uk": "Кіровоградська область",
+      "name_en": "Kirovohrad region",
+      "short": "Кіровоградська",
+      "pcode": "UA35",
+      "lun": 111,
+      "city_uk": "Кропивницький",
+      "city_en": "Kropyvnytskyi"
+    },
+    {
+      "id": "luhansk",
+      "name_uk": "Луганська область",
+      "name_en": "Luhansk region",
+      "short": "Луганська",
+      "pcode": "UA44",
+      "lun": null,
+      "city_uk": null,
+      "city_en": null
+    },
+    {
+      "id": "lviv",
+      "name_uk": "Львівська область",
+      "name_en": "Lviv region",
+      "short": "Львівська",
+      "pcode": "UA46",
+      "lun": 113,
+      "city_uk": "Львів",
+      "city_en": "Lviv"
+    },
+    {
+      "id": "mykolaiv",
+      "name_uk": "Миколаївська область",
+      "name_en": "Mykolaiv region",
+      "short": "Миколаївська",
+      "pcode": "UA48",
+      "lun": 114,
+      "city_uk": "Миколаїв",
+      "city_en": "Mykolaiv"
+    },
+    {
+      "id": "odesa",
+      "name_uk": "Одеська область",
+      "name_en": "Odesa region",
+      "short": "Одеська",
+      "pcode": "UA51",
+      "lun": 115,
+      "city_uk": "Одеса",
+      "city_en": "Odesa"
+    },
+    {
+      "id": "poltava",
+      "name_uk": "Полтавська область",
+      "name_en": "Poltava region",
+      "short": "Полтавська",
+      "pcode": "UA53",
+      "lun": 116,
+      "city_uk": "Полтава",
+      "city_en": "Poltava"
+    },
+    {
+      "id": "rivne",
+      "name_uk": "Рівненська область",
+      "name_en": "Rivne region",
+      "short": "Рівненська",
+      "pcode": "UA56",
+      "lun": 117,
+      "city_uk": "Рівне",
+      "city_en": "Rivne"
+    },
+    {
+      "id": "sumy",
+      "name_uk": "Сумська область",
+      "name_en": "Sumy region",
+      "short": "Сумська",
+      "pcode": "UA59",
+      "lun": 118,
+      "city_uk": "Суми",
+      "city_en": "Sumy"
+    },
+    {
+      "id": "ternopil",
+      "name_uk": "Тернопільська область",
+      "name_en": "Ternopil region",
+      "short": "Тернопільська",
+      "pcode": "UA61",
+      "lun": 119,
+      "city_uk": "Тернопіль",
+      "city_en": "Ternopil"
+    },
+    {
+      "id": "kharkiv",
+      "name_uk": "Харківська область",
+      "name_en": "Kharkiv region",
+      "short": "Харківська",
+      "pcode": "UA63",
+      "lun": 120,
+      "city_uk": "Харків",
+      "city_en": "Kharkiv"
+    },
+    {
+      "id": "kherson",
+      "name_uk": "Херсонська область",
+      "name_en": "Kherson region",
+      "short": "Херсонська",
+      "pcode": "UA65",
+      "lun": 121,
+      "city_uk": "Херсон",
+      "city_en": "Kherson"
+    },
+    {
+      "id": "khmelnytskyi",
+      "name_uk": "Хмельницька область",
+      "name_en": "Khmelnytskyi region",
+      "short": "Хмельницька",
+      "pcode": "UA68",
+      "lun": 122,
+      "city_uk": "Хмельницький",
+      "city_en": "Khmelnytskyi"
+    },
+    {
+      "id": "cherkasy",
+      "name_uk": "Черкаська область",
+      "name_en": "Cherkasy region",
+      "short": "Черкаська",
+      "pcode": "UA71",
+      "lun": 123,
+      "city_uk": "Черкаси",
+      "city_en": "Cherkasy"
+    },
+    {
+      "id": "chernivtsi",
+      "name_uk": "Чернівецька область",
+      "name_en": "Chernivtsi region",
+      "short": "Чернівецька",
+      "pcode": "UA73",
+      "lun": 124,
+      "city_uk": "Чернівці",
+      "city_en": "Chernivtsi"
+    },
+    {
+      "id": "chernihiv",
+      "name_uk": "Чернігівська область",
+      "name_en": "Chernihiv region",
+      "short": "Чернігівська",
+      "pcode": "UA74",
+      "lun": 125,
+      "city_uk": "Чернігів",
+      "city_en": "Chernihiv"
+    },
+    {
+      "id": "kyiv",
+      "name_uk": "Київ",
+      "name_en": "Kyiv city",
+      "short": "м. Київ",
+      "pcode": "UA80",
+      "lun": 1,
+      "city_uk": "Київ",
+      "city_en": "Kyiv"
+    }
+  ],
+  "template": {
+    "id": "region-{{id}}",
+    "title": {
+      "uk": "{{name_uk}}",
+      "en": "{{name_en}}"
+    },
+    "summary": {
+      "uk": "Зарплата, робота, житло, тендери, бюджет громад і безпека: {{name_uk}}",
+      "en": "Pay, jobs, housing, tenders, community budgets and safety: {{name_en}}"
+    },
+    "size": "m",
+    "sources": [
+      "minfin-index-average-wage-by-region",
+      "ukrstat-sdmx-population-by-region",
+      "iom-dtm-ukraine-idp-estimates-by-oblast",
+      "dcz-registered-unemployed-and-vacancies-by-oblast",
+      "dcz-unemployed-by-category-and-oblast",
+      "lun-stat-flat-prices-by-city",
+      "prozorro-portal-open-tenders-by-region",
+      "openbudget-hromada-budgets-by-oblast-incomes",
+      "ubilling-aerial-alerts-mirror",
+      "acled-hdx-ukraine-civilian-targeting-monthly"
+    ],
+    "headline": {
+      "sql": "SELECT avg_wage_uah AS pay, period AS as_of FROM t_minfin_index_average_wage_by_region WHERE replace(region, ' ', '') = replace('{{short}}', ' ', '')",
+      "as_of": "as_of",
+      "value": {
+        "key": "pay",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average pay"
+        },
+        "format": "money",
+        "unit": "₴"
+      },
+      "caption": {
+        "uk": "Середня зарплата до податків, на місяць",
+        "en": "Average pay before tax, per month"
+      }
+    },
+    "blocks": [
+      {
+        "type": "stats",
+        "title": {
+          "uk": "Люди",
+          "en": "People"
+        },
+        "note": {
+          "uk": "Жителі: останній офіційний облік до повномасштабної війни. Переселенці: Міжнародна організація з міграції",
+          "en": "Residents: the last official count before the full-scale war. Displaced people: International Organization for Migration"
+        },
+        "sql": "SELECT *, (SELECT max(\"survey date\")::DATE FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS as_of FROM (SELECT (SELECT arg_max(TRY_CAST(OBS_VALUE AS DOUBLE), TIME_PERIOD) FROM t_ukrstat_sdmx_population_by_region WHERE INDICATOR = 'PNMI_01' AND left(REGION, 4) = '{{pcode}}' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL) AS pop, (SELECT sum(idp_stock_rounded) FROM t_iom_dtm_ukraine_idp_estimates_by_oblast WHERE admin1Pcode = '{{pcode}}') AS idp)",
+        "as_of": "as_of",
+        "fields": [
+          {
+            "key": "pop",
+            "label": {
+              "uk": "Жителів на 1 січня 2022",
+              "en": "Residents on 1 January 2022"
+            },
+            "format": "number"
+          },
+          {
+            "key": "idp",
+            "label": {
+              "uk": "Переселенців живе тут",
+              "en": "Displaced people living here"
+            },
+            "format": "number"
+          }
+        ]
+      },
+      {
+        "type": "stats",
+        "title": {
+          "uk": "Робота",
+          "en": "Jobs"
+        },
+        "note": {
+          "uk": "Лише державна служба зайнятості. На приватних сайтах більше",
+          "en": "State job centres only. Private sites list more"
+        },
+        "sql": "SELECT *, least((SELECT max(period) FROM t_dcz_registered_unemployed_and_vacancies_by_oblast), (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast)) AS as_of FROM (SELECT (SELECT max(vacancies_total) FROM t_dcz_registered_unemployed_and_vacancies_by_oblast WHERE replace(\"регіон\", ' ', '') = replace('{{short}}', ' ', '')) AS vacancies, (SELECT max(\"Чисельність безробітних на кінець періоду\") FROM t_dcz_unemployed_by_category_and_oblast WHERE replace(\"регіон\", ' ', '') = replace('{{short}}', ' ', '')) AS unemployed, (SELECT max(TRY_CAST(replace(vs_ukraine_pct, '%', '') AS DOUBLE)) FROM t_minfin_index_average_wage_by_region WHERE replace(region, ' ', '') = replace('{{short}}', ' ', '')) AS pay_vs)",
+        "as_of": "as_of",
+        "fields": [
+          {
+            "key": "vacancies",
+            "label": {
+              "uk": "Вакансій у центрах зайнятості",
+              "en": "Vacancies at job centres"
+            },
+            "format": "number"
+          },
+          {
+            "key": "unemployed",
+            "label": {
+              "uk": "Зареєстрованих безробітних",
+              "en": "Registered unemployed"
+            },
+            "format": "number"
+          },
+          {
+            "key": "pay_vs",
+            "label": {
+              "uk": "Зарплата проти середньої по Україні",
+              "en": "Pay against the Ukraine average"
+            },
+            "format": "change",
+            "unit": "%",
+            "digits": 1
+          }
+        ]
+      },
+      {
+        "type": "stats",
+        "needs": "lun",
+        "title": {
+          "uk": "Житло: {{city_uk}}",
+          "en": "Housing: {{city_en}}"
+        },
+        "note": {
+          "uk": "Середня ціна в оголошеннях ЛУН, головне місто області",
+          "en": "The middle asking price on LUN, main city of the region"
+        },
+        "sql": "SELECT *, (SELECT max(date)::DATE FROM t_lun_stat_flat_prices_by_city) AS as_of FROM (SELECT max(median) FILTER (WHERE contractTypeId = 2 AND roomCount = 1) AS rent1, max(median) FILTER (WHERE contractTypeId = 2 AND roomCount = 2) AS rent2, max(medianUsd) FILTER (WHERE contractTypeId = 1 AND roomCount = 1) AS sale1 FROM t_lun_stat_flat_prices_by_city WHERE cityId = '{{lun}}' AND date = (SELECT max(date) FROM t_lun_stat_flat_prices_by_city) AND median > 0)",
+        "as_of": "as_of",
+        "fields": [
+          {
+            "key": "rent1",
+            "label": {
+              "uk": "Оренда 1-кімнатної, на місяць",
+              "en": "Rent, 1-room flat, per month"
+            },
+            "format": "money",
+            "unit": "₴"
+          },
+          {
+            "key": "rent2",
+            "label": {
+              "uk": "Оренда 2-кімнатної, на місяць",
+              "en": "Rent, 2-room flat, per month"
+            },
+            "format": "money",
+            "unit": "₴"
+          },
+          {
+            "key": "sale1",
+            "label": {
+              "uk": "Купити 1-кімнатну",
+              "en": "Buy a 1-room flat"
+            },
+            "format": "money",
+            "unit": "$"
+          }
+        ]
+      },
+      {
+        "type": "stats",
+        "title": {
+          "uk": "Тендери",
+          "en": "Tenders"
+        },
+        "note": {
+          "uk": "Prozorro рахує до 1 000",
+          "en": "Prozorro counts up to 1,000"
+        },
+        "sql": "SELECT CASE WHEN total >= 1000 THEN 'many' ELSE total::VARCHAR END AS open, (SELECT sum(TRY_CAST(d.value.amount AS DOUBLE)) FROM (SELECT unnest(data) AS d)) AS newest_value FROM t_prozorro_portal_open_tenders_by_region WHERE region = '{{id}}'",
+        "as_of": "live",
+        "fields": [
+          {
+            "key": "open",
+            "label": {
+              "uk": "Тендерів приймають пропозиції",
+              "en": "Tenders accepting bids"
+            },
+            "map": {
+              "many": {
+                "uk": "понад 1 000",
+                "en": "over 1,000"
+              }
+            }
+          },
+          {
+            "key": "newest_value",
+            "label": {
+              "uk": "20 найновіших разом коштують",
+              "en": "The 20 newest together are worth"
+            },
+            "format": "money",
+            "unit": "₴"
+          }
+        ]
+      },
+      {
+        "type": "cards",
+        "title": {
+          "uk": "Найновіші тендери",
+          "en": "Newest tenders"
+        },
+        "sql": "SELECT d.title AS title, d.procuringEntity.name AS buyer, TRY_CAST(d.value.amount AS DOUBLE) AS amount, d.tenderPeriod.endDate AS deadline, 'https://prozorro.gov.ua/tender/' || d.tenderID AS url FROM (SELECT unnest(data) AS d FROM t_prozorro_portal_open_tenders_by_region WHERE region = '{{id}}') WHERE d.title IS NOT NULL ORDER BY d.noticePublicationDate DESC",
+        "as_of": "live",
+        "limit": 6,
+        "card": {
+          "title": "title",
+          "subtitle": "buyer",
+          "value": {
+            "key": "amount",
+            "format": "money",
+            "unit": "₴",
+            "label": {
+              "uk": "Очікувана вартість",
+              "en": "Expected value"
+            }
+          },
+          "meta": [
+            {
+              "key": "deadline",
+              "label": {
+                "uk": "Пропозиції до",
+                "en": "Bids until"
+              },
+              "format": "datetime"
+            }
+          ],
+          "link": "url"
+        }
+      },
+      {
+        "type": "stats",
+        "title": {
+          "uk": "Бюджети громад",
+          "en": "Community budgets"
+        },
+        "note": {
+          "uk": "З січня. Трансферти надходять із державного бюджету",
+          "en": "Since January. Transfers come from the state budget"
+        },
+        "sql": "SELECT *, (SELECT max(right(REP_PERIOD, 4) || '-' || left(REP_PERIOD, 2)) FROM t_openbudget_hromada_budgets_by_oblast_incomes WHERE region = '{{id}}') AS as_of FROM (WITH b AS (SELECT COD_INCO::VARCHAR AS code, TRY_CAST(FAKT_AMT AS DOUBLE) AS fact, TRY_CAST(PLANS_AMT AS DOUBLE) AS plan FROM t_openbudget_hromada_budgets_by_oblast_incomes WHERE region = '{{id}}' AND FUND_TYP = 'T' AND REP_PERIOD = (SELECT max_by(REP_PERIOD, right(REP_PERIOD, 4) || left(REP_PERIOD, 2)) FROM t_openbudget_hromada_budgets_by_oblast_incomes WHERE region = '{{id}}')) SELECT sum(fact) AS revenue, sum(fact) FILTER (WHERE code NOT LIKE '4%') AS own, sum(fact) FILTER (WHERE code LIKE '4%') AS transfers, sum(fact) FILTER (WHERE code LIKE '180504%' OR code LIKE '180505%') AS single_tax FROM b)",
+        "as_of": "as_of",
+        "fields": [
+          {
+            "key": "revenue",
+            "label": {
+              "uk": "Отримали з січня",
+              "en": "Received since January"
+            },
+            "format": "money",
+            "unit": "₴"
+          },
+          {
+            "key": "own",
+            "label": {
+              "uk": "Власні податки й збори",
+              "en": "Own taxes and fees"
+            },
+            "format": "money",
+            "unit": "₴"
+          },
+          {
+            "key": "transfers",
+            "label": {
+              "uk": "Трансферти з держбюджету",
+              "en": "Transfers from the state budget"
+            },
+            "format": "money",
+            "unit": "₴"
+          },
+          {
+            "key": "single_tax",
+            "label": {
+              "uk": "Єдиний податок малого бізнесу",
+              "en": "Single tax of small businesses"
+            },
+            "format": "money",
+            "unit": "₴"
+          }
+        ]
+      },
+      {
+        "type": "stats",
+        "title": {
+          "uk": "Безпека",
+          "en": "Safety"
+        },
+        "note": {
+          "uk": "Удари: напади на цивільних за останній місяць ACLED. Він може бути неповним",
+          "en": "Strikes: attacks on civilians in ACLED's latest month, which may be incomplete"
+        },
+        "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1)), '%Y-%m') FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Events > 0) AS as_of FROM (SELECT (SELECT CASE WHEN bool_or(alertnow) THEN 'yes' ELSE 'no' END FROM t_ubilling_aerial_alerts_mirror WHERE replace(regexp_replace(region, ' область$', ''), ' ', '') = replace('{{short}}', ' ', '')) AS alert, (WITH m AS (SELECT \"Admin1 Pcode\" AS pcode, Events, make_date(TRY_CAST(Year AS INTEGER), month(try_strptime(Month, '%B')), 1) AS d FROM t_acled_hdx_ukraine_civilian_targeting_monthly WHERE Year IS NOT NULL AND Month IS NOT NULL) SELECT sum(Events) FROM m WHERE pcode = '{{pcode}}' AND d = (SELECT max(d) FROM m WHERE Events > 0)) AS strikes)",
+        "as_of": "as_of",
+        "fields": [
+          {
+            "key": "alert",
+            "label": {
+              "uk": "Повітряна тривога зараз",
+              "en": "Air-raid alert now"
+            },
+            "map": {
+              "yes": {
+                "uk": "триває",
+                "en": "on now"
+              },
+              "no": {
+                "uk": "немає",
+                "en": "none"
+              }
+            }
+          },
+          {
+            "key": "strikes",
+            "label": {
+              "uk": "Нападів на цивільних за останній місяць",
+              "en": "Attacks on civilians, latest month"
+            },
+            "format": "number"
+          }
+        ]
+      }
+    ],
+    "ask": [
+      {
+        "uk": "Які тендери відкриті в регіоні {{name_uk}}?",
+        "en": "Which tenders are open in {{name_en}}?"
+      },
+      {
+        "uk": "Як зарплата тут порівняно з іншими областями?",
+        "en": "How does pay here compare with other regions?"
+      }
+    ]
+  }
+}

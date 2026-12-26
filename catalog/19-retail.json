@@ -1,0 +1,2730 @@
+[
+  {
+    "id": "silpo-promotions-kyiv",
+    "name": "Silpo — promotional shelf prices (Kyiv branch)",
+    "name_uk": "Сільпо — акції в Києві",
+    "publisher": "Fozzy Group / Silpo",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://www.npmjs.com/package/silpo-mcp",
+    "license": "Proprietary storefront API; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Promotional and regular prices for every product at the country's second-largest grocery chain — compare them daily with your own prices and supplier offers.",
+    "business_value_uk": "Акційні й звичайні ціни по кожному товару другої мережі країни — щодня звіряйте зі своїми цінами та пропозиціями постачальників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime (promo cycles change daily/weekly)",
+    "tags": [
+      "grocery",
+      "prices",
+      "promotions",
+      "silpo",
+      "fmcg"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sf-ecom-api.silpo.ua/v1/uk/branches/1ed43e73-051b-6842-a111-a5ad042eb496/products",
+      "params": {
+        "mustHavePromotion": "true"
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 100,
+        "start": 0,
+        "max_pages": 5
+      },
+      "records_path": "items",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "promos",
+          "specialPrices",
+          "modifier"
+        ]
+      },
+      "max_records": 500
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "price",
+      "oldPrice",
+      "displayPrice",
+      "ratio",
+      "sectionSlug",
+      "stock",
+      "brandTitle",
+      "promotions",
+      "slug"
+    ],
+    "notes": "Branch 1ed43e73-… is a Kyiv store (просп. Івасюка 46); other branchIds come from silpo-branches. ~5.7k promo items in total, this entry keeps the first 500. Prices in UAH.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "\"title\" || CASE WHEN \"ratio\" = 'шт' AND \"displayRatio\" IS NOT NULL THEN ', ' || \"displayRatio\" ELSE '' END"
+      },
+      "subtitle": {
+        "key": "brandTitle",
+        "expr": "NULLIF(\"brandTitle\", 'Без ТМ')"
+      },
+      "value": {
+        "key": "price",
+        "label": {
+          "uk": "Акційна ціна",
+          "en": "Promo price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "oldPrice",
+          "label": {
+            "uk": "Було",
+            "en": "Was"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "discount",
+          "expr": "round((\"price\" / NULLIF(\"oldPrice\", 0) - 1) * 100)",
+          "label": {
+            "uk": "Знижка",
+            "en": "Discount"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 0,
+          "better": "down"
+        },
+        {
+          "key": "ratio",
+          "label": {
+            "uk": "Ціна за",
+            "en": "Price per"
+          },
+          "map": {
+            "кг": {
+              "uk": "1 кг",
+              "en": "1 kg"
+            },
+            "шт": {
+              "uk": "1 шт.",
+              "en": "1 pc"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "slug",
+        "expr": "'https://silpo.ua/product/' || \"slug\"",
+        "format": "link"
+      },
+      "where": "\"oldPrice\" > \"price\" AND \"price\" > 0",
+      "order_by": "\"price\" / \"oldPrice\" ASC"
+    }
+  },
+  {
+    "id": "silpo-branches",
+    "name": "Silpo — store directory with coordinates and hours",
+    "name_uk": "Сільпо — магазини й графік роботи",
+    "publisher": "Fozzy Group / Silpo",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "store-network",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://www.npmjs.com/package/silpo-mcp",
+    "license": "Proprietary storefront API; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "All 460+ Silpo stores with coordinates, address and opening hours — a map of where the chain competes with you and the key for price queries.",
+    "business_value_uk": "Понад 460 магазинів мережі з координатами, адресою й графіком — карта, де Сільпо конкурує з вами, і ключ для запитів цін.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "stores",
+      "geo",
+      "silpo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sf-ecom-api.silpo.ua/v1/uk/branches",
+      "records_path": "items",
+      "key": [
+        "branchId"
+      ],
+      "transform": {
+        "drop": [
+          "schedules"
+        ]
+      }
+    },
+    "sample_fields": [
+      "branchId",
+      "externalId",
+      "cityFull",
+      "addressFull",
+      "latitude",
+      "longitude",
+      "hasPickup",
+      "open"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "addressFull"
+      },
+      "subtitle": {
+        "key": "cityFull"
+      },
+      "badge": {
+        "key": "open",
+        "expr": "CASE WHEN \"open\" THEN 'open' ELSE 'closed' END",
+        "format": "badge",
+        "map": {
+          "open": {
+            "uk": "Відчинено",
+            "en": "Open"
+          },
+          "closed": {
+            "uk": "Зачинено",
+            "en": "Closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "hasPickup",
+          "expr": "CASE WHEN \"hasPickup\" THEN 'yes' ELSE 'no' END",
+          "label": {
+            "uk": "Самовивіз",
+            "en": "Pick-up"
+          },
+          "map": {
+            "yes": {
+              "uk": "є",
+              "en": "available"
+            },
+            "no": {
+              "uk": "немає",
+              "en": "not available"
+            }
+          }
+        }
+      ],
+      "order_by": "\"cityFull\" = 'Київ' DESC, \"cityFull\" COLLATE uk ASC, \"addressFull\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "silpo-categories-kyiv",
+    "name": "Silpo — product category tree",
+    "name_uk": "Сільпо — розділи каталогу",
+    "publisher": "Fozzy Group / Silpo",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "assortment",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://www.npmjs.com/package/silpo-mcp",
+    "license": "Proprietary storefront API; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The ~1,000-node category taxonomy (slug, parent) the chain sells under — needed to query products by category and to map your assortment onto theirs.",
+    "business_value_uk": "Близько тисячі категорій, за якими продає мережа, — щоб шукати товари за розділами й зіставити свій асортимент із їхнім.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "categories",
+      "taxonomy",
+      "silpo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sf-ecom-api.silpo.ua/v1/uk/branches/1ed43e73-051b-6842-a111-a5ad042eb496/categories",
+      "records_path": "items",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "media",
+          "tileSize"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "slug",
+      "parentId",
+      "title",
+      "order",
+      "visibility",
+      "updatedAt"
+    ],
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Розділ",
+          "en": "Section"
+        }
+      },
+      "value": {
+        "key": "children",
+        "expr": "(SELECT count(*) FROM t_silpo_categories_kyiv c WHERE c.\"parentId\" = t_silpo_categories_kyiv.\"id\")",
+        "label": {
+          "uk": "Підкатегорій",
+          "en": "Subcategories"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "updatedAt",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "where": "\"parentId\" IS NULL AND coalesce(\"visibility\", true)",
+      "order_by": "(SELECT count(*) FROM t_silpo_categories_kyiv c WHERE c.\"parentId\" = t_silpo_categories_kyiv.\"id\") DESC"
+    }
+  },
+  {
+    "id": "zakaz-stores",
+    "name": "Zakaz.ua — partner stores (Metro, Auchan, Novus, Megamarket, Varus, Tavria V, …)",
+    "name_uk": "Zakaz.ua — магазини-партнери: Metro, Ашан, Novus та інші",
+    "publisher": "Zakaz.ua",
+    "publisher_uk": "Zakaz.ua",
+    "category": "retail",
+    "subcategory": "store-network",
+    "website": "https://zakaz.ua/",
+    "docs_url": "https://zakaz.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Stores of 20+ retail chains with cities and coordinates in one API — a reference list for comparing prices across chains.",
+    "business_value_uk": "Магазини понад 20 мереж з містами й координатами в одному API — довідник для порівняння цін між мережами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "stores",
+      "geo",
+      "zakaz",
+      "multi-chain"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stores-api.zakaz.ua/stores/",
+      "headers": {
+        "Accept-Language": "uk"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "pickup_zones",
+          "payment_types_for_excisable",
+          "payment_types.pickup",
+          "payment_types.plan",
+          "payment_types.nova_poshta",
+          "payment_types.nova_poshta_address",
+          "overweight_params.pickup",
+          "overweight_params.plan.weight_step",
+          "overweight_params.plan.max_step_price",
+          "overweight_params.plan.initial_weight",
+          "overweight_params.nova_poshta",
+          "overweight_params.nova_poshta_address",
+          "overweight_params.nova_poshta.weight_step",
+          "overweight_params.nova_poshta.max_step_price",
+          "overweight_params.nova_poshta.initial_weight"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "retail_chain",
+      "region_id",
+      "city",
+      "address.city",
+      "address.street",
+      "address.coords.lat",
+      "address.coords.lng",
+      "opening_hours.from",
+      "is_active"
+    ],
+    "notes": "Endpoint occasionally returns a 5003 'overloaded' JSON instead of the list; the fetch then yields 0 records — retry.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', \"address.city\", concat_ws(' ', \"address.street\", \"address.building\"))"
+      },
+      "badge": {
+        "key": "is_active",
+        "expr": "CASE WHEN \"is_active\" THEN 'on' ELSE 'off' END",
+        "format": "badge",
+        "map": {
+          "on": {
+            "uk": "Працює",
+            "en": "Open"
+          },
+          "off": {
+            "uk": "Не працює",
+            "en": "Closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "hours",
+          "expr": "left(CAST(\"opening_hours.from\" AS VARCHAR), 5) || '–' || left(CAST(\"opening_hours.to\" AS VARCHAR), 5)",
+          "label": {
+            "uk": "Години роботи",
+            "en": "Opening hours"
+          }
+        },
+        {
+          "key": "pickup",
+          "expr": "CASE WHEN list_contains(\"delivery_types\", 'pickup') THEN 'yes' ELSE 'no' END",
+          "label": {
+            "uk": "Самовивіз",
+            "en": "Pick-up"
+          },
+          "map": {
+            "yes": {
+              "uk": "є",
+              "en": "available"
+            },
+            "no": {
+              "uk": "немає",
+              "en": "not available"
+            }
+          }
+        },
+        {
+          "key": "fee",
+          "expr": "NULLIF(\"service_fee_percentage\", 0)",
+          "label": {
+            "uk": "Сервісний збір",
+            "en": "Service fee"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "order_by": "\"city\" = 'kiev' DESC, \"name\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "zakaz-metro-kyiv-promotions",
+    "name": "Zakaz.ua — Metro Kyiv special offers (discounted products)",
+    "name_uk": "Zakaz.ua — акції Metro в Києві",
+    "publisher": "Zakaz.ua / METRO Cash & Carry",
+    "publisher_uk": "Zakaz.ua, METRO",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://metro.zakaz.ua/",
+    "docs_url": "https://zakaz.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Promo prices at Metro Kyiv by barcode, with old price, discount and end date — track wholesale-format discounts on the products you also sell.",
+    "business_value_uk": "Акційні ціни Metro Київ за штрихкодом зі старою ціною, знижкою й датою завершення — стежте за знижками гуртового формату на ваші товари.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "grocery",
+      "prices",
+      "promotions",
+      "ean",
+      "metro",
+      "zakaz"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stores-api.zakaz.ua/stores/48215611/categories/special-offers-metro/products/",
+      "headers": {
+        "Accept-Language": "uk"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 30
+      },
+      "records_path": "results",
+      "key": [
+        "sku"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "ean",
+          "sku",
+          "title",
+          "price",
+          "discount.status",
+          "discount.value",
+          "discount.old_price",
+          "discount.due_date",
+          "unit",
+          "volume",
+          "bundle",
+          "currency",
+          "category_id",
+          "parent_category_id",
+          "in_stock",
+          "is_hit",
+          "is_own_brand",
+          "is_new_product",
+          "producer.trademark",
+          "producer.name",
+          "country",
+          "fat",
+          "shelf_life",
+          "pack_amount",
+          "web_url",
+          "slug"
+        ]
+      },
+      "max_records": 1000
+    },
+    "sample_fields": [
+      "ean",
+      "sku",
+      "title",
+      "price",
+      "discount.old_price",
+      "discount.value",
+      "discount.due_date",
+      "unit",
+      "volume",
+      "category_id",
+      "in_stock",
+      "producer.trademark",
+      "country",
+      "web_url"
+    ],
+    "notes": "Prices are in kopiykas (5100 = 51.00 UAH). 30 results per page; ~690 offers in Dec 2026, so up to 30 pages are read. Other chains: swap the store id from zakaz-stores and the category id from /stores/{id}/categories/.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "producer.trademark",
+        "expr": "\"producer.trademark\""
+      },
+      "value": {
+        "key": "price",
+        "expr": "\"price\" / 100.0",
+        "label": {
+          "uk": "Акційна ціна",
+          "en": "Promo price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "old_price",
+          "expr": "\"discount.old_price\" / 100.0",
+          "label": {
+            "uk": "Було",
+            "en": "Was"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "discount",
+          "expr": "-\"discount.value\"",
+          "label": {
+            "uk": "Знижка",
+            "en": "Discount"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 0,
+          "better": "down"
+        },
+        {
+          "key": "due",
+          "expr": "\"discount.due_date\"",
+          "label": {
+            "uk": "Акція до",
+            "en": "Offer ends"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "web_url",
+        "format": "link"
+      },
+      "where": "\"discount.status\" AND \"price\" > 0",
+      "order_by": "\"discount.value\" DESC"
+    }
+  },
+  {
+    "id": "zakaz-metro-kyiv-milk-search",
+    "name": "Zakaz.ua — milk prices at Metro Kyiv",
+    "name_uk": "Zakaz.ua — ціни на молоко в Metro Київ",
+    "publisher": "Zakaz.ua / METRO Cash & Carry",
+    "publisher_uk": "Zakaz.ua, METRO",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://metro.zakaz.ua/",
+    "docs_url": "https://zakaz.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Prices for all milk at Metro Kyiv with brand and fat content — a query template you can repeat for any product on Zakaz.ua.",
+    "business_value_uk": "Ціни на все молоко в Metro Київ з брендом і жирністю — шаблон запиту, який можна повторити для будь-якого товару на Zakaz.ua.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "grocery",
+      "prices",
+      "milk",
+      "search",
+      "metro",
+      "zakaz"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stores-api.zakaz.ua/stores/48215611/products/search/",
+      "params": {
+        "q": "молоко"
+      },
+      "headers": {
+        "Accept-Language": "uk"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 8
+      },
+      "records_path": "results",
+      "key": [
+        "sku"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "ean",
+          "sku",
+          "title",
+          "price",
+          "discount.status",
+          "discount.value",
+          "discount.old_price",
+          "discount.due_date",
+          "unit",
+          "volume",
+          "bundle",
+          "currency",
+          "category_id",
+          "parent_category_id",
+          "in_stock",
+          "is_hit",
+          "is_own_brand",
+          "is_new_product",
+          "producer.trademark",
+          "producer.name",
+          "country",
+          "fat",
+          "shelf_life",
+          "pack_amount",
+          "web_url",
+          "slug"
+        ]
+      },
+      "max_records": 300
+    },
+    "sample_fields": [
+      "ean",
+      "sku",
+      "title",
+      "price",
+      "discount.old_price",
+      "unit",
+      "volume",
+      "fat",
+      "producer.trademark",
+      "country",
+      "in_stock",
+      "web_url"
+    ],
+    "notes": "Cyrillic query is URL-encoded by the client. Prices in kopiykas.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "producer.trademark",
+        "expr": "\"producer.trademark\""
+      },
+      "value": {
+        "key": "price",
+        "expr": "\"price\" / 100.0",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "badge": {
+        "key": "promo",
+        "expr": "CASE WHEN \"discount.status\" THEN 'promo' END",
+        "format": "badge",
+        "map": {
+          "promo": {
+            "uk": "Акція",
+            "en": "On sale"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "fat",
+          "expr": "regexp_replace(replace(\"fat\", '.', ','), '\\s*%$', ' %')",
+          "label": {
+            "uk": "Жирність",
+            "en": "Fat content"
+          }
+        },
+        {
+          "key": "country",
+          "label": {
+            "uk": "Країна",
+            "en": "Country"
+          }
+        },
+        {
+          "key": "shelf_life",
+          "label": {
+            "uk": "Термін придатності",
+            "en": "Shelf life"
+          }
+        }
+      ],
+      "link": {
+        "key": "web_url",
+        "format": "link"
+      },
+      "where": "\"title\" ILIKE 'молоко%' AND \"price\" > 0",
+      "order_by": "\"price\" ASC"
+    }
+  },
+  {
+    "id": "fora-stores",
+    "name": "Fora — store addresses",
+    "name_uk": "Фора — адреси магазинів",
+    "publisher": "Fozzy Group / Fora",
+    "publisher_uk": "Фора (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "store-network",
+    "website": "https://fora.ua/",
+    "docs_url": "https://fora.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "A network of about 900 stores, the main competitor of ATB among discounters, with a city for each — for coverage and expansion analysis.",
+    "business_value_uk": "Мережа близько 900 магазинів, головного конкурента АТБ серед дискаунтерів, з прив’язкою до міст — для аналізу охоплення й експансії.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "stores",
+      "discounter",
+      "fora",
+      "graphql"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.fora.ua/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "{ stores { id title slug city { id title } } }"
+      },
+      "records_path": "data.stores",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "slug",
+      "city.id",
+      "city.title"
+    ],
+    "notes": "Introspection is disabled; only the stores query is confirmed. Product/price operations must be captured from the fora.ua network tab before they can be added.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "subtitle": {
+        "key": "city.title",
+        "expr": "\"city.title\"",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "order_by": "\"city.title\" = 'Київ' DESC, \"city.title\" COLLATE uk ASC, \"title\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "varus-categories",
+    "name": "Varus — catalog category index (Vue Storefront / Elasticsearch)",
+    "name_uk": "Varus — бренди в каталозі",
+    "publisher": "Varus (Omega)",
+    "publisher_uk": "Varus",
+    "category": "retail",
+    "subcategory": "assortment",
+    "website": "https://varus.ua/",
+    "docs_url": "https://varus.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The full tree of 6.5k categories of the leading grocery retailer in Dnipro and eastern Ukraine — what exactly the regional player keeps on its shelves.",
+    "business_value_uk": "Повне дерево з 6,5 тис. категорій лідера продуктового ритейлу Дніпра й сходу — що саме тримає на полицях регіональний гравець.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "categories",
+      "varus",
+      "elasticsearch"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://varus.ua/api/catalog/vue_storefront_catalog_2/category/_search",
+      "pagination": {
+        "type": "offset",
+        "param": "from",
+        "limit_param": "size",
+        "limit": 100,
+        "start": 0,
+        "max_pages": 10
+      },
+      "records_path": "hits.hits",
+      "key": [
+        "_id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "_id",
+          "_index",
+          "_source.id",
+          "_source.name",
+          "_source.parent_id",
+          "_source.path",
+          "_source.level",
+          "_source.url_path",
+          "_source.url_key",
+          "_source.is_active",
+          "_source.include_in_menu",
+          "_source.children_count",
+          "_source.position",
+          "_source.pimcore_id",
+          "_source.pim_modification_date",
+          "_source.product_count"
+        ]
+      },
+      "max_records": 1000,
+      "params": {
+        "sort": "id:asc"
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "_source.id",
+      "_source.name",
+      "_source.parent_id",
+      "_source.path",
+      "_source.level",
+      "_source.url_path",
+      "_source.is_active",
+      "_source.pimcore_id"
+    ],
+    "notes": "The product index (…/vue_storefront_catalog_2/product/_search) answered HTTP 500 'Сервер тимчасово не відповідає' on every probe; re-add it once it is back. Varus is also on Zakaz.ua (varus.zakaz.ua) as a price fallback.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "\"_source.name\"",
+        "label": {
+          "uk": "Бренд",
+          "en": "Brand"
+        }
+      },
+      "value": {
+        "key": "products",
+        "expr": "\"_source.product_count\"",
+        "label": {
+          "uk": "Товарів у каталозі",
+          "en": "Products listed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "\"_source.level\" = 3 AND coalesce(\"_source.is_active\", true) AND \"_source.product_count\" > 0",
+      "order_by": "\"_source.product_count\" DESC"
+    }
+  },
+  {
+    "id": "minfin-derzhstat-avg-prices",
+    "name": "Minfin — Derzhstat average consumer prices in Ukraine (monthly table)",
+    "name_uk": "Minfin.com.ua — середні ціни на продукти (дані Держстату)",
+    "publisher": "Minfin.com.ua (source: Derzhstat)",
+    "publisher_uk": "Minfin.com.ua (дані Держстату)",
+    "category": "macro",
+    "subcategory": "consumer-prices",
+    "website": "https://index.minfin.com.ua/ua/markets/product-prices/",
+    "docs_url": "https://index.minfin.com.ua/ua/markets/product-prices/",
+    "license": "Copyright Minfin; underlying Derzhstat data open (attribution required)",
+    "license_uk": "Умови використання сайту (дані Держстату відкриті)",
+    "business_value": "The official monthly average price of ~100 staple goods and services in UAH in one clean table — the national reference price for menus, tenders and margin checks.",
+    "business_value_uk": "Офіційна середня ціна близько 100 базових товарів і послуг у гривнях щомісяця — національний орієнтир для меню, тендерів і маржі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (after the Derzhstat release)",
+    "tags": [
+      "prices",
+      "derzhstat",
+      "consumer-prices",
+      "monthly",
+      "scrape"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/markets/product-prices/",
+      "selectors": {
+        "rows": "table.line tr",
+        "fields": {
+          "product": "td:nth-child(1) a",
+          "price_uah": "td:nth-child(2)",
+          "unit": "td:nth-child(3)",
+          "product_url": {
+            "css": "td:nth-child(1) a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "product"
+      ]
+    },
+    "sample_fields": [
+      "product",
+      "price_uah",
+      "unit",
+      "product_url"
+    ],
+    "notes": "Table caption carries the month; price_uah is text with a decimal comma (66,67) — cast with CAST(replace(price_uah, ',', '.') AS DOUBLE). Each product link leads to a per-oblast page with the same table layout.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "product",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price_uah",
+        "expr": "TRY_CAST(replace(\"price_uah\", ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Середня ціна",
+          "en": "Average price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "unit",
+          "label": {
+            "uk": "За",
+            "en": "Per"
+          }
+        }
+      ],
+      "where": "TRY_CAST(replace(\"price_uah\", ',', '.') AS DOUBLE) > 0"
+    }
+  },
+  {
+    "id": "minfin-supermarket-milk-prices",
+    "name": "Minfin — daily supermarket prices for milk (Auchan, Megamarket, Metro, Novus)",
+    "name_uk": "Minfin.com.ua — ціни на молоко в супермаркетах",
+    "publisher": "Minfin.com.ua",
+    "publisher_uk": "Minfin.com.ua",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://index.minfin.com.ua/ua/markets/wares/",
+    "docs_url": "https://index.minfin.com.ua/ua/markets/wares/prods/",
+    "license": "Copyright Minfin; attribution required",
+    "license_uk": "Умови використання сайту (з посиланням)",
+    "business_value": "Daily price of the same milk in four Kyiv chains — Auchan, Megamarket, Metro, Novus: a comparison on a key product.",
+    "business_value_uk": "Щоденна ціна однакового молока в чотирьох мережах Києва — Ашан, Megamarket, Metro, Novus: порівняння на ключовому продукті.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "prices",
+      "milk",
+      "cross-chain",
+      "scrape"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/markets/wares/prods/dairy/milk/milk/",
+      "selectors": {
+        "rows": "tr:has(td.wp-inner)",
+        "fields": {
+          "chain": "td.wp-inner a",
+          "price_uah": "td[align=right] big",
+          "product_url": {
+            "css": "td.wp-inner a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "chain",
+        "product_url"
+      ]
+    },
+    "sample_fields": [
+      "chain",
+      "price_uah",
+      "product_url"
+    ],
+    "notes": "Switched off 2026-12-26: Minfin no longer lists a price per shop, and no page reads this source. The shops themselves are read by megamarket-milk-prices and silpo-mcp-milk. Minfin publishes one page per product (…/wares/prods/<group>/<product>/<product>/); the product name and EAN are in product_url (zakaz.ua slug). price_uah is text with a decimal comma — cast with CAST(replace(price_uah, ',', '.') AS DOUBLE). Clone this entry with another product path (kefir, butter, eggs, buckwheat…) for more staples. The hub page and category pages contain no tables.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "chain",
+        "label": {
+          "uk": "Мережа",
+          "en": "Chain"
+        }
+      },
+      "value": {
+        "key": "price_uah",
+        "expr": "TRY_CAST(replace(\"price_uah\", ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "brand",
+          "expr": "CASE WHEN \"product_url\" ILIKE '%iagotin%' THEN 'Яготинське' WHEN \"product_url\" ILIKE '%prostonashe%' THEN 'Простонаше' WHEN \"product_url\" ILIKE '%galichina%' THEN 'Галичина' WHEN \"product_url\" ILIKE '%ferma%' THEN 'Ферма' ELSE 'інше' END",
+          "label": {
+            "uk": "Молоко",
+            "en": "Milk"
+          }
+        },
+        {
+          "key": "pack",
+          "expr": "NULLIF(regexp_extract(\"product_url\", '-(\\d+)g-', 1), '') || ' г'",
+          "label": {
+            "uk": "Фасування",
+            "en": "Pack"
+          }
+        }
+      ],
+      "order_by": "TRY_CAST(replace(\"price_uah\", ',', '.') AS DOUBLE) ASC"
+    },
+    "status": "disabled"
+  },
+  {
+    "id": "megamarket-milk-prices",
+    "name": "Megamarket — four milks other chains sell too",
+    "name_uk": "МегаМаркет — ціни на молоко, яке є і в інших мережах",
+    "publisher": "Megamarket",
+    "publisher_uk": "МегаМаркет",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://megamarket.ua/",
+    "docs_url": "https://megamarket.ua/catalog/moloko",
+    "license": "Proprietary; shop site, prices only",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Price of four well-known milks in the online shop of Megamarket, Kyiv: the same brand, fat and pack that Silpo sells, so the two shops can be compared.",
+    "business_value_uk": "Ціни на чотири відомі марки молока в інтернет-магазині МегаМаркет, Київ: та сама марка, жирність і упаковка, що й у Сільпо, тож магазини можна порівняти.",
+    "refresh_seconds": 21600,
+    "min_check_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "grocery",
+      "prices",
+      "milk",
+      "megamarket",
+      "cross-chain",
+      "scrape"
+    ],
+    "recipe": {
+      "kind": "custom",
+      "url": "https://megamarket.ua/products",
+      "params": {
+        "products": [
+          {
+            "milk": "yahotynske-2.6-870",
+            "slug": "moloko-yagotinske-pasterizovane-26-870g-4823005209379",
+            "ean": "4823005209379"
+          },
+          {
+            "milk": "prostonashe-2.5-870",
+            "slug": "moloko-prostonashe-25-870g-plyashka",
+            "ean": "4820226167716"
+          },
+          {
+            "milk": "ferma-2.5-840",
+            "slug": "moloko-ferma-pasterizovane-25-pet-840g",
+            "ean": "4820272180196"
+          },
+          {
+            "milk": "molokiia-ultra-2.5-950",
+            "slug": "moloko-molokiya-ultra-25-950g-tetra-pak",
+            "ean": "4820045706899"
+          }
+        ]
+      },
+      "key": [
+        "milk"
+      ],
+      "custom": "openua.connectors.megamarket:fetch_products"
+    },
+    "sample_fields": [
+      "milk",
+      "title",
+      "price",
+      "fat",
+      "grams",
+      "ean",
+      "url"
+    ],
+    "notes": "Four product pages per pull, 3 s apart (Crawl-delay in robots.txt, which allows /products/). price is the online price of one pack with no shop chosen; the lower price for several packs is not used. Empty price = sold out. The barcode is checked on every pull. The public offer of the shop (hodosovka.megamarket.ua/publichna-oferta, 10.6) reserves its texts, photos and other protected materials: only name, barcode, pack and price are kept.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "link": {
+        "key": "url",
+        "format": "link"
+      },
+      "where": "\"price\" > 0",
+      "order_by": "\"price\" ASC"
+    }
+  },
+  {
+    "id": "ukrstat-cpi-weights",
+    "name": "Derzhstat — what Ukrainians spend their money on",
+    "name_uk": "Держстат — на що українці витрачають гроші",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "consumer-prices",
+    "website": "https://stat.gov.ua/uk/topics/tsiny",
+    "docs_url": "https://stat.gov.ua/uk/datasets/zminy-tsin-taryfiv-na-spozhyvchi-tovary-posluhy",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "What share of the household basket each product group takes, nationally and by region — inflation weights and a hint about demand structure.",
+    "business_value_uk": "Яку частку в кошику домогосподарства займає кожна група товарів по країні й регіонах — ваги інфляції та підказка про структуру попиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (file republished with the CPI dataset)",
+    "tags": [
+      "cpi",
+      "weights",
+      "coicop",
+      "derzhstat",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2026-02/baza_ukrayina.xlsx",
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "col_1": "coicop_code",
+          "col_2": "group_name",
+          "Україна 1": "Україна"
+        }
+      }
+    },
+    "sample_fields": [
+      "coicop_code",
+      "group_name",
+      "Україна",
+      "м.Київ",
+      "Центр. (без м.Києва)",
+      "Придніпровський",
+      "Подільський",
+      "Східний"
+    ],
+    "notes": "File names change per release — crawl the dataset page for new /sites/default/files/ links. Weights are fractions of 1 (0.4169 = 41.7 %). The dataset page also links the older vsr_ics_23_u.xlsx and 2024 zip archives of CPI index tables.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "group_name",
+        "expr": "trim(\"group_name\")",
+        "label": {
+          "uk": "Група товарів і послуг",
+          "en": "Goods and services group"
+        }
+      },
+      "value": {
+        "key": "ua",
+        "expr": "\"Україна\" * 100",
+        "label": {
+          "uk": "Частка у витратах, Україна",
+          "en": "Share of spending, Ukraine"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "where": "rowid IN (SELECT rid FROM (SELECT rowid AS rid, \"coicop_code\" AS code, lead(\"coicop_code\") OVER (ORDER BY rowid) AS nxt FROM t_ukrstat_cpi_weights) WHERE nxt = code || '.1' AND NOT contains(code, '.'))",
+      "order_by": "\"Україна\" DESC"
+    }
+  },
+  {
+    "id": "ukrstat-datagov-cpi-avg-prices",
+    "name": "data.gov.ua — Derzhstat average consumer prices & CPI (flat XLSX, first 50k rows)",
+    "name_uk": "Держстат — архів середніх цін на товари (з 2017 року)",
+    "publisher": "State Statistics Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "consumer-prices",
+    "website": "https://data.gov.ua/dataset/12f4fe34-0759-4271-b1f6-780995f0ec4a",
+    "docs_url": "https://data.gov.ua/dataset/12f4fe34-0759-4271-b1f6-780995f0ec4a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Archive of official Derzhstat average prices since 2017 for Ukraine and its regions. Derzhstat updates this file with a delay — for current prices, see the “Prices” topic.",
+    "business_value_uk": "Архів офіційних середніх цін Держстату з 2017 року по Україні й областях. Держстат оновлює цей файл із запізненням — свіжі ціни дивіться в темі «Ціни».",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "cpi",
+      "average-prices",
+      "derzhstat",
+      "data.gov.ua",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "12f4fe34-0759-4271-b1f6-780995f0ec4a",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "max_records": 50000,
+      "transform": {
+        "keep": [
+          "Показник",
+          "Показник_2",
+          "Базисний період",
+          "Базисний період_2",
+          "Територіальний розріз",
+          "Територіальний розріз_2",
+          "Тип товарів і послуг",
+          "Тип товарів і послуг_2",
+          "Періодичність",
+          "Періодичність_2",
+          "Період",
+          "Значення cпостереження",
+          "Одиниця виміру",
+          "Одиниця виміру_2",
+          "Масштабування",
+          "Масштабування_2",
+          "Кількість десяткових знаків",
+          "Кількість десяткових знаків_2"
+        ],
+        "rename": {
+          "Показник": "indicator_code",
+          "Показник_2": "indicator",
+          "Базисний період": "base_period_code",
+          "Базисний період_2": "base_period",
+          "Територіальний розріз": "region_code",
+          "Територіальний розріз_2": "region",
+          "Тип товарів і послуг": "goods_code",
+          "Тип товарів і послуг_2": "goods",
+          "Періодичність": "freq_code",
+          "Періодичність_2": "freq",
+          "Період": "period",
+          "Значення cпостереження": "value",
+          "Одиниця виміру": "unit_code",
+          "Одиниця виміру_2": "unit",
+          "Масштабування": "scale_code",
+          "Масштабування_2": "scale",
+          "Кількість десяткових знаків": "decimals_code",
+          "Кількість десяткових знаків_2": "decimals"
+        }
+      }
+    },
+    "sample_fields": [
+      "indicator_code",
+      "indicator",
+      "region",
+      "goods_code",
+      "goods",
+      "period",
+      "value",
+      "unit"
+    ],
+    "notes": "The XLSX (31 MB, 382k rows) is ordered indicator → region → product → month; the 50k cap keeps AVG_CONS_PRCS (average prices) for Ukraine and the first ~9 oblasts alphabetically. The CPI index series (base periods) sit deeper in the file. The 519 MB CSV sibling is skipped. Sibling JSON resources (136.json, df_price_change_consumer_goods_service_latest.json, 9 MB) are SDMX-JSON with index-coded series — not flat. data.gov.ua rate-limits (429) bursts: fetch at most hourly.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "goods",
+        "expr": "CASE \"goods\" WHEN 'Хліб пшеничний з борошна першого ґатунку' THEN 'Хліб пшеничний' WHEN 'Молоко пастеризоване жирністю до 2,6% включно' THEN 'Молоко до 2,6 %' WHEN 'Яйця' THEN 'Яйця' WHEN 'Масло вершкове' THEN 'Масло вершкове' WHEN 'Свинина' THEN 'Свинина' WHEN 'Птиця (тушки курячі)' THEN 'Курка (тушка)' WHEN 'Картопля' THEN 'Картопля' WHEN 'Цукор' THEN 'Цукор' WHEN 'Олія соняшникова' THEN 'Олія соняшникова' WHEN 'Крупи гречані' THEN 'Гречка' WHEN 'Бензин А-95' THEN 'Бензин А-95' WHEN 'Дизельне пальне' THEN 'Дизельне пальне' WHEN 'Газ скраплений для автомобілів' THEN 'Автогаз' WHEN 'Плата за оренду 1-кімнатної квартири' THEN 'Оренда 1-кімнатної квартири' WHEN 'Проїзд у міському транспорті' THEN 'Проїзд у міському транспорті' ELSE \"goods\" END || coalesce(', ' || CASE \"unit\" WHEN 'Кілограм' THEN 'кг' WHEN 'Літр' THEN 'л' WHEN 'Десяток' THEN '10 шт.' WHEN '1000 г' THEN '1 кг' WHEN 'Місяць' THEN 'місяць' ELSE lower(\"unit\") END, '')",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Середня ціна",
+          "en": "Average price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((\"value\" / NULLIF((SELECT p.\"value\" FROM t_ukrstat_datagov_cpi_avg_prices p WHERE p.\"goods\" = t_ukrstat_datagov_cpi_avg_prices.\"goods\" AND p.\"region\" = t_ukrstat_datagov_cpi_avg_prices.\"region\" AND p.\"indicator\" = t_ukrstat_datagov_cpi_avg_prices.\"indicator\" AND p.\"period\" = CAST(CAST(left(t_ukrstat_datagov_cpi_avg_prices.\"period\", 4) AS INTEGER) - 1 AS VARCHAR) || substr(t_ukrstat_datagov_cpi_avg_prices.\"period\", 5) LIMIT 1), 0) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CAST(split_part(\"period\", '-M', 2) AS INTEGER)] || ' ' || split_part(\"period\", '-M', 1)",
+          "label": {
+            "uk": "Дані за",
+            "en": "Data for"
+          }
+        }
+      ],
+      "where": "\"region\" = 'Україна' AND \"indicator\" = 'Середні споживчі ціни на товари (послуги)' AND \"value\" > 0 AND \"period\" = (SELECT max(\"period\") FROM t_ukrstat_datagov_cpi_avg_prices WHERE \"region\" = 'Україна' AND \"indicator\" = 'Середні споживчі ціни на товари (послуги)') AND \"goods\" IN ('Хліб пшеничний з борошна першого ґатунку', 'Молоко пастеризоване жирністю до 2,6% включно', 'Яйця', 'Масло вершкове', 'Свинина', 'Птиця (тушки курячі)', 'Картопля', 'Цукор', 'Олія соняшникова', 'Крупи гречані', 'Бензин А-95', 'Дизельне пальне', 'Газ скраплений для автомобілів', 'Плата за оренду 1-кімнатної квартири', 'Проїзд у міському транспорті')",
+      "order_by": "CASE WHEN \"unit\" = 'Літр' AND \"goods\" <> 'Олія соняшникова' THEN 1 WHEN \"unit\" IN ('Місяць', 'Квиток') THEN 2 ELSE 0 END, \"goods\" COLLATE uk ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "moz-drug-wholesale-prices",
+    "name": "MOZ — register of declared wholesale drug prices (latest XLSX)",
+    "name_uk": "МОЗ — оптові ціни на ліки",
+    "publisher": "Ministry of Health of Ukraine via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров’я України",
+    "category": "health",
+    "subcategory": "pharmacy-prices",
+    "website": "https://moz.gov.ua/uk/reestr-optovo-vidpusknih-cin-na-likarski-zasobi",
+    "docs_url": "https://data.gov.ua/dataset/perelic_cin_likarski_zasoby_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The legally declared wholesale price ceiling per medicine (INN, trade name, form, dose, manufacturer, ATC) — pharmacies and distributors can check markups and spot mispriced SKUs.",
+    "business_value_uk": "Задекларовані оптові ціни на кожен препарат — аптеки й дистриб’ютори перевіряють націнки та знаходять позиції з хибною ціною.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (new snapshot every 1–3 months; latest 2025-07)",
+    "tags": [
+      "pharmacy",
+      "drug-prices",
+      "moz",
+      "regulation",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "perelic_cin_likarski_zasoby_moz",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "header_row": 4,
+      "transform": {
+        "keep": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "rename": {
+          "1": "inn",
+          "2": "trade_name",
+          "3": "form",
+          "4": "dosage",
+          "5": "pack_units",
+          "6": "manufacturer_country",
+          "7": "atc_code",
+          "8": "registration_no",
+          "9": "registration_expires",
+          "10": "declared_wholesale_price_uah",
+          "11": "nbu_fx_rate_on_declaration",
+          "12": "moz_order_date_no"
+        }
+      }
+    },
+    "sample_fields": [
+      "inn",
+      "trade_name",
+      "form",
+      "dosage",
+      "pack_units",
+      "manufacturer_country",
+      "atc_code",
+      "registration_no",
+      "registration_expires",
+      "declared_wholesale_price_uah",
+      "nbu_fx_rate_on_declaration",
+      "moz_order_date_no"
+    ],
+    "notes": "index -1 selects the newest XLSX resource in the package (older snapshots are legacy .xls, unsupported). Sheet 'Перелік': row 4 is the Ukrainian header, row 5 is a 1..12 column-numbering line — the recipe uses that numbering line as the header (header_row 4) and renames 1..12 to English, so the junk numbering record is gone and 10 of 12 columns land as VARCHAR. declared_wholesale_price_uah is numeric for 5351 rows but 7 upstream cells are text ('1232,66', 'па'), so DuckDB stores it as JSON — cast with TRY_CAST(replace(json_extract_string(declared_wholesale_price_uah,'$'), ',', '.') AS DOUBLE). registration_expires mixes ISO dates with 'необмежений' (VARCHAR); dosage/pack_units are mixed text/number (JSON).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "trade_name",
+        "expr": "\"trade_name\" || coalesce(' ' || NULLIF(json_extract_string(\"dosage\", '$'), ''), '')"
+      },
+      "subtitle": {
+        "key": "inn"
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(json_extract_string(\"declared_wholesale_price_uah\", '$') AS DOUBLE)",
+        "label": {
+          "uk": "Оптова ціна",
+          "en": "Wholesale price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "form",
+          "expr": "lower(trim(\"form\"))",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        },
+        {
+          "key": "pack",
+          "expr": "NULLIF(CASE WHEN length(trim(regexp_replace(split_part(json_extract_string(\"pack_units\", '$'), ';', 1), '\\s*\\(.*$', ''))) > 60 THEN left(trim(regexp_replace(split_part(json_extract_string(\"pack_units\", '$'), ';', 1), '\\s*\\(.*$', '')), 58) || '…' ELSE trim(regexp_replace(split_part(json_extract_string(\"pack_units\", '$'), ';', 1), '\\s*\\(.*$', '')) END, '')",
+          "label": {
+            "uk": "Упаковка",
+            "en": "Packaging"
+          }
+        },
+        {
+          "key": "made_in",
+          "expr": "NULLIF(trim(regexp_extract(\"manufacturer_country\", ',\\s*([^,;]+)[;.\\s]*$', 1)), '')",
+          "label": {
+            "uk": "Країна виробника",
+            "en": "Made in"
+          }
+        }
+      ],
+      "where": "TRY_CAST(json_extract_string(\"declared_wholesale_price_uah\", '$') AS DOUBLE) > 0"
+    }
+  },
+  {
+    "id": "moz-reimbursable-medicines-list",
+    "name": "MOZ — reimbursable medicines list of the Affordable Medicines (Dostupni Liky) program (INN, ATC, form, DDD)",
+    "name_uk": "МОЗ — ліки програми «Доступні ліки»",
+    "publisher": "Ministry of Health of Ukraine via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров’я України",
+    "category": "health",
+    "subcategory": "pharmacy-prices",
+    "website": "https://nszu.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/perelic_gran_cin_likarski_zasoby_reimbursaciia_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which active substances and forms the state reimburses under the Affordable Medicines program — a demand signal for pharmacies, distributors and generic manufacturers.",
+    "business_value_uk": "Які діючі речовини й форми держава компенсує за програмою «Доступні ліки» — сигнал попиту для аптек, дистриб’юторів і виробників генериків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "per MOZ order (latest 2026-01-13, order No. 38)",
+    "tags": [
+      "pharmacy",
+      "reimbursement",
+      "dostupni-liky",
+      "moz",
+      "nszu",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "perelic_gran_cin_likarski_zasoby_reimbursaciia_moz",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "header_row": 4,
+      "transform": {
+        "drop": [
+          "col_6",
+          "col_7"
+        ],
+        "rename": {
+          "1": "row_no",
+          "2": "inn",
+          "3": "atc_code",
+          "4": "form",
+          "5": "who_ddd"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "inn",
+      "atc_code",
+      "form",
+      "who_ddd"
+    ],
+    "notes": "Despite the dataset title the published XLSX carries no price column — only INN, ATC, form and WHO DDD; the price caps are in the PDF order. Rows 3-5 are a three-line header (names / 'з/п' / 1..5 numbering); the recipe uses the numbering line as the header (header_row 4) and renames 1..5. The sheet has three sections (I, II insulins, III combinations) that repeat that header and add therapeutic-group heading rows, so ~25 of 186 records are headings with only row_no filled and every column is stored as JSON (mixed int/text); filter real medicines with WHERE json_type(atc_code)='VARCHAR' and read values with json_extract_string(col,'$').",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "inn",
+        "expr": "json_extract_string(\"inn\", '$') || repeat(')', greatest(length(json_extract_string(\"inn\", '$')) - length(replace(json_extract_string(\"inn\", '$'), '(', '')) - (length(json_extract_string(\"inn\", '$')) - length(replace(json_extract_string(\"inn\", '$'), ')', ''))), 0))",
+        "label": {
+          "uk": "Діюча речовина",
+          "en": "Active substance"
+        }
+      },
+      "subtitle": {
+        "key": "form",
+        "expr": "coalesce(json_extract_string(\"form\", '$'), '—')",
+        "label": {
+          "uk": "Форма",
+          "en": "Form"
+        }
+      },
+      "meta": [
+        {
+          "key": "ddd",
+          "expr": "CASE WHEN regexp_matches(json_extract_string(\"who_ddd\", '$'), '(?i)^\\s*[0-9.,]+\\s*(mg|mcg|mkg|ml)') THEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(json_extract_string(\"who_ddd\", '$'), '\\*+', '', 'g'), '(?i)\\s*(mcg|mkg)\\.?', ' мкг', 'g'), '(?i)\\s*mg\\.?', ' мг', 'g'), '(?i)\\s*ml\\.?', ' мл', 'g'), '(\\d)\\.(\\d)', '\\1,\\2', 'g')) END",
+          "label": {
+            "uk": "Добова доза (ВООЗ)",
+            "en": "Daily dose (WHO)"
+          }
+        }
+      ],
+      "where": "regexp_matches(json_extract_string(\"inn\", '$'), '[А-Яа-яІіЇїЄєA-Za-z]{3}') AND json_extract_string(\"inn\", '$') NOT ILIKE 'Міжнародна непатентована назва%'",
+      "order_by": "TRY_CAST(json_extract_string(\"row_no\", '$') AS INTEGER) ASC"
+    }
+  },
+  {
+    "id": "nszu-reimbursement-pharmacies",
+    "name": "NSZU — pharmacies dispensing reimbursed medicines (contracted points of sale)",
+    "name_uk": "НСЗУ — аптеки з «Доступними ліками»",
+    "publisher": "National Health Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Національна служба здоров’я України",
+    "category": "health",
+    "subcategory": "pharmacy-network",
+    "website": "https://nszu.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/3503ea5a-456d-4780-905b-b74e7d8f09cf",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Pharmacies with an NHSU reimbursement contract, with EDRPOU code, address, coordinates and programs — a map of the state-funded pharmacy channel.",
+    "business_value_uk": "Аптеки з договором реімбурсації НСЗУ з адресою, координатами й програмами — карта аптечного каналу, який фінансує держава.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (CKAN update_frequency: once a week)",
+    "tags": [
+      "pharmacy",
+      "reimbursement",
+      "nszu",
+      "geo",
+      "edrpou",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3503ea5a-456d-4780-905b-b74e7d8f09cf",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "division_id"
+      ],
+      "transform": {
+        "drop": [
+          "location"
+        ]
+      }
+    },
+    "sample_fields": [
+      "legal_entity_edrpou",
+      "legal_entity_name",
+      "division_id",
+      "division_name",
+      "division_type",
+      "division_area",
+      "division_settlement",
+      "division_addresses",
+      "lng",
+      "lat",
+      "medical_programs_in_divisions"
+    ],
+    "notes": "CSV is ~40 MB and republished about weekly (last 2026-09-16), so refresh weekly to stay polite with data.gov.ua; 17.5k rows, well under the 50k cap. Sibling XLSX is only the attribute description.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "division_name",
+        "expr": "trim(regexp_replace(\"division_name\", '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "legal_entity_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"legal_entity_name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "badge": {
+        "key": "division_type",
+        "format": "badge",
+        "map": {
+          "Аптека": {
+            "uk": "Аптека",
+            "en": "Pharmacy"
+          },
+          "Аптечний пункт": {
+            "uk": "Аптечний пункт",
+            "en": "Pharmacy point"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "settlement",
+          "expr": "upper(left(\"division_settlement\", 1)) || lower(substr(\"division_settlement\", 2))",
+          "label": {
+            "uk": "Населений пункт",
+            "en": "Town"
+          }
+        },
+        {
+          "key": "area",
+          "expr": "CASE WHEN \"division_area\" ILIKE 'м.%' THEN 'м. Київ' ELSE upper(left(\"division_area\", 1)) || lower(substr(\"division_area\", 2)) END",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        }
+      ],
+      "order_by": "\"division_settlement\" = 'КИЇВ' DESC, \"division_name\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "novaposhta-areas",
+    "name": "Nova Poshta — delivery by region",
+    "name_uk": "Нова пошта — доставка по областях",
+    "publisher": "Nova Poshta",
+    "publisher_uk": "Нова пошта",
+    "category": "logistics",
+    "subcategory": "reference",
+    "website": "https://novaposhta.ua/",
+    "docs_url": "https://developers.novaposhta.ua/documentation",
+    "license": "Nova Poshta API terms; reference methods work without a key",
+    "license_uk": "Умови використання Нової пошти",
+    "business_value": "The base directory of the 25 regions that all city and branch queries are linked to — the first step for calculating delivery and coverage.",
+    "business_value_uk": "Базовий довідник областей, до якого прив’язані всі запити про міста й відділення, — перший крок для розрахунку доставки й покриття.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "rarely changes",
+    "tags": [
+      "nova-poshta",
+      "logistics",
+      "reference",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.novaposhta.ua/v2.0/json/",
+      "method": "POST",
+      "body": {
+        "apiKey": "",
+        "modelName": "Address",
+        "calledMethod": "getAreas",
+        "methodProperties": {}
+      },
+      "records_path": "data",
+      "key": [
+        "Ref"
+      ]
+    },
+    "sample_fields": [
+      "Ref",
+      "Description",
+      "DescriptionRu",
+      "AreasCenter"
+    ],
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Description",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "center",
+        "expr": "coalesce((SELECT c.\"Description\" FROM t_novaposhta_cities c WHERE c.\"Ref\" = t_novaposhta_areas.\"AreasCenter\" LIMIT 1), '—')",
+        "label": {
+          "uk": "Обласний центр",
+          "en": "Regional center"
+        }
+      },
+      "value": {
+        "key": "cities",
+        "expr": "(SELECT count(*) FROM t_novaposhta_cities c WHERE c.\"Area\" = t_novaposhta_areas.\"Ref\")",
+        "label": {
+          "uk": "Населених пунктів з доставкою",
+          "en": "Settlements served"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "EXISTS (SELECT 1 FROM t_novaposhta_cities c WHERE c.\"Area\" = t_novaposhta_areas.\"Ref\")",
+      "order_by": "\"Description\" COLLATE uk ASC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "novaposhta-cities",
+    "name": "Nova Poshta — settlements with delivery",
+    "name_uk": "Нова пошта — населені пункти з доставкою",
+    "publisher": "Nova Poshta",
+    "publisher_uk": "Нова пошта",
+    "category": "logistics",
+    "subcategory": "reference",
+    "website": "https://novaposhta.ua/",
+    "docs_url": "https://developers.novaposhta.ua/documentation",
+    "license": "Nova Poshta API terms; reference methods work without a key",
+    "license_uk": "Умови використання Нової пошти",
+    "business_value": "All 11k settlements Nova Poshta delivers to, with delivery-day flags and area — the coverage list for deciding where you can promise next-day delivery.",
+    "business_value_uk": "Усі 11 тис. населених пунктів із доставкою та днями доставки — щоб знати, куди можна обіцяти отримання наступного дня.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nova-poshta",
+      "logistics",
+      "cities",
+      "coverage"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.novaposhta.ua/v2.0/json/",
+      "method": "POST",
+      "body": {
+        "apiKey": "",
+        "modelName": "Address",
+        "calledMethod": "getCities",
+        "methodProperties": {}
+      },
+      "records_path": "data",
+      "key": [
+        "Ref"
+      ],
+      "transform": {
+        "drop": [
+          "DescriptionRu",
+          "SettlementTypeDescriptionRu",
+          "AreaDescriptionRu"
+        ]
+      }
+    },
+    "sample_fields": [
+      "Ref",
+      "Description",
+      "CityID",
+      "Area",
+      "AreaDescription",
+      "SettlementTypeDescription",
+      "Delivery1",
+      "Delivery5",
+      "IsBranch"
+    ],
+    "notes": "~9.4 MB, ~20 s from the API — close to the 45 s HTTP timeout on a slow link.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Description",
+        "label": {
+          "uk": "Населений пункт",
+          "en": "Settlement"
+        }
+      },
+      "subtitle": {
+        "key": "area",
+        "expr": "\"AreaDescription\" || ' обл.'",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "meta": [
+        {
+          "key": "SettlementTypeDescription",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        }
+      ],
+      "where": "\"AreaDescription\" IS NOT NULL",
+      "order_by": "\"Description\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "novaposhta-cargo-branches",
+    "name": "Nova Poshta — cargo branches (up to 1000 kg) with coordinates",
+    "name_uk": "Нова пошта — вантажні відділення (до 1000 кг)",
+    "publisher": "Nova Poshta",
+    "publisher_uk": "Нова пошта",
+    "category": "logistics",
+    "subcategory": "warehouses",
+    "website": "https://novaposhta.ua/",
+    "docs_url": "https://developers.novaposhta.ua/documentation",
+    "license": "Nova Poshta API terms; reference methods work without a key",
+    "license_uk": "Умови використання Нової пошти",
+    "business_value": "About 1,500 cargo terminals with coordinates, weight limits and schedule — where to drop off or pick up pallets and large B2B shipments.",
+    "business_value_uk": "Близько 1500 вантажних терміналів з координатами, лімітами ваги й графіком — де здати чи забрати палети й великі B2B-відправлення.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "nova-poshta",
+      "logistics",
+      "warehouses",
+      "cargo",
+      "geo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.novaposhta.ua/v2.0/json/",
+      "method": "POST",
+      "body": {
+        "apiKey": "",
+        "modelName": "Address",
+        "calledMethod": "getWarehouses",
+        "methodProperties": {
+          "TypeOfWarehouseRef": "9a68df70-0267-42a8-bb5c-37f427e36ee4",
+          "Limit": "5000",
+          "Page": "1"
+        }
+      },
+      "records_path": "data",
+      "key": [
+        "Ref"
+      ],
+      "transform": {
+        "keep": [
+          "Ref",
+          "SiteKey",
+          "Number",
+          "Description",
+          "ShortAddress",
+          "Phone",
+          "TypeOfWarehouse",
+          "CategoryOfWarehouse",
+          "WarehouseStatus",
+          "CityRef",
+          "CityDescription",
+          "SettlementRef",
+          "SettlementDescription",
+          "SettlementAreaDescription",
+          "SettlementRegionsDescription",
+          "SettlementTypeDescription",
+          "Longitude",
+          "Latitude",
+          "PostalCodeUA",
+          "TotalMaxWeightAllowed",
+          "PlaceMaxWeightAllowed",
+          "MaxDeclaredCost",
+          "POSTerminal",
+          "InternationalShipping",
+          "DenyToSelect",
+          "OnlyReceivingParcel",
+          "WorkInMobileAwis",
+          "DistrictCode",
+          "RegionCity",
+          "WarehouseForAgent"
+        ]
+      }
+    },
+    "sample_fields": [
+      "Ref",
+      "SiteKey",
+      "Description",
+      "ShortAddress",
+      "CityDescription",
+      "SettlementAreaDescription",
+      "Longitude",
+      "Latitude",
+      "TotalMaxWeightAllowed",
+      "PlaceMaxWeightAllowed",
+      "WarehouseStatus"
+    ],
+    "notes": "Full network is 54.7k points (13.6k post offices + 39.6k parcel lockers, ~1.8 KB each) — too big for one call at the API's ~170 KB/s; pagination lives inside the POST body (Page/Limit), which http_json cannot iterate. Change TypeOfWarehouseRef to 841339c7-591a-42e2-8233-7a0a00f0ed6f for post offices or f9316480-5f2d-425d-bc2c-ac7cd29decf0 for lockers, ideally with a CityName filter.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "Description"
+      },
+      "subtitle": {
+        "key": "CityDescription"
+      },
+      "badge": {
+        "key": "WarehouseStatus",
+        "format": "badge",
+        "map": {
+          "Working": {
+            "uk": "Працює",
+            "en": "Open"
+          },
+          "NotWorking": {
+            "uk": "Не працює",
+            "en": "Closed"
+          },
+          "Suspended": {
+            "uk": "Тимчасово закрито",
+            "en": "Temporarily closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "SettlementAreaDescription",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "place",
+          "expr": "NULLIF(TRY_CAST(\"PlaceMaxWeightAllowed\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Вага місця до",
+            "en": "Max parcel weight"
+          },
+          "format": "number",
+          "unit": "кг",
+          "digits": 0
+        },
+        {
+          "key": "intl",
+          "expr": "CASE \"InternationalShipping\" WHEN '1' THEN 'yes' END",
+          "label": {
+            "uk": "Міжнародна доставка",
+            "en": "International"
+          },
+          "map": {
+            "yes": {
+              "uk": "так",
+              "en": "yes"
+            }
+          }
+        }
+      ],
+      "order_by": "\"CityDescription\" COLLATE uk ASC, TRY_CAST(\"Number\" AS INTEGER) ASC"
+    }
+  },
+  {
+    "id": "novaposhta-delivery-price-kyiv-lviv",
+    "name": "Nova Poshta — delivery price quote (1 kg parcel, Kyiv → Lviv, branch to branch)",
+    "name_uk": "Нова пошта — ціна доставки 1 кг з Києва до Львова",
+    "publisher": "Nova Poshta",
+    "publisher_uk": "Нова пошта",
+    "category": "logistics",
+    "subcategory": "tariffs",
+    "website": "https://novaposhta.ua/",
+    "docs_url": "https://developers.novaposhta.ua/documentation",
+    "license": "Nova Poshta API terms; getDocumentPrice answers without a key",
+    "license_uk": "Умови використання Нової пошти",
+    "business_value": "Daily price of the most typical online-store parcel — the delivery-cost line in unit economics and an early signal of tariff changes.",
+    "business_value_uk": "Щоденна ціна найтиповішої посилки інтернет-магазину — рядок витрат на доставку в юніт-економіці й ранній сигнал про зміну тарифів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "tariff changes (a few times a year)",
+    "tags": [
+      "nova-poshta",
+      "logistics",
+      "tariffs",
+      "shipping-cost",
+      "e-commerce"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.novaposhta.ua/v2.0/json/",
+      "method": "POST",
+      "body": {
+        "apiKey": "",
+        "modelName": "InternetDocument",
+        "calledMethod": "getDocumentPrice",
+        "methodProperties": {
+          "CitySender": "8d5a980d-391c-11dd-90d9-001a92567626",
+          "CityRecipient": "db5c88f5-391c-11dd-90d9-001a92567626",
+          "Weight": "1",
+          "ServiceType": "WarehouseWarehouse",
+          "Cost": "500",
+          "CargoType": "Parcel",
+          "SeatsAmount": "1"
+        }
+      },
+      "records_path": "data",
+      "transform": {
+        "add": {
+          "route": "Kyiv-Lviv",
+          "weight_kg": "1",
+          "declared_value_uah": "500",
+          "service_type": "WarehouseWarehouse"
+        }
+      }
+    },
+    "sample_fields": [
+      "Cost",
+      "AssessedCost",
+      "route",
+      "weight_kg",
+      "service_type"
+    ],
+    "notes": "Verified keyless on 2026-09-25 (Cost 90 UAH). Clone with other city Refs / weights for a tariff matrix; with a key the same call also returns Redelivery and packaging costs.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "'Посилка ' || \"weight_kg\" || ' кг: Київ → Львів'"
+      },
+      "subtitle": {
+        "key": "service",
+        "expr": "CASE \"service_type\" WHEN 'WarehouseWarehouse' THEN 'Відділення → відділення' WHEN 'WarehouseDoors' THEN 'Відділення → адреса' WHEN 'DoorsWarehouse' THEN 'Адреса → відділення' WHEN 'DoorsDoors' THEN 'Адреса → адреса' ELSE NULL END"
+      },
+      "value": {
+        "key": "Cost",
+        "label": {
+          "uk": "Вартість доставки",
+          "en": "Delivery cost"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Розраховано",
+          "en": "Calculated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "AssessedCost",
+          "label": {
+            "uk": "Оголошена вартість",
+            "en": "Declared value"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "apteka911-cold-flu-prices",
+    "name": "Apteka911 — cold & flu medicines: online pharmacy prices (page 1)",
+    "name_uk": "Аптека 911 — ціни на ліки від застуди й грипу",
+    "publisher": "Apteka 911",
+    "publisher_uk": "Аптека 911",
+    "category": "retail",
+    "subcategory": "pharmacy-prices",
+    "website": "https://apteka911.ua/",
+    "docs_url": "https://apteka911.ua/ua/shop/lekarstvennyie-preparatyi",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Retail “from” prices for the most popular category of over-the-counter medicines at a national chain — daily monitoring for pharmacies and brands.",
+    "business_value_uk": "Роздрібні ціни «від» на найпопулярнішу категорію безрецептурних ліків у національній мережі — щоденний моніторинг для аптек і брендів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "pharmacy",
+      "prices",
+      "otc",
+      "scrape",
+      "apteka911"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://apteka911.ua/ua/shop/lekarstvennyie-preparatyi/prostuda_i_gripp",
+      "selectors": {
+        "rows": ".b-prod",
+        "fields": {
+          "name": "a.b-prod__header",
+          "url": {
+            "css": "a.b-prod__header",
+            "attr": "href"
+          },
+          "producer": "p.maker",
+          "price_from": ".price-new",
+          "old_price": ".price-old",
+          "image": {
+            "css": "meta[itemprop=contentUrl]",
+            "attr": "content"
+          }
+        }
+      },
+      "key": [
+        "url"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "url",
+      "producer",
+      "price_from",
+      "old_price"
+    ],
+    "notes": "50 products per page; add ?page=N or swap the sub-category slug (ot_kashlya, protivokashlevyie, …) for more. Prices are text ('від7.00грн' — the html recipe cannot cast); in SQL use CAST(regexp_extract(price_from, '[0-9]+\\.[0-9]+') AS DOUBLE). The promo page (/ua/shop/actions) is rendered by JS and yields nothing.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name"
+      },
+      "subtitle": {
+        "key": "producer"
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(regexp_extract(\"price_from\", '([0-9]+(\\.[0-9]+)?)', 1) AS DOUBLE)",
+        "label": {
+          "uk": "Ціна від",
+          "en": "Price from"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "old_price",
+          "expr": "TRY_CAST(regexp_extract(\"old_price\", '([0-9]+(\\.[0-9]+)?)', 1) AS DOUBLE)",
+          "label": {
+            "uk": "Було",
+            "en": "Was"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        }
+      ],
+      "link": {
+        "key": "url",
+        "format": "link"
+      }
+    }
+  },
+  {
+    "id": "rau-retail-news",
+    "name": "Ukrainian Retail Association (RAU) — news feed",
+    "name_uk": "Асоціація ритейлерів України — новини",
+    "publisher": "Retail Association of Ukraine",
+    "publisher_uk": "Асоціація ритейлерів України",
+    "category": "media",
+    "subcategory": "retail-news",
+    "website": "https://rau.ua/",
+    "docs_url": "https://rau.ua/feed/",
+    "license": "Copyright RAU; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки й посилання)",
+    "business_value": "Store openings and closures, turnover, mergers and acquisitions — industry news that retail managers actually read.",
+    "business_value_uk": "Відкриття й закриття магазинів, обороти, злиття й поглинання — галузеві новини, які справді читають ритейл-менеджери.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "news",
+      "rss",
+      "retail",
+      "rau"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://rau.ua/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "tags"
+    ],
+    "notes": "Filter on tags for 'статистика' / 'ритейл'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(\"title\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»')"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN length(replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»')) > 180 THEN left(replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»'), 177) || '…' ELSE replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»') END"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "epravda-news",
+    "name": "Ekonomichna Pravda — economy news feed",
+    "name_uk": "Економічна правда — новини",
+    "publisher": "Ekonomichna Pravda (Ukrainska Pravda)",
+    "publisher_uk": "Економічна правда",
+    "category": "media",
+    "subcategory": "economy-news",
+    "website": "https://epravda.com.ua/",
+    "docs_url": "https://epravda.com.ua/rss/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки й посилання)",
+    "business_value": "Quick news in Ukrainian on price regulation, retailers and importers, inflation and taxes — within minutes of publication.",
+    "business_value_uk": "Швидкі новини про регулювання цін, ритейлерів та імпортерів, інфляцію й податки — за лічені хвилини після появи.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "economy",
+      "prices"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://epravda.com.ua/rss/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "The old 'price monitor' section (/prices/) is gone; price stories are in the main feed — keyword-filter for ціни, інфляція, супермаркет, ритейл.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(\"title\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»')"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN length(replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»')) > 180 THEN left(replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»'), 177) || '…' ELSE replace(replace(replace(replace(replace(replace(replace(\"summary\", '&amp;', '&'), '&quot;', '\"'), '&#039;', ''''), '&nbsp;', ' '), '&#8217;', '’'), '&laquo;', '«'), '&raquo;', '»') END"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "prom-ua-seller-products",
+    "name": "Prom.ua — your product catalog (for sellers)",
+    "name_uk": "Prom.ua — ваш каталог товарів (для продавців)",
+    "publisher": "EVO / Prom.ua",
+    "publisher_uk": "Prom.ua",
+    "category": "retail",
+    "subcategory": "marketplace",
+    "website": "https://prom.ua/",
+    "docs_url": "https://prom.ua/cloud-cgi/static/uaprom-static/docs/swagger/index.html",
+    "license": "Prom API terms; free for registered sellers",
+    "license_uk": "Умови Prom.ua (безкоштовно для продавців)",
+    "business_value": "Your Prom or Bigl catalog with prices, stock and statuses in one database — handy for comparing with competitors' prices.",
+    "business_value_uk": "Ваш каталог на Prom чи Bigl з цінами, залишками й статусами в одній базі — зручно порівнювати з цінами конкурентів.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "marketplace",
+      "prom",
+      "seller",
+      "catalog",
+      "e-commerce"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "PROM_API_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://my.prom.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://my.prom.ua/api/v1/products/list",
+      "params": {
+        "limit": "100"
+      },
+      "records_path": "products",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "sku",
+      "price",
+      "currency",
+      "presence",
+      "quantity_in_stock",
+      "group",
+      "status"
+    ],
+    "notes": "Token: my.prom.ua → Settings → API tokens. Scoped to the seller's own shop, not a market-wide feed. Endpoint verified to exist (401 without token). Cursor pagination uses last_id (not supported here); orders live at /api/v1/orders/list."
+  },
+  {
+    "id": "olx-partner-adverts",
+    "name": "OLX.ua Partner API — your adverts with prices",
+    "name_uk": "OLX — ваші оголошення й ціни",
+    "publisher": "OLX Group",
+    "publisher_uk": "OLX",
+    "category": "retail",
+    "subcategory": "classifieds",
+    "website": "https://www.olx.ua/",
+    "docs_url": "https://developer.olx.ua/api/doc",
+    "license": "OLX Partner API terms",
+    "license_uk": "Умови партнерського доступу OLX",
+    "business_value": "Access to your listings, prices and statuses on the main classifieds site — sync stock and see the price at which a product sells.",
+    "business_value_uk": "Доступ до ваших оголошень, цін і статусів на головному сайті оголошень — синхронізуйте залишки й бачте, за якою ціною товар продається.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "classifieds",
+      "olx",
+      "adverts",
+      "oauth"
+    ],
+    "auth": {
+      "type": "oauth",
+      "env": "OLX_ACCESS_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://developer.olx.ua/ua/articles/getting-access-to-api"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.olx.ua/api/partner/adverts",
+      "params": {
+        "limit": "50"
+      },
+      "headers": {
+        "Version": "2.0"
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 50,
+        "start": 0,
+        "max_pages": 10
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "price.value",
+      "price.currency",
+      "category_id",
+      "city_id",
+      "status",
+      "attributes"
+    ],
+    "notes": "OAuth2 client-credentials or auth-code token from https://www.olx.ua/api/open/oauth/token; set OLX_ACCESS_TOKEN to a valid access token (refresh externally). Verified 2026-09-25: with the Version: 2.0 header the endpoint answers 401 invalid_token from a US IP (so the API host itself is reachable; only the olx.ua site is geo-fenced). Spec: https://developer.olx.ua/swagger/v2/partner_api.yaml"
+  },
+  {
+    "id": "ukrposhta-ecom-delivery-price",
+    "name": "Ukrposhta e-Com API — domestic delivery price quote",
+    "name_uk": "Укрпошта — вартість доставки по Україні",
+    "publisher": "Ukrposhta",
+    "publisher_uk": "Укрпошта",
+    "category": "logistics",
+    "subcategory": "tariffs",
+    "website": "https://dev.ukrposhta.ua/",
+    "docs_url": "https://dev.ukrposhta.ua/documentation",
+    "license": "Ukrposhta API terms; free after registration",
+    "license_uk": "Умови Укрпошти (безкоштовно після реєстрації)",
+    "business_value": "The cheapest parcel rate within the country — place it next to Nova Poshta's price when you sell low-margin goods.",
+    "business_value_uk": "Найдешевший тариф на посилки по країні — ставте поруч із ціною Нової пошти, коли продаєте товари з низькою маржею.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "tariff changes (a few times a year)",
+    "tags": [
+      "ukrposhta",
+      "logistics",
+      "tariffs",
+      "shipping-cost"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "UKRPOSHTA_BEARER_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dev.ukrposhta.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.ukrposhta.ua/ecom/0.0.1/domestic/delivery-price",
+      "method": "POST",
+      "params": {
+        "token": "${UKRPOSHTA_COUNTERPARTY_TOKEN}"
+      },
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "type": "STANDARD",
+        "weight": 1000,
+        "length": 30,
+        "declaredPrice": 500,
+        "recipientPostcode": "79000",
+        "senderPostcode": "01001",
+        "deliveryType": "W2W"
+      },
+      "records_path": "",
+      "transform": {
+        "add": {
+          "route": "Kyiv-Lviv",
+          "weight_g": "1000"
+        }
+      }
+    },
+    "sample_fields": [
+      "deliveryPrice",
+      "type",
+      "weight",
+      "length",
+      "route"
+    ],
+    "notes": "Needs two secrets: the Bearer production token (UKRPOSHTA_BEARER_TOKEN) and the counterparty token passed as ?token= (UKRPOSHTA_COUNTERPARTY_TOKEN). The docs portal is a JS app, so the delivery-price body above is reconstructed from the e-Com spec and must be checked against dev.ukrposhta.ua/documentation before first use; the API root answers 403 without tokens."
+  },
+  {
+    "id": "rozetka-search-milk-prices",
+    "name": "Rozetka — milk prices",
+    "name_uk": "Rozetka — ціни на молоко",
+    "publisher": "Rozetka",
+    "publisher_uk": "Rozetka",
+    "category": "retail",
+    "subcategory": "marketplace-prices",
+    "website": "https://rozetka.com.ua/",
+    "docs_url": "https://rozetka.com.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Prices, old prices, sellers and availability of goods on Ukraine's largest marketplace — shows demand and competitors' pricing.",
+    "business_value_uk": "Ціни, старі ціни, продавці й наявність товарів на найбільшому маркетплейсі — видно попит і цінову політику конкурентів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "marketplace",
+      "rozetka",
+      "prices",
+      "search",
+      "e-commerce"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://search.rozetka.com.ua/ua/search/api/v6/",
+      "params": {
+        "front-type": "xl",
+        "country": "UA",
+        "lang": "ua",
+        "text": "молоко"
+      },
+      "records_path": "data.goods",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://xl-catalog-api.rozetka.com.ua/v4/goods/getDetails?front-type=xl&country=UA&lang=ua&product_ids={id}",
+        "records_path": "data",
+        "max": 60,
+        "concurrency": 2,
+        "merge": true
+      },
+      "max_records": 60
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "price",
+      "old_price",
+      "status",
+      "sell_status",
+      "href",
+      "seller_id",
+      "category_id"
+    ],
+    "notes": "The search step (ids + facets, 60 per page, records_path data.goods) works from any IP and was verified 2026-09-25; the getDetails expand step is Cloudflare-403 outside Ukraine/EU and a failed expand drops the record, so from the US the fetch completes with 0 records. Swap the text param for any product keyword."
+  },
+  {
+    "id": "atb-catalog-economy",
+    "name": "ATB-Market — 'economy' / product-of-the-day promo catalog",
+    "name_uk": "АТБ — «Економ» і товар дня",
+    "publisher": "ATB-Market",
+    "publisher_uk": "АТБ-Маркет",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://www.atbmarket.com/",
+    "docs_url": "https://www.atbmarket.com/catalog/economy",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Promotional prices at Ukraine's largest chain by store count — the price floor for everyday consumer goods, which anchors supplier negotiations.",
+    "business_value_uk": "Акційні ціни найбільшої за кількістю магазинів мережі — нижня планка ринку FMCG, на яку спираються переговори з постачальниками.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "grocery",
+      "prices",
+      "promotions",
+      "atb",
+      "scrape"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.atbmarket.com/catalog/economy",
+      "selectors": {
+        "rows": "article.catalog-item",
+        "fields": {
+          "name": ".catalog-item__title",
+          "url": {
+            "css": ".catalog-item__title a",
+            "attr": "href"
+          },
+          "price": {
+            "css": ".product-price__top",
+            "attr": "data-value"
+          },
+          "price_text": ".product-price__top",
+          "old_price": {
+            "css": ".product-price__bottom",
+            "attr": "data-value"
+          },
+          "badge": ".custom-product-label"
+        }
+      },
+      "key": [
+        "url"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "url",
+      "price",
+      "old_price",
+      "badge"
+    ],
+    "notes": "Cloudflare 403 for every path from the US IP, so the selectors are a best guess from the public atbmarket.com markup (article.catalog-item / .product-price__top) and must be confirmed from the EU host. No public API; category pages follow /catalog/<id>-<slug>. First full pull from the US development host (2026-09-26) was refused: RecipeError: atb-catalog-economy: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "hotline-product-prices",
+    "name": "Hotline.ua — price-comparison GraphQL (min/avg/max price per product)",
+    "name_uk": "Hotline.ua — порівняння цін на товари",
+    "publisher": "Hotline.ua",
+    "publisher_uk": "Hotline.ua",
+    "category": "retail",
+    "subcategory": "price-comparison",
+    "website": "https://hotline.ua/",
+    "docs_url": "https://hotline.ua/svc/frontend-api/graphql",
+    "license": "Proprietary; site ToS",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Minimum, average and maximum price of a product across almost all Ukrainian online stores — the fastest way to see where your price sits in the market.",
+    "business_value_uk": "Мінімальна, середня й максимальна ціна товару майже в усіх інтернет-магазинах України — швидко видно, де ваша ціна на ринку.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "price-comparison",
+      "hotline",
+      "graphql",
+      "e-commerce"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://hotline.ua/svc/frontend-api/graphql",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "x-language": "uk",
+        "x-token": "${HOTLINE_X_TOKEN}"
+      },
+      "body": {
+        "operationName": "byPathSectionQueryProducts",
+        "variables": {
+          "path": "mobilnye-telefony-i-smartfony",
+          "itemsPerPage": 48,
+          "page": 1,
+          "filters": []
+        },
+        "query": "query byPathSectionQueryProducts($path: String!, $itemsPerPage: Int, $page: Int, $filters: [Int]) { byPathSectionQueryProducts(path: $path, itemsPerPage: $itemsPerPage, page: $page, filters: $filters) { collection { id _id title minPrice maxPrice avgPrice offerCount url vendor { title } section { title } reviewsCount madeInUkraine } paginationInfo { totalCount lastPage } } }"
+      },
+      "records_path": "data.byPathSectionQueryProducts.collection",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "minPrice",
+      "maxPrice",
+      "avgPrice",
+      "url",
+      "vendor.title",
+      "reviewsCount"
+    ],
+    "notes": "Schema introspection is open. Verified 2026-09-25: byPathSectionQueryProducts takes path/itemsPerPage/page/filters (not first), and filters must be passed as [] or the server throws a PHP type error. With those args the query still answers 'invalid-request-token' unless x-token carries a per-session token minted by the hotline.ua page (not present in the static HTML), so HOTLINE_X_TOKEN must be scraped first — documentation, not a scheduled fetch."
+  },
+  {
+    "id": "ukrstat-retail-trade-monthly",
+    "name": "Derzhstat — retail turnover and stocks in the retail network (monthly)",
+    "name_uk": "Держстат — роздрібний товарообіг за місяцями",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "retail",
+    "subcategory": "retail-statistics",
+    "website": "https://stat.gov.ua/uk/topics/torhivlya-ta-posluhy",
+    "docs_url": "https://stat.gov.ua/uk/datasets/prodazh-i-zapasy-tovariv-u-torhoviy-merezhi-misyachna",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Retail turnover by region and product group — market size and demand trend, to help you choose where to open or expand.",
+    "business_value_uk": "Роздрібний товарообіг за регіонами й групами товарів — розмір ринку й тренд попиту, щоб вирішити, де відкриватися чи розширюватися.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "retail-turnover",
+      "derzhstat",
+      "regions",
+      "statistics"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2024-02/%D0%A0%D0%BE%D0%B7%D0%B4%D1%80%D1%96%D0%B1%D0%BD%D0%B0%20%D1%82%D0%BE%D1%80%D0%B3%D1%96%D0%B2%D0%BB%D1%8F%20%D0%BF%D0%BE%20%D1%80%D0%B5%D0%B3%D1%96%D0%BE%D0%BD%D0%B0%D1%85.zip",
+      "header_row": 3
+    },
+    "sample_fields": [
+      "region",
+      "retail turnover UAH",
+      "index to previous period",
+      "goods group"
+    ],
+    "notes": "The dataset page links only methodology PDFs and a 2024-02 zip 'Роздрібна торгівля по регіонах' whose members are legacy .xls (2021–2022) and .docx — not readable by the xlsx recipe and stale. Current figures are published as express releases; no SDMX host answered (stat.gov.ua/sdmx/…, sssu.gov.ua). Revisit when Derzhstat republishes an XLSX or SDMX dataflow."
+  }
+]

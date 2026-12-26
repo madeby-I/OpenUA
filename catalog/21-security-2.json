@@ -1,0 +1,1985 @@
+[
+  {
+    "id": "ucdp-ged-ukraine-events",
+    "name": "UCDP Georeferenced Event Dataset — Ukraine conflict events",
+    "name_uk": "UCDP — події війни в Україні",
+    "publisher": "Uppsala Conflict Data Program (Uppsala University)",
+    "publisher_uk": "Уппсальський університет (UCDP)",
+    "category": "security",
+    "subcategory": "conflict-events",
+    "website": "https://ucdp.uu.se/",
+    "docs_url": "https://ucdp.uu.se/apidocs/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Academic-grade, georeferenced fatality estimates (best/low/high) per conflict event — defensible loss and risk figures for investor and insurer reporting.",
+    "business_value_uk": "Академічні геоприв'язані оцінки загиблих за подіями (мінімум, найкраща, максимум) — обґрунтовані цифри для звітів інвесторам і страховикам.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly candidate releases; annual main release",
+    "tags": [
+      "war",
+      "conflict",
+      "fatalities",
+      "events",
+      "academic"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "UCDP_ACCESS_TOKEN",
+      "header": "x-ucdp-access-token",
+      "signup_url": "https://ucdp.uu.se/apidocs/",
+      "notes": "Token issued free by e-mail to the API maintainer (see apidocs)."
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://ucdpapi.pcr.uu.se/api/gedevents/25.1",
+      "params": {
+        "pagesize": "1000",
+        "Country": "369"
+      },
+      "records_path": "Result",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "NextPageUrl",
+        "max_pages": 5
+      },
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "id",
+      "date_start",
+      "date_end",
+      "type_of_violence",
+      "side_a",
+      "side_b",
+      "adm_1",
+      "latitude",
+      "longitude",
+      "best",
+      "deaths_civilians"
+    ],
+    "notes": "Country 369 = Ukraine. Dataset version in the path (25.1) bumps yearly; the GED candidate endpoint (gedcandidate) covers the latest month. Probe from a US IP returned 401 'API token required' without a token."
+  },
+  {
+    "id": "bellingcat-civilian-harm-ukraine",
+    "name": "Bellingcat Civilian Harm in Ukraine — verified incidents",
+    "name_uk": "Bellingcat — перевірені випадки шкоди цивільним",
+    "publisher": "Bellingcat / Centre for Information Resilience",
+    "publisher_uk": "Bellingcat і Центр інформаційної стійкості",
+    "category": "security",
+    "subcategory": "civilian-harm",
+    "website": "https://ukraine.bellingcat.com/",
+    "docs_url": "https://github.com/bellingcat/ukraine-timemap",
+    "license": "CC BY (attribution to Bellingcat)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Verified, geolocated incidents of damage to residential, commercial and industrial sites since 2022 — a property-risk baseline per city for leases, insurance and site selection.",
+    "business_value_uk": "Перевірені й геолоковані руйнування житла, торгівлі та промисловості з 2022 року — базовий ризик для майна по містах: оренда, страхування.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (batches; latest incident 2025-07 as of 2026-09)",
+    "tags": [
+      "war",
+      "civilian-harm",
+      "osint",
+      "verified",
+      "geolocated"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bellingcat-embeds.ams3.cdn.digitaloceanspaces.com/production/ukr/timemap/api.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "location",
+      "latitude",
+      "longitude",
+      "description",
+      "impact",
+      "weapon_system",
+      "sources",
+      "graphic"
+    ],
+    "notes": "Root JSON array (~1.1 MB, ~2,500 incidents) served as binary/octet-stream. Post-hoc, verified events only. Update cadence slowed in 2025 — check max(date) each run. Verifier 2026-09-25: 3 ids appear twice upstream (CIV1151, CIV1553, CIV2134 — same date/location), so expect 2,514 distinct ids.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "harm",
+        "expr": "CASE list_filter(impact, lambda i: i <> 'Undefined')[1] WHEN 'Residential' THEN 'Постраждало житло' WHEN 'Commercial' THEN 'Постраждав бізнес' WHEN 'School or childcare' THEN 'Постраждала школа чи садочок' WHEN 'Roads/Highways/Transport' THEN 'Постраждали дороги й транспорт' WHEN 'Industrial' THEN 'Постраждало підприємство' WHEN 'Healthcare' THEN 'Постраждав медичний заклад' WHEN 'Administrative' THEN 'Постраждала адмінбудівля' WHEN 'Cultural' THEN 'Постраждав об''єкт культури' WHEN 'Religious' THEN 'Постраждав храм' WHEN 'Food/Food Infrastructure' THEN 'Постраждала продовольча інфраструктура' WHEN 'Humanitarian' THEN 'Постраждав гуманітарний об''єкт' WHEN 'Military' THEN 'Постраждав військовий об''єкт' ELSE 'Шкода цивільним' END"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "coalesce(list_transform(list_filter(['russia|belgor|shebek|mosc|kursk|bryan|rostov=Росія','luhansk|kadiiv|lysych|rubizh|severod=Луганська','kharkiv|kup[iy]ansk|izi?y?um|chuhuiv|vovchan|derhach|meref|balakl=Харківська','kherson|kakhov|berysl|b[ie]lozer|oleshk|prystan=Херсонська','donetsk|pokrovsk|bakhmut|[hg]orliv|kost[iy]ant|kramat|myrno|kurakh|avdi|slov[iy]an|mariup|toretsk|selyd|druzhk|lyman|dobrop=Донецька','zapor|enerhod|orikhiv|stepnoh=Запорізька','dnipro|kryvyi|nikopol|marhan=Дніпропетровська','odes|izmail=Одеська','mykolai=Миколаївська','sumy|krasnop|pysariv|hlukh|shostk|bilop=Сумська','chernihiv=Чернігівська','poltav=Полтавська','lviv=Львівська','ternop=Тернопільська','khmeln=Хмельницька','ivano=Івано-Франківська','cherkas=Черкаська','kyiv (reg|obl)|bucha|irpin|brovar|borysp|borodya=Київська','kyiv=м. Київ'], lambda p: regexp_matches(lower(location), split_part(p,'=',1))), lambda p: split_part(p,'=',2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1], trim(location))"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "casualties",
+        "expr": "CASE WHEN regexp_matches(lower(description), 'killed|dead|died|death|bodies|fatalit') THEN 'killed' WHEN regexp_matches(lower(description), 'injur|wounded|hurt|hospitali') THEN 'injured' END",
+        "map": {
+          "killed": {
+            "uk": "Є загиблі",
+            "en": "Fatalities"
+          },
+          "injured": {
+            "uk": "Є поранені",
+            "en": "Injuries"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "weapon",
+          "expr": "list_filter(weapon_system, lambda w: w <> 'Unknown' AND w <> 'None')[1]",
+          "label": {
+            "uk": "Зброя",
+            "en": "Weapon"
+          },
+          "map": {
+            "Cluster munitions": {
+              "uk": "Касетні боєприпаси",
+              "en": "Cluster munitions"
+            },
+            "Loitering munition": {
+              "uk": "Дрон-камікадзе",
+              "en": "Loitering munition"
+            },
+            "Cruise missile": {
+              "uk": "Крилата ракета",
+              "en": "Cruise missile"
+            },
+            "Air strike": {
+              "uk": "Авіаудар",
+              "en": "Air strike"
+            },
+            "HE rocket artillery": {
+              "uk": "Реактивна артилерія",
+              "en": "Rocket artillery"
+            },
+            "Ballistic missile": {
+              "uk": "Балістична ракета",
+              "en": "Ballistic missile"
+            },
+            "Anti-air missile": {
+              "uk": "Зенітна ракета",
+              "en": "Anti-air missile"
+            },
+            "Small arms": {
+              "uk": "Стрілецька зброя",
+              "en": "Small arms"
+            },
+            "Vehicle mounted weapon": {
+              "uk": "Зброя з бойової техніки",
+              "en": "Vehicle-mounted weapon"
+            },
+            "Incendiary munitions": {
+              "uk": "Запальні боєприпаси",
+              "en": "Incendiary munitions"
+            },
+            "HE artillery inc mortars": {
+              "uk": "Артилерія чи міномет",
+              "en": "Artillery or mortar"
+            },
+            "Thermobaric munition": {
+              "uk": "Термобаричний боєприпас",
+              "en": "Thermobaric munition"
+            },
+            "HE tube artillery": {
+              "uk": "Ствольна артилерія",
+              "en": "Tube artillery"
+            },
+            "Land mines": {
+              "uk": "Міни",
+              "en": "Land mines"
+            }
+          }
+        }
+      ],
+      "where": "description IS NOT NULL AND trim(description) <> ''",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "who-ssa-attacks-on-healthcare-ukraine",
+    "name": "WHO Surveillance System for Attacks on Health Care — Ukraine",
+    "name_uk": "ВООЗ — атаки на лікарні та медзаклади",
+    "publisher": "World Health Organization (via HDX)",
+    "publisher_uk": "Всесвітня організація охорони здоров'я",
+    "category": "security",
+    "subcategory": "attacks-on-healthcare",
+    "website": "https://data.humdata.org/dataset/ukraine-who-ssa",
+    "docs_url": "https://extranet.who.int/ssa/",
+    "license": "WHO terms via HDX (attribution)",
+    "license_uk": "Вільно з посиланням на ВООЗ",
+    "business_value": "Every confirmed attack on clinics, pharmacies, warehouses and medical transport since 2022 — direct input for healthcare, pharma and cold-chain supply risk.",
+    "business_value_uk": "Підтверджені атаки на клініки, аптеки, склади й медтранспорт з 2022 року — пряма основа для оцінки ризиків фарми й холодового ланцюга.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (Google Sheets export behind HDX)",
+    "tags": [
+      "war",
+      "health",
+      "healthcare",
+      "attacks",
+      "who",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTDw_w3n9b0_frBtvJWtZTJGb5Bn72sZsjJSRXLhIxMa6I1ZECFjb1LTsTZ0PmIHiQOw4SEPCO4uIFv/pub",
+      "params": {
+        "gid": "1932484940",
+        "single": "true",
+        "output": "csv"
+      },
+      "key": [
+        "ID"
+      ],
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "ID",
+      "REPORTID",
+      "ATTACKDATE",
+      "ATTACKTIMESTAMP",
+      "CLASSIFICATION",
+      "ATTACKTYPE",
+      "VICTIMSTOTALINJURED",
+      "VICTIMSTOTALDEATH",
+      "HCFACILITIES",
+      "HCTRANSPORT",
+      "TYPEOFFACILITY"
+    ],
+    "notes": "Google Sheets 'publish to web' CSV (307 redirect then 200; ~0.9 MB, ~3,300 rows). ATTACKDATE is dd/mm/yy — use ATTACKTIMESTAMP for parsing. No coordinates; country-level rows only. Same resource is registered on HDX dataset 'ukraine-who-ssa'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "attack",
+        "expr": "CASE WHEN ATTACKTYPE ILIKE '%heavy weapons%' THEN 'Удар важким озброєнням' WHEN ATTACKTYPE ILIKE '%individual weapons%' THEN 'Напад зі стрілецькою чи холодною зброєю' WHEN ATTACKTYPE ILIKE '%Removal of health care assets%' THEN 'Захоплення медичного майна' WHEN ATTACKTYPE ILIKE '%Militarization%' THEN 'Використання медзакладу у військових цілях' WHEN ATTACKTYPE ILIKE '%Abduction%' THEN 'Викрадення або затримання медиків чи пацієнтів' WHEN ATTACKTYPE ILIKE '%Obstruction%' THEN 'Перешкоджання наданню медичної допомоги' WHEN ATTACKTYPE ILIKE '%Armed or violent search%' THEN 'Збройний обшук медзакладу' WHEN ATTACKTYPE ILIKE '%Psychological%' THEN 'Погрози та залякування медиків' ELSE 'Атака на медицину' END"
+      },
+      "subtitle": {
+        "key": "facility",
+        "expr": "CASE TYPEOFFACILITY WHEN 'Primary' THEN 'Заклад первинної допомоги' WHEN 'Secondary' THEN 'Лікарня' WHEN 'Tertiary' THEN 'Спеціалізована лікарня' WHEN 'Pharmacy' THEN 'Аптека' WHEN 'Warehouse' THEN 'Медичний склад' WHEN 'Mobile Clinic' THEN 'Мобільна клініка' ELSE CASE WHEN FACILITYOTHER ILIKE '%emergency%' THEN 'Служба екстреної медичної допомоги' WHEN FACILITYOTHER ILIKE '%disease control%' THEN 'Центр контролю та профілактики хвороб' WHEN FACILITYOTHER ILIKE '%evacuation%' THEN 'Медична евакуаційна бригада' WHEN FACILITYOTHER ILIKE '%primary%' THEN 'Заклад первинної допомоги' ELSE 'Інший медичний об''єкт' END END"
+      },
+      "date": {
+        "key": "ATTACKTIMESTAMP",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "CLASSIFICATION",
+        "map": {
+          "Confirmed": {
+            "uk": "Підтверджено",
+            "en": "Confirmed"
+          },
+          "Probable": {
+            "uk": "Ймовірно",
+            "en": "Probable"
+          },
+          "Possible": {
+            "uk": "Можливо",
+            "en": "Possible"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "deaths",
+          "expr": "nullif(TRY_CAST(VICTIMSTOTALDEATH AS INTEGER), 0)",
+          "label": {
+            "uk": "Загинули",
+            "en": "Killed"
+          },
+          "format": "number"
+        },
+        {
+          "key": "injured",
+          "expr": "nullif(TRY_CAST(VICTIMSTOTALINJURED AS INTEGER), 0)",
+          "label": {
+            "uk": "Поранені",
+            "en": "Injured"
+          },
+          "format": "number"
+        }
+      ],
+      "order_by": "ATTACKTIMESTAMP DESC"
+    }
+  },
+  {
+    "id": "idmc-idu-ukraine-displacement-events",
+    "name": "IDMC Internal Displacement Updates — Ukraine events",
+    "name_uk": "IDMC — евакуації та вимушене переселення",
+    "publisher": "Internal Displacement Monitoring Centre (via HDX)",
+    "publisher_uk": "Центр моніторингу внутрішнього переміщення (IDMC)",
+    "category": "demographics",
+    "subcategory": "displacement",
+    "website": "https://data.humdata.org/dataset/ukr-idmc-idu-events",
+    "docs_url": "https://www.internal-displacement.org/database/",
+    "license": "CC BY-NC (IDMC)",
+    "license_uk": "Відкриті дані (CC BY-NC)",
+    "business_value": "Near-daily evacuation and displacement figures by settlement with sources — demand shocks for housing, retail and labor markets, days after they happen.",
+    "business_value_uk": "Майже щоденні дані про евакуацію й переміщення по населених пунктах — шоки попиту на житло, торгівлю й ринок праці за лічені дні.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "displacement",
+      "idp",
+      "evacuation",
+      "hdx",
+      "idmc"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.humdata.org/dataset/52880c3a-715d-4e01-b75a-1fc3f64babf6/resource/ee65f9fe-f1c7-4466-9f83-620b50eccdc6/download/ukr_idmc_idu_events.csv",
+      "key": [
+        "id"
+      ],
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "id",
+      "displacement_date",
+      "displacement_type",
+      "figure",
+      "qualifier",
+      "latitude",
+      "longitude",
+      "locations_name",
+      "event_name",
+      "sources",
+      "source_url",
+      "description"
+    ],
+    "notes": "~1.6 MB, ~1,440 rows (2025 onward). Figures are 'documented minimum' — treat as a lower bound. HDX resource URL is stable; CKAN name ukr-idmc-idu-events.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "event",
+        "expr": "CASE WHEN description ILIKE '%(evacuated)%' THEN 'Евакуація' WHEN description ILIKE '%destroyed housing%' THEN 'Зруйноване житло' WHEN description ILIKE '%uninhabitable%' THEN 'Непридатне для життя житло' ELSE 'Вимушене переміщення' END"
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "list_transform(list_filter(['kiev city=м. Київ','kyiv city=м. Київ','kyivs=Київська','kyiv obl=Київська','kiev=Київська','kyiv=м. Київ','sevast=м. Севастополь','crime=АР Крим','krym=АР Крим','vinn=Вінницька','volyn=Волинська','dnipr=Дніпропетровська','donet=Донецька','zhyt=Житомирська','zakarp=Закарпатська','transc=Закарпатська','zapor=Запорізька','ivano=Івано-Франківська','kirov=Кіровоградська','luhan=Луганська','lviv=Львівська','l''viv=Львівська','mykol=Миколаївська','odes=Одеська','poltav=Полтавська','rivn=Рівненська','sum=Сумська','ternop=Тернопільська','kharkiv=Харківська','kherson=Херсонська','khmel=Хмельницька','cherkas=Черкаська','chernih=Чернігівська','chernivt=Чернівецька','chernive=Чернівецька'], lambda p: contains(lower(event_name), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1]"
+      },
+      "value": {
+        "key": "figure",
+        "expr": "TRY_CAST(figure AS INTEGER)",
+        "label": {
+          "uk": "переміщено",
+          "en": "displaced"
+        },
+        "format": "number",
+        "unit": "осіб"
+      },
+      "date": {
+        "key": "displacement_date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "place",
+          "expr": "trim(split_part(split_part(locations_name, ';', 1), ',', 1))",
+          "label": {
+            "uk": "Місце",
+            "en": "Place"
+          }
+        },
+        {
+          "key": "sources",
+          "label": {
+            "uk": "Джерело",
+            "en": "Source"
+          },
+          "map": {
+            "National Police of Ukraine": {
+              "uk": "Національна поліція",
+              "en": "National Police"
+            },
+            "State Emergency Service of Ukraine (SESU)": {
+              "uk": "ДСНС",
+              "en": "State Emergency Service"
+            },
+            "Regional Government - Ukraine": {
+              "uk": "Обласна влада",
+              "en": "Regional government"
+            },
+            "Ministry of Development of Communities, Territories and Infrastructure": {
+              "uk": "Мінрозвитку громад",
+              "en": "Ministry of Development"
+            },
+            "Regional Police": {
+              "uk": "Обласна поліція",
+              "en": "Regional police"
+            },
+            "Military sources": {
+              "uk": "Військові джерела",
+              "en": "Military sources"
+            },
+            "Local Authorities": {
+              "uk": "Місцева влада",
+              "en": "Local authorities"
+            },
+            "Mayor": {
+              "uk": "Міський голова",
+              "en": "Mayor"
+            },
+            "Proliska Humanitarian Mission": {
+              "uk": "Гуманітарна місія «Проліска»",
+              "en": "Proliska mission"
+            },
+            "Office for the Coordination of Humanitarian Affairs (OCHA)": {
+              "uk": "OCHA (ООН)",
+              "en": "UN OCHA"
+            },
+            "Regional Departments of State Emergency Service of Ukraine": {
+              "uk": "Обласне управління ДСНС",
+              "en": "Regional emergency service"
+            },
+            "Chernihiv Regional State Administraiton": {
+              "uk": "Чернігівська ОВА",
+              "en": "Chernihiv regional administration"
+            },
+            "Regional Government Russia": {
+              "uk": "Регіональна влада РФ",
+              "en": "Russian regional government"
+            },
+            "Ministry of Emergency Situations": {
+              "uk": "МНС РФ",
+              "en": "Russian emergencies ministry"
+            }
+          }
+        }
+      ],
+      "where": "role = 'Recommended figure' AND TRY_CAST(figure AS INTEGER) > 0",
+      "order_by": "displacement_date DESC, created_at DESC"
+    }
+  },
+  {
+    "id": "iom-dtm-ukraine-idp-presence",
+    "name": "IOM DTM Ukraine — displaced people present and their origin, by region",
+    "name_uk": "МОМ — скільки переселенців і з яких областей",
+    "publisher": "International Organization for Migration (via HDX)",
+    "publisher_uk": "Міжнародна організація з міграції (МОМ)",
+    "category": "demographics",
+    "subcategory": "displacement",
+    "website": "https://data.humdata.org/dataset/ukr-iom-dtm-from-api",
+    "docs_url": "https://dtm.iom.int/ukraine",
+    "license": "CC BY-IGO",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "business_value": "Where internally displaced people live now and which region they came from, round by round — workforce availability and consumer-base shifts per region.",
+    "business_value_uk": "Де зараз живуть ВПО і з яких областей вони виїхали, раунд за раундом — як змінюються робоча сила й клієнтська база в кожному регіоні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "round-based (~monthly registration rounds; HDX refreshed weekly)",
+    "tags": [
+      "displacement",
+      "idp",
+      "iom",
+      "dtm",
+      "oblast",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.humdata.org/dataset/fd8bf6f7-cb5e-4dde-8037-19b5d57ce6ec/resource/820e7059-e484-414b-9ccf-b9ed8b118bb0/download/ukr-iom-dtm-from-api-admin-0-to-1.csv",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "adminLevel",
+      "admin1Name",
+      "admin1Pcode",
+      "numPresentIdpInd",
+      "reportingDate",
+      "roundNumber",
+      "displacementReason",
+      "numberMales",
+      "numberFemales",
+      "idpOriginAdmin1Name",
+      "idpOriginAdmin1Pcode"
+    ],
+    "notes": "~5.9 MB CSV (302 to S3, then 200), ~34,700 rows (admin0 + admin1, 2022-02 onward). The 'id' column is empty for older rows, so records are keyed by content hash. HDX's CKAN API (package_show) answered bursts of requests with an empty 202, so the resource URL is pinned directly; if the file is renamed, re-read it from the dataset page. Direct dtmapi.iom.int returns 404 for Ukraine.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "origin",
+        "expr": "coalesce(list_transform(list_filter(['kiev city=м. Київ','kyiv city=м. Київ','kyivs=Київська','kyiv obl=Київська','kiev=Київська','kyiv=м. Київ','sevast=м. Севастополь','crime=АР Крим','krym=АР Крим','vinn=Вінницька','volyn=Волинська','dnipr=Дніпропетровська','donet=Донецька','zhyt=Житомирська','zakarp=Закарпатська','transc=Закарпатська','zapor=Запорізька','ivano=Івано-Франківська','kirov=Кіровоградська','luhan=Луганська','lviv=Львівська','l''viv=Львівська','mykol=Миколаївська','odes=Одеська','poltav=Полтавська','rivn=Рівненська','sum=Сумська','ternop=Тернопільська','kharkiv=Харківська','kherson=Херсонська','khmel=Хмельницька','cherkas=Черкаська','chernih=Чернігівська','chernivt=Чернівецька','chernive=Чернівецька'], lambda p: contains(lower(idpOriginAdmin1Name), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1], 'Походження не вказано')",
+        "label": {
+          "uk": "Звідки переселенці",
+          "en": "Region of origin"
+        }
+      },
+      "value": {
+        "key": "idps",
+        "expr": "TRY_CAST(numPresentIdpInd AS INTEGER)",
+        "label": {
+          "uk": "ВПО з області",
+          "en": "IDPs from region"
+        },
+        "format": "number",
+        "unit": "осіб"
+      },
+      "date": {
+        "key": "reportingDate",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "women",
+          "expr": "TRY_CAST(numberFemales AS INTEGER)",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "number",
+          "unit": "осіб"
+        },
+        {
+          "key": "men",
+          "expr": "TRY_CAST(numberMales AS INTEGER)",
+          "label": {
+            "uk": "Чоловіки",
+            "en": "Men"
+          },
+          "format": "number",
+          "unit": "осіб"
+        }
+      ],
+      "where": "adminLevel = '0' AND reportingDate = (SELECT max(reportingDate) FROM t_iom_dtm_ukraine_idp_presence WHERE adminLevel = '0') AND TRY_CAST(numPresentIdpInd AS INTEGER) > 0",
+      "order_by": "TRY_CAST(numPresentIdpInd AS INTEGER) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "unhcr-ukraine-refugee-daily-series",
+    "name": "UNHCR Operational Data Portal — Ukraine situation daily series",
+    "name_uk": "УВКБ ООН — виїзди з України щодня",
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://data.unhcr.org/en/situations/ukraine",
+    "docs_url": "https://data.unhcr.org/en/situations/ukraine",
+    "license": "UNHCR open data (attribution)",
+    "license_uk": "Відкриті дані з посиланням на УВКБ ООН",
+    "business_value": "The daily cumulative curve of recorded border crossings out of Ukraine, 2022-03-01 to 2025-02-28 (UNHCR froze the widget; no live successor on the portal as of 2026-09) — the historical proxy for diaspora demand and return migration.",
+    "business_value_uk": "Накопичені виїзди з України з березня 2022 по лютий 2025 (ряд заморожено) — історичний орієнтир попиту діаспори й повернень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "frozen — last point 2025-02-28 (verified 2026-09-25)",
+    "tags": [
+      "refugees",
+      "unhcr",
+      "timeseries",
+      "diaspora"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.unhcr.org/population/get/timeseries",
+      "params": {
+        "widget_id": "344006",
+        "sv_id": "54",
+        "population_group": "5461",
+        "frequency": "day",
+        "fromDate": "2022-03-01"
+      },
+      "records_path": "data.timeseries",
+      "key": [
+        "data_date"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "data_date",
+      "unix_timestamp",
+      "individuals"
+    ],
+    "notes": "Undocumented widget endpoint (widget_id/sv_id/population_group are internal but stable in practice). 'individuals' is cumulative recorded border crossings, not refugee stock. The widget served 1,096 daily points 2022-03-01..2025-02-28 on 2026-09-25 — re-derive the widget_id from the portal page if the series stays frozen. Verifier 2026-09-25: the situation page is document-only now (no widget_id/population_group anywhere in its HTML, no population/get calls), so there is nothing to re-derive; keep as a historical series.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "(day(data_date) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(data_date)] || ' ' || year(data_date))",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "individuals",
+        "label": {
+          "uk": "Виїздів з України, накопичено",
+          "en": "Border crossings, cumulative"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "daily",
+          "expr": "individuals - (SELECT x.individuals FROM t_unhcr_ukraine_refugee_daily_series x WHERE x.data_date = t_unhcr_ukraine_refugee_daily_series.data_date - INTERVAL 1 DAY)",
+          "label": {
+            "uk": "За добу",
+            "en": "Per day"
+          },
+          "format": "change",
+          "digits": 0
+        }
+      ],
+      "order_by": "data_date DESC"
+    }
+  },
+  {
+    "id": "unhcr-refugee-statistics-ukraine-origin",
+    "name": "UNHCR Refugee Statistics API — people from Ukraine by host country",
+    "name_uk": "УВКБ ООН — біженці з України за країнами",
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Authoritative annual refugee and asylum-seeker counts from Ukraine per host country, 2022 onward — market sizing for exporters, remittance and diaspora services.",
+    "business_value_uk": "Річна кількість біженців і шукачів притулку з України за країнами з 2022 року — розмір ринку для експорту, переказів і сервісів діаспорі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "tags": [
+      "refugees",
+      "unhcr",
+      "host-country",
+      "annual",
+      "diaspora"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/population/",
+      "params": {
+        "yearFrom": "2022",
+        "yearTo": "2026",
+        "coo": "UKR",
+        "coa_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "key": [
+        "year",
+        "coo",
+        "coa"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "year",
+      "coo",
+      "coa",
+      "coa_name",
+      "refugees",
+      "asylum_seekers",
+      "returned_refugees",
+      "idps",
+      "returned_idps",
+      "ooc"
+    ],
+    "notes": "~320 rows (2022–2025, ~80 host countries per year). Numeric fields arrive as strings ('0') when zero and '-' when not applicable. Bump yearTo yearly.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "country",
+        "expr": "coalesce(split_part(list_filter(['Germ=Німеччина','Pol=Польща','Czech=Чехія','United K=Велика Британія','United S=США','Spain=Іспанія','Roman=Румунія','Canad=Канада','Moldov=Молдова','Slovak=Словаччина','Slovenia=Словенія','Netherl=Нідерланди','Irel=Ірландія','Austria=Австрія','Austral=Австралія','Belg=Бельгія','Norw=Норвегія','Bulg=Болгарія','Finl=Фінляндія','France=Франція','Switz=Швейцарія','Hung=Угорщина','Italy=Італія','Portug=Португалія','Lithuan=Литва','Swed=Швеція','Denm=Данія','Eston=Естонія','Latv=Латвія','Greece=Греція','Croat=Хорватія','Japan=Японія','EU (=ЄС','Investment B=Європейський інвестбанк','Peace F=Європейський фонд миру','Korea=Південна Корея','Turk=Туреччина','Luxem=Люксембург','Iceland=Ісландія','New Zeal=Нова Зеландія','Cyprus=Кіпр','Malta=Мальта','China=Китай','Taiwan=Тайвань','India=Індія','Belarus=Білорусь','Georgia=Грузія'], lambda p: contains(coa_name, split_part(p, '=', 1)))[1], '=', 2), coa_name)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "refugees",
+        "expr": "TRY_CAST(refugees AS BIGINT)",
+        "label": {
+          "uk": "Біженців з України",
+          "en": "Refugees from Ukraine"
+        },
+        "format": "number",
+        "unit": "осіб"
+      },
+      "meta": [
+        {
+          "key": "asylum",
+          "expr": "coalesce(TRY_CAST(asylum_seekers AS BIGINT), 0)",
+          "label": {
+            "uk": "Шукачів притулку",
+            "en": "Asylum seekers"
+          },
+          "format": "number",
+          "unit": "осіб"
+        },
+        {
+          "key": "year",
+          "expr": "CAST(year AS VARCHAR)",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_refugee_statistics_ukraine_origin) AND TRY_CAST(refugees AS BIGINT) > 0",
+      "order_by": "TRY_CAST(refugees AS BIGINT) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "kse-russia-will-pay-reports",
+    "name": "KSE Institute 'Russia Will Pay' — damage report index",
+    "name_uk": "KSE «Russia Will Pay» — звіти про збитки від війни",
+    "publisher": "Kyiv School of Economics Institute",
+    "publisher_uk": "Київська школа економіки (KSE Institute)",
+    "category": "recovery",
+    "subcategory": "war-damage",
+    "website": "https://institute.kse.ua/russia-will-pay/",
+    "docs_url": "https://institute.kse.ua/russia-will-pay/",
+    "license": "KSE terms (cite KSE Institute)",
+    "license_uk": "Вільно з посиланням на KSE",
+    "business_value": "The running index of KSE's sector-by-sector damage assessments (housing, enterprises, energy, roads) with links — the reference numbers for sizing the reconstruction market.",
+    "business_value_uk": "Покажчик галузевих оцінок збитків від KSE (житло, підприємства, енергетика, дороги) — опорні цифри для оцінки ринку відбудови.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly to quarterly reports",
+    "tags": [
+      "war-damage",
+      "reconstruction",
+      "kse",
+      "reports",
+      "html"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://institute.kse.ua/wp-json/wp/v2/document",
+      "params": {
+        "document-unit": "8249",
+        "per_page": "100",
+        "_fields": "id,date,link,title,excerpt"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "date",
+          "title.rendered",
+          "link",
+          "excerpt.rendered"
+        ],
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "summary"
+        }
+      },
+      "max_records": 500
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "title",
+      "link",
+      "summary"
+    ],
+    "notes": "WPBakery accordion page: each report is a div.vc_toggle with an h4 title and a 'More details' link to the KSE news post or PDF. Headline dollar totals live in the linked post, not on this page. ~50 rows. 2026-12-24: the page moved to institute.kse.ua and now renders only 6 cards (the rest load by AJAX), so the recipe reads the site's WordPress REST API instead: post type 'document' filtered by document-unit 8249 (russia-will-pay-project) — 23 reports; the project's 50 news posts are /wp-json/wp/v2/kse-news with the same filter. title and summary are WordPress-rendered HTML (entities such as &#8217;, <p> tags).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL AND trim(title) <> ''",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "kiel-ukraine-support-tracker-bilateral",
+    "name": "Kiel Ukraine Support Tracker — bilateral assistance (main data)",
+    "name_uk": "Кільський інститут — нові пакети допомоги Україні",
+    "publisher": "Kiel Institute for the World Economy",
+    "publisher_uk": "Кільський інститут світової економіки",
+    "category": "recovery",
+    "subcategory": "international-aid",
+    "website": "https://www.kielinstitut.de/research/topics/war-against-ukraine/ukraine-support-tracker/",
+    "docs_url": "https://www.kielinstitut.de/research/topics/war-against-ukraine/ukraine-support-tracker/",
+    "license": "CC BY (cite Kiel Institute)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Every announced military, financial and humanitarian aid package to Ukraine by donor, date, type and EUR value — the leading indicator for procurement and reconstruction budgets.",
+    "business_value_uk": "Пакети військової, фінансової й гуманітарної допомоги за донором, датою й сумою в євро — ранній сигнал бюджетів закупівель і відбудови.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "bi-monthly releases (Release 32 as of 2026-12)",
+    "tags": [
+      "aid",
+      "donors",
+      "military-aid",
+      "financial-aid",
+      "kiel",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.kielinstitut.de/fileadmin/Dateiverwaltung/IfW-Publications/fis-import/e5f7a02a-009d-4147-9ff5-3b970411aa97-Ukraine_Support_Tracker__Release_32.xlsx",
+      "sheet": "Bilateral Assistance, MAIN DATA",
+      "header_row": 0,
+      "transform": {
+        "keep": [
+          "activity_id",
+          "sub_activity_id",
+          "donor",
+          "announcement_date",
+          "aid_type_general",
+          "aid_type_specific",
+          "explanation",
+          "reporting_currency",
+          "measure",
+          "source_reported_value",
+          "tot_activity_value",
+          "tot_activity_value_EUR",
+          "tot_sub_activity_value",
+          "tot_sub_activity_value_EUR",
+          "tot_sub_activity_value_constant_currency",
+          "tot_value_deliv_EUR",
+          "item",
+          "item_type",
+          "item_sub_type",
+          "item_numb",
+          "item_numb_deliv",
+          "item_value_estimate_USD",
+          "channel",
+          "reconstruction_sector",
+          "month",
+          "earmarked_year",
+          "source_of_aid_1",
+          "eu_dummy",
+          "nato_dummy",
+          "US_origin",
+          "Direct_budget_support",
+          "Energy_aid_dummy",
+          "procurement_location"
+        ]
+      },
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "activity_id",
+      "sub_activity_id",
+      "donor",
+      "announcement_date",
+      "aid_type_general",
+      "aid_type_specific",
+      "measure",
+      "tot_sub_activity_value_EUR",
+      "item",
+      "item_numb",
+      "reconstruction_sector"
+    ],
+    "notes": "~12 MB workbook, ~5,800 rows × 140 columns; 33 columns kept. sub_activity_id is NOT unique (295 rows carry 0, split-year commitments repeat it), so records are keyed by content hash. The file name changes every release (fis-import/<uuid>-Ukraine_Support_Tracker_Release_NN.xlsx) — scrape the tracker page for the current .xlsx link when this 404s. Missing values are '.'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "donor",
+        "expr": "coalesce(split_part(list_filter(['Germ=Німеччина','Pol=Польща','Czech=Чехія','United K=Велика Британія','United S=США','Spain=Іспанія','Roman=Румунія','Canad=Канада','Moldov=Молдова','Slovak=Словаччина','Slovenia=Словенія','Netherl=Нідерланди','Irel=Ірландія','Austria=Австрія','Austral=Австралія','Belg=Бельгія','Norw=Норвегія','Bulg=Болгарія','Finl=Фінляндія','France=Франція','Switz=Швейцарія','Hung=Угорщина','Italy=Італія','Portug=Португалія','Lithuan=Литва','Swed=Швеція','Denm=Данія','Eston=Естонія','Latv=Латвія','Greece=Греція','Croat=Хорватія','Japan=Японія','EU (=ЄС','Investment B=Європейський інвестбанк','Peace F=Європейський фонд миру','Korea=Південна Корея','Turk=Туреччина','Luxem=Люксембург','Iceland=Ісландія','New Zeal=Нова Зеландія','Cyprus=Кіпр','Malta=Мальта','China=Китай','Taiwan=Тайвань','India=Індія','Belarus=Білорусь','Georgia=Грузія'], lambda p: contains(trim(donor), split_part(p, '=', 1)))[1], '=', 2), trim(donor))"
+      },
+      "subtitle": {
+        "key": "aid",
+        "expr": "CASE trim(aid_type_general) WHEN 'Military' THEN 'Військова допомога' WHEN 'Humanitarian' THEN 'Гуманітарна допомога' WHEN 'Financial' THEN 'Фінансова допомога' ELSE 'Допомога' END"
+      },
+      "value": {
+        "key": "tot_sub_activity_value_EUR",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "date": {
+        "key": "announced",
+        "expr": "TRY_CAST(announcement_date AS TIMESTAMP)",
+        "label": {
+          "uk": "Оголошено",
+          "en": "Announced"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "aid_type_specific",
+        "expr": "trim(regexp_replace(aid_type_specific, '\\s+', ' ', 'g'))",
+        "map": {
+          "Weapons and equipment": {
+            "uk": "Зброя та техніка",
+            "en": "Weapons and equipment"
+          },
+          "Weapons and Equipment": {
+            "uk": "Зброя та техніка",
+            "en": "Weapons and equipment"
+          },
+          "Weapons": {
+            "uk": "Зброя",
+            "en": "Weapons"
+          },
+          "Equipment": {
+            "uk": "Обладнання та техніка",
+            "en": "Equipment"
+          },
+          "Contribution": {
+            "uk": "Внесок у фонди",
+            "en": "Contribution"
+          },
+          "Assistance": {
+            "uk": "Допомога",
+            "en": "Assistance"
+          },
+          "Funding for Weapon Acquisition Program": {
+            "uk": "Фінансування закупівлі зброї",
+            "en": "Weapon acquisition funding"
+          },
+          "Grant": {
+            "uk": "Грант",
+            "en": "Grant"
+          },
+          "Loan": {
+            "uk": "Кредит",
+            "en": "Loan"
+          },
+          "ERA Loan": {
+            "uk": "Кредит ERA",
+            "en": "ERA loan"
+          },
+          "Guarantee": {
+            "uk": "Гарантія",
+            "en": "Guarantee"
+          },
+          "Budgetary appropriations": {
+            "uk": "Бюджетні асигнування",
+            "en": "Budget appropriations"
+          },
+          "Reconstruction": {
+            "uk": "Відбудова",
+            "en": "Reconstruction"
+          },
+          "Consolidation": {
+            "uk": "Зведені дані",
+            "en": "Consolidated figures"
+          },
+          "Training": {
+            "uk": "Навчання військових",
+            "en": "Training"
+          },
+          "European Peace Facility": {
+            "uk": "Європейський фонд миру",
+            "en": "European Peace Facility"
+          },
+          "contribution": {
+            "uk": "Внесок у фонди",
+            "en": "Contribution"
+          },
+          "Funding for Weapon Acquisition Program/Weapons and equipment": {
+            "uk": "Фінансування закупівлі зброї",
+            "en": "Weapon acquisition funding"
+          },
+          "Funding for Weapon Acquistion programm": {
+            "uk": "Фінансування закупівлі зброї",
+            "en": "Weapon acquisition funding"
+          },
+          "Humanitarian": {
+            "uk": "Гуманітарна допомога",
+            "en": "Humanitarian aid"
+          },
+          "Equpment": {
+            "uk": "Обладнання та техніка",
+            "en": "Equipment"
+          },
+          "Swap-line": {
+            "uk": "Валютний своп",
+            "en": "Currency swap line"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "measure",
+          "label": {
+            "uk": "Статус",
+            "en": "Status"
+          },
+          "map": {
+            "Allocation": {
+              "uk": "Виділено",
+              "en": "Allocated"
+            },
+            "Commitment": {
+              "uk": "Зобов'язання",
+              "en": "Commitment"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "source",
+        "expr": "nullif(regexp_extract(source_of_aid_1, '^\\s*(https?://\\S+)', 1), '')",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "tot_sub_activity_value_EUR > 0",
+      "order_by": "TRY_CAST(announcement_date AS TIMESTAMP) DESC NULLS LAST, tot_sub_activity_value_EUR DESC"
+    }
+  },
+  {
+    "id": "kiel-ukraine-support-tracker-country-summary",
+    "name": "Kiel Ukraine Support Tracker — country summary (EUR billion)",
+    "name_uk": "Кільський інститут — допомога Україні по країнах",
+    "publisher": "Kiel Institute for the World Economy",
+    "publisher_uk": "Кільський інститут світової економіки",
+    "category": "recovery",
+    "subcategory": "international-aid",
+    "website": "https://www.kielinstitut.de/research/topics/war-against-ukraine/ukraine-support-tracker/",
+    "docs_url": "https://www.kielinstitut.de/research/topics/war-against-ukraine/ukraine-support-tracker/",
+    "license": "CC BY (cite Kiel Institute)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "One row per donor with total financial, humanitarian and military allocations and commitments in EUR billions — the headline 'who funds Ukraine' table.",
+    "business_value_uk": "По рядку на донора із сумами фінансової, гуманітарної й військової допомоги в млрд євро — головна таблиця «хто фінансує Україну».",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "bi-monthly releases",
+    "tags": [
+      "aid",
+      "donors",
+      "summary",
+      "kiel",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.kielinstitut.de/fileadmin/Dateiverwaltung/IfW-Publications/fis-import/e5f7a02a-009d-4147-9ff5-3b970411aa97-Ukraine_Support_Tracker__Release_32.xlsx",
+      "sheet": "Country Summary (€)",
+      "header_row": 7,
+      "key": [
+        "Country"
+      ],
+      "transform": {
+        "drop": [
+          "col_1"
+        ]
+      },
+      "max_records": 500
+    },
+    "sample_fields": [
+      "Country",
+      "EU member",
+      "Geographic Europe",
+      "Financial allocations",
+      "Humanitarian allocations",
+      "Military allocations",
+      "Total bilateral allocations",
+      "Total bilateral commitments"
+    ],
+    "notes": "Same 12 MB workbook as kiel-ukraine-support-tracker-bilateral; header on sheet row 8 (header_row 7). The first data row is a units row ('€ billion') with an empty Country — filter it out. Values are EUR billions.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "country",
+        "expr": "coalesce(split_part(list_filter(['Germ=Німеччина','Pol=Польща','Czech=Чехія','United K=Велика Британія','United S=США','Spain=Іспанія','Roman=Румунія','Canad=Канада','Moldov=Молдова','Slovak=Словаччина','Slovenia=Словенія','Netherl=Нідерланди','Irel=Ірландія','Austria=Австрія','Austral=Австралія','Belg=Бельгія','Norw=Норвегія','Bulg=Болгарія','Finl=Фінляндія','France=Франція','Switz=Швейцарія','Hung=Угорщина','Italy=Італія','Portug=Португалія','Lithuan=Литва','Swed=Швеція','Denm=Данія','Eston=Естонія','Latv=Латвія','Greece=Греція','Croat=Хорватія','Japan=Японія','EU (=ЄС','Investment B=Європейський інвестбанк','Peace F=Європейський фонд миру','Korea=Південна Корея','Turk=Туреччина','Luxem=Люксембург','Iceland=Ісландія','New Zeal=Нова Зеландія','Cyprus=Кіпр','Malta=Мальта','China=Китай','Taiwan=Тайвань','India=Індія','Belarus=Білорусь','Georgia=Грузія'], lambda p: contains(Country, split_part(p, '=', 1)))[1], '=', 2), Country)",
+        "label": {
+          "uk": "Донор",
+          "en": "Donor"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "TRY_CAST(\"Total bilateral allocations\" AS DOUBLE)",
+        "label": {
+          "uk": "Усього виділено",
+          "en": "Total allocated"
+        },
+        "format": "number",
+        "unit": "млрд €",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "military",
+          "expr": "coalesce(TRY_CAST(\"Military allocations\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Військова",
+            "en": "Military"
+          },
+          "format": "number",
+          "unit": "млрд €",
+          "digits": 2
+        },
+        {
+          "key": "financial",
+          "expr": "coalesce(TRY_CAST(\"Financial allocations\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Фінансова",
+            "en": "Financial"
+          },
+          "format": "number",
+          "unit": "млрд €",
+          "digits": 2
+        },
+        {
+          "key": "humanitarian",
+          "expr": "coalesce(TRY_CAST(\"Humanitarian allocations\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Гуманітарна",
+            "en": "Humanitarian"
+          },
+          "format": "number",
+          "unit": "млрд €",
+          "digits": 2
+        }
+      ],
+      "where": "Country IS NOT NULL AND Country <> 'Total' AND TRY_CAST(\"Total bilateral allocations\" AS DOUBLE) IS NOT NULL",
+      "order_by": "TRY_CAST(\"Total bilateral allocations\" AS DOUBLE) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ecozagroza-news-digests",
+    "name": "EcoZagroza — environmental war-damage digests",
+    "name_uk": "ЕкоЗагроза — огляди шкоди довкіллю від війни",
+    "publisher": "Ministry of Environmental Protection and Natural Resources of Ukraine",
+    "publisher_uk": "Міністерство захисту довкілля та природних ресурсів України",
+    "category": "environment",
+    "subcategory": "war-damage",
+    "website": "https://ecozagroza.gov.ua/",
+    "docs_url": "https://ecozagroza.gov.ua/",
+    "license": "Government open data (ecozagroza.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "The ministry's official digests of environmental damage from strikes (air, water, soil, forests, protected areas) — compliance context and land-use risk for agriculture, energy and industry.",
+    "business_value_uk": "Офіційні зведення міністерства про шкоду довкіллю від ударів — контекст для комплаєнсу й ризиків землекористування в агро та промисловості.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (biweekly digests; last dated 2024-08 as of 2026-09)",
+    "tags": [
+      "environment",
+      "war-damage",
+      "ministry",
+      "digest",
+      "official"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ecozagroza.gov.ua/api/news",
+      "records_path": "list",
+      "key": [
+        "id"
+      ],
+      "max_records": 100
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "publishedAt",
+      "image",
+      "isPinned",
+      "expertName"
+    ],
+    "notes": "Undocumented API found in the site's Next.js runtime config. The paginator reports 11 pages of 13 but every 'page' value returns the same latest 13 items (page/p/offset/skip all ignored, verified 2026-09-25), so only the newest 13 digests are fetchable; the lake keeps older ones as they roll off. Full text at /api/news/{id} (HTML in 'content'). publishedAt is dd.mm.yyyy. Verifier 2026-09-25: 13 records, newest publishedAt 13.08.2024 — the digest series is dormant; weekly refresh is enough.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(trim(title), '^Дайджест ключових наслідків російської агресії для українського довкілля за\\s*', 'Наслідки війни для довкілля: ')"
+      },
+      "date": {
+        "key": "published",
+        "expr": "TRY_STRPTIME(publishedAt, '%d.%m.%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://ecozagroza.gov.ua/news/' || id",
+        "label": {
+          "uk": "Дайджест",
+          "en": "Digest"
+        },
+        "format": "link"
+      },
+      "order_by": "TRY_STRPTIME(publishedAt, '%d.%m.%Y') DESC, id DESC"
+    }
+  },
+  {
+    "id": "ecozagroza-posts-feed",
+    "name": "EcoZagroza — environmental events and alerts feed",
+    "name_uk": "ЕкоЗагроза — повідомлення про загрози довкіллю",
+    "publisher": "Ministry of Environmental Protection and Natural Resources of Ukraine",
+    "publisher_uk": "Міністерство захисту довкілля та природних ресурсів України",
+    "category": "environment",
+    "subcategory": "war-damage",
+    "website": "https://ecozagroza.gov.ua/",
+    "docs_url": "https://ecozagroza.gov.ua/",
+    "license": "Government open data (ecozagroza.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Latest ~100 posts from the state environmental-threat portal — in practice almost all citizen appeals (illegal dumping, pollution, dead fish) with coordinates and ministry replies — the earliest public word on pollution incidents near your sites.",
+    "business_value_uk": "Близько сотні свіжих звернень громадян про звалища, забруднення й мор риби з координатами — перші сигнали про інциденти біля ваших об'єктів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "irregular",
+    "tags": [
+      "environment",
+      "alerts",
+      "pollution",
+      "ministry",
+      "feed"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ecozagroza.gov.ua/api/posts",
+      "records_path": "list",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 20
+      },
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "commentsInfo.comments",
+          "reactionsInfo.reactions"
+        ]
+      },
+      "max_records": 1000
+    },
+    "sample_fields": [
+      "id",
+      "publishedAt",
+      "postEvent.postTitle",
+      "postEvent.description",
+      "postEvent.link",
+      "commentsInfo.count",
+      "reactionsInfo.count"
+    ],
+    "notes": "Fixed 5 posts per page (size/limit params ignored), 700+ pages; 20 pages = the latest ~100 posts per run. Records are flattened (postEvent.*). /api/alarms (bare list of region ids under alert) and /api/markers?layer=… (citizen appeal pins without descriptions) were judged too thin to catalog. Verifier 2026-09-25: of the latest 100 posts, 99 are type=appeal and 1 news; the air/water/land/alert tags live in postEvent.categories.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "(CASE WHEN length(trim(coalesce(nullif(trim(\"postEvent.text\"), ''), \"postEvent.postTitle\"))) > 170 THEN rtrim(left(trim(coalesce(nullif(trim(\"postEvent.text\"), ''), \"postEvent.postTitle\")), 169)) || '…' ELSE trim(coalesce(nullif(trim(\"postEvent.text\"), ''), \"postEvent.postTitle\")) END)"
+      },
+      "subtitle": {
+        "key": "category",
+        "expr": "\"postEvent.categories\"[1].title"
+      },
+      "date": {
+        "key": "published",
+        "expr": "TRY(make_date(TRY_CAST(split_part(replace(trim(publishedAt), ',', ''), ' ', 3) AS INTEGER), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(publishedAt), ' ', 2))), TRY_CAST(split_part(trim(publishedAt), ' ', 1) AS INTEGER)))",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "type",
+        "map": {
+          "appeal": {
+            "uk": "Звернення громадян",
+            "en": "Citizen appeal"
+          },
+          "news": {
+            "uk": "Новина",
+            "en": "News"
+          }
+        }
+      },
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN \"postEvent.link\" LIKE '/%' THEN 'https://ecozagroza.gov.ua' || \"postEvent.link\" END",
+        "label": {
+          "uk": "На мапі",
+          "en": "On the map"
+        },
+        "format": "link"
+      },
+      "where": "trim(coalesce(nullif(trim(\"postEvent.text\"), ''), \"postEvent.postTitle\")) IS NOT NULL",
+      "order_by": "id DESC"
+    }
+  },
+  {
+    "id": "dsns-demining-portal",
+    "name": "DSNS 'Demining of Ukraine' portal — contamination and clearance by community",
+    "name_uk": "ДСНС — замінованість і розмінування по громадах",
+    "publisher": "State Emergency Service of Ukraine (DSNS)",
+    "publisher_uk": "Державна служба України з надзвичайних ситуацій",
+    "category": "security",
+    "subcategory": "demining",
+    "website": "https://mine.dsns.gov.ua/",
+    "docs_url": "https://dsns.gov.ua/map-demining",
+    "license": "Government (access terms not published)",
+    "license_uk": "Умови не опубліковано",
+    "business_value": "Which communities are still mine-contaminated versus surveyed and cleared — the go/no-go for agricultural leases, logistics routing and construction sites in the east and south.",
+    "business_value_uk": "Які громади ще заміновані, а які обстежені й очищені, — рішення «так чи ні» для оренди землі, маршрутів і будівництва на сході й півдні.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (portal)",
+    "tags": [
+      "demining",
+      "mines",
+      "dsns",
+      "land",
+      "agriculture"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://mine.dsns.gov.ua/api/",
+      "records_path": "",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "region",
+      "hromada",
+      "contaminated_area_km2",
+      "surveyed_area",
+      "cleared_area",
+      "explosive_items_neutralised"
+    ],
+    "notes": "React app with REACT_APP_API_ENDPOINT=https://mine.dsns.gov.ua/api/; every API route returns 401 JSON without a session token, and the map layers come from a private ArcGIS portal (portal item ids in the bundle, no public FeatureServer). dsns.gov.ua itself is 403 (Cloudflare) from a US IP. Ask DSNS for API access; meanwhile use ukrstat-demined-area-donetsk-luhansk."
+  },
+  {
+    "id": "ukrstat-demined-area-donetsk-luhansk",
+    "name": "Derzhstat — demining in Donetsk and Luhansk regions by year",
+    "name_uk": "Держстат — розмінування Донеччини й Луганщини за роками",
+    "publisher": "State Statistics Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "security",
+    "subcategory": "demining",
+    "website": "https://data.gov.ua/dataset/5e5c09be-096d-43e0-a93d-1b9aad5368fb",
+    "docs_url": "https://data.gov.ua/dataset/5e5c09be-096d-43e0-a93d-1b9aad5368fb",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official hectares demined per year in Donetsk and Luhansk regions, split by the Armed Forces, Special Transport Service, DSNS and commercial mine-action operators — the only open statistical series on clearance capacity.",
+    "business_value_uk": "Гектари, розміновані щороку, з розбивкою за виконавцями, зокрема комерційними, — єдиний відкритий статистичний ряд про темпи розмінування.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (last updated 2024-11; series to 2023)",
+    "tags": [
+      "demining",
+      "ukrstat",
+      "donetsk",
+      "luhansk",
+      "yearly",
+      "data-gov-ua"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/1e00c87d-690b-470b-a0a4-1cfcc3eea6ee/resource/47fe869e-1f9a-4877-9e2a-0ea555f89db6/download/384-ploshcha-rozminuvannia-teritorii-donetskoyi-ta-luganskoyi-oblastei.json",
+      "records_path": "1",
+      "key": [
+        "code",
+        "period"
+      ],
+      "max_records": 500
+    },
+    "sample_fields": [
+      "code",
+      "attributes",
+      "period",
+      "data"
+    ],
+    "notes": "Derzhstat JSON packs four arrays: [0] Ukrainian metadata, [1] Ukrainian rows, [2] English metadata, [3] English rows; records_path '1' takes the Ukrainian rows (the first row is a label row: code='коди'). Units: hectares; 'NA' where not reported. Small (20 KB, 46 rows) and stale — a placeholder until the DSNS portal API opens. Verifier 2026-09-25: series 2015–2023 confirmed; in DuckDB 'data' and 'period' land as JSON because the label row mixes strings in — filter code='коди' and cast downstream.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "CAST(TRY_CAST(period AS INTEGER) AS VARCHAR) || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "area",
+        "expr": "TRY_CAST(replace(data, '\"', '') AS DOUBLE)",
+        "label": {
+          "uk": "Розміновано, усього",
+          "en": "Demined, total"
+        },
+        "format": "number",
+        "unit": "га",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "dsns",
+          "expr": "(SELECT TRY_CAST(replace(x.data, '\"', '') AS DOUBLE) FROM t_ukrstat_demined_area_donetsk_luhansk x WHERE x.period = t_ukrstat_demined_area_donetsk_luhansk.period AND x.code = '01.3')",
+          "label": {
+            "uk": "ДСНС",
+            "en": "Emergency Service"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 0
+        },
+        {
+          "key": "army",
+          "expr": "(SELECT TRY_CAST(replace(x.data, '\"', '') AS DOUBLE) FROM t_ukrstat_demined_area_donetsk_luhansk x WHERE x.period = t_ukrstat_demined_area_donetsk_luhansk.period AND x.code = '01.1')",
+          "label": {
+            "uk": "ЗСУ",
+            "en": "Armed Forces"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 0
+        },
+        {
+          "key": "transport",
+          "expr": "(SELECT TRY_CAST(replace(x.data, '\"', '') AS DOUBLE) FROM t_ukrstat_demined_area_donetsk_luhansk x WHERE x.period = t_ukrstat_demined_area_donetsk_luhansk.period AND x.code = '01.2')",
+          "label": {
+            "uk": "Держспецтрансслужба",
+            "en": "Special Transport Service"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 0
+        },
+        {
+          "key": "operators",
+          "expr": "(SELECT TRY_CAST(replace(x.data, '\"', '') AS DOUBLE) FROM t_ukrstat_demined_area_donetsk_luhansk x WHERE x.period = t_ukrstat_demined_area_donetsk_luhansk.period AND x.code = '01.4')",
+          "label": {
+            "uk": "Протимінні оператори",
+            "en": "Mine action operators"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 0
+        }
+      ],
+      "where": "code = '01' AND TRY_CAST(period AS INTEGER) IS NOT NULL",
+      "order_by": "TRY_CAST(period AS INTEGER) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "kyiv-civil-protection-shelters",
+    "name": "Kyiv civil-protection shelters (city ArcGIS, GeoJSON)",
+    "name_uk": "Укриття в Києві",
+    "publisher": "Kyiv City State Administration — Department of Municipal Security",
+    "publisher_uk": "КМДА, Департамент муніципальної безпеки",
+    "category": "security",
+    "subcategory": "civil-protection",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-roztashuvannia-zakhysnykh-sporud-tsyvilnoho-zakhystu-dep-municipal",
+    "docs_url": "https://data.kyivcity.gov.ua/dataset/dani-pro-roztashuvannia-zakhysnykh-sporud-tsyvilnoho-zakhystu-dep-municipal",
+    "license": "CC BY (Kyiv open data)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Every registered shelter in Kyiv with address, type, capacity class, owner and accessibility — nearest-shelter distance for offices, shops and warehouses, a lease and staff-safety metric.",
+    "business_value_uk": "Укриття з адресою, типом, місткістю, власником і доступністю — відстань до найближчого з них як критерій оренди й безпеки персоналу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (dataset modified 2026-05-28)",
+    "tags": [
+      "shelters",
+      "kyiv",
+      "civil-protection",
+      "geojson",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/stiykist/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "true",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "drop": [
+          "phonenumb",
+          "link_full",
+          "link_1551",
+          "rgb"
+        ]
+      },
+      "max_records": 10000
+    },
+    "sample_fields": [
+      "objectid",
+      "district",
+      "address",
+      "type",
+      "kind",
+      "type_building",
+      "owner",
+      "type_ownership",
+      "invalid",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "ArcGIS REST query returns all ~4,800 points in one response (maxRecordCount 10,000, no exceededTransferLimit); add resultOffset/resultRecordCount if the server starts capping at 1,000. Host moved in Nov 2026 from 'gisserver-stage' (DNS gone) to gis.kyivcity.gov.ua layer KYIV_API/stiykist/0 — the one the open-data portal links to now; same fields. HTML-formatted phone/appeal-link fields are dropped; 'tel' keeps the shelter contact phone, 'working_time' the opening hours.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "address",
+        "expr": "trim(address)"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(' · ', nullif(trim(title), ''), CASE WHEN district IS NOT NULL THEN trim(district) || ' район' END)"
+      },
+      "badge": {
+        "key": "type",
+        "expr": "trim(type)",
+        "map": {
+          "Найпростіше укриття": {
+            "uk": "Найпростіше укриття",
+            "en": "Basic shelter"
+          },
+          "Споруди подвійного призначення": {
+            "uk": "Подвійного призначення",
+            "en": "Dual-use facility"
+          },
+          "Подвійного призначення": {
+            "uk": "Подвійного призначення",
+            "en": "Dual-use facility"
+          },
+          "Укриття": {
+            "uk": "Захисне укриття",
+            "en": "Protective shelter"
+          },
+          "Вхід в станцію метро": {
+            "uk": "Станція метро",
+            "en": "Metro station"
+          },
+          "Первинне (мобільне) укриття": {
+            "uk": "Мобільне укриття",
+            "en": "Mobile shelter"
+          },
+          "СПП із захисними властивостями ПРУ": {
+            "uk": "Протирадіаційне укриття",
+            "en": "Anti-radiation shelter"
+          },
+          "Підвал": {
+            "uk": "Підвал",
+            "en": "Basement"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "working_time",
+          "expr": "trim(working_time)",
+          "label": {
+            "uk": "Доступ",
+            "en": "Access"
+          }
+        },
+        {
+          "key": "access",
+          "expr": "nullif(lower(trim(invalid)), '<null>')",
+          "label": {
+            "uk": "Для маломобільних",
+            "en": "Step-free access"
+          },
+          "map": {
+            "в наявності": {
+              "uk": "Є",
+              "en": "Yes"
+            },
+            "відсутній": {
+              "uk": "Немає",
+              "en": "No"
+            },
+            "пандус": {
+              "uk": "Пандус",
+              "en": "Ramp"
+            }
+          }
+        }
+      ],
+      "where": "actual = 1 AND address IS NOT NULL AND trim(address) <> ''",
+      "order_by": "district ASC, address ASC"
+    }
+  },
+  {
+    "id": "isw-ukraine-assessments",
+    "name": "ISW — Russia-Ukraine assessments and updates (WordPress API)",
+    "name_uk": "ISW — щоденні аналітичні огляди війни",
+    "publisher": "Institute for the Study of War",
+    "publisher_uk": "Інститут вивчення війни (ISW)",
+    "category": "security",
+    "subcategory": "analysis",
+    "website": "https://understandingwar.org/research/russia-ukraine/",
+    "docs_url": "https://developer.wordpress.org/rest-api/reference/posts/",
+    "license": "ISW terms (cite; store links and short excerpts only)",
+    "license_uk": "Умови ISW: посилання й короткі цитати",
+    "business_value": "Daily 'Russian Offensive Campaign Assessment' and occupation updates with date, link and short summary — the narrative layer over the DeepState frontline polygons.",
+    "business_value_uk": "Щоденні оцінки наступальної кампанії РФ і окупації з датою, посиланням і коротким змістом — аналітичний шар поверх карт лінії фронту.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "isw",
+      "analysis",
+      "frontline",
+      "daily",
+      "wordpress"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://understandingwar.org/wp-json/wp/v2/posts",
+      "params": {
+        "per_page": "50",
+        "focus-area": "828",
+        "_fields": "id,date,modified,link,title,excerpt,product-line,focus-area"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 2
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt"
+        }
+      },
+      "max_records": 500
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "modified",
+      "link",
+      "title",
+      "excerpt",
+      "product-line",
+      "focus-area"
+    ],
+    "notes": "The public site has no RSS (old rss.xml 403, /feed/ returns HTML) but the WordPress REST API is open. focus-area 828 = Ukraine; product-line ids distinguish the daily campaign assessment from occupation updates. 2 pages × 50 = the latest 100 posts; excerpts are ~30 words of HTML.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "(CASE WHEN length(trim(regexp_replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt, '<[^>]+>', '', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8220;', '“'), '&#8221;', '”'), '&amp;', '&'), '&#8230;', '…'), '^\\s*Toplines\\s*', ''))) > 220 THEN rtrim(left(trim(regexp_replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt, '<[^>]+>', '', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8220;', '“'), '&#8221;', '”'), '&amp;', '&'), '&#8230;', '…'), '^\\s*Toplines\\s*', '')), 219)) || '…' ELSE trim(regexp_replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt, '<[^>]+>', '', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8220;', '“'), '&#8221;', '”'), '&amp;', '&'), '&#8230;', '…'), '^\\s*Toplines\\s*', '')) END)"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Звіт ISW",
+          "en": "ISW report"
+        },
+        "format": "link"
+      },
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "aqlity-frontline-monitoring",
+    "name": "AQLITY Frontline Monitoring — settlement access and market functionality",
+    "name_uk": "AQLITY — магазини, банки й аптеки біля фронту",
+    "publisher": "AQLITY (via HDX)",
+    "publisher_uk": "AQLITY",
+    "category": "security",
+    "subcategory": "frontline-access",
+    "website": "https://data.humdata.org/dataset/ukraine",
+    "docs_url": "https://data.humdata.org/dataset/ukraine",
+    "license": "HDX (see dataset page)",
+    "license_uk": "Умови HDX",
+    "business_value": "The only dataset stating whether shops, banks, fuel stations, pharmacies and utilities still function in each frontline settlement — a direct go/no-go for retail and logistics in Donetsk and Kharkiv regions.",
+    "business_value_uk": "Єдині дані про те, чи працюють магазини, банки, АЗС, аптеки й комуналка в прифронтових селах, — «так чи ні» для торгівлі й логістики.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (Aug 2024–Feb 2025 file; HDX modified 2025-05-08)",
+    "tags": [
+      "frontline",
+      "settlements",
+      "market-functionality",
+      "access",
+      "hdx",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.humdata.org/dataset/0b24b3cf-6463-48c7-8201-7e6d87f629d6/resource/ed35c7f7-ec33-4ead-b3c1-e58632032262/download/aqlity_dataset-082024_022025.xlsx",
+      "sheet": "SLAC all data",
+      "header_row": 1,
+      "key": [
+        "start",
+        "settlement"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "start",
+      "oblast",
+      "rayon",
+      "hromada",
+      "settlement",
+      "civilians_present",
+      "civilians_number",
+      "civilians_vulnerable",
+      "civ_change",
+      "civ_change_type"
+    ],
+    "notes": "~280 KB XLSX (302 to S3, then 200). Sheet 'SLAC all data' has a block-title row above the field names (header_row 1); ~290 settlement assessments × 99 fields; the 'code_book' sheet explains the codes. Eastern Ukraine only. HDX's CKAN API answered bursts of requests with an empty 202, so the resource URL is pinned; the file name embeds the covered period (082024_022025) — check the dataset page for a newer file.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "settlement",
+        "expr": "trim(settlement)"
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "list_transform(list_filter(['dnipr=Дніпропетровська','donet=Донецька','zapor=Запорізька','mykol=Миколаївська','sum=Сумська','kharkiv=Харківська','kherson=Херсонська'], lambda p: contains(lower(oblast), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1]"
+      },
+      "date": {
+        "key": "assessed",
+        "expr": "TRY_CAST(start AS TIMESTAMP)",
+        "label": {
+          "uk": "Оцінка",
+          "en": "Assessed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "markets_operational",
+        "map": {
+          "yes": {
+            "uk": "Магазини працюють",
+            "en": "Shops open"
+          },
+          "no": {
+            "uk": "Магазини не працюють",
+            "en": "Shops closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "frontline_distance",
+          "label": {
+            "uk": "До фронту",
+            "en": "To the front line"
+          },
+          "map": {
+            "more_10km": {
+              "uk": "понад 10 км",
+              "en": "over 10 km"
+            },
+            "5_10km": {
+              "uk": "5–10 км",
+              "en": "5–10 km"
+            },
+            "less_5km": {
+              "uk": "менше 5 км",
+              "en": "under 5 km"
+            }
+          }
+        },
+        {
+          "key": "banks_functional",
+          "label": {
+            "uk": "Банки",
+            "en": "Banks"
+          },
+          "map": {
+            "yes": {
+              "uk": "Працюють",
+              "en": "Open"
+            },
+            "no": {
+              "uk": "Не працюють",
+              "en": "Closed"
+            },
+            "not_known": {
+              "uk": "Невідомо",
+              "en": "Unknown"
+            }
+          }
+        },
+        {
+          "key": "pharmacies",
+          "label": {
+            "uk": "Аптеки",
+            "en": "Pharmacies"
+          },
+          "map": {
+            "yes": {
+              "uk": "Є",
+              "en": "Yes"
+            },
+            "no": {
+              "uk": "Немає",
+              "en": "No"
+            },
+            "not_known": {
+              "uk": "Невідомо",
+              "en": "Unknown"
+            }
+          }
+        }
+      ],
+      "where": "settlement IS NOT NULL",
+      "order_by": "TRY_CAST(start AS TIMESTAMP) DESC"
+    }
+  },
+  {
+    "id": "viina-conflict-events",
+    "name": "VIINA — violent incidents from news articles, current year (1 per day)",
+    "name_uk": "VIINA — бойові події з новин",
+    "publisher": "Yuri Zhukov (GitHub zhukovyuri/VIINA)",
+    "publisher_uk": "VIINA (Юрій Жуков)",
+    "category": "security",
+    "subcategory": "conflict-events",
+    "website": "https://github.com/zhukovyuri/VIINA",
+    "docs_url": "https://github.com/zhukovyuri/VIINA#readme",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Daily machine-coded conflict incidents (airstrikes, artillery, drones, control changes, civilian casualties) counted by region and district the next day — conflict-intensity risk by district where ACLED lags by weeks.",
+    "business_value_uk": "Удари, артилерія, дрони, зміна контролю й жертви по областях і районах уже наступного дня — оцінка ризику там, де ACLED відстає на тижні.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (file rebuilt nightly)",
+    "tags": [
+      "war",
+      "events",
+      "news",
+      "geocoded",
+      "academic",
+      "daily"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://media.githubusercontent.com/media/zhukovyuri/VIINA/main/Data/event_1pd_latest_2026.zip",
+      "key": [
+        "event_id_1pd"
+      ],
+      "max_records": 50000,
+      "transform": {
+        "drop": [
+          "asciiname",
+          "longitude",
+          "latitude",
+          "GEO_PRECISION",
+          "geonameid",
+          "feature_code",
+          "URL",
+          "url",
+          "text",
+          "sources"
+        ]
+      }
+    },
+    "sample_fields": [
+      "event_id_1pd",
+      "date",
+      "n_reports",
+      "ADM1_NAME",
+      "ADM2_NAME",
+      "t_airstrike_b",
+      "t_artillery_b",
+      "t_uav_b",
+      "t_control_b",
+      "t_civcas_b"
+    ],
+    "notes": "Git-LFS: use media.githubusercontent.com (raw.githubusercontent returns 130-byte pointers). ~0.6 MB zip, ~32,000 rows for 2026; date is yyyymmdd; t_*_b are 0/1 event-type flags. Bump the year in the file name each January (2022–2025 files exist). Post-hoc news coding, not live positions. OPSEC (2026-09-26): settlement names, coordinates, geo-precision and source text are dropped on ingest; OpenUA keeps oblast/raion (ADM1/ADM2) granularity only, so the lake cannot be used to locate individual strikes.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "event",
+        "expr": "CASE WHEN t_airstrike_b = '1' THEN 'Авіаудар' WHEN t_uav_b = '1' THEN 'Атака дронів' WHEN t_artillery_b = '1' THEN 'Обстріл' WHEN t_armor_b = '1' THEN 'Бої з бронетехнікою' WHEN t_firefight_b = '1' THEN 'Стрілецький бій' WHEN t_ied_b = '1' THEN 'Вибух міни чи саморобного пристрою' WHEN t_aad_b = '1' THEN 'Робота протиповітряної оборони' WHEN t_airalert_b = '1' THEN 'Повітряна тривога' WHEN t_control_b = '1' OR t_occupy_b = '1' THEN 'Зміна контролю над територією' WHEN t_retreat_b = '1' THEN 'Відступ військ' WHEN t_raid_b = '1' THEN 'Рейд або диверсія' WHEN t_cyber_b = '1' THEN 'Кібератака' WHEN t_arrest_b = '1' THEN 'Затримання' WHEN t_hospital_b = '1' THEN 'Удар по медичному закладу' WHEN t_property_b = '1' THEN 'Пошкодження майна' WHEN t_civcas_b = '1' THEN 'Жертви серед цивільних' WHEN t_milcas_b = '1' THEN 'Втрати військових' ELSE 'Подія, пов''язана з війною' END"
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "list_transform(list_filter(['kiev city=м. Київ','kyiv city=м. Київ','kyivs=Київська','kyiv obl=Київська','kiev=Київська','kyiv=м. Київ','sevast=м. Севастополь','crime=АР Крим','krym=АР Крим','vinn=Вінницька','volyn=Волинська','dnipr=Дніпропетровська','donet=Донецька','zhyt=Житомирська','zakarp=Закарпатська','transc=Закарпатська','zapor=Запорізька','ivano=Івано-Франківська','kirov=Кіровоградська','luhan=Луганська','lviv=Львівська','l''viv=Львівська','mykol=Миколаївська','odes=Одеська','poltav=Полтавська','rivn=Рівненська','sum=Сумська','ternop=Тернопільська','kharkiv=Харківська','kherson=Херсонська','khmel=Хмельницька','cherkas=Черкаська','chernih=Чернігівська','chernivt=Чернівецька','chernive=Чернівецька'], lambda p: contains(lower(ADM1_NAME), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1]"
+      },
+      "date": {
+        "key": "day",
+        "expr": "TRY_STRPTIME(date, '%Y%m%d')",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "impact",
+        "expr": "CASE WHEN t_civcas_b = '1' AND (t_airstrike_b || t_uav_b || t_artillery_b || t_armor_b || t_firefight_b || t_ied_b || t_hospital_b || t_property_b) LIKE '%1%' THEN 'civ' WHEN t_property_b = '1' AND (t_airstrike_b || t_uav_b || t_artillery_b || t_armor_b || t_firefight_b || t_ied_b) LIKE '%1%' THEN 'prop' END",
+        "map": {
+          "civ": {
+            "uk": "Постраждали цивільні",
+            "en": "Civilian casualties"
+          },
+          "prop": {
+            "uk": "Пошкоджено майно",
+            "en": "Property damage"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "reports",
+          "expr": "TRY_CAST(n_reports AS INTEGER)",
+          "label": {
+            "uk": "Повідомлень у ЗМІ",
+            "en": "News reports"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "ADM1_NAME IS NOT NULL AND trim(ADM1_NAME) <> ''",
+      "order_by": "date DESC, TRY_CAST(n_reports AS INTEGER) DESC"
+    }
+  }
+]

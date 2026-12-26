@@ -1,0 +1,19 @@
+{
+  "name": "openua-cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Private online copy of the OpenUA portal and copilot on Cloudflare Workers, kept fresh by the engine's pushes.",
+  "scripts": {
+    "export": "../.venv/bin/python export.py",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/*.test.js",
+    "local": "node dev/local.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.1.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  }
+}

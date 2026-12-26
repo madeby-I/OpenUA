@@ -1,0 +1,2499 @@
+[
+  {
+    "id": "granica-pl-ua-waits",
+    "name": "Polish customs — hours to wait at the border with Ukraine",
+    "name_uk": "Польська митниця — скільки чекати на кордоні з Україною",
+    "publisher": "Polish customs (National Revenue Administration)",
+    "publisher_uk": "Польська митниця (Національна податкова адміністрація)",
+    "category": "logistics",
+    "subcategory": "border-queues",
+    "website": "https://granica.gov.pl/index.php/pl/czasy-oczekiwania/ukraina",
+    "docs_url": "https://granica.gov.pl/index.php/pl/pomoc/us%C5%82uga-sieciowa",
+    "license": "Free public web service of the Polish customs; the documentation invites automatic use",
+    "license_uk": "Безкоштовний публічний сервіс польської митниці, створений для програм",
+    "business_value": "Estimated hours a truck, car or bus waits at each of the eight crossings from Poland to Ukraine: which crossing to send the driver to.",
+    "business_value_uk": "Скільки годин вантажівка, авто чи автобус чекає на кожному з восьми пунктів з Польщі в Україну: куди краще відправити водія.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "8 times a day",
+    "tags": [
+      "border",
+      "queue",
+      "trucks",
+      "cars",
+      "poland",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "custom",
+      "custom": "openua.connectors.granica:fetch_waits",
+      "url": "https://granica.gov.pl/Services/czasyService/soap_granica.php",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "crossing",
+      "crossing_en",
+      "date",
+      "hour",
+      "truck_hours",
+      "car_hours",
+      "bus_hours"
+    ],
+    "notes": "SOAP, one call per crossing and reading (getCzasyWszystko; WSDL: https://granica.gov.pl/Services/czasyService/granica.wsdl). Hours match the 'Szacunkowy czas oczekiwania na rozpoczęcie odprawy [h]' table on the website (checked 2026-12-25). Leaving Poland only: the entry fields answer '-'. Malhowice is on the website but not in the service. Cars do not cross at Dorohusk since 2022-06-27."
+  },
+  {
+    "id": "echerha-truck-queues",
+    "name": "eCherha — live truck queues at border checkpoints",
+    "name_uk": "єЧерга — черги вантажівок на пунктах пропуску",
+    "publisher": "Ministry for Communities and Territories Development (eCherha / DPSU / Customs)",
+    "publisher_uk": "Міністерство розвитку громад та територій України (єЧерга)",
+    "category": "logistics",
+    "subcategory": "border-queues",
+    "website": "https://echerha.gov.ua/workload/truck/1",
+    "docs_url": "https://echerha.gov.ua/",
+    "license": "Government data served to the public queue site; license not stated",
+    "license_uk": "Публічні дані, ліцензію не вказано",
+    "business_value": "Trucks waiting and expected wait per western checkpoint lane (≤/≥ 7.5 t, UKTZED groups 1-24) — the number every exporter and forwarder checks before dispatch.",
+    "business_value_uk": "Скільки вантажівок чекає і скільки стояти на кожному західному пункті пропуску — цифра, яку експортери звіряють перед відправкою.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "border",
+      "trucks",
+      "queue",
+      "export",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://back.echerha.gov.ua/api/v5/workload/1",
+      "headers": {
+        "X-Client-Locale": "uk",
+        "X-User-Agent": "UABorder/2.8.0 Web/1.1.0 User/guest"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "country_id",
+      "for_vehicle_type",
+      "queue_flow",
+      "is_paused",
+      "timing",
+      "vehicle_in_active_queues_counts",
+      "lat",
+      "lng"
+    ],
+    "notes": "Both X-Client-Locale and X-User-Agent headers are required (HTTP 400 otherwise). Since late 2026 the feed no longer has wait_time: the wait comes only as text in timing.header.text (\"3 дн 18 год\", \"1 год 30 хв\", \"0 хв\"), parsed to minutes in SQL (checked 2026-12-24). Titles carry the tonnage/goods-group lane. Verified 2026-09-25 (keyless). The authenticated /v5/queue/checkpoints route catalogued in 22-vehicles.json (echerha-border-queues) is not needed for these aggregates.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Пункт пропуску",
+          "en": "Border crossing"
+        }
+      },
+      "value": {
+        "key": "timing.header.text",
+        "expr": "round((CASE WHEN regexp_matches(timing.header.text, '(дн|год|хв)') THEN coalesce(TRY_CAST(regexp_extract(timing.header.text, '(\\d+)\\s*дн', 1) AS INT), 0) * 1440 + coalesce(TRY_CAST(regexp_extract(timing.header.text, '(\\d+)\\s*год', 1) AS INT), 0) * 60 + coalesce(TRY_CAST(regexp_extract(timing.header.text, '(\\d+)\\s*хв', 1) AS INT), 0) END) / 60.0, 1)",
+        "label": {
+          "uk": "очікування",
+          "en": "wait"
+        },
+        "format": "number",
+        "unit": "год",
+        "digits": 1
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "is_paused",
+        "expr": "CASE WHEN is_paused THEN 'paused' ELSE 'open' END",
+        "label": {
+          "uk": "Черга",
+          "en": "Queue"
+        },
+        "map": {
+          "paused": {
+            "uk": "Черга призупинена",
+            "en": "Queue paused"
+          },
+          "open": {
+            "uk": "Черга працює",
+            "en": "Queue open"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "vehicle_in_active_queues_counts",
+          "label": {
+            "uk": "У черзі",
+            "en": "In queue"
+          },
+          "format": "number",
+          "unit": "авт.",
+          "digits": 0
+        }
+      ],
+      "order_by": "coalesce(TRY_CAST(regexp_extract(timing.header.text,'(\\d+) дн',1) AS INT),0)*1440+coalesce(TRY_CAST(regexp_extract(timing.header.text,'(\\d+) год',1) AS INT),0)*60+coalesce(TRY_CAST(regexp_extract(timing.header.text,'(\\d+) хв',1) AS INT),0)*1 DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "echerha-bus-queues",
+    "name": "eCherha — live bus queues and slots at border checkpoints",
+    "name_uk": "єЧерга — черги й вільні слоти автобусів на кордоні",
+    "publisher": "Ministry for Communities and Territories Development (eCherha / DPSU / Customs)",
+    "publisher_uk": "Міністерство розвитку громад та територій України (єЧерга)",
+    "category": "logistics",
+    "subcategory": "border-queues",
+    "website": "https://echerha.gov.ua/workload/bus/2",
+    "docs_url": "https://echerha.gov.ua/",
+    "license": "Government data served to the public queue site; license not stated",
+    "license_uk": "Публічні дані, ліцензію не вказано",
+    "business_value": "Bus lanes per checkpoint with live queue length or free scheduled slots — planning data for coach operators and tour companies.",
+    "business_value_uk": "Довжина черги або вільні слоти для автобусів на кожному пункті пропуску — для планування рейсів перевізників і туроператорів.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "border",
+      "buses",
+      "queue",
+      "passenger",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://back.echerha.gov.ua/api/v5/workload/2",
+      "headers": {
+        "X-Client-Locale": "uk",
+        "X-User-Agent": "UABorder/2.8.0 Web/1.1.0 User/guest"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "country_id",
+      "queue_flow",
+      "is_paused",
+      "timing",
+      "vehicle_in_active_queues_counts",
+      "lat",
+      "lng"
+    ],
+    "notes": "queue_flow 1 = live queue (vehicle_in_active_queues_counts; wait as text in timing.header.text), 2 = scheduled slots (free places today as a bare number in timing.header.text, label \"Вільних місць сьогодні\"). The old wait_time / free_slots_today fields are gone since late 2026 (checked 2026-12-24). Same required headers as the truck feed. Verified 2026-09-25 (keyless). The authenticated /v5/queue/checkpoints route catalogued in 22-vehicles.json (echerha-border-queues) is not needed for these aggregates.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Пункт пропуску",
+          "en": "Border crossing"
+        }
+      },
+      "value": {
+        "key": "timing.header.text",
+        "expr": "CASE WHEN queue_flow = 2 THEN TRY_CAST(timing.header.text AS INT) END",
+        "label": {
+          "uk": "вільних слотів сьогодні",
+          "en": "free slots today"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "is_paused",
+        "expr": "CASE WHEN is_paused THEN 'paused' ELSE 'open' END",
+        "label": {
+          "uk": "Черга",
+          "en": "Queue"
+        },
+        "map": {
+          "paused": {
+            "uk": "Черга призупинена",
+            "en": "Queue paused"
+          },
+          "open": {
+            "uk": "Черга працює",
+            "en": "Queue open"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "vehicle_in_active_queues_counts",
+          "label": {
+            "uk": "У черзі",
+            "en": "In queue"
+          },
+          "format": "number",
+          "unit": "авт.",
+          "digits": 0
+        }
+      ],
+      "order_by": "vehicle_in_active_queues_counts DESC NULLS LAST, (CASE WHEN queue_flow = 2 THEN TRY_CAST(timing.header.text AS INT) END) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "delivery-auto-settlements",
+    "name": "Delivery (delivery-auto.com) — settlements served",
+    "name_uk": "Delivery — населені пункти доставки",
+    "publisher": "Delivery Group",
+    "publisher_uk": "Delivery",
+    "website": "https://www.delivery-auto.com/uk-UA/",
+    "docs_url": "https://www.delivery-auto.com/uk-UA/",
+    "category": "logistics",
+    "subcategory": "freight-ltl",
+    "license": "Public API methods, keyless; Delivery API terms",
+    "license_uk": "Публічний API",
+    "business_value": "Coverage list of a top-3 pallet and less-than-truckload carrier with region, district and pickup/shipping flags — plan B2B freight routes and spot uncovered areas.",
+    "business_value_uk": "Де працює один із трьох найбільших перевізників палет і збірних вантажів — плануйте B2B-маршрути й шукайте незакриті території.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "freight",
+      "ltl",
+      "coverage",
+      "settlements"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.delivery-auto.com/api/v4/Public/GetAreasList",
+      "params": {
+        "culture": "uk-UA"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "rename": {
+          "regionId": "regionCode"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "RegionId",
+      "regionName",
+      "regionCode",
+      "districtName",
+      "country",
+      "IsWarehouse",
+      "ExtracityPickup",
+      "ExtracityShipping"
+    ],
+    "notes": "The payload carries both RegionId (guid) and regionId (numeric); DuckDB column names are case-insensitive, so the numeric one is renamed to regionCode. api.delivery-auto.com no longer resolves; use the www host. GetReceiptsStatus?numbers=<ttn>&culture=uk-UA is a keyless per-TTN tracking lookup on the same API.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Населений пункт",
+          "en": "Town"
+        }
+      },
+      "subtitle": {
+        "key": "regionName",
+        "expr": "concat_ws(', ', regionName, districtName || ' р-н')",
+        "label": {
+          "uk": "Область і район",
+          "en": "Region and district"
+        }
+      },
+      "badge": {
+        "key": "ExtracityShipping",
+        "expr": "CASE WHEN ExtracityShipping OR ExtracityPickup THEN 'extra' END",
+        "label": {
+          "uk": "Доставка",
+          "en": "Delivery"
+        },
+        "map": {
+          "extra": {
+            "uk": "Доставка за місто",
+            "en": "Out-of-town delivery"
+          }
+        }
+      },
+      "where": "name IS NOT NULL",
+      "order_by": "name COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "delivery-auto-terminals",
+    "name": "Delivery (delivery-auto.com) — freight terminals with coordinates",
+    "name_uk": "Delivery — адреси відділень і складів",
+    "publisher": "Delivery Group",
+    "publisher_uk": "Delivery",
+    "website": "https://www.delivery-auto.com/uk-UA/",
+    "docs_url": "https://www.delivery-auto.com/uk-UA/",
+    "category": "logistics",
+    "subcategory": "freight-ltl",
+    "license": "Public API methods, keyless; Delivery API terms",
+    "license_uk": "Публічний API",
+    "business_value": "Map data for every Delivery terminal (address, coordinates, cash on delivery, franchise flag) — for finding the nearest depot and analyzing warehouse density.",
+    "business_value_uk": "Термінали Delivery з адресами, координатами й позначкою накладеного платежу — для вибору найближчого складу й аналізу мережі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "freight",
+      "ltl",
+      "terminals",
+      "geo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.delivery-auto.com/api/v4/Public/GetWarehousesList",
+      "params": {
+        "culture": "uk-UA"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "address",
+      "CityId",
+      "LatitudeCorrect",
+      "LongitudeCorrect",
+      "IsCashOnDelivery",
+      "CenterPickUpDelivery",
+      "warehouseType",
+      "IsFranchising"
+    ],
+    "notes": "Latitude/Longitude are swapped in the raw fields; use LatitudeCorrect/LongitudeCorrect. Optional CityId=<guid> filter (ids from delivery-auto-settlements).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce((SELECT s.name FROM t_delivery_auto_settlements s WHERE s.id = t_delivery_auto_terminals.CityId), name)",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "trim(regexp_replace(address, '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "badge": {
+        "key": "IsCashOnDelivery",
+        "expr": "CASE WHEN IsCashOnDelivery THEN 'cod' END",
+        "label": {
+          "uk": "Оплата",
+          "en": "Payment"
+        },
+        "map": {
+          "cod": {
+            "uk": "Накладений платіж",
+            "en": "Cash on delivery"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "region",
+          "expr": "(SELECT s.regionName FROM t_delivery_auto_settlements s WHERE s.id = t_delivery_auto_terminals.CityId)",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "tariffInsurance",
+          "expr": "tariffInsurance * 100",
+          "label": {
+            "uk": "Страхування",
+            "en": "Insurance"
+          },
+          "format": "percent",
+          "digits": 2
+        }
+      ],
+      "order_by": "(SELECT s.name FROM t_delivery_auto_settlements s WHERE s.id = t_delivery_auto_terminals.CityId) COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "uspa-news",
+    "name": "Ukrainian Sea Ports Authority (USPA) — news",
+    "name_uk": "АМПУ — новини морських портів",
+    "publisher": "Ukrainian Sea Ports Authority (USPA)",
+    "publisher_uk": "Адміністрація морських портів України",
+    "website": "https://www.uspa.gov.ua/",
+    "docs_url": "https://www.uspa.gov.ua/wp-json/",
+    "category": "logistics",
+    "subcategory": "ports-maritime",
+    "license": "Government site content (WordPress REST API)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official corridor tonnage milestones, port tariffs, Danube/Sulina passage rules — the authoritative signal on sea-export capacity.",
+    "business_value_uk": "Офіційні дані про обсяги морського коридору, портові тарифи й правила проходу Дунаєм — головний сигнал про можливості морського експорту.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ports",
+      "maritime",
+      "corridor",
+      "news"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.uspa.gov.ua/wp-json/wp/v2/posts",
+      "params": {
+        "categories": "5",
+        "per_page": "50",
+        "_fields": "id,date,link,title,excerpt"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 2
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "excerpt.protected"
+        ],
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "link",
+      "title",
+      "excerpt"
+    ],
+    "notes": "Category 5 = Новини. RSS alternative: https://www.uspa.gov.ua/category/news/feed. The old www.ampu.gov.ua domain is unreachable from outside Ukraine.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&#8217;', '’'), '&#8220;', '“'), '&#8221;', '”'), '&#8243;', '″'), '&#8211;', '–'), '&hellip;', '…'), '&quot;', '\"'), '&amp;', '&'), '&#171;', '«'), '&#187;', '»')",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "uspa-procurement",
+    "name": "Ukrainian Sea Ports Authority (USPA) — procurement notices",
+    "name_uk": "АМПУ — закупівлі морських портів",
+    "publisher": "Ukrainian Sea Ports Authority (USPA)",
+    "publisher_uk": "Адміністрація морських портів України",
+    "website": "https://www.uspa.gov.ua/zakupivli/",
+    "docs_url": "https://www.uspa.gov.ua/wp-json/",
+    "category": "procurement",
+    "subcategory": "ports-maritime",
+    "license": "Government site content (WordPress REST API)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every USPA purchase announcement and technical justification (dredging, tugs, icebreaking, port equipment) — the sales pipeline for port suppliers.",
+    "business_value_uk": "Закупівлі АМПУ з обґрунтуваннями — днопоглиблення, буксири, портове обладнання: готовий список замовлень для постачальників портів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ports",
+      "procurement",
+      "b2g",
+      "maritime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.uspa.gov.ua/wp-json/wp/v2/posts",
+      "params": {
+        "categories": "90",
+        "per_page": "100",
+        "_fields": "id,date,link,title,excerpt"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 3
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "excerpt.protected"
+        ],
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "link",
+      "title",
+      "excerpt"
+    ],
+    "notes": "Category 90 = Закупівлі (~1,200 posts); the recipe pulls the newest 300. Full tender data lives in Prozorro; this feed carries USPA's own justifications and notices.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&#8217;', '’'), '&#8220;', '“'), '&#8221;', '”'), '&#8243;', '″'), '&#8211;', '–'), '&hellip;', '…'), '&quot;', '\"'), '&amp;', '&'), '&#171;', '«'), '&#187;', '»')",
+        "label": {
+          "uk": "Що купують",
+          "en": "What is bought"
+        }
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "CASE WHEN excerpt ILIKE '%відкритих торгів%' THEN 'Відкриті торги' END",
+        "label": {
+          "uk": "Процедура",
+          "en": "Procedure"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Оголошення",
+          "en": "Notice"
+        },
+        "format": "link"
+      },
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "dpsu-border-checkpoints",
+    "name": "DPSU — border checkpoints: status, type and DPSU queue counts",
+    "name_uk": "ДПСУ — пункти пропуску й черги на кордоні",
+    "publisher": "State Border Guard Service of Ukraine (DPSU)",
+    "publisher_uk": "Державна прикордонна служба України",
+    "website": "https://dpsu.gov.ua/uk/map",
+    "docs_url": "https://dpsu.gov.ua/uk/map",
+    "category": "logistics",
+    "subcategory": "border-checkpoints",
+    "license": "Government site content",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official list of all 250+ road, rail, river, air and foot crossings with open/closed state, category and DPSU's own car/truck queue counts — complements eCherha for cars and non-e-queue crossings.",
+    "business_value_uk": "Понад 250 автомобільних, залізничних, річкових і пішохідних переходів зі статусом роботи та чергами за даними прикордонників.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "border",
+      "checkpoints",
+      "queue",
+      "geo"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://dpsu.gov.ua/uk/map",
+      "selectors": {
+        "rows": "select#by_name option[data-location]",
+        "fields": {
+          "name": {
+            "attr": "value"
+          },
+          "location": {
+            "attr": "data-location"
+          },
+          "country": {
+            "attr": "data-country"
+          },
+          "type": {
+            "attr": "data-type"
+          },
+          "type_text": {
+            "attr": "data-type_text"
+          },
+          "state": {
+            "attr": "data-state"
+          },
+          "state_of_busy": {
+            "attr": "data-state_of_busy"
+          },
+          "category": {
+            "attr": "data-category"
+          },
+          "character": {
+            "attr": "data-character"
+          },
+          "color": {
+            "attr": "data-color"
+          },
+          "lat": {
+            "attr": "data-latitute"
+          },
+          "lon": {
+            "attr": "data-longitute"
+          },
+          "updated_at": {
+            "attr": "data-created_at"
+          }
+        }
+      },
+      "key": [
+        "name",
+        "location",
+        "type",
+        "lat",
+        "lon"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "location",
+      "country",
+      "type_text",
+      "state",
+      "state_of_busy",
+      "category",
+      "character",
+      "lat",
+      "lon",
+      "updated_at"
+    ],
+    "notes": "Verified 2026-09-25: 252 checkpoints (104 відкритий / 148 закритий). data-created_at (updated_at) is fresh only for open crossings — 40 rows updated within the last 7 days (Polish/Slovak/Hungarian/Romanian/Moldovan lanes update several times a day, e.g. 'Кількість вантажних авто перед ППр: 793' at Шегині); closed RU/BY crossings carry 2024 timestamps. lat/lon come from the HTML attributes as text (some with a leading space) — trim and cast downstream. OPSEC: the page markup also carries data-camera / data-video_out (live camera links) — deliberately NOT ingested; never add them. state_of_busy is a Ukrainian text blob with <br> separators ('Кількість легкових авто перед ППр: N <br> Швидкість оформлення легкових авто: N авто/год <br> Кількість вантажних авто перед ППр: N'); parse numbers downstream.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(replace(replace(name, '&quot;', '\"'), '&amp;', '&'), '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Пункт пропуску",
+          "en": "Border crossing"
+        }
+      },
+      "subtitle": {
+        "key": "location",
+        "expr": "trim(regexp_replace(regexp_replace(location, '\\s*/\\s*', ', ', 'g'), '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "value": {
+        "key": "trucks",
+        "expr": "TRY_CAST(regexp_extract(state_of_busy, 'вантажних авто перед ППр:\\s*(\\d+)', 1) AS INTEGER)",
+        "label": {
+          "uk": "вантажівок у черзі",
+          "en": "trucks waiting"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "updated_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "state",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "map": {
+          "відкритий": {
+            "uk": "Відкритий",
+            "en": "Open"
+          },
+          "закритий": {
+            "uk": "Закритий",
+            "en": "Closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "cars",
+          "expr": "TRY_CAST(regexp_extract(state_of_busy, 'легкових авто перед ППр:\\s*(\\d+)', 1) AS INTEGER)",
+          "label": {
+            "uk": "Легкових у черзі",
+            "en": "Cars waiting"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "type_text",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "country",
+          "label": {
+            "uk": "Напрямок",
+            "en": "Direction"
+          },
+          "map": {
+            "poland": {
+              "uk": "Польща",
+              "en": "Poland"
+            },
+            "hungary": {
+              "uk": "Угорщина",
+              "en": "Hungary"
+            },
+            "romania": {
+              "uk": "Румунія",
+              "en": "Romania"
+            },
+            "slovakia": {
+              "uk": "Словаччина",
+              "en": "Slovakia"
+            },
+            "moldova": {
+              "uk": "Молдова",
+              "en": "Moldova"
+            },
+            "ukraina": {
+              "uk": "Порт або аеропорт",
+              "en": "Port or airport"
+            }
+          }
+        }
+      ],
+      "where": "type_text NOT LIKE 'map-modal%' AND country IN ('poland','hungary','romania','slovakia','moldova','ukraina')",
+      "order_by": "updated_at >= (SELECT max(p.updated_at) FROM t_dpsu_border_checkpoints p) - INTERVAL 3 DAY DESC, state = 'відкритий' DESC, TRY_CAST(regexp_extract(state_of_busy, 'вантажних авто перед ППр:\\s*(\\d+)', 1) AS INTEGER) DESC NULLS LAST, updated_at DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dsbt-intercity-bus-routes",
+    "name": "DSBT — national network of intercity and suburban bus routes",
+    "name_uk": "Укртрансбезпека — міжміські автобусні маршрути",
+    "publisher": "State Service of Ukraine for Transport Safety (DSBT)",
+    "publisher_uk": "Укртрансбезпека",
+    "website": "https://dsbt.gov.ua/",
+    "docs_url": "https://dsbt.gov.ua/",
+    "category": "mobility",
+    "subcategory": "bus-routes",
+    "license": "Government register",
+    "license_uk": "Публічний реєстр",
+    "business_value": "Every licensed intercity/suburban bus route with mode, frequency, timetable and stop list — demand signal for roadside retail, bus-station services and regional connectivity.",
+    "business_value_uk": "Кожен ліцензований міжміський і приміський маршрут із розкладом і зупинками — видно пасажиропотік для придорожньої торгівлі й автостанцій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (file dated 09.05.2025; verified 2026-09-25)",
+    "tags": [
+      "buses",
+      "routes",
+      "passenger",
+      "register"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://dsbt.gov.ua/images/registers/intercity_suburban/merezha_mizhmiskyh_i_prymiskyh_avtobusnyh_marshrutiv_zagalnogo_korystuvannya%2009.05.2025.xlsx",
+      "sheet": 0,
+      "header_row": 8,
+      "transform": {
+        "rename": {
+          "Розклад руху": "прибуття (туди)",
+          "col_8": "стоянка (туди)",
+          "col_9": "відправлення (туди)",
+          "col_10": "відстань (туди)",
+          "col_11": "Зупиночні пункти",
+          "col_12": "відстань (назад)",
+          "col_13": "прибуття (назад)",
+          "col_14": "стоянка (назад)",
+          "col_15": "відправлення (назад)"
+        }
+      }
+    },
+    "sample_fields": [
+      "№ п/п",
+      "Номер автобус-ного маршруту (рейсу)",
+      "Назва автобусного маршруту",
+      "Режим руху",
+      "Періодичність",
+      "Щоден-но кіль-кість оборот-них рейсів",
+      "прибуття (туди)",
+      "стоянка (туди)",
+      "відправлення (туди)",
+      "відстань (туди)",
+      "Зупиночні пункти",
+      "відстань (назад)",
+      "прибуття (назад)",
+      "стоянка (назад)",
+      "відправлення (назад)",
+      "Відомості про відкриття, закриття, внесення змін до автобусного маршруту"
+    ],
+    "notes": "Report-style sheet (one sheet 'Лист3', 16 columns, ~33k rows). The header (row 8) names only the first 7 columns and the last; the 9 timetable columns under 'Розклад руху' are unnamed in the header and are renamed by the transform (forward leg: прибуття/стоянка/відправлення/відстань; stop name; return leg: відстань/прибуття/стоянка/відправлення). Layout: a route row (№ п/п, number, name, mode, frequency filled; the timetable cells carry the literal sub-labels 'прибуття', 'Зупиночні пункти', ...) is followed by one row per stop with times (HH:MM:SS text) and km. ~4.1k route rows, ~28.6k stop rows; one junk numbering row ('1'..'8') from the sheet is ingested too. No key → hash of the row, so a few hundred byte-identical stop rows collapse. Values are mixed text/number per column (DuckDB types them JSON) — cast downstream. The file name carries the release date; when DSBT publishes a new file the homepage link changes — update the URL. The interregional/international route APIs on logistics.dsbt.gov.ua are catalogued separately in 22-vehicles.json (geo-blocked).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "trim(\"Назва автобусного маршруту\"->>'$')",
+        "label": {
+          "uk": "Маршрут",
+          "en": "Route"
+        }
+      },
+      "date": {
+        "key": "changed",
+        "expr": "list_max(list_filter(list_transform(regexp_extract_all(\"Відомості про відкриття, закриття, внесення змін до автобусного маршруту\", '\\d{2}\\.\\d{2}\\.\\d{4}'), lambda x: try_strptime(x, '%d.%m.%Y')), lambda y: y <= current_date))",
+        "label": {
+          "uk": "Остання зміна",
+          "en": "Last change"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "closed",
+        "expr": "CASE WHEN \"Відомості про відкриття, закриття, внесення змін до автобусного маршруту\" ILIKE '%закрит%' THEN 'closed' END",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "map": {
+          "closed": {
+            "uk": "Закрито",
+            "en": "Closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "schedule",
+          "expr": "trim(\"Періодичність\"->>'$')",
+          "label": {
+            "uk": "Розклад",
+            "en": "Schedule"
+          }
+        },
+        {
+          "key": "trips",
+          "expr": "trim(\"Щоден-но кіль-кість оборот-них рейсів\"->>'$')",
+          "label": {
+            "uk": "Оборотних рейсів на день",
+            "en": "Round trips a day"
+          }
+        }
+      ],
+      "where": "\"Зупиночні пункти\" = 'Зупиночні пункти' AND nullif(trim(\"Назва автобусного маршруту\"->>'$'), '') IS NOT NULL",
+      "order_by": "list_max(list_filter(list_transform(regexp_extract_all(\"Відомості про відкриття, закриття, внесення змін до автобусного маршруту\", '\\d{2}\\.\\d{2}\\.\\d{4}'), lambda x: try_strptime(x, '%d.%m.%Y')), lambda y: y <= current_date)) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dsbt-transport-licences",
+    "name": "DSBT — issued, invalid and revoked carrier licenses until 2024",
+    "name_uk": "Укртрансбезпека — ліцензії перевізників до 2024 року",
+    "publisher": "State Service of Ukraine for Transport Safety (DSBT) via data.gov.ua",
+    "publisher_uk": "Укртрансбезпека",
+    "website": "https://data.gov.ua/dataset/0487b105-f399-404f-b5ad-19f38cf6af51",
+    "docs_url": "https://middleware.dsbt.gov.ua/lc/licenses",
+    "category": "logistics",
+    "subcategory": "carrier-licences",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Historic register of issued, invalid and revoked road-carrier licenses (2006 → Aug 2024) by carrier name — check a trucking or bus company's license history before signing a haulage contract; pair with the live decisions feed dsbt-carrier-licenses for anything after Aug 2024.",
+    "business_value_uk": "Історія виданих, недійсних і анульованих ліцензій перевізників до серпня 2024 року — перевірте компанію перед договором перевезення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "frozen — dataset marked 'не оновлюється', last file 02.08.2024",
+    "tags": [
+      "licences",
+      "carriers",
+      "trucking",
+      "register"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "0487b105-f399-404f-b5ad-19f38cf6af51",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "sheet": 0,
+      "header_row": 0
+    },
+    "sample_fields": [
+      "Перевізник",
+      "Дата початку дії",
+      "Дата закінчення дії",
+      "Стан"
+    ],
+    "notes": "Verified 2026-09-25: resource.format 'xlsx' + index -1 resolves to 'Перелік за 02.08.2024' (2.69 MB, the newest of 68 XLSX snapshots; some carry format '.xlsx' and are matched by URL suffix). Dataset is marked 'не оновлюється' (frozen 2024-08). The sheet has ~78k rows and the lake's 50,000 per-fetch cap truncates it; the ingested rows span 2006-12 → 2024-08-02, i.e. the sheet is not date-ordered and ~28k arbitrary rows are missing (raise OPENUA_MAX_RECORDS to ingest all). Records are keyed by hash because carrier name + dates are not unique. CORRECTION to the original note: the live register does have a keyless JSON endpoint, https://middleware.dsbt.gov.ua/api/opendata/lc_licenses (recent decisions only, ~130 KB), catalogued as dsbt-carrier-licences in 22-vehicles.json; the CSRF-protected POST is only the HTML grid at middleware.dsbt.gov.ua/lc/licenses.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "Перевізник",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"Перевізник\", 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'), '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "date": {
+        "key": "Дата початку дії",
+        "label": {
+          "uk": "Діє з",
+          "en": "Valid from"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "Стан",
+        "label": {
+          "uk": "Ліцензія",
+          "en": "License"
+        },
+        "map": {
+          "чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "Чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Анульована": {
+            "uk": "Анульована",
+            "en": "Annulled"
+          },
+          "Недійсна": {
+            "uk": "Недійсна",
+            "en": "Invalid"
+          },
+          "Відмовлено": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "На переоформленні": {
+            "uk": "На переоформленні",
+            "en": "Being reissued"
+          },
+          "Поновлена": {
+            "uk": "Поновлена",
+            "en": "Renewed"
+          },
+          "До визнання недійсною": {
+            "uk": "Визнається недійсною",
+            "en": "Pending invalidation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "Дата закінчення дії",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"Перевізник\" IS NOT NULL",
+      "order_by": "\"Дата початку дії\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "uz-locomotive-fleet",
+    "name": "Ukrzaliznytsia — locomotive fleet by type, service and traction",
+    "name_uk": "Укрзалізниця — парк локомотивів",
+    "publisher": "JSC Ukrzaliznytsia via data.gov.ua",
+    "publisher_uk": "АТ «Укрзалізниця»",
+    "website": "https://data.gov.ua/dataset/3f93caac-1031-4eb0-9514-939deb63d50e",
+    "docs_url": "https://data.gov.ua/organization/uz",
+    "category": "logistics",
+    "subcategory": "rail",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many freight, passenger and shunting locomotives Ukrzaliznytsia has by traction type — the capacity ceiling behind wagon shortages and rail freight rates.",
+    "business_value_uk": "Скільки вантажних, пасажирських і маневрових локомотивів в Укрзалізниці — звідси дефіцит вагонів і ціни на залізничні перевезення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly until 2022-01; not updated since",
+    "tags": [
+      "rail",
+      "locomotives",
+      "fleet",
+      "ukrzaliznytsia"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3f93caac-1031-4eb0-9514-939deb63d50e",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "sheet": 0,
+      "header_row": 0,
+      "key": [
+        "typ_trs",
+        "rid_sluzhby",
+        "vyd_strumu_typ_peredachi"
+      ],
+      "transform": {
+        "drop": [
+          "col_5",
+          "col_6"
+        ]
+      }
+    },
+    "sample_fields": [
+      "typ_trs",
+      "rid_sluzhby",
+      "vyd_strumu_typ_peredachi",
+      "zahalna_kilkist_sht"
+    ],
+    "notes": "Verified 2026-09-25: ckan index -1 resolves to park_lokomotyviv_f23_12_2021.xlsx (11 KB, 12 rows; the newest of 14 quarterly files, last uploaded 2022-01-12). The sheet has two empty unnamed trailing columns (dropped by the transform). The related wagon datasets (wagons-uz, register-of-available-wagons-uz, fleet-by-build-year, wagon rental) are legacy .xls files from 2017-2018 that the xlsx parser cannot read — deliberately not catalogued.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "typ_trs",
+        "expr": "typ_trs || coalesce(' ' || lower(vyd_strumu_typ_peredachi), '')",
+        "label": {
+          "uk": "Локомотив",
+          "en": "Locomotive"
+        }
+      },
+      "subtitle": {
+        "key": "rid_sluzhby",
+        "label": {
+          "uk": "Робота",
+          "en": "Service"
+        }
+      },
+      "value": {
+        "key": "zahalna_kilkist_sht",
+        "label": {
+          "uk": "Кількість",
+          "en": "Units"
+        },
+        "format": "number",
+        "unit": "шт.",
+        "digits": 0
+      },
+      "order_by": "zahalna_kilkist_sht DESC"
+    }
+  },
+  {
+    "id": "marad-ship-register",
+    "name": "State Ship Register of Ukraine (Marad)",
+    "name_uk": "Морська адміністрація — судновий реєстр",
+    "publisher": "State Service of Maritime and Inland Waterway Transport (Marad) via data.gov.ua",
+    "publisher_uk": "Морська адміністрація",
+    "website": "https://data.gov.ua/dataset/d3aee671-a29b-494e-877f-29f78a3e4581",
+    "docs_url": "https://marad.gov.ua/ua/poslugi/derzhavnij-sudnovij-reyestr-ukrayini",
+    "category": "logistics",
+    "subcategory": "ports-maritime",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who owns and charters which Ukrainian-flag vessels and barges (type, port of registry, IMO, build year, dimensions) — due diligence for river/sea charter contracts and Danube logistics.",
+    "business_value_uk": "Хто володіє суднами й баржами під прапором України: тип, порт приписки, рік побудови — перевірка перед фрахтом і дунайською логістикою.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "maritime",
+      "vessels",
+      "register",
+      "ownership"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "d3aee671-a29b-494e-877f-29f78a3e4581",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "sheet": "ДРСУ 2020",
+      "header_row": 1,
+      "max_records": 30000
+    },
+    "sample_fields": [
+      "Реєстраційний №",
+      "Дата реєстрації",
+      "Характер реєстрації",
+      "Сучасна назва судна",
+      "Тип судна",
+      "Призначення",
+      "Порт припису",
+      "Країна",
+      "Рік побудови",
+      "IMO",
+      "Назва (юр)",
+      "Довжина, м"
+    ],
+    "notes": "Verified 2026-09-25: ckan index -1 resolves to 'ДСРУ станом на 01.07.2026.xlsx' (10.1 MB; quarterly, 9 resources). ~10 MB workbook with sheets 'Значення' (legend), 'ДРСУ' (legacy layout, 258 columns), 'ДРСУ 2020' (current layout, 48 named columns + one unnamed trailing col_48 with ~170 values, ~21.4k rows) and 'ДРСУ риболовні судна'. Sheet is selected by name; if Marad renames it the parser falls back to the first sheet (the legend) — check record counts. The workbook stores most numeric fields as text ('7.81') with occasional real numbers, so DuckDB types nearly every column JSON — cast downstream (e.g. CAST(\"Довжина, м\" AS VARCHAR)::DOUBLE). ~20 byte-identical rows collapse under the hash key.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(\"Сучасна назва судна / реєстраційний номер\"->>'$', '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Судно",
+          "en": "Vessel"
+        }
+      },
+      "subtitle": {
+        "key": "purpose",
+        "expr": "nullif(trim(replace(\"Призначення\"->>'$', chr(10), ' ')), '')",
+        "label": {
+          "uk": "Тип судна",
+          "en": "Vessel type"
+        }
+      },
+      "value": {
+        "key": "gt",
+        "expr": "TRY_CAST(replace(\"Валова місткість, од\"->>'$', ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "валова місткість",
+          "en": "gross tonnage"
+        },
+        "format": "number",
+        "unit": "GT",
+        "digits": 0
+      },
+      "date": {
+        "key": "reg",
+        "expr": "coalesce(try_strptime(\"Дата реєстрації\"->>'$', '%Y-%m-%dT%H:%M:%S'), try_strptime(\"Дата реєстрації\"->>'$', '%d.%m.%Y'))",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "built",
+          "expr": "nullif(trim(\"Рік побудови\"->>'$'), '0')",
+          "label": {
+            "uk": "Збудовано",
+            "en": "Built"
+          }
+        },
+        {
+          "key": "owner",
+          "expr": "CASE WHEN regexp_matches(nullif(trim(\"Назва (юр)\"->>'$'), '0'), 'власн|кол\\.\\s*вл|попер|змін|найменув|[0-9]{6,}', 'i') THEN NULL ELSE regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(nullif(trim(\"Назва (юр)\"->>'$'), '0'), 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'), '[\\s\\x{00A0}]+', ' ', 'g')), '\\s*\\([^()]*[A-Za-z]{3,}[^()]*\\)?$', ''), '^\\([^()]*\\)\\s*', '') END",
+          "label": {
+            "uk": "Власник",
+            "en": "Owner"
+          }
+        }
+      ],
+      "where": "\"Постійна відмітка про виключення судна з Державного реєстру\" IS NULL AND nullif(trim((\"Тимчасова відмітка про виключення судна з Державного реєстру\"->>'$')), '') IS NULL AND TRY_CAST(replace(\"Валова місткість, од\"->>'$', ',', '.') AS DOUBLE) >= 100 AND NOT regexp_matches(trim(\"Сучасна назва судна / реєстраційний номер\"->>'$'), '^[A-Za-z]{2}[- ]?[0-9]')",
+      "order_by": "coalesce(try_strptime(\"Дата реєстрації\"->>'$', '%Y-%m-%dT%H:%M:%S'), try_strptime(\"Дата реєстрації\"->>'$', '%d.%m.%Y')) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-brokers-weekly-register",
+    "name": "State Customs Service — customs brokers register (weekly CSV feed)",
+    "name_uk": "Держмитслужба — митні брокери",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/d508f48d-992d-4c6d-8164-d7f54053877c",
+    "docs_url": "https://customs.gov.ua/statistika-ta-reiestri",
+    "category": "trade",
+    "subcategory": "customs-registers",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every licensed customs broker with EDRPOU and status — verify a broker before handing over your declarations, or size the brokerage market by region.",
+    "business_value_uk": "Ліцензовані митні брокери зі статусом — перевірте брокера до передачі декларацій або оцініть ринок таких послуг за регіонами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "customs",
+      "brokers",
+      "register",
+      "import",
+      "export"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "d508f48d-992d-4c6d-8164-d7f54053877c",
+        "resource": {
+          "format": "csv"
+        }
+      },
+      "key": [
+        "authorizationNumber"
+      ]
+    },
+    "sample_fields": [
+      "authorizationNumber",
+      "enterpriseId",
+      "enterpriseName",
+      "authorizationStartDate",
+      "authorizationStatus",
+      "suspensionDate",
+      "annulmentDate"
+    ],
+    "notes": "Package d508f48d-992d-4c6d-8164-d7f54053877c (CSV, refreshed weekly, UACBR authorisation numbers). A separate XLSX snapshot of the broker register (package c38266a0-049c-4f96-8a8b-d657a88632cd) is catalogued as customs-brokers-register in 10-business-1.json. customs.gov.ua itself is Akamai-geo-blocked outside Ukraine; data.gov.ua mirrors are the reliable path.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "enterpriseName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(enterpriseName, 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'))",
+        "label": {
+          "uk": "Митний брокер",
+          "en": "Customs broker"
+        }
+      },
+      "date": {
+        "key": "authorizationStartDate",
+        "label": {
+          "uk": "Дозвіл з",
+          "en": "Authorized since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "authorizationStatus",
+        "label": {
+          "uk": "Дозвіл",
+          "en": "Permit"
+        },
+        "map": {
+          "чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "Чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Анульована": {
+            "uk": "Анульована",
+            "en": "Annulled"
+          },
+          "Недійсна": {
+            "uk": "Недійсна",
+            "en": "Invalid"
+          },
+          "Відмовлено": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "На переоформленні": {
+            "uk": "На переоформленні",
+            "en": "Being reissued"
+          },
+          "Поновлена": {
+            "uk": "Поновлена",
+            "en": "Renewed"
+          },
+          "До визнання недійсною": {
+            "uk": "Визнається недійсною",
+            "en": "Pending invalidation"
+          }
+        }
+      },
+      "order_by": "authorizationStartDate DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-temporary-storage-warehouses",
+    "name": "State Customs Service — temporary-storage warehouses register",
+    "name_uk": "Держмитслужба — склади тимчасового зберігання",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/b98f8bb9-1f6c-4fc1-a1f5-2f0f72729501",
+    "docs_url": "https://customs.gov.ua/statistika-ta-reiestri",
+    "category": "trade",
+    "subcategory": "customs-registers",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Where goods can legally wait for clearance — the list of temporary-storage warehouse operators by customs office, for importers choosing a clearance point.",
+    "business_value_uk": "Де товар може законно чекати на розмитнення: оператори складів тимчасового зберігання за митницями — для вибору пункту оформлення.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "customs",
+      "warehouses",
+      "register",
+      "import"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "b98f8bb9-1f6c-4fc1-a1f5-2f0f72729501",
+        "resource": {
+          "format": "csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "authorizationNumber",
+      "enterpriseId",
+      "enterpriseName",
+      "customsOfficeName",
+      "facilityAddressAdminUnitL2",
+      "facilityType",
+      "facilityAreaVolume",
+      "authorizationStatus"
+    ],
+    "notes": "One row per facility (open area, building, elevator...), so authorizationNumber repeats; records are keyed by hash.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "enterpriseName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(enterpriseName, 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'))",
+        "label": {
+          "uk": "Власник складу",
+          "en": "Warehouse owner"
+        }
+      },
+      "subtitle": {
+        "key": "facilityAddressAdminUnitL2",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "facilityAreaVolume",
+        "expr": "TRY_CAST(facilityAreaVolume AS DOUBLE)",
+        "label": {
+          "uk": "площа",
+          "en": "area"
+        },
+        "format": "number",
+        "unit": "м²",
+        "digits": 0
+      },
+      "date": {
+        "key": "authorizationStartDate",
+        "label": {
+          "uk": "Дозвіл з",
+          "en": "Authorized since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "authorizationStatus",
+        "label": {
+          "uk": "Дозвіл",
+          "en": "Permit"
+        },
+        "map": {
+          "чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "Чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Анульована": {
+            "uk": "Анульована",
+            "en": "Annulled"
+          },
+          "Недійсна": {
+            "uk": "Недійсна",
+            "en": "Invalid"
+          },
+          "Відмовлено": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "На переоформленні": {
+            "uk": "На переоформленні",
+            "en": "Being reissued"
+          },
+          "Поновлена": {
+            "uk": "Поновлена",
+            "en": "Renewed"
+          },
+          "До визнання недійсною": {
+            "uk": "Визнається недійсною",
+            "en": "Pending invalidation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "facilityType",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "customsOfficeName",
+          "label": {
+            "uk": "Митниця",
+            "en": "Customs office"
+          }
+        }
+      ],
+      "order_by": "authorizationStartDate DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-bonded-warehouses",
+    "name": "State Customs Service — customs (bonded) warehouses register",
+    "name_uk": "Держмитслужба — митні склади",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/0a3a5c34-156f-4171-9d50-837fb838d033",
+    "docs_url": "https://customs.gov.ua/statistika-ta-reiestri",
+    "category": "trade",
+    "subcategory": "customs-registers",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Operators of bonded (customs) warehouses where imports sit duty-unpaid — distributors and logistics providers use it to pick a partner or spot competitors' capacity.",
+    "business_value_uk": "Митні склади, де імпорт лежить без сплати мита — оберіть партнера для зберігання або оцініть потужності конкурентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "customs",
+      "bonded-warehouse",
+      "register",
+      "3pl"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "0a3a5c34-156f-4171-9d50-837fb838d033",
+        "resource": {
+          "format": "csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "authorizationNumber",
+      "enterpriseId",
+      "enterpriseName",
+      "customsOfficeName",
+      "facilityAddressAdminUnitL2",
+      "warehouseType",
+      "facilityType",
+      "facilityAreaVolume",
+      "authorizationStatus"
+    ],
+    "notes": "One row per facility, so authorizationNumber repeats (up to 5 facilities per authorisation); records are keyed by hash.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "enterpriseName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(enterpriseName, 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'))",
+        "label": {
+          "uk": "Власник складу",
+          "en": "Warehouse owner"
+        }
+      },
+      "subtitle": {
+        "key": "facilityAddressAdminUnitL2",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "facilityAreaVolume",
+        "expr": "TRY_CAST(facilityAreaVolume AS DOUBLE)",
+        "label": {
+          "uk": "площа",
+          "en": "area"
+        },
+        "format": "number",
+        "unit": "м²",
+        "digits": 0
+      },
+      "date": {
+        "key": "authorizationStartDate",
+        "label": {
+          "uk": "Дозвіл з",
+          "en": "Authorized since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "authorizationStatus",
+        "label": {
+          "uk": "Дозвіл",
+          "en": "Permit"
+        },
+        "map": {
+          "чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "Чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Скасована": {
+            "uk": "Скасована",
+            "en": "Canceled"
+          },
+          "Анульована": {
+            "uk": "Анульована",
+            "en": "Annulled"
+          },
+          "Недійсна": {
+            "uk": "Недійсна",
+            "en": "Invalid"
+          },
+          "Відмовлено": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "На переоформленні": {
+            "uk": "На переоформленні",
+            "en": "Being reissued"
+          },
+          "Поновлена": {
+            "uk": "Поновлена",
+            "en": "Renewed"
+          },
+          "До визнання недійсною": {
+            "uk": "Визнається недійсною",
+            "en": "Pending invalidation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "facilityType",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "warehouseType",
+          "label": {
+            "uk": "Тип складу",
+            "en": "Warehouse type"
+          }
+        },
+        {
+          "key": "customsOfficeName",
+          "label": {
+            "uk": "Митниця",
+            "en": "Customs office"
+          }
+        }
+      ],
+      "order_by": "authorizationStartDate DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-duty-rates",
+    "name": "State Customs Service — import and export duty rates by UKTZED code",
+    "name_uk": "Держмитслужба — ставки мита на імпорт і експорт",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/duty-rates",
+    "docs_url": "https://customs.gov.ua/",
+    "category": "trade",
+    "subcategory": "tariffs",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The full customs tariff — preferential, full and export duty per 10-digit UKTZED code — the input for landed-cost and pricing calculators.",
+    "business_value_uk": "Повний митний тариф: пільгові, повні й експортні ставки для кожного коду УКТ ЗЕД — основа для розрахунку собівартості імпорту й ціни.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on tariff changes; republished weekly",
+    "tags": [
+      "customs",
+      "tariff",
+      "duty",
+      "uktzed",
+      "import"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "duty-rates",
+        "resource": {
+          "format": "csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "uktzedCode",
+      "importDutyPreferentialRate",
+      "importDutyFullRate",
+      "importDutyLegalActId",
+      "exportDutyRate",
+      "exportDutyLegalActId"
+    ],
+    "notes": "uktzedCode is not strictly unique (a code can carry two legal-act lines), so records are keyed by hash; ~11k ten-digit codes.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "chapter",
+        "expr": "CASE left(uktzedCode, 2) WHEN '85' THEN 'Електроніка й електрообладнання' WHEN '84' THEN 'Машини й обладнання' WHEN '87' THEN 'Автомобілі й запчастини' WHEN '27' THEN 'Паливо, нафта, газ' WHEN '39' THEN 'Пластмаси' WHEN '30' THEN 'Ліки' WHEN '73' THEN 'Вироби з металу' WHEN '72' THEN 'Чорні метали' WHEN '90' THEN 'Прилади й оптика' WHEN '94' THEN 'Меблі' WHEN '38' THEN 'Хімічна продукція' WHEN '33' THEN 'Косметика й парфуми' WHEN '22' THEN 'Напої' WHEN '61' THEN 'Трикотажний одяг' WHEN '62' THEN 'Одяг' WHEN '64' THEN 'Взуття' WHEN '40' THEN 'Гума й шини' WHEN '48' THEN 'Папір і картон' WHEN '44' THEN 'Деревина' WHEN '02' THEN 'М’ясо' WHEN '04' THEN 'Молоко, яйця, мед' WHEN '08' THEN 'Фрукти й горіхи' END",
+        "label": {
+          "uk": "Група товарів",
+          "en": "Goods group"
+        }
+      },
+      "value": {
+        "key": "typical",
+        "expr": "replace((SELECT mode(p.importDutyFullRate) FROM t_customs_duty_rates p WHERE left(p.uktzedCode, 2) = left(t_customs_duty_rates.uktzedCode, 2)), 'EUR', '€')",
+        "label": {
+          "uk": "Найчастіша ставка",
+          "en": "Most common rate"
+        }
+      },
+      "meta": [
+        {
+          "key": "max",
+          "expr": "(SELECT max(TRY_CAST(replace(regexp_extract(p.importDutyFullRate, '^([0-9]+(,[0-9]+)?)[^0-9]*%$', 1), ',', '.') AS DOUBLE)) FROM t_customs_duty_rates p WHERE left(p.uktzedCode, 2) = left(t_customs_duty_rates.uktzedCode, 2))",
+          "label": {
+            "uk": "Найвища ставка",
+            "en": "Highest rate"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "n",
+          "expr": "(SELECT count(*) FROM t_customs_duty_rates p WHERE left(p.uktzedCode, 2) = left(t_customs_duty_rates.uktzedCode, 2))",
+          "label": {
+            "uk": "Товарних позицій",
+            "en": "Tariff lines"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "left(uktzedCode, 2) IN ('85','84','87','27','39','30','73','72','90','94','38','33','22','61','62','64','40','48','44','02','04','08') AND uktzedCode = (SELECT min(p.uktzedCode) FROM t_customs_duty_rates p WHERE left(p.uktzedCode, 2) = left(t_customs_duty_rates.uktzedCode, 2))",
+      "order_by": "list_position(['85','84','87','27','39','30','73','72','90','94','38','33','22','61','62','64','40','48','44','02','04','08'], left(uktzedCode, 2)) ASC",
+      "limit": 22
+    }
+  },
+  {
+    "id": "customs-aeo-register",
+    "name": "State Customs Service — register of Authorized Economic Operators (AEO)",
+    "name_uk": "Держмитслужба — компанії зі статусом АЕО",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/iedinii-derzhavnii-reiestr-avtorizovanikh-ekonomichnikh-operatoriv",
+    "docs_url": "https://customs.gov.ua/",
+    "category": "trade",
+    "subcategory": "customs-registers",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Companies holding AEO status (simplified clearance, EU mutual recognition) — a trust signal when choosing exporters, importers and forwarders.",
+    "business_value_uk": "Компанії зі статусом АЕО, які мають спрощене оформлення й визнання в ЄС, — знак довіри при виборі експортерів, імпортерів і експедиторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "customs",
+      "aeo",
+      "register",
+      "trusted-trader"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "iedinii-derzhavnii-reiestr-avtorizovanikh-ekonomichnikh-operatoriv",
+        "resource": {
+          "format": "csv"
+        }
+      },
+      "key": [
+        "number"
+      ]
+    },
+    "sample_fields": [
+      "number",
+      "id",
+      "name",
+      "type",
+      "authorizationDate",
+      "status",
+      "annulmentDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(name, 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'))",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "date": {
+        "key": "authorizationDate",
+        "label": {
+          "uk": "Статус з",
+          "en": "Since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "type",
+        "label": {
+          "uk": "Статус АЕО",
+          "en": "AEO status"
+        },
+        "map": {
+          "АЕО-С": {
+            "uk": "АЕО: митні спрощення",
+            "en": "AEO: customs simplifications"
+          },
+          "АЕО-Б": {
+            "uk": "АЕО: безпека",
+            "en": "AEO: security"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "status",
+          "label": {
+            "uk": "Дозвіл",
+            "en": "Authorization"
+          },
+          "map": {
+            "чинна": {
+              "uk": "Чинна",
+              "en": "Valid"
+            },
+            "Чинна": {
+              "uk": "Чинна",
+              "en": "Valid"
+            },
+            "скасована": {
+              "uk": "Скасована",
+              "en": "Canceled"
+            },
+            "Скасована": {
+              "uk": "Скасована",
+              "en": "Canceled"
+            },
+            "Анульована": {
+              "uk": "Анульована",
+              "en": "Annulled"
+            },
+            "Недійсна": {
+              "uk": "Недійсна",
+              "en": "Invalid"
+            },
+            "Відмовлено": {
+              "uk": "Відмовлено",
+              "en": "Refused"
+            },
+            "На переоформленні": {
+              "uk": "На переоформленні",
+              "en": "Being reissued"
+            },
+            "Поновлена": {
+              "uk": "Поновлена",
+              "en": "Renewed"
+            },
+            "До визнання недійсною": {
+              "uk": "Визнається недійсною",
+              "en": "Pending invalidation"
+            }
+          }
+        }
+      ],
+      "order_by": "authorizationDate DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-delivery-points",
+    "name": "State Customs Service — list of customs delivery points",
+    "name_uk": "Держмитслужба — місця доставки вантажів",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/scsu-dictionary-listofdeliverypoints",
+    "docs_url": "https://customs.gov.ua/",
+    "category": "trade",
+    "subcategory": "customs-registers",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every approved place where goods under customs control may be delivered (codes, addresses, customs offices) — a reference for filling out declarations and routing imports.",
+    "business_value_uk": "Погоджені місця доставки товарів під митним контролем з адресами й митницями — довідник для декларацій і маршрутів імпорту.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "customs",
+      "delivery-points",
+      "dictionary",
+      "import"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "scsu-dictionary-listofdeliverypoints",
+        "resource": {
+          "format": "csv"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "registrationNumber",
+      "holderId",
+      "holderName",
+      "transportMode",
+      "addressAdminUnitL2",
+      "addressPostName",
+      "openingHours",
+      "functioningStartDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "holderName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(holderName, 'фізична особа\\s*[-–—]?\\s*підприємець', 'ФОП', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'державне підприємство', 'ДП', 'gi'))",
+        "label": {
+          "uk": "Місце доставки",
+          "en": "Delivery point"
+        }
+      },
+      "subtitle": {
+        "key": "transportMode",
+        "label": {
+          "uk": "Транспорт",
+          "en": "Transport"
+        },
+        "map": {
+          "автомобільний": {
+            "uk": "Автомобільний транспорт",
+            "en": "Road"
+          },
+          "залізничний": {
+            "uk": "Залізничний транспорт",
+            "en": "Rail"
+          },
+          "водний": {
+            "uk": "Водний транспорт",
+            "en": "Water"
+          },
+          "авіаційний": {
+            "uk": "Авіаційний транспорт",
+            "en": "Air"
+          }
+        }
+      },
+      "date": {
+        "key": "functioningStartDate",
+        "label": {
+          "uk": "Працює з",
+          "en": "Operating since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "openingHours",
+          "expr": "nullif(trim(openingHours), '')",
+          "label": {
+            "uk": "Години роботи",
+            "en": "Opening hours"
+          }
+        }
+      ],
+      "order_by": "functioningStartDate DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-clearance-time",
+    "name": "State Customs Service — average customs clearance time (export/import)",
+    "name_uk": "Держмитслужба — середній час митного оформлення",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/76157355-74b8-46d1-86f3-9c83a4e28a07",
+    "docs_url": "https://customs.gov.ua/",
+    "category": "trade",
+    "subcategory": "customs-statistics",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How long a declaration takes to clear for export and import — the official benchmark for delivery deadlines in your contracts.",
+    "business_value_uk": "Скільки триває митне оформлення в експорті та імпорті — офіційний орієнтир для строків доставки у ваших договорах.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "customs",
+      "clearance",
+      "kpi",
+      "statistics"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "76157355-74b8-46d1-86f3-9c83a4e28a07",
+        "resource": {
+          "format": "csv"
+        }
+      },
+      "key": [
+        "year",
+        "month",
+        "customsRegime"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "month",
+      "customsRegime",
+      "avgTimeMinutes"
+    ],
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "customsRegime",
+        "label": {
+          "uk": "Митний режим",
+          "en": "Customs regime"
+        }
+      },
+      "value": {
+        "key": "avgTimeMinutes",
+        "expr": "TRY_CAST(avgTimeMinutes AS DOUBLE)",
+        "label": {
+          "uk": "Середній час оформлення",
+          "en": "Average clearance time"
+        },
+        "format": "number",
+        "unit": "хв",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(make_date(TRY_CAST(year AS INT), TRY_CAST(month AS INT), 1))] || ' ' || year(make_date(TRY_CAST(year AS INT), TRY_CAST(month AS INT), 1))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "order_by": "TRY_CAST(year AS INT) DESC, TRY_CAST(month AS INT) DESC, customsRegime ASC"
+    }
+  },
+  {
+    "id": "customs-foreign-vehicles",
+    "name": "State Customs Service — foreign trucks entering Ukraine by country",
+    "name_uk": "Держмитслужба — іноземні вантажівки за країнами",
+    "publisher": "State Customs Service of Ukraine via data.gov.ua",
+    "publisher_uk": "Державна митна служба України",
+    "website": "https://data.gov.ua/dataset/scsu-number-of-foreign-vehicles",
+    "docs_url": "https://customs.gov.ua/",
+    "category": "trade",
+    "subcategory": "customs-statistics",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Number of foreign trucks entering Ukraine — an indirect indicator of import volumes and competition from foreign carriers.",
+    "business_value_uk": "Кількість іноземних вантажівок, що заїжджають в Україну, — непрямий показник обсягів імпорту й конкуренції закордонних перевізників.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "customs",
+      "trucks",
+      "statistics",
+      "border"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "scsu-number-of-foreign-vehicles",
+        "resource": {
+          "format": "csv"
+        }
+      },
+      "key": [
+        "year",
+        "month",
+        "countryCode"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "month",
+      "countryCode",
+      "vehicleCount"
+    ],
+    "notes": "Verified 2026-09-25 (230 rows, 2026 YTD, aggregated by country only). The same dataset is also catalogued as customs-foreign-commercial-vehicles in 22-vehicles.json via a direct resource URL; this entry resolves the resource through CKAN, which survives file renames. Keep one of the two.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "countryCode",
+        "expr": "CASE countryCode WHEN 'MD' THEN 'Молдова' WHEN 'PL' THEN 'Польща' WHEN 'TR' THEN 'Туреччина' WHEN 'CZ' THEN 'Чехія' WHEN 'RO' THEN 'Румунія' WHEN 'SK' THEN 'Словаччина' WHEN 'HU' THEN 'Угорщина' WHEN 'LT' THEN 'Литва' WHEN 'BG' THEN 'Болгарія' WHEN 'DE' THEN 'Німеччина' WHEN 'NL' THEN 'Нідерланди' WHEN 'LV' THEN 'Латвія' WHEN 'MK' THEN 'Північна Македонія' WHEN 'GE' THEN 'Грузія' WHEN 'EE' THEN 'Естонія' WHEN 'SI' THEN 'Словенія' WHEN 'GR' THEN 'Греція' WHEN 'SE' THEN 'Швеція' WHEN 'GB' THEN 'Велика Британія' WHEN 'AT' THEN 'Австрія' WHEN 'AZ' THEN 'Азербайджан' WHEN 'FI' THEN 'Фінляндія' WHEN 'CH' THEN 'Швейцарія' WHEN 'DK' THEN 'Данія' WHEN 'IT' THEN 'Італія' WHEN 'FR' THEN 'Франція' WHEN 'NO' THEN 'Норвегія' WHEN 'HR' THEN 'Хорватія' WHEN 'ES' THEN 'Іспанія' ELSE countryCode END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "vehicleCount",
+        "expr": "TRY_CAST(vehicleCount AS INT)",
+        "label": {
+          "uk": "Іноземних вантажівок",
+          "en": "Foreign trucks"
+        },
+        "format": "number",
+        "unit": "авт.",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(make_date(TRY_CAST(year AS INT), TRY_CAST(month AS INT), 1))] || ' ' || year(make_date(TRY_CAST(year AS INT), TRY_CAST(month AS INT), 1))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "where": "(TRY_CAST(year AS INT) * 100 + TRY_CAST(month AS INT)) = (SELECT max(TRY_CAST(p.year AS INT) * 100 + TRY_CAST(p.month AS INT)) FROM t_customs_foreign_vehicles p)",
+      "order_by": "TRY_CAST(vehicleCount AS INT) DESC"
+    }
+  },
+  {
+    "id": "datagov-transport-datasets",
+    "name": "data.gov.ua — transport datasets (catalog search)",
+    "name_uk": "data.gov.ua — відкриті дані про транспорт",
+    "publisher": "Ministry of Digital Transformation (data.gov.ua, CKAN)",
+    "publisher_uk": "Міністерство цифрової трансформації (data.gov.ua)",
+    "website": "https://data.gov.ua/",
+    "docs_url": "https://data.gov.ua/api/3/action/help_show?name=package_search",
+    "category": "logistics",
+    "subcategory": "open-data-index",
+    "license": "CC BY 4.0 (catalogue); per-dataset licenses vary",
+    "license_uk": "Відкриті дані (ліцензії наборів різні)",
+    "business_value": "The 100 newest of about 550 government datasets on transport (timetables, vehicle registers, carriers, customs, ports) with download links — a way to discover new logistics data without hand-picking URLs.",
+    "business_value_uk": "Найсвіжіші державні набори даних про транспорт — розклади, реєстри, перевізники, порти — з посиланнями на завантаження.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "ckan",
+      "open-data",
+      "index",
+      "transport"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/api/3/action/package_search",
+      "params": {
+        "q": "транспорт",
+        "sort": "metadata_modified desc",
+        "rows": "100"
+      },
+      "records_path": "result.results",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "title",
+      "organization.title",
+      "metadata_modified",
+      "resources"
+    ],
+    "notes": "CKAN's Solr rejects a Cyrillic 'A OR B' query (0 results), so a single stem is used; the customs registers are catalogued individually. data.gov.ua sits behind Cloudflare and rate-limits bursts (HTTP 429 for minutes) — keep one request per ~15 s across all CKAN sources.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(title, '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Набір даних",
+          "en": "Dataset"
+        }
+      },
+      "subtitle": {
+        "key": "organization.title",
+        "expr": "trim(regexp_replace(\"organization\".\"title\", '[\\s\\x{00A0}]+', ' ', 'g'))",
+        "label": {
+          "uk": "Розпорядник",
+          "en": "Publisher"
+        }
+      },
+      "date": {
+        "key": "metadata_modified",
+        "expr": "TRY_CAST(metadata_modified AS TIMESTAMP)",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "update_frequency",
+        "label": {
+          "uk": "Оновлюється",
+          "en": "Updated"
+        },
+        "map": {
+          "once a month": {
+            "uk": "Щомісяця",
+            "en": "Monthly"
+          },
+          "once a quarter": {
+            "uk": "Щокварталу",
+            "en": "Quarterly"
+          },
+          "once a year": {
+            "uk": "Щороку",
+            "en": "Yearly"
+          },
+          "once a week": {
+            "uk": "Щотижня",
+            "en": "Weekly"
+          },
+          "once a half year": {
+            "uk": "Раз на пів року",
+            "en": "Twice a year"
+          },
+          "more than once a day": {
+            "uk": "Кілька разів на день",
+            "en": "Several times a day"
+          },
+          "immediately after making changes": {
+            "uk": "Одразу після змін",
+            "en": "On change"
+          },
+          "no longer updated": {
+            "uk": "Більше не оновлюється",
+            "en": "No longer updated"
+          },
+          "once a day": {
+            "uk": "Щодня",
+            "en": "Daily"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "num_resources",
+          "label": {
+            "uk": "Файлів",
+            "en": "Files"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://data.gov.ua/dataset/' || name",
+        "label": {
+          "uk": "На data.gov.ua",
+          "en": "On data.gov.ua"
+        },
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(metadata_modified AS TIMESTAMP) DESC NULLS LAST",
+      "where": "regexp_matches(lower(title), 'транспорт|дорог|розклад|паркуван|перевіз|перевез|маршрут|автобус|вантаж|залізни|митн|морськ|порт[иуіа ]|авіа|таксі|логіст|зупин|пальн|автомоб|спецтехн|суден|судн')"
+    }
+  },
+  {
+    "id": "meest-branches",
+    "name": "Meest Express OpenAPI v3 — branches and parcel lockers",
+    "name_uk": "Meest — відділення та поштомати",
+    "publisher": "Meest Express",
+    "publisher_uk": "Meest Express",
+    "website": "https://meest.com/",
+    "docs_url": "https://publicapi.meest.com/",
+    "category": "logistics",
+    "subcategory": "postal-parcel",
+    "license": "Meest API terms; token issued to business accounts via /v3.0/openAPI/auth",
+    "license_uk": "API для бізнес-клієнтів",
+    "business_value": "Branch and parcel locker network of Meest, the third national carrier and a key parcel carrier between Ukraine and the EU — needed for cross-border e-commerce delivery options and cost comparisons.",
+    "business_value_uk": "Відділення й поштомати Meest, ключового перевізника посилок між Україною та ЄС, — для доставки в міжнародній онлайн-торгівлі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "parcel",
+      "branches",
+      "e-commerce",
+      "cross-border"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "MEEST_API_TOKEN",
+      "header": "token",
+      "signup_url": "https://meest.com/",
+      "notes": "Obtain a token with POST https://api.meest.com/v3.0/openAPI/auth {username, password} from a Meest business account; tokens expire, so refresh MEEST_API_TOKEN periodically."
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.meest.com/v3.0/openAPI/branchSearch",
+      "records_path": "result",
+      "key": [
+        "branchID"
+      ]
+    },
+    "sample_fields": [
+      "branchID",
+      "branchDescr",
+      "cityDescr",
+      "address",
+      "latitude",
+      "longitude",
+      "branchType",
+      "workingHours"
+    ],
+    "notes": "Endpoint verified live (HTTP 401 'Bad Token' without a token). Header name 'token' follows the v3 OpenAPI docs; adjust if Meest changes it. Legacy Public API v1.2 at publicapi.meest.com still answers."
+  },
+  {
+    "id": "lardi-trans-cargo-offers",
+    "name": "Lardi-Trans freight exchange API — cargo and truck offers",
+    "name_uk": "Lardi-Trans — біржа вантажів і транспорту",
+    "publisher": "Lardi-Trans",
+    "publisher_uk": "Lardi-Trans",
+    "website": "https://lardi-trans.com/",
+    "docs_url": "https://api.lardi-trans.com/",
+    "category": "logistics",
+    "subcategory": "freight-exchange",
+    "license": "Lardi-Trans API terms (API key from a registered account)",
+    "license_uk": "API за ключем",
+    "business_value": "Market truck-freight rates and load and truck availability by route on the largest freight exchange in Ukraine and the EU — the market price of road haulage in and out of Ukraine.",
+    "business_value_uk": "Ринкові ставки на автоперевезення й наявність вантажів і машин за маршрутами на найбільшій біржі України та ЄС.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "freight",
+      "spot-rates",
+      "trucks",
+      "exchange"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "LARDI_TRANS_API_KEY",
+      "header": "Authorization",
+      "signup_url": "https://lardi-trans.com/"
+    },
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.lardi-trans.com/api/v2/proposals/search/cargo",
+      "method": "POST",
+      "body": {
+        "page": 1,
+        "size": 100
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "from city",
+      "to city",
+      "weight",
+      "volume",
+      "body type",
+      "price",
+      "currency",
+      "date"
+    ],
+    "notes": "Every lardi-trans.com host (site and api.lardi-trans.com) returned HTTP 429 with a 'технічні роботи' maintenance page on 2026-09-25, so the v2 endpoint path and body are unverified best guesses from the public docs. Re-probe the docs when the site is back, then switch status to needs-key."
+  },
+  {
+    "id": "sat-freight-api",
+    "name": "SAT freight API — warehouses, tariffs, tracking",
+    "name_uk": "САТ — склади, тарифи й відстеження вантажів",
+    "publisher": "TK SAT",
+    "publisher_uk": "ТК «САТ»",
+    "website": "https://www.sat.ua/",
+    "docs_url": "https://www.sat.ua/clients/api/methods/",
+    "category": "logistics",
+    "subcategory": "freight-ltl",
+    "license": "SAT API terms (personal API key e-mailed after registration)",
+    "license_uk": "API за ключем",
+    "business_value": "Rates and terminals of the second-largest pallet carrier — for comparing B2B freight prices with Delivery and Nova Poshta.",
+    "business_value_uk": "Тарифи й термінали другого за розміром перевізника палет — щоб порівняти ціни B2B-доставки з Delivery і Новою поштою.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "freight",
+      "ltl",
+      "tariffs",
+      "terminals"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "SAT_API_KEY",
+      "header": "Authorization",
+      "signup_url": "https://www.sat.ua/clients/api/registration/"
+    },
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.sat.ua/",
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "city",
+      "address",
+      "workingHours",
+      "price",
+      "ttn",
+      "status"
+    ],
+    "notes": "api.sat.ua answers with an IIS default page; the methods page lists ~40 GET/POST methods (1.7 additional services, 1.10 form factors, 3.1/3.2 tracking, 6.4 waybill list...) but the paths and auth scheme are rendered client-side and could not be extracted with curl. Needs a registered key and a look at the rendered docs to finish the recipe."
+  },
+  {
+    "id": "romania-border-wait-times",
+    "name": "Romanian Border Police — live wait times at crossings with Ukraine and Moldova",
+    "name_uk": "Прикордонна поліція Румунії — черги вантажівок на КПП",
+    "publisher": "Poliția de Frontieră Română",
+    "publisher_uk": "Прикордонна поліція Румунії",
+    "website": "https://www.politiadefrontiera.ro/ro/traficonline/",
+    "docs_url": "https://www.politiadefrontiera.ro/ro/traficonline/?vt=2",
+    "category": "logistics",
+    "subcategory": "border-queues",
+    "license": "Romanian government site content",
+    "license_uk": "Публічна інформація",
+    "business_value": "Truck wait times on the Romanian side on the Danube/Moldova-bypass routes to Constanța — together with eCherha, shows both sides of the border.",
+    "business_value_uk": "Час очікування вантажівок з румунського боку на шляхах до Констанци — разом з єЧергою видно обидві сторони кордону.",
+    "refresh_seconds": 600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "border",
+      "romania",
+      "trucks",
+      "queue"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.politiadefrontiera.ro/ro/traficonline/",
+      "params": {
+        "vt": "2",
+        "dt": "1",
+        "fs": "1"
+      },
+      "selectors": {
+        "rows": "script",
+        "fields": {
+          "script_html": {
+            "html": true
+          }
+        }
+      }
+    },
+    "sample_fields": [
+      "title",
+      "lat",
+      "lng",
+      "description (Timp de așteptare N min)",
+      "marker_color"
+    ],
+    "notes": "The page (HTTP 200, ~15-26 KB) embeds the data as an inline JavaScript array: markers = [{\"title\":'Siret', \"lat\":'47.98', \"lng\":'26.06', \"description\":'... Timp de așteptare 40 min ...', \"marker_color\":'green'}, ...]. No JSON endpoint exists; parsing needs a small custom connector (regex over the markers array). Params: vt=1 cars / vt=2 trucks, dt=1 entry / dt=2 exit. The placeholder html recipe only captures the raw script blocks."
+  }
+]

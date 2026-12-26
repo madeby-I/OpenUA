@@ -1,0 +1,3291 @@
+[
+  {
+    "id": "nbu-new-loan-deposit-rates-national-by-sector",
+    "name": "NBU — interest rates and volumes of new bank loans and deposits, national, by borrower sector, currency and maturity",
+    "name_uk": "НБУ — ставки й обсяги нових кредитів і депозитів",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "What banks charged on new loans and paid on new deposits each month since 2025, split by borrower sector (companies, sole proprietors, households), currency and maturity — the benchmark to judge any loan or deposit offer.",
+    "business_value_uk": "Ставки банків за новими кредитами й депозитами для компаній, ФОП і населення щомісяця — мірило для будь-якої банківської пропозиції.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "interest-rates",
+      "loans",
+      "deposits",
+      "cost-of-credit",
+      "nbu",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/mir",
+      "params": {
+        "odkodter": "total",
+        "odk111": "total",
+        "k140": "#",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods180",
+        "odk111",
+        "odf074",
+        "k140",
+        "repository",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods180",
+      "odk111",
+      "k140",
+      "odf074",
+      "repository",
+      "tzep",
+      "value"
+    ],
+    "notes": "National totals only (odkodter=total, odk111=total, k140=# i.e. all firm sizes), all 26 indicator ids (New_Loans_* and New_Deposits_*), ~1,000 rows per month (~20k rows, ~9 MB). start is pinned to 2025-01; history grows ~12k rows a year, move start forward before it nears the 50k cap. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_New_Loans_Depozits.pdf — tzep f_m_ir = weighted-average rate % p.a., f_m_v = new-business volume in UAH m for the month; odr030 01=UAH 02=FX 03=USD 04=EUR 99=other; ods180 (loans) 10=overdraft 20=excl. overdraft 30=<1y 40=1-5y 50=>5y; k140 #=all 1=large 2=medium 3=small 4/5/6=micro sub-classes (until 07.2026) 7=micro (from 08.2026) 9=n/a; odf074 1=related parties 2=unrelated; repository RL=loans RD=deposits RLD/RDD=interbank.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'New_Loans_NFinCorp' THEN 'Кредити бізнесу' WHEN 'New_Loans_Households_Consumer' THEN 'Споживчі кредити людям' WHEN 'New_Loans_Households_House' THEN 'Кредити людям на житло' WHEN 'New_Loans_Households_OthLending' THEN 'Інші кредити людям' WHEN 'New_Deposits_NFinCorp' THEN 'Депозити бізнесу' WHEN 'New_Deposits_Households' THEN 'Депозити людей' ELSE NULL END",
+        "label": {
+          "uk": "Угоди в гривні",
+          "en": "UAH deals"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка, % річних",
+          "en": "Rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "volume",
+          "expr": "(SELECT max(p.value) FROM t_nbu_new_loan_deposit_rates_national_by_sector p WHERE p.dt = t_nbu_new_loan_deposit_rates_national_by_sector.dt AND p.id_api = t_nbu_new_loan_deposit_rates_national_by_sector.id_api AND p.odr030 = t_nbu_new_loan_deposit_rates_national_by_sector.odr030 AND p.ods180 = t_nbu_new_loan_deposit_rates_national_by_sector.ods180 AND p.odf074 = t_nbu_new_loan_deposit_rates_national_by_sector.odf074 AND p.k140 = t_nbu_new_loan_deposit_rates_national_by_sector.k140 AND p.odk111 = t_nbu_new_loan_deposit_rates_national_by_sector.odk111 AND p.odkodter = t_nbu_new_loan_deposit_rates_national_by_sector.odkodter AND p.tzep = 'f_m_v') / 1000",
+          "label": {
+            "uk": "Нових угод за місяць",
+            "en": "New deals in the month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_new_loan_deposit_rates_national_by_sector p WHERE p.dt = strftime(strptime(t_nbu_new_loan_deposit_rates_national_by_sector.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_new_loan_deposit_rates_national_by_sector.id_api AND p.odr030 = t_nbu_new_loan_deposit_rates_national_by_sector.odr030 AND p.ods180 = t_nbu_new_loan_deposit_rates_national_by_sector.ods180 AND p.odf074 = t_nbu_new_loan_deposit_rates_national_by_sector.odf074 AND p.k140 = t_nbu_new_loan_deposit_rates_national_by_sector.k140 AND p.odk111 = t_nbu_new_loan_deposit_rates_national_by_sector.odk111 AND p.odkodter = t_nbu_new_loan_deposit_rates_national_by_sector.odkodter AND p.tzep = 'f_m_ir'), 1)",
+          "label": {
+            "uk": "Зміна ставки за місяць",
+            "en": "Rate change, m/m"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 1
+        }
+      ],
+      "where": "tzep = 'f_m_ir' AND id_api IN ('New_Loans_NFinCorp', 'New_Loans_Households_Consumer', 'New_Loans_Households_House', 'New_Loans_Households_OthLending', 'New_Deposits_NFinCorp', 'New_Deposits_Households') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_new_loan_deposit_rates_national_by_sector WHERE id_api IN ('New_Loans_NFinCorp', 'New_Loans_Households_Consumer', 'New_Loans_Households_House', 'New_Loans_Households_OthLending', 'New_Deposits_NFinCorp', 'New_Deposits_Households') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "CASE id_api WHEN 'New_Loans_NFinCorp' THEN 0 WHEN 'New_Loans_Households_Consumer' THEN 1 WHEN 'New_Loans_Households_House' THEN 2 WHEN 'New_Loans_Households_OthLending' THEN 3 WHEN 'New_Deposits_NFinCorp' THEN 4 WHEN 'New_Deposits_Households' THEN 5 ELSE 99 END ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-new-business-loan-rates-by-kved",
+    "name": "NBU — interest rates on new loans to companies by industry (KVED section)",
+    "name_uk": "НБУ — ставки нових кредитів бізнесу по галузях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "The average rate and monthly volume of new bank loans to companies in your own industry (agriculture, manufacturing, trade, IT, construction, hospitality…) — shows what a firm like yours actually pays.",
+    "business_value_uk": "Середня ставка й обсяг нових кредитів компаніям саме вашої галузі — скільки реально платить бізнес, схожий на ваш.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "interest-rates",
+      "loans",
+      "kved",
+      "industry",
+      "sme",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/mir",
+      "params": {
+        "id_api": "New_Loans_NFinCorp",
+        "odkodter": "total",
+        "k140": "#",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods180",
+        "odk111",
+        "odf074",
+        "k140",
+        "repository",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods180",
+      "odk111",
+      "k140",
+      "odf074",
+      "repository",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=New_Loans_NFinCorp, all Ukraine, all firm sizes; odk111 = KVED section letter (A…S) or total, crossed with currency and maturity. ~700 rows/month. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_New_Loans_Depozits.pdf — tzep f_m_ir = weighted-average rate % p.a., f_m_v = new-business volume in UAH m for the month; odr030 01=UAH 02=FX 03=USD 04=EUR 99=other; ods180 (loans) 10=overdraft 20=excl. overdraft 30=<1y 40=1-5y 50=>5y; k140 #=all 1=large 2=medium 3=small 4/5/6=micro sub-classes (until 07.2026) 7=micro (from 08.2026) 9=n/a; odf074 1=related parties 2=unrelated; repository RL=loans RD=deposits RLD/RDD=interbank.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odk111 WHEN 'A' THEN 'Сільське, лісове й рибне господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика: електрика, газ, тепло' WHEN 'E' THEN 'Вода й поводження з відходами' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля й ремонт авто' WHEN 'H' THEN 'Транспорт, склади, пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'Інформація й телекомунікації' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні, наукові й технічні послуги' WHEN 'N' THEN 'Адміністративні й допоміжні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров''я й соцдопомога' WHEN 'R' THEN 'Мистецтво, спорт, розваги' WHEN 'S' THEN 'Інші послуги' ELSE NULL END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка, % річних",
+          "en": "Rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "volume",
+          "expr": "((SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_kved p WHERE p.dt = t_nbu_new_business_loan_rates_by_kved.dt AND p.id_api = t_nbu_new_business_loan_rates_by_kved.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_kved.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_kved.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_kved.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_kved.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_kved.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_kved.odkodter AND p.tzep = 'f_m_v') / 1) / 1000",
+          "label": {
+            "uk": "Видано за місяць",
+            "en": "Issued in a month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_kved p WHERE p.dt = strftime(strptime(t_nbu_new_business_loan_rates_by_kved.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_new_business_loan_rates_by_kved.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_kved.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_kved.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_kved.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_kved.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_kved.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_kved.odkodter AND p.tzep = 'f_m_ir'), 1)",
+          "label": {
+            "uk": "Зміна ставки за місяць",
+            "en": "Rate change, m/m"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "tzep = 'f_m_ir' AND odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_new_business_loan_rates_by_kved WHERE odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "odk111 ASC",
+      "limit": 19
+    }
+  },
+  {
+    "id": "nbu-new-business-loan-rates-by-firm-size",
+    "name": "NBU — interest rates on new loans to companies by firm size (large, medium, small, micro)",
+    "name_uk": "НБУ — ставки нових кредитів бізнесу за розміром компанії",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "How much more a small or micro company pays for a new bank loan than a large one, by currency and maturity, monthly since 2024 — the small-business credit premium in one table.",
+    "business_value_uk": "На скільки дорожче позичає малий і мікробізнес порівняно з великим, за валютою й строком — премія МСБ в одній таблиці.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "interest-rates",
+      "loans",
+      "sme",
+      "firm-size",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/mir",
+      "params": {
+        "id_api": "New_Loans_NFinCorp",
+        "odkodter": "total",
+        "odk111": "total",
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods180",
+        "odk111",
+        "odf074",
+        "k140",
+        "repository",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods180",
+      "odk111",
+      "k140",
+      "odf074",
+      "repository",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=New_Loans_NFinCorp, all Ukraine, all industries, every k140 size class. Micro firms switched from three sub-classes (k140 4/5/6, until 07.2026) to one code (7, from 08.2026). ~400 rows/month. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_New_Loans_Depozits.pdf — tzep f_m_ir = weighted-average rate % p.a., f_m_v = new-business volume in UAH m for the month; odr030 01=UAH 02=FX 03=USD 04=EUR 99=other; ods180 (loans) 10=overdraft 20=excl. overdraft 30=<1y 40=1-5y 50=>5y; k140 #=all 1=large 2=medium 3=small 4/5/6=micro sub-classes (until 07.2026) 7=micro (from 08.2026) 9=n/a; odf074 1=related parties 2=unrelated; repository RL=loans RD=deposits RLD/RDD=interbank.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE k140 WHEN '#' THEN 'Усі компанії' WHEN '1' THEN 'Великі компанії' WHEN '2' THEN 'Середні компанії' WHEN '3' THEN 'Малі компанії' WHEN '7' THEN 'Мікрокомпанії' WHEN '4' THEN 'Мікрокомпанії (підгрупа 1)' WHEN '5' THEN 'Мікрокомпанії (підгрупа 2)' WHEN '6' THEN 'Мікрокомпанії (підгрупа 3)' ELSE NULL END",
+        "label": {
+          "uk": "Розмір компанії",
+          "en": "Company size"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка, % річних",
+          "en": "Rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "volume",
+          "expr": "(SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_firm_size p WHERE p.dt = t_nbu_new_business_loan_rates_by_firm_size.dt AND p.id_api = t_nbu_new_business_loan_rates_by_firm_size.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_firm_size.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_firm_size.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_firm_size.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_firm_size.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_firm_size.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_firm_size.odkodter AND p.tzep = 'f_m_v') / 1000",
+          "label": {
+            "uk": "Видано за місяць",
+            "en": "Issued in a month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_firm_size p WHERE p.dt = strftime(strptime(t_nbu_new_business_loan_rates_by_firm_size.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_new_business_loan_rates_by_firm_size.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_firm_size.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_firm_size.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_firm_size.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_firm_size.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_firm_size.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_firm_size.odkodter AND p.tzep = 'f_m_ir'), 1)",
+          "label": {
+            "uk": "Зміна ставки за місяць",
+            "en": "Rate change, m/m"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "tzep = 'f_m_ir' AND k140 IN ('#', '1', '2', '3', '7', '4', '5', '6') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND dt = (SELECT max(dt) FROM t_nbu_new_business_loan_rates_by_firm_size WHERE k140 IN ('#', '1', '2', '3', '7', '4', '5', '6') AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total')",
+      "order_by": "CASE k140 WHEN '#' THEN 0 WHEN '1' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3 WHEN '7' THEN 4 WHEN '4' THEN 5 WHEN '5' THEN 6 WHEN '6' THEN 7 ELSE 99 END ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-new-business-loan-rates-by-region",
+    "name": "NBU — interest rates on new loans to companies by region",
+    "name_uk": "НБУ — ставки нових кредитів бізнесу по областях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "The going rate and volume of new business loans in each region — compare credit conditions in Lviv, Kyiv, Dnipro or frontline regions before choosing where to expand.",
+    "business_value_uk": "Ставки й обсяги нових бізнес-кредитів по областях — порівняйте умови у Львові, Києві, Дніпрі чи прифронтових регіонах.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "interest-rates",
+      "loans",
+      "regions",
+      "oblast",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/mir",
+      "params": {
+        "id_api": "New_Loans_NFinCorp",
+        "odk111": "total",
+        "k140": "#",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods180",
+        "odk111",
+        "odf074",
+        "k140",
+        "repository",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods180",
+      "odk111",
+      "k140",
+      "odf074",
+      "repository",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=New_Loans_NFinCorp, all industries and sizes, every region (odkodter) crossed with currency and maturity. ~1,000 rows/month. odkodter: total, 1 Vinnytsia … 9 Kyiv oblast+city, 11 Crimea, 13 Lviv, 15 Odesa, 20 Kharkiv … 25 Chernivtsi (full list in the field PDF). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_New_Loans_Depozits.pdf — tzep f_m_ir = weighted-average rate % p.a., f_m_v = new-business volume in UAH m for the month; odr030 01=UAH 02=FX 03=USD 04=EUR 99=other; ods180 (loans) 10=overdraft 20=excl. overdraft 30=<1y 40=1-5y 50=>5y; k140 #=all 1=large 2=medium 3=small 4/5/6=micro sub-classes (until 07.2026) 7=micro (from 08.2026) 9=n/a; odf074 1=related parties 2=unrelated; repository RL=loans RD=deposits RLD/RDD=interbank.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odkodter WHEN 'total' THEN 'Уся Україна' WHEN '1' THEN 'Вінницька' WHEN '2' THEN 'Волинська' WHEN '3' THEN 'Дніпропетровська' WHEN '4' THEN 'Донецька' WHEN '5' THEN 'Житомирська' WHEN '6' THEN 'Закарпатська' WHEN '7' THEN 'Запорізька' WHEN '8' THEN 'Івано-Франківська' WHEN '9' THEN 'Київ і Київська' WHEN '10' THEN 'Кіровоградська' WHEN '11' THEN 'АР Крим' WHEN '12' THEN 'Луганська' WHEN '13' THEN 'Львівська' WHEN '14' THEN 'Миколаївська' WHEN '15' THEN 'Одеська' WHEN '16' THEN 'Полтавська' WHEN '17' THEN 'Рівненська' WHEN '18' THEN 'Сумська' WHEN '19' THEN 'Тернопільська' WHEN '20' THEN 'Харківська' WHEN '21' THEN 'Херсонська' WHEN '22' THEN 'Хмельницька' WHEN '23' THEN 'Черкаська' WHEN '24' THEN 'Чернігівська' WHEN '25' THEN 'Чернівецька' ELSE NULL END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка, % річних",
+          "en": "Rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "volume",
+          "expr": "((SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_region p WHERE p.dt = t_nbu_new_business_loan_rates_by_region.dt AND p.id_api = t_nbu_new_business_loan_rates_by_region.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_region.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_region.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_region.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_region.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_region.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_region.odkodter AND p.tzep = 'f_m_v') / 1) / 1000",
+          "label": {
+            "uk": "Видано за місяць",
+            "en": "Issued in a month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_new_business_loan_rates_by_region p WHERE p.dt = strftime(strptime(t_nbu_new_business_loan_rates_by_region.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_new_business_loan_rates_by_region.id_api AND p.odr030 = t_nbu_new_business_loan_rates_by_region.odr030 AND p.ods180 = t_nbu_new_business_loan_rates_by_region.ods180 AND p.odf074 = t_nbu_new_business_loan_rates_by_region.odf074 AND p.k140 = t_nbu_new_business_loan_rates_by_region.k140 AND p.odk111 = t_nbu_new_business_loan_rates_by_region.odk111 AND p.odkodter = t_nbu_new_business_loan_rates_by_region.odkodter AND p.tzep = 'f_m_ir'), 1)",
+          "label": {
+            "uk": "Зміна ставки за місяць",
+            "en": "Rate change, m/m"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "tzep = 'f_m_ir' AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_new_business_loan_rates_by_region WHERE odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "CASE WHEN odkodter = 'total' THEN 0 ELSE TRY_CAST(odkodter AS INTEGER) END ASC",
+      "limit": 26
+    }
+  },
+  {
+    "id": "nbu-new-loan-rates-sole-proprietors",
+    "name": "NBU — interest rates and volumes of new loans to sole proprietors (FOP)",
+    "name_uk": "НБУ — ставки й обсяги нових кредитів для ФОП",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "What banks charge FOPs (sole proprietors) on new loans, by size class, currency and maturity — the benchmark for a sole trader shopping for credit.",
+    "business_value_uk": "Під який відсоток банки кредитують ФОП залежно від розміру, валюти й строку — орієнтир для підприємця, що шукає кредит.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "interest-rates",
+      "loans",
+      "fop",
+      "sole-proprietors",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/mir",
+      "params": {
+        "id_api": "New_Loans_Households_Ind_Enterp",
+        "odkodter": "total",
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods180",
+        "odk111",
+        "odf074",
+        "k140",
+        "repository",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods180",
+      "odk111",
+      "k140",
+      "odf074",
+      "repository",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=New_Loans_Households_Ind_Enterp (Interest rates of new business on loans to individual entrepreneurs), all Ukraine, every industry and size class. ~310 rows/month. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_New_Loans_Depozits.pdf — tzep f_m_ir = weighted-average rate % p.a., f_m_v = new-business volume in UAH m for the month; odr030 01=UAH 02=FX 03=USD 04=EUR 99=other; ods180 (loans) 10=overdraft 20=excl. overdraft 30=<1y 40=1-5y 50=>5y; k140 #=all 1=large 2=medium 3=small 4/5/6=micro sub-classes (until 07.2026) 7=micro (from 08.2026) 9=n/a; odf074 1=related parties 2=unrelated; repository RL=loans RD=deposits RLD/RDD=interbank.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE k140 WHEN '2' THEN 'ФОП — середній бізнес' WHEN '3' THEN 'ФОП — малий бізнес' WHEN '7' THEN 'ФОП — мікробізнес' WHEN '9' THEN 'ФОП — розмір не визначено' ELSE NULL END || CASE odr030 WHEN '01' THEN ' · у гривні' ELSE ' · у валюті' END",
+        "label": {
+          "uk": "Позичальник",
+          "en": "Borrower"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка, % річних",
+          "en": "Rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "volume",
+          "expr": "((SELECT max(p.value) FROM t_nbu_new_loan_rates_sole_proprietors p WHERE p.dt = t_nbu_new_loan_rates_sole_proprietors.dt AND p.id_api = t_nbu_new_loan_rates_sole_proprietors.id_api AND p.odr030 = t_nbu_new_loan_rates_sole_proprietors.odr030 AND p.ods180 = t_nbu_new_loan_rates_sole_proprietors.ods180 AND p.odf074 = t_nbu_new_loan_rates_sole_proprietors.odf074 AND p.k140 = t_nbu_new_loan_rates_sole_proprietors.k140 AND p.odk111 = t_nbu_new_loan_rates_sole_proprietors.odk111 AND p.odkodter = t_nbu_new_loan_rates_sole_proprietors.odkodter AND p.tzep = 'f_m_v') / 1) / 1000",
+          "label": {
+            "uk": "Видано за місяць",
+            "en": "Issued in a month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 2
+        },
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_new_loan_rates_sole_proprietors p WHERE p.dt = strftime(strptime(t_nbu_new_loan_rates_sole_proprietors.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_new_loan_rates_sole_proprietors.id_api AND p.odr030 = t_nbu_new_loan_rates_sole_proprietors.odr030 AND p.ods180 = t_nbu_new_loan_rates_sole_proprietors.ods180 AND p.odf074 = t_nbu_new_loan_rates_sole_proprietors.odf074 AND p.k140 = t_nbu_new_loan_rates_sole_proprietors.k140 AND p.odk111 = t_nbu_new_loan_rates_sole_proprietors.odk111 AND p.odkodter = t_nbu_new_loan_rates_sole_proprietors.odkodter AND p.tzep = 'f_m_ir'), 1)",
+          "label": {
+            "uk": "Зміна ставки за місяць",
+            "en": "Rate change, m/m"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "tzep = 'f_m_ir' AND value > 0 AND k140 IN ('2', '3', '7', '9') AND odr030 IN ('01', '02') AND ods180 = 'total' AND odf074 = 'total' AND dt = (SELECT max(dt) FROM t_nbu_new_loan_rates_sole_proprietors WHERE k140 IN ('2', '3', '7', '9') AND odr030 IN ('01', '02') AND ods180 = 'total' AND odf074 = 'total')",
+      "order_by": "odr030 ASC, CASE k140 WHEN '2' THEN 0 WHEN '3' THEN 1 WHEN '7' THEN 2 WHEN '9' THEN 3 ELSE 99 END ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-loans-outstanding-national-by-sector",
+    "name": "NBU — outstanding bank loans by borrower sector, currency, maturity and firm size (national)",
+    "name_uk": "НБУ — залишки кредитів банків: бізнес і населення",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Month-end stock of bank credit to companies, sole proprietors and households by currency, maturity and firm size since 2024 — shows whether credit to business is actually growing.",
+    "business_value_uk": "Залишки банківських кредитів компаніям, ФОП і населенню на кінець місяця — видно, чи справді зростає кредитування бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "loans",
+      "credit",
+      "outstanding",
+      "sme",
+      "nbu",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/loan",
+      "params": {
+        "odkodter": "total",
+        "odk111": "total",
+        "k040": "000",
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183ld",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k040",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183ld",
+      "odk111",
+      "k140",
+      "k040",
+      "odf074",
+      "tzep",
+      "value"
+    ],
+    "notes": "National totals (odkodter=total, odk111=total, k040=000 all countries), all 31 indicator ids incl. Loans_NFinCorp, Loans_Households_ІndEntrep (note the Cyrillic І in that id), leasing, factoring, mortgages. ~640 rows/month. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Loans.pdf — values are end-of-month stocks in UAH m (tzep t070_7); odr030 01=UAH 02=FX; ods183ld 10=<1y 20=1-5y 30=>5y; odk111 = KVED section/division; k140 firm size as in the rates set; k040 = borrower country (000 = all).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'Loans_NFinCorp' THEN 'Кредити бізнесу (усього)' WHEN 'Loans_NFinCorp_ComRealEst' THEN 'Бізнесу — на нерухомість' WHEN 'Loans_NFinCorp_FinLeasing' THEN 'Бізнесу — фінансовий лізинг' WHEN 'Loans_NFinCorp_Factoring' THEN 'Бізнесу — факторинг' WHEN 'Loans_Households_ІndEntrep' THEN 'Кредити ФОП' WHEN 'Loans_Households' THEN 'Кредити людям (усього)' WHEN 'Loans_Households_Consumer' THEN 'Людям — споживчі' WHEN 'Loans_Households_Mortgage' THEN 'Людям — іпотека' WHEN 'Loans_OthFinCorp' THEN 'Фінансовим компаніям' WHEN 'Loans_Gov' THEN 'Державі й громадам' ELSE NULL END",
+        "label": {
+          "uk": "Кредити",
+          "en": "Loans"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Залишок кредитів",
+          "en": "Loans outstanding"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_loans_outstanding_national_by_sector p WHERE p.dt = t_nbu_loans_outstanding_national_by_sector.dt AND p.id_api = t_nbu_loans_outstanding_national_by_sector.id_api AND p.ods183ld = t_nbu_loans_outstanding_national_by_sector.ods183ld AND p.odf074 = t_nbu_loans_outstanding_national_by_sector.odf074 AND p.k140 = t_nbu_loans_outstanding_national_by_sector.k140 AND p.odk111 = t_nbu_loans_outstanding_national_by_sector.odk111 AND p.odkodter = t_nbu_loans_outstanding_national_by_sector.odkodter AND p.k040 = t_nbu_loans_outstanding_national_by_sector.k040 AND p.odk051 = t_nbu_loans_outstanding_national_by_sector.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_loans_outstanding_national_by_sector p WHERE p.dt = strftime(strptime(t_nbu_loans_outstanding_national_by_sector.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_loans_outstanding_national_by_sector.id_api AND p.odr030 = t_nbu_loans_outstanding_national_by_sector.odr030 AND p.ods183ld = t_nbu_loans_outstanding_national_by_sector.ods183ld AND p.odf074 = t_nbu_loans_outstanding_national_by_sector.odf074 AND p.k140 = t_nbu_loans_outstanding_national_by_sector.k140 AND p.odk111 = t_nbu_loans_outstanding_national_by_sector.odk111 AND p.odkodter = t_nbu_loans_outstanding_national_by_sector.odkodter AND p.k040 = t_nbu_loans_outstanding_national_by_sector.k040 AND p.odk051 = t_nbu_loans_outstanding_national_by_sector.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "id_api IN ('Loans_NFinCorp', 'Loans_NFinCorp_ComRealEst', 'Loans_NFinCorp_FinLeasing', 'Loans_NFinCorp_Factoring', 'Loans_Households_ІndEntrep', 'Loans_Households', 'Loans_Households_Consumer', 'Loans_Households_Mortgage', 'Loans_OthFinCorp', 'Loans_Gov') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_loans_outstanding_national_by_sector WHERE id_api IN ('Loans_NFinCorp', 'Loans_NFinCorp_ComRealEst', 'Loans_NFinCorp_FinLeasing', 'Loans_NFinCorp_Factoring', 'Loans_Households_ІndEntrep', 'Loans_Households', 'Loans_Households_Consumer', 'Loans_Households_Mortgage', 'Loans_OthFinCorp', 'Loans_Gov') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "value DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-business-loans-outstanding-by-kved",
+    "name": "NBU — outstanding bank loans to companies by industry (KVED section and division)",
+    "name_uk": "НБУ — залишки кредитів бізнесу по галузях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "How much bank credit your industry (down to 2-digit KVED division) carries and whether it is growing or shrinking month to month — a read on how bankable your sector is.",
+    "business_value_uk": "Обсяг банківських кредитів вашої галузі та чи росте портфель щомісяця — наскільки сектор цікавий банкам.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "loans",
+      "credit",
+      "kved",
+      "industry",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/loan",
+      "params": {
+        "id_api": "Loans_NFinCorp",
+        "odkodter": "total",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183ld",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k040",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183ld",
+      "odk111",
+      "k140",
+      "k040",
+      "odf074",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=Loans_NFinCorp, all Ukraine; odk111 carries 97 codes (sections A…S and divisions like C10, G47, J62) crossed with currency and maturity. ~1,250 rows/month (~25k rows, ~9.5 MB); the NBU server answered in 10-25 s. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Loans.pdf — values are end-of-month stocks in UAH m (tzep t070_7); odr030 01=UAH 02=FX; ods183ld 10=<1y 20=1-5y 30=>5y; odk111 = KVED section/division; k140 firm size as in the rates set; k040 = borrower country (000 = all). MAINTENANCE: start is pinned to 2025-01 and the set grows ~1,250 rows a month, so it reaches the 50k max_records cap around 2028-03; move start forward before then (the lake keeps the older months).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odk111 WHEN 'A' THEN 'Сільське, лісове й рибне господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика: електрика, газ, тепло' WHEN 'E' THEN 'Вода й поводження з відходами' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля й ремонт авто' WHEN 'H' THEN 'Транспорт, склади, пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'Інформація й телекомунікації' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні, наукові й технічні послуги' WHEN 'N' THEN 'Адміністративні й допоміжні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров''я й соцдопомога' WHEN 'R' THEN 'Мистецтво, спорт, розваги' WHEN 'S' THEN 'Інші послуги' ELSE NULL END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Кредити бізнесу",
+          "en": "Business loans"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_business_loans_outstanding_by_kved p WHERE p.dt = t_nbu_business_loans_outstanding_by_kved.dt AND p.id_api = t_nbu_business_loans_outstanding_by_kved.id_api AND p.ods183ld = t_nbu_business_loans_outstanding_by_kved.ods183ld AND p.odf074 = t_nbu_business_loans_outstanding_by_kved.odf074 AND p.k140 = t_nbu_business_loans_outstanding_by_kved.k140 AND p.odk111 = t_nbu_business_loans_outstanding_by_kved.odk111 AND p.odkodter = t_nbu_business_loans_outstanding_by_kved.odkodter AND p.k040 = t_nbu_business_loans_outstanding_by_kved.k040 AND p.odk051 = t_nbu_business_loans_outstanding_by_kved.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_business_loans_outstanding_by_kved p WHERE p.dt = strftime(strptime(t_nbu_business_loans_outstanding_by_kved.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_business_loans_outstanding_by_kved.id_api AND p.odr030 = t_nbu_business_loans_outstanding_by_kved.odr030 AND p.ods183ld = t_nbu_business_loans_outstanding_by_kved.ods183ld AND p.odf074 = t_nbu_business_loans_outstanding_by_kved.odf074 AND p.k140 = t_nbu_business_loans_outstanding_by_kved.k140 AND p.odk111 = t_nbu_business_loans_outstanding_by_kved.odk111 AND p.odkodter = t_nbu_business_loans_outstanding_by_kved.odkodter AND p.k040 = t_nbu_business_loans_outstanding_by_kved.k040 AND p.odk051 = t_nbu_business_loans_outstanding_by_kved.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_business_loans_outstanding_by_kved WHERE odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "value DESC",
+      "limit": 19
+    }
+  },
+  {
+    "id": "nbu-business-loans-outstanding-by-region",
+    "name": "NBU — outstanding bank loans to companies by region",
+    "name_uk": "НБУ — залишки кредитів бізнесу по областях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Month-end stock of bank loans to companies in each region by currency and maturity — where banks are actually lending.",
+    "business_value_uk": "Залишки кредитів компаніям у кожній області за валютою й строком — де банки насправді кредитують.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "loans",
+      "credit",
+      "regions",
+      "oblast",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/loan",
+      "params": {
+        "id_api": "Loans_NFinCorp",
+        "odk111": "total",
+        "k040": "000",
+        "k140": "#",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183ld",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k040",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183ld",
+      "odk111",
+      "k140",
+      "k040",
+      "odf074",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=Loans_NFinCorp, all industries and sizes, every region. ~320 rows/month. Without k140=# the request returns every size class too (~50k rows); without id_api the API refuses ('dataset too large'). odkodter: total, 1 Vinnytsia … 9 Kyiv oblast+city, 11 Crimea, 13 Lviv, 15 Odesa, 20 Kharkiv … 25 Chernivtsi (full list in the field PDF). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Loans.pdf — values are end-of-month stocks in UAH m (tzep t070_7); odr030 01=UAH 02=FX; ods183ld 10=<1y 20=1-5y 30=>5y; odk111 = KVED section/division; k140 firm size as in the rates set; k040 = borrower country (000 = all).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odkodter WHEN 'total' THEN 'Уся Україна' WHEN '1' THEN 'Вінницька' WHEN '2' THEN 'Волинська' WHEN '3' THEN 'Дніпропетровська' WHEN '4' THEN 'Донецька' WHEN '5' THEN 'Житомирська' WHEN '6' THEN 'Закарпатська' WHEN '7' THEN 'Запорізька' WHEN '8' THEN 'Івано-Франківська' WHEN '9' THEN 'Київ і Київська' WHEN '10' THEN 'Кіровоградська' WHEN '11' THEN 'АР Крим' WHEN '12' THEN 'Луганська' WHEN '13' THEN 'Львівська' WHEN '14' THEN 'Миколаївська' WHEN '15' THEN 'Одеська' WHEN '16' THEN 'Полтавська' WHEN '17' THEN 'Рівненська' WHEN '18' THEN 'Сумська' WHEN '19' THEN 'Тернопільська' WHEN '20' THEN 'Харківська' WHEN '21' THEN 'Херсонська' WHEN '22' THEN 'Хмельницька' WHEN '23' THEN 'Черкаська' WHEN '24' THEN 'Чернігівська' WHEN '25' THEN 'Чернівецька' ELSE NULL END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Кредити бізнесу",
+          "en": "Business loans"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_business_loans_outstanding_by_region p WHERE p.dt = t_nbu_business_loans_outstanding_by_region.dt AND p.id_api = t_nbu_business_loans_outstanding_by_region.id_api AND p.ods183ld = t_nbu_business_loans_outstanding_by_region.ods183ld AND p.odf074 = t_nbu_business_loans_outstanding_by_region.odf074 AND p.k140 = t_nbu_business_loans_outstanding_by_region.k140 AND p.odk111 = t_nbu_business_loans_outstanding_by_region.odk111 AND p.odkodter = t_nbu_business_loans_outstanding_by_region.odkodter AND p.k040 = t_nbu_business_loans_outstanding_by_region.k040 AND p.odk051 = t_nbu_business_loans_outstanding_by_region.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_business_loans_outstanding_by_region p WHERE p.dt = strftime(strptime(t_nbu_business_loans_outstanding_by_region.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_business_loans_outstanding_by_region.id_api AND p.odr030 = t_nbu_business_loans_outstanding_by_region.odr030 AND p.ods183ld = t_nbu_business_loans_outstanding_by_region.ods183ld AND p.odf074 = t_nbu_business_loans_outstanding_by_region.odf074 AND p.k140 = t_nbu_business_loans_outstanding_by_region.k140 AND p.odk111 = t_nbu_business_loans_outstanding_by_region.odk111 AND p.odkodter = t_nbu_business_loans_outstanding_by_region.odkodter AND p.k040 = t_nbu_business_loans_outstanding_by_region.k040 AND p.odk051 = t_nbu_business_loans_outstanding_by_region.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_business_loans_outstanding_by_region WHERE odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "CASE WHEN odkodter = 'total' THEN 0 ELSE 1 END ASC, value DESC",
+      "limit": 26
+    }
+  },
+  {
+    "id": "nbu-household-and-fop-loans-outstanding",
+    "name": "NBU — outstanding bank loans to sole proprietors (FOP) and households by purpose, size, currency and maturity",
+    "name_uk": "НБУ — кредити населенню й ФОП: іпотека, споживчі та інші",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "The stock of bank credit to FOPs (by size class) next to consumer, mortgage and car loans — shows how much of household credit really goes to small entrepreneurs.",
+    "business_value_uk": "Кредити ФОП поруч зі споживчими, іпотечними й автокредитами — яка частка кредитів населенню насправді йде малим підприємцям.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "loans",
+      "credit",
+      "fop",
+      "households",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/loan",
+      "params": {
+        "parent": "Loans_Households",
+        "odkodter": "total",
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183ld",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k040",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183ld",
+      "odk111",
+      "k140",
+      "k040",
+      "odf074",
+      "tzep",
+      "value"
+    ],
+    "notes": "parent=Loans_Households: Loans_Households_ІndEntrep (FOP, with k140 size split), _Individuals, _Consumer, _House, _Mortgage, _OthLending, _FinLeasing. ~170 rows/month. Filtering id_api by the FOP id directly fails because the id contains a Cyrillic 'І'; the parent filter works. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Loans.pdf — values are end-of-month stocks in UAH m (tzep t070_7); odr030 01=UAH 02=FX; ods183ld 10=<1y 20=1-5y 30=>5y; odk111 = KVED section/division; k140 firm size as in the rates set; k040 = borrower country (000 = all).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'Loans_Households_ІndEntrep' THEN 'Кредити ФОП' WHEN 'Loans_Households_Individuals' THEN 'Кредити людям (без ФОП)' WHEN 'Loans_Households_Consumer' THEN 'Споживчі кредити' WHEN 'Loans_Households_House' THEN 'На купівлю й будівництво житла' WHEN 'Loans_Households_Mortgage' THEN 'Іпотечні кредити' WHEN 'Loans_Households_OthLending' THEN 'Інші кредити' WHEN 'Loans_Households_FinLeasing' THEN 'Фінансовий лізинг' ELSE NULL END",
+        "label": {
+          "uk": "Кредити",
+          "en": "Loans"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Залишок кредитів",
+          "en": "Loans outstanding"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_household_and_fop_loans_outstanding p WHERE p.dt = t_nbu_household_and_fop_loans_outstanding.dt AND p.id_api = t_nbu_household_and_fop_loans_outstanding.id_api AND p.ods183ld = t_nbu_household_and_fop_loans_outstanding.ods183ld AND p.odf074 = t_nbu_household_and_fop_loans_outstanding.odf074 AND p.k140 = t_nbu_household_and_fop_loans_outstanding.k140 AND p.odk111 = t_nbu_household_and_fop_loans_outstanding.odk111 AND p.odkodter = t_nbu_household_and_fop_loans_outstanding.odkodter AND p.k040 = t_nbu_household_and_fop_loans_outstanding.k040 AND p.odk051 = t_nbu_household_and_fop_loans_outstanding.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_household_and_fop_loans_outstanding p WHERE p.dt = strftime(strptime(t_nbu_household_and_fop_loans_outstanding.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_household_and_fop_loans_outstanding.id_api AND p.odr030 = t_nbu_household_and_fop_loans_outstanding.odr030 AND p.ods183ld = t_nbu_household_and_fop_loans_outstanding.ods183ld AND p.odf074 = t_nbu_household_and_fop_loans_outstanding.odf074 AND p.k140 = t_nbu_household_and_fop_loans_outstanding.k140 AND p.odk111 = t_nbu_household_and_fop_loans_outstanding.odk111 AND p.odkodter = t_nbu_household_and_fop_loans_outstanding.odkodter AND p.k040 = t_nbu_household_and_fop_loans_outstanding.k040 AND p.odk051 = t_nbu_household_and_fop_loans_outstanding.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "id_api IN ('Loans_Households_ІndEntrep', 'Loans_Households_Individuals', 'Loans_Households_Consumer', 'Loans_Households_House', 'Loans_Households_Mortgage', 'Loans_Households_OthLending', 'Loans_Households_FinLeasing') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#' AND dt = (SELECT max(dt) FROM t_nbu_household_and_fop_loans_outstanding WHERE id_api IN ('Loans_Households_ІndEntrep', 'Loans_Households_Individuals', 'Loans_Households_Consumer', 'Loans_Households_House', 'Loans_Households_Mortgage', 'Loans_Households_OthLending', 'Loans_Households_FinLeasing') AND odr030 = 'total' AND ods183ld = 'total' AND odf074 = 'total' AND k140 = '#')",
+      "order_by": "value DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-deposits-outstanding-national-by-sector",
+    "name": "NBU — bank deposits by depositor sector, currency and maturity (national)",
+    "name_uk": "НБУ — депозити в банках: бізнес і населення",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "deposits",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Month-end deposits of companies, sole proprietors and households by currency and term — the funding base that decides how much banks can lend.",
+    "business_value_uk": "Депозити компаній, ФОП і населення за валютою та строком — ресурсна база, від якої залежить, скільки банки можуть позичити.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "deposits",
+      "funding",
+      "nbu",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/deposit",
+      "params": {
+        "odkodter": "total",
+        "odk111": "total",
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183dd",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183dd",
+      "odk111",
+      "tzep",
+      "value"
+    ],
+    "notes": "National totals, all 27 indicator ids (Deposits_NFinCorp, Deposits_Households, transferable vs other deposits…). ~275 rows/month. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Depozits.pdf — end-of-month stocks in UAH m; ods183dd 10=demand 20=<1y 30=1-2y 40=>2y; odr030 01=UAH 02=FX.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'Deposits_NFinCorp' THEN 'Депозити бізнесу' WHEN 'Deposits_NFinCorp_Gov' THEN 'Бізнесу — держкомпаній' WHEN 'Deposits_Households' THEN 'Депозити людей' WHEN 'Deposits_Transfer_Households' THEN 'Людей — на поточних рахунках' WHEN 'Deposits_Oth_Households' THEN 'Людей — строкові й інші' WHEN 'Deposits_OthFinCorp' THEN 'Фінансових компаній' WHEN 'Deposits_Gov' THEN 'Держави й громад' WHEN 'Deposits_NonRes' THEN 'Нерезидентів' ELSE NULL END",
+        "label": {
+          "uk": "Депозити",
+          "en": "Deposits"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Залишок депозитів",
+          "en": "Deposits outstanding"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_deposits_outstanding_national_by_sector p WHERE p.dt = t_nbu_deposits_outstanding_national_by_sector.dt AND p.id_api = t_nbu_deposits_outstanding_national_by_sector.id_api AND p.ods183dd = t_nbu_deposits_outstanding_national_by_sector.ods183dd AND p.odf074 = t_nbu_deposits_outstanding_national_by_sector.odf074 AND p.k140 = t_nbu_deposits_outstanding_national_by_sector.k140 AND p.odk111 = t_nbu_deposits_outstanding_national_by_sector.odk111 AND p.odkodter = t_nbu_deposits_outstanding_national_by_sector.odkodter AND p.odk051 = t_nbu_deposits_outstanding_national_by_sector.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_deposits_outstanding_national_by_sector p WHERE p.dt = strftime(strptime(t_nbu_deposits_outstanding_national_by_sector.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_deposits_outstanding_national_by_sector.id_api AND p.odr030 = t_nbu_deposits_outstanding_national_by_sector.odr030 AND p.ods183dd = t_nbu_deposits_outstanding_national_by_sector.ods183dd AND p.odf074 = t_nbu_deposits_outstanding_national_by_sector.odf074 AND p.k140 = t_nbu_deposits_outstanding_national_by_sector.k140 AND p.odk111 = t_nbu_deposits_outstanding_national_by_sector.odk111 AND p.odkodter = t_nbu_deposits_outstanding_national_by_sector.odkodter AND p.odk051 = t_nbu_deposits_outstanding_national_by_sector.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "id_api IN ('Deposits_NFinCorp', 'Deposits_NFinCorp_Gov', 'Deposits_Households', 'Deposits_Transfer_Households', 'Deposits_Oth_Households', 'Deposits_OthFinCorp', 'Deposits_Gov', 'Deposits_NonRes') AND odr030 = 'total' AND ods183dd = 'total' AND dt = (SELECT max(dt) FROM t_nbu_deposits_outstanding_national_by_sector WHERE id_api IN ('Deposits_NFinCorp', 'Deposits_NFinCorp_Gov', 'Deposits_Households', 'Deposits_Transfer_Households', 'Deposits_Oth_Households', 'Deposits_OthFinCorp', 'Deposits_Gov', 'Deposits_NonRes') AND odr030 = 'total' AND ods183dd = 'total')",
+      "order_by": "value DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-business-deposits-by-kved",
+    "name": "NBU — company deposits in banks by industry (KVED section and division)",
+    "name_uk": "НБУ — депозити бізнесу по галузях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "deposits",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "How much cash companies in each industry keep in banks and in which currency — a liquidity signal for customers and suppliers in your sector.",
+    "business_value_uk": "Скільки грошей тримають у банках компанії кожної галузі й у якій валюті — сигнал ліквідності ваших клієнтів і постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "deposits",
+      "kved",
+      "industry",
+      "liquidity",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/deposit",
+      "params": {
+        "id_api": "Deposits_NFinCorp",
+        "odkodter": "total",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183dd",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183dd",
+      "odk111",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=Deposits_NFinCorp, all Ukraine, 97 KVED codes crossed with currency and term. ~1,460 rows/month (~29k rows, ~10 MB); cold responses took up to 30 s. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Depozits.pdf — end-of-month stocks in UAH m; ods183dd 10=demand 20=<1y 30=1-2y 40=>2y; odr030 01=UAH 02=FX. MAINTENANCE: start is pinned to 2025-01 and the set grows ~1,460 rows a month, so it reaches the 50k max_records cap around 2027-10; move start forward before then (the lake keeps the older months).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odk111 WHEN 'A' THEN 'Сільське, лісове й рибне господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика: електрика, газ, тепло' WHEN 'E' THEN 'Вода й поводження з відходами' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля й ремонт авто' WHEN 'H' THEN 'Транспорт, склади, пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'Інформація й телекомунікації' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні, наукові й технічні послуги' WHEN 'N' THEN 'Адміністративні й допоміжні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров''я й соцдопомога' WHEN 'R' THEN 'Мистецтво, спорт, розваги' WHEN 'S' THEN 'Інші послуги' ELSE NULL END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Депозити бізнесу",
+          "en": "Business deposits"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_business_deposits_by_kved p WHERE p.dt = t_nbu_business_deposits_by_kved.dt AND p.id_api = t_nbu_business_deposits_by_kved.id_api AND p.ods183dd = t_nbu_business_deposits_by_kved.ods183dd AND p.odf074 = t_nbu_business_deposits_by_kved.odf074 AND p.k140 = t_nbu_business_deposits_by_kved.k140 AND p.odk111 = t_nbu_business_deposits_by_kved.odk111 AND p.odkodter = t_nbu_business_deposits_by_kved.odkodter AND p.odk051 = t_nbu_business_deposits_by_kved.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_business_deposits_by_kved p WHERE p.dt = strftime(strptime(t_nbu_business_deposits_by_kved.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_business_deposits_by_kved.id_api AND p.odr030 = t_nbu_business_deposits_by_kved.odr030 AND p.ods183dd = t_nbu_business_deposits_by_kved.ods183dd AND p.odf074 = t_nbu_business_deposits_by_kved.odf074 AND p.k140 = t_nbu_business_deposits_by_kved.k140 AND p.odk111 = t_nbu_business_deposits_by_kved.odk111 AND p.odkodter = t_nbu_business_deposits_by_kved.odkodter AND p.odk051 = t_nbu_business_deposits_by_kved.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = 'total' AND ods183dd = 'total' AND dt = (SELECT max(dt) FROM t_nbu_business_deposits_by_kved WHERE odk111 IN ('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S') AND odr030 = 'total' AND ods183dd = 'total')",
+      "order_by": "value DESC",
+      "limit": 19
+    }
+  },
+  {
+    "id": "nbu-business-deposits-by-region",
+    "name": "NBU — company deposits in banks by region",
+    "name_uk": "НБУ — депозити бізнесу по областях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "deposits",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Company cash held in banks in each region by currency and term — shows where business liquidity sits.",
+    "business_value_uk": "Кошти компаній на рахунках у кожній області за валютою та строком — де зосереджена ліквідність бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "deposits",
+      "regions",
+      "oblast",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/deposit",
+      "params": {
+        "id_api": "Deposits_NFinCorp",
+        "odk111": "total",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odkodter",
+        "odr030",
+        "ods183dd",
+        "odk111",
+        "odk051",
+        "odf074",
+        "k140",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odkodter",
+      "odr030",
+      "ods183dd",
+      "odk111",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=Deposits_NFinCorp, all industries, every region. ~390 rows/month. The unfiltered regional request is refused as 'dataset too large'. odkodter: total, 1 Vinnytsia … 9 Kyiv oblast+city, 11 Crimea, 13 Lviv, 15 Odesa, 20 Kharkiv … 25 Chernivtsi (full list in the field PDF). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Depozits.pdf — end-of-month stocks in UAH m; ods183dd 10=demand 20=<1y 30=1-2y 40=>2y; odr030 01=UAH 02=FX.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE odkodter WHEN 'total' THEN 'Уся Україна' WHEN '1' THEN 'Вінницька' WHEN '2' THEN 'Волинська' WHEN '3' THEN 'Дніпропетровська' WHEN '4' THEN 'Донецька' WHEN '5' THEN 'Житомирська' WHEN '6' THEN 'Закарпатська' WHEN '7' THEN 'Запорізька' WHEN '8' THEN 'Івано-Франківська' WHEN '9' THEN 'Київ і Київська' WHEN '10' THEN 'Кіровоградська' WHEN '11' THEN 'АР Крим' WHEN '12' THEN 'Луганська' WHEN '13' THEN 'Львівська' WHEN '14' THEN 'Миколаївська' WHEN '15' THEN 'Одеська' WHEN '16' THEN 'Полтавська' WHEN '17' THEN 'Рівненська' WHEN '18' THEN 'Сумська' WHEN '19' THEN 'Тернопільська' WHEN '20' THEN 'Харківська' WHEN '21' THEN 'Херсонська' WHEN '22' THEN 'Хмельницька' WHEN '23' THEN 'Черкаська' WHEN '24' THEN 'Чернігівська' WHEN '25' THEN 'Чернівецька' ELSE NULL END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Депозити бізнесу",
+          "en": "Business deposits"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "uah_share",
+          "expr": "(SELECT max(p.value) FROM t_nbu_business_deposits_by_region p WHERE p.dt = t_nbu_business_deposits_by_region.dt AND p.id_api = t_nbu_business_deposits_by_region.id_api AND p.ods183dd = t_nbu_business_deposits_by_region.ods183dd AND p.odf074 = t_nbu_business_deposits_by_region.odf074 AND p.k140 = t_nbu_business_deposits_by_region.k140 AND p.odk111 = t_nbu_business_deposits_by_region.odk111 AND p.odkodter = t_nbu_business_deposits_by_region.odkodter AND p.odk051 = t_nbu_business_deposits_by_region.odk051 AND p.odr030 = '01') / nullif(value, 0) * 100",
+          "label": {
+            "uk": "Частка в гривні",
+            "en": "UAH share"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_business_deposits_by_region p WHERE p.dt = strftime(strptime(t_nbu_business_deposits_by_region.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_business_deposits_by_region.id_api AND p.odr030 = t_nbu_business_deposits_by_region.odr030 AND p.ods183dd = t_nbu_business_deposits_by_region.ods183dd AND p.odf074 = t_nbu_business_deposits_by_region.odf074 AND p.k140 = t_nbu_business_deposits_by_region.k140 AND p.odk111 = t_nbu_business_deposits_by_region.odk111 AND p.odkodter = t_nbu_business_deposits_by_region.odkodter AND p.odk051 = t_nbu_business_deposits_by_region.odk051)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "odr030 = 'total' AND ods183dd = 'total' AND dt = (SELECT max(dt) FROM t_nbu_business_deposits_by_region WHERE odr030 = 'total' AND ods183dd = 'total')",
+      "order_by": "CASE WHEN odkodter = 'total' THEN 0 ELSE 1 END ASC, value DESC",
+      "limit": 26
+    }
+  },
+  {
+    "id": "nbu-monthly-business-expectations-survey",
+    "name": "NBU monthly business survey — Business Activity Expectations Index (BAEI) and sector diffusion indexes",
+    "name_uk": "НБУ — очікування бізнесу, щомісячне опитування",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "business-expectations",
+    "website": "https://bank.gov.ua/ua/statistic/nbusurvey",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Monthly pulse of ~600 Ukrainian firms: output, orders, prices, hiring and financial position expectations by sector (industry, construction, trade, services) — the earliest read on demand, a quarter ahead of official statistics.",
+    "business_value_uk": "Пульс ~600 компаній щомісяця: очікування випуску, замовлень, цін і найму — сигнал попиту на квартал раніше за статистику.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (early in the following month)",
+    "tags": [
+      "survey",
+      "expectations",
+      "baei",
+      "business-climate",
+      "nbu",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/survey",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history since 2019-07 (~13k rows, 2.7 MB, 158 indicators a month; no survey March-May 2022). id_api: m_survey_IODA (headline BAEI, 50 = neutral), m_survey_DI_<Sector> and m_survey_DI_<Sector>_<question>[_i|_u|_d] (diffusion index and shares answering increase/unchanged/decrease), m_survey_sample_* (sample structure, %), m_survey_sector_GDP_* (sector weights). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_indicators_survey_IODA.pdf. The quarterly survey is catalogued separately as nbu-business-outlook-survey.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'm_survey_IODA' THEN 'Очікування бізнесу загалом' WHEN 'm_survey_DI_Industry' THEN 'Промисловість' WHEN 'm_survey_DI_Construction' THEN 'Будівництво' WHEN 'm_survey_DI_Trade' THEN 'Торгівля' WHEN 'm_survey_DI_Services' THEN 'Послуги' ELSE NULL END",
+        "label": {
+          "uk": "Сектор",
+          "en": "Sector"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Індекс (50 — без змін)",
+          "en": "Index (50 = no change)"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT max(p.value) FROM t_nbu_monthly_business_expectations_survey p WHERE p.dt = strftime(strptime(t_nbu_monthly_business_expectations_survey.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_monthly_business_expectations_survey.id_api), 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "id_api IN ('m_survey_IODA', 'm_survey_DI_Industry', 'm_survey_DI_Construction', 'm_survey_DI_Trade', 'm_survey_DI_Services') AND dt = (SELECT max(dt) FROM t_nbu_monthly_business_expectations_survey WHERE id_api = 'm_survey_IODA')",
+      "order_by": "CASE id_api WHEN 'm_survey_IODA' THEN 0 WHEN 'm_survey_DI_Industry' THEN 1 WHEN 'm_survey_DI_Construction' THEN 2 WHEN 'm_survey_DI_Trade' THEN 3 WHEN 'm_survey_DI_Services' THEN 4 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-bank-securities-holdings",
+    "name": "NBU — securities and equity held and issued by banks, by issuer sector, currency and maturity",
+    "name_uk": "НБУ — цінні папери в портфелі банків",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "How much bank money goes into government bonds (OVDP) versus corporate securities each month — the more banks hold in government bonds, the less is left for business loans.",
+    "business_value_uk": "Скільки банківських грошей іде в ОВДП, а скільки в корпоративні папери — що більше ОВДП, то менше лишається на кредити бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "securities",
+      "ovdp",
+      "banks",
+      "crowding-out",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/securities",
+      "params": {
+        "start": "20180101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "odr030",
+        "ods183sd",
+        "odk070",
+        "odf074",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "odr030",
+      "ods183sd",
+      "odk070",
+      "tzep",
+      "value"
+    ],
+    "notes": "~94 rows/month since 2018 (~9k rows). odk070 = issuer sector, ods183sd = original maturity, values UAH m (t070_7). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Securities.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE WHEN id_api = 'Securities_Held_DepCorp_Issued_Res' THEN CASE odk070 WHEN '61' THEN 'Облігації уряду (ОВДП)' WHEN '62' THEN 'Облігації місцевих рад' WHEN '70' THEN 'Облігації компаній' WHEN '30' THEN 'Облігації фінансових компаній' END WHEN id_api = 'Securities_Held_DepCorp_Issued_NonRes' THEN 'Іноземні цінні папери' WHEN id_api = 'Shares_Oth_Equity_Held_DepCorp' THEN 'Акції та частки в компаніях' WHEN id_api = 'Securities_Issued_DepCorp' THEN 'Власні облігації й сертифікати банків' END",
+        "label": {
+          "uk": "Цінні папери",
+          "en": "Securities"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "У портфелі банків",
+          "en": "Held by banks"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_bank_securities_holdings p WHERE p.dt = strftime(strptime(t_nbu_bank_securities_holdings.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_bank_securities_holdings.id_api AND p.odk070 = t_nbu_bank_securities_holdings.odk070 AND p.odr030 = t_nbu_bank_securities_holdings.odr030 AND p.ods183sd = t_nbu_bank_securities_holdings.ods183sd AND p.odf074 = t_nbu_bank_securities_holdings.odf074)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "odr030 = 'total' AND ods183sd = 'total' AND ((id_api = 'Securities_Held_DepCorp_Issued_Res' AND odk070 IN ('61', '62', '70', '30')) OR (id_api IN ('Securities_Held_DepCorp_Issued_NonRes', 'Shares_Oth_Equity_Held_DepCorp', 'Securities_Issued_DepCorp') AND odk070 = 'total')) AND dt = (SELECT max(dt) FROM t_nbu_bank_securities_holdings WHERE odr030 = 'total' AND ods183sd = 'total' AND ((id_api = 'Securities_Held_DepCorp_Issued_Res' AND odk070 IN ('61', '62', '70', '30')) OR (id_api IN ('Securities_Held_DepCorp_Issued_NonRes', 'Shares_Oth_Equity_Held_DepCorp', 'Securities_Issued_DepCorp') AND odk070 = 'total')))",
+      "order_by": "value DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-depository-corporations-survey",
+    "name": "NBU — other depository corporations survey (banks' consolidated claims and liabilities)",
+    "name_uk": "НБУ — огляд банківської системи",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-financial-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Banks' consolidated claims on the economy — loans to companies, households, local and central government — month by month since 2018: the headline measure of credit to the economy.",
+    "business_value_uk": "Сукупні вимоги банків до економіки — кредити компаніям, населенню й державі щомісяця з 2018 року: головний вимір кредитування.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "monetary-statistics",
+      "credit",
+      "banks",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/depcor",
+      "params": {
+        "start": "20180101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "nomernb",
+      "tzep",
+      "value"
+    ],
+    "notes": "IMF MFS methodology, ~140 lines per month (RE1_* ids, nomernb = line order), UAH m end of period. Available since 2003; start pinned to 2018-01 (~14k rows). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_RE1.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "txt",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_depository_corporations_survey p WHERE p.dt = strftime(strptime(t_nbu_depository_corporations_survey.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_depository_corporations_survey.id_api)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "leveli = 1 AND abs(value) >= 100 AND dt = (SELECT max(dt) FROM t_nbu_depository_corporations_survey)",
+      "order_by": "nomernb ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "nbu-depository-corporations-survey-incl-nbu",
+    "name": "NBU — depository corporations survey including the NBU (monetary survey: M3 and domestic credit)",
+    "name_uk": "НБУ — грошова маса й кредит в економіці",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-financial-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "The monetary survey linking M3 to domestic credit by sector — shows whether money growth is going into business lending or into government financing.",
+    "business_value_uk": "Монетарний огляд, що пов'язує M3 із внутрішнім кредитом, — чи йде приріст грошей у кредити бізнесу, чи на фінансування держави.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "monetary-statistics",
+      "credit",
+      "m3",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/depcornbu",
+      "params": {
+        "start": "20180101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "nomernb",
+      "tzep",
+      "value"
+    ],
+    "notes": "IMF MFS methodology, ~114 lines per month (RE2_* ids), UAH m. Available since 2003; start pinned to 2018-01 (~12k rows). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_RE2.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "txt",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_depository_corporations_survey_incl_nbu p WHERE p.dt = strftime(strptime(t_nbu_depository_corporations_survey_incl_nbu.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_depository_corporations_survey_incl_nbu.id_api)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "leveli = 1 AND abs(value) >= 100 AND dt = (SELECT max(dt) FROM t_nbu_depository_corporations_survey_incl_nbu)",
+      "order_by": "nomernb ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "nbu-banks-sectoral-balance-sheet",
+    "name": "NBU — sectoral balance sheet of other depository corporations (banks), by instrument and counterparty sector",
+    "name_uk": "НБУ — баланс банків за секторами економіки",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-financial-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "The most granular aggregate bank balance sheet: loans, deposits and securities against every counterparty sector in hryvnia and foreign currency — for analysts modeling credit supply.",
+    "business_value_uk": "Найдетальніший зведений баланс банків: кредити, депозити й папери щодо кожного сектору в гривні та валюті — для моделей кредитування.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "monetary-statistics",
+      "banks",
+      "balance-sheet",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/sr2",
+      "params": {
+        "start": "20230101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "nomernb",
+      "tzep",
+      "value"
+    ],
+    "notes": "~262 lines per month (SR2_* ids), UAH m end of period. Available since 2003; start pinned to 2023-01 (~11k rows).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE WHEN id_api IN ('SR2_TotAs', 'SR2_TotLiab') THEN txt WHEN nomernb < 183 THEN 'Активи: ' || lower(left(txt, 1)) || substr(txt, 2) ELSE 'Пасиви: ' || lower(left(txt, 1)) || substr(txt, 2) END",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_banks_sectoral_balance_sheet p WHERE p.dt = strftime(strptime(t_nbu_banks_sectoral_balance_sheet.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d') AND p.id_api = t_nbu_banks_sectoral_balance_sheet.id_api)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "leveli = 1 AND abs(value) >= 100 AND dt = (SELECT max(dt) FROM t_nbu_banks_sectoral_balance_sheet)",
+      "order_by": "nomernb ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "nbu-financial-corporations-survey",
+    "name": "NBU — financial corporations survey (banks + non-bank financial institutions), quarterly",
+    "name_uk": "НБУ — огляд фінансового сектору, щокварталу",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-financial-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Total claims of the whole financial sector (banks, insurers, finance companies, credit unions) on the economy each quarter since 2009 — the broadest measure of credit available to business.",
+    "business_value_uk": "Вимоги всього фінсектору — банків, страховиків, фінкомпаній, кредитних спілок — щокварталу з 2009 року: найширший вимір кредиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "monetary-statistics",
+      "credit",
+      "non-banks",
+      "nbu",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/fcs",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "nomernb",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history since 2009 (~1.3k rows), UAH m. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_FCS.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "txt",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][quarter((strptime(dt, '%Y%m%d') - INTERVAL 3 MONTH))] || ' квартал ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 3 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_financial_corporations_survey p WHERE p.dt = strftime(strptime(t_nbu_financial_corporations_survey.dt, '%Y%m%d') - INTERVAL 3 MONTH, '%Y%m%d') AND p.id_api = t_nbu_financial_corporations_survey.id_api)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за квартал",
+            "en": "Quarterly change"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "leveli = 1 AND abs(value) >= 100 AND dt = (SELECT max(dt) FROM t_nbu_financial_corporations_survey)",
+      "order_by": "nomernb ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "nbu-other-financial-corporations-survey",
+    "name": "NBU — other financial corporations survey (non-bank lenders, insurers, funds), quarterly",
+    "name_uk": "НБУ — огляд небанківських фінансових установ, щокварталу",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-financial-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Loans and other claims of non-bank financial firms (finance companies, leasing, credit unions, insurers) on the economy each quarter — the non-bank credit channel for SMEs.",
+    "business_value_uk": "Кредити й інші вимоги фінкомпаній, лізингодавців, кредитних спілок і страховиків щокварталу — небанківський канал фінансування МСБ.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "monetary-statistics",
+      "non-banks",
+      "credit",
+      "nbu",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/ofcs",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "nomernb",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history since 2009 (~4.7k rows), UAH m. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_OFCS.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "txt",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][quarter((strptime(dt, '%Y%m%d') - INTERVAL 3 MONTH))] || ' квартал ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 3 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT max(p.value) FROM t_nbu_other_financial_corporations_survey p WHERE p.dt = strftime(strptime(t_nbu_other_financial_corporations_survey.dt, '%Y%m%d') - INTERVAL 3 MONTH, '%Y%m%d') AND p.id_api = t_nbu_other_financial_corporations_survey.id_api)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за квартал",
+            "en": "Quarterly change"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "leveli = 1 AND abs(value) >= 100 AND dt = (SELECT max(dt) FROM t_nbu_other_financial_corporations_survey)",
+      "order_by": "nomernb ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "nbu-corporate-loans-by-debtor-class-per-bank",
+    "name": "NBU — each bank's corporate loan book by borrower credit class",
+    "name_uk": "НБУ — кредити компаніям у кожному банку та їх якість",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit-risk",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "For every bank, how its corporate loans split across NBU credit classes 1-10 in hryvnia and foreign currency — see which banks lend to riskier firms and which only take prime borrowers.",
+    "business_value_uk": "Розподіл корпоративних кредитів кожного банку за класами боржника 1–10 — хто кредитує ризиковіших, а хто лише найкращих позичальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "banks",
+      "credit-risk",
+      "corporate-loans",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/klk",
+      "params": {
+        "id_api": "Klk_UO",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "nkb",
+        "s080",
+        "r034",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "nkb",
+      "s080",
+      "r034",
+      "tzep",
+      "value"
+    ],
+    "notes": "id_api=Klk_UO (corporate loans excl. banks, public entities and project finance). ~700 rows/month (~15k rows). nkb = bank number (joins nbu-bank-directory / nbu-bank-financial-reports), s080 = debtor class (A-J corporate classes 1-10; M-Q other debtors), r034 1=UAH 2=FX, UAH m. Other ids in the same dataset: Klk_Ryz_UO (credit-risk exposure), Klk_UO_NPL, Klk_FO (retail). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_Klk_eng.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank",
+        "expr": "(SELECT any_value(d.SHORTNAME) FROM t_nbu_bank_directory d WHERE TRY_CAST(d.NKB AS INTEGER) = TRY_CAST(trim(t_nbu_corporate_loans_by_debtor_class_per_bank.nkb) AS INTEGER))",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb) / 1000",
+        "label": {
+          "uk": "Кредити компаніям",
+          "en": "Corporate loans"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "default",
+          "expr": "coalesce((SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb AND p.s080 = 'J'), 0) / nullif((SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb), 0) * 100",
+          "label": {
+            "uk": "У дефолті",
+            "en": "In default"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "fx",
+          "expr": "coalesce((SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb AND p.r034 = '2'), 0) / nullif((SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb), 0) * 100",
+          "label": {
+            "uk": "Частка у валюті",
+            "en": "Foreign currency share"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "dt = (SELECT max(dt) FROM t_nbu_corporate_loans_by_debtor_class_per_bank) AND s080 || r034 = (SELECT min(p.s080 || p.r034) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb) AND (SELECT any_value(d.SHORTNAME) FROM t_nbu_bank_directory d WHERE TRY_CAST(d.NKB AS INTEGER) = TRY_CAST(trim(t_nbu_corporate_loans_by_debtor_class_per_bank.nkb) AS INTEGER)) IS NOT NULL",
+      "order_by": "(SELECT sum(p.value) FROM t_nbu_corporate_loans_by_debtor_class_per_bank p WHERE p.dt = t_nbu_corporate_loans_by_debtor_class_per_bank.dt AND p.nkb = t_nbu_corporate_loans_by_debtor_class_per_bank.nkb) DESC"
+    }
+  },
+  {
+    "id": "nbu-bank-business-loans-account-2063",
+    "name": "NBU — per-bank balances and turnovers on account 2063 (loans to businesses for current activity)",
+    "name_uk": "НБУ — кредити бізнесу на поточну діяльність по банках",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "For every bank, the month-end balance of working-capital loans to businesses plus the month's disbursements and repayments, in hryvnia and foreign currency — see which banks are actively lending to business right now.",
+    "business_value_uk": "Залишок кредитів в оборотні кошти бізнесу в кожному банку, видачі й погашення за місяць — хто з банків зараз активно кредитує.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "banks",
+      "loans",
+      "disbursements",
+      "sme",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/osb",
+      "params": {
+        "id_api": "OSB_account",
+        "r020": "2063",
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "nkb",
+        "r020",
+        "r034",
+        "t025"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "nkb",
+      "r020",
+      "r034",
+      "t025",
+      "tzep",
+      "value"
+    ],
+    "notes": "r020 = account of the NBU chart of accounts (Resolution 89 of 11.09.2017): 2063 = loans for current activity to business entities at amortised cost. t025 1=balance (asset) 5=debit turnover 6=credit turnover; r034 1=UAH 2=FX; UAH m. ~300 rows/month. Only one account per request (r020=2063,2083 returns []). Unfiltered osb is thousands of accounts per bank per month and slow (28 s for 3k rows). Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_OSB_account.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank",
+        "expr": "(SELECT any_value(d.SHORTNAME) FROM t_nbu_bank_directory d WHERE TRY_CAST(d.NKB AS INTEGER) = TRY_CAST(trim(t_nbu_bank_business_loans_account_2063.nkb) AS INTEGER))",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "balance",
+        "expr": "(SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '1') / 1000",
+        "label": {
+          "uk": "Кредити бізнесу на кінець місяця",
+          "en": "Business loans, month end"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "issued",
+          "expr": "(SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '5') / 1000",
+          "label": {
+            "uk": "Видано за місяць",
+            "en": "Issued in the month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "repaid",
+          "expr": "(SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '6') / 1000",
+          "label": {
+            "uk": "Погашено за місяць",
+            "en": "Repaid in the month"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "fx",
+          "expr": "coalesce((SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '1' AND p.r034 = '2'), 0) / nullif((SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '1'), 0) * 100",
+          "label": {
+            "uk": "Частка у валюті",
+            "en": "Foreign currency share"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "dt = (SELECT max(dt) FROM t_nbu_bank_business_loans_account_2063) AND t025 = '1' AND r034 = (SELECT min(p.r034) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '1') AND (SELECT any_value(d.SHORTNAME) FROM t_nbu_bank_directory d WHERE TRY_CAST(d.NKB AS INTEGER) = TRY_CAST(trim(t_nbu_bank_business_loans_account_2063.nkb) AS INTEGER)) IS NOT NULL",
+      "order_by": "(SELECT sum(p.value) FROM t_nbu_bank_business_loans_account_2063 p WHERE p.dt = t_nbu_bank_business_loans_account_2063.dt AND p.nkb = t_nbu_bank_business_loans_account_2063.nkb AND p.t025 = '1') DESC"
+    }
+  },
+  {
+    "id": "nbu-bank-liquidity-refinancing-daily",
+    "name": "NBU — banking system liquidity, refinancing and certificates of deposit (daily, since 2025)",
+    "name_uk": "НБУ — ліквідність банків і депозитні сертифікати, щодня",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "monetary-operations",
+    "website": "https://bank.gov.ua/ua/statistic",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Banks' correspondent balances, NBU certificates of deposit and refinancing loans day by day — ample liquidity parked at the NBU means banks could lend more; a squeeze means tighter credit ahead.",
+    "business_value_uk": "Щоденні коррахунки, депсертифікати й рефінансування НБУ — надлишок ліквідності дає простір для кредитів, дефіцит віщує жорсткіші умови.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (business days, by 11:00)",
+    "tags": [
+      "liquidity",
+      "refinancing",
+      "certificates-of-deposit",
+      "nbu",
+      "daily"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/liquidity",
+      "params": {
+        "start": "20250101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "tzep",
+      "value"
+    ],
+    "notes": "~26 indicators per business day since 2025-01 (~12k rows, 4.5 MB); updated by 11:00 for the previous business day. T070_7 = stock UAH m, D020_7 = day-on-day change. Unfiltered history since 2011 is very large. Field codes: https://bank.gov.ua/admin_uploads/article/Data_set_fields_LIQ.pdf.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'LIQ_CertDepNBU' THEN 'Депозитні сертифікати НБУ — усього' WHEN 'LIQ_ONCertDepNBU' THEN 'Сертифікати овернайт' WHEN 'LIQ_TendersCertDepNBU' THEN 'Сертифікати з тендерів' WHEN 'LIQ_ResReq' THEN 'Обов''язкові резерви банків' WHEN 'LIQ_RefBanks' THEN 'Рефінансування банків — усього' WHEN 'LIQ_OthLoansRefBanks' THEN 'Рефінансування: інші кредити' WHEN 'LIQ_TendLoansRefBanks' THEN 'Рефінансування: тендерні кредити' WHEN 'LIQ_ONLoansRefBanks' THEN 'Рефінансування: кредити овернайт' ELSE NULL END",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "На початок дня",
+          "en": "Start of day"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "day",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round((value - (SELECT arg_max(p.value, p.dt) FROM t_nbu_bank_liquidity_refinancing_daily p WHERE p.id_api = t_nbu_bank_liquidity_refinancing_daily.id_api AND p.dt < t_nbu_bank_liquidity_refinancing_daily.dt)) / 1000, 1)",
+          "label": {
+            "uk": "Зміна за день",
+            "en": "Daily change"
+          },
+          "format": "change",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "id_api IN ('LIQ_CertDepNBU', 'LIQ_ONCertDepNBU', 'LIQ_TendersCertDepNBU', 'LIQ_ResReq', 'LIQ_RefBanks', 'LIQ_OthLoansRefBanks', 'LIQ_TendLoansRefBanks', 'LIQ_ONLoansRefBanks') AND dt = (SELECT max(dt) FROM t_nbu_bank_liquidity_refinancing_daily WHERE id_api = 'LIQ_CertDepNBU')",
+      "order_by": "CASE id_api WHEN 'LIQ_CertDepNBU' THEN 0 WHEN 'LIQ_ONCertDepNBU' THEN 1 WHEN 'LIQ_TendersCertDepNBU' THEN 2 WHEN 'LIQ_ResReq' THEN 3 WHEN 'LIQ_RefBanks' THEN 4 WHEN 'LIQ_OthLoansRefBanks' THEN 5 WHEN 'LIQ_TendLoansRefBanks' THEN 6 WHEN 'LIQ_ONLoansRefBanks' THEN 7 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-financial-stress-index",
+    "name": "NBU Financial Stress Index (daily values with sub-indices)",
+    "name_uk": "НБУ — індекс фінансового стресу",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "financial-stability",
+    "website": "https://bank.gov.ua/ua/stability",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "One number for stress in Ukraine's financial system (currency market, banking, government debt, corporate and household sub-indices) — rising stress usually precedes tighter lending and higher rates.",
+    "business_value_uk": "Одне число про напругу у фінсистемі: валюта, банки, держборг, бізнес, населення — її зростання зазвичай віщує дорожчі кредити.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after month end)",
+    "tags": [
+      "financial-stability",
+      "stress-index",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/fisin",
+      "params": {
+        "start": "20220101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "dtday",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "dtday",
+      "id_api",
+      "txt",
+      "txten",
+      "parent",
+      "value"
+    ],
+    "notes": "Monthly releases containing daily observations (dtday). id_api FISIN_total and sub-indices FISIN_bsub (banking), FISIN_fxsub (FX), FISIN_gsub (government securities), FISIN_csub (corporate), FISIN_hsub (households). Full history since 2020 is ~32k rows; start pinned to 2022-01.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE id_api WHEN 'FISIN_total' THEN 'Індекс фінансового стресу' WHEN 'FISIN_bsub' THEN 'Банки' WHEN 'FISIN_fxsub' THEN 'Валютний ринок' WHEN 'FISIN_gsub' THEN 'Державні облігації' WHEN 'FISIN_csub' THEN 'Корпоративні цінні папери' WHEN 'FISIN_hsub' THEN 'Поведінка населення' WHEN 'FISIN_crsub' THEN 'Узгодженість між ринками' ELSE txt END",
+        "label": {
+          "uk": "Складова",
+          "en": "Component"
+        }
+      },
+      "subtitle": {
+        "key": "day",
+        "expr": "CAST(day(strptime(dtday, '%Y%m%d')) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(dtday, '%Y%m%d'))] || ' ' || CAST(year(strptime(dtday, '%Y%m%d')) AS VARCHAR)",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Рівень стресу (0–1)",
+          "en": "Stress level (0–1)"
+        },
+        "format": "number",
+        "digits": 3
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round(value - (SELECT arg_max(p.value, p.dtday) FROM t_nbu_financial_stress_index p WHERE p.id_api = t_nbu_financial_stress_index.id_api AND p.dt < t_nbu_financial_stress_index.dt), 3)",
+          "label": {
+            "uk": "Зміна за місяць",
+            "en": "Change, m/m"
+          },
+          "format": "change",
+          "digits": 3,
+          "better": "down"
+        }
+      ],
+      "where": "dt = (SELECT max(dt) FROM t_nbu_financial_stress_index) AND dtday = (SELECT max(dtday) FROM t_nbu_financial_stress_index WHERE dt = (SELECT max(dt) FROM t_nbu_financial_stress_index))",
+      "order_by": "CASE id_api WHEN 'FISIN_total' THEN 0 WHEN 'FISIN_bsub' THEN 1 WHEN 'FISIN_fxsub' THEN 2 WHEN 'FISIN_gsub' THEN 3 WHEN 'FISIN_csub' THEN 4 WHEN 'FISIN_hsub' THEN 5 WHEN 'FISIN_crsub' THEN 6 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-nonbank-lenders-aggregates",
+    "name": "NBU — aggregate indicators of non-bank financial institutions by type (quarterly)",
+    "name_uk": "НБУ — фінкомпанії, страховики й ломбарди: підсумки",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Number, assets, equity and profit of finance companies, credit unions, pawnshops and insurers — how big the non-bank alternative to bank credit is and whether it is shrinking.",
+    "business_value_uk": "Кількість, активи, капітал і прибуток фінкомпаній, кредитних спілок, ломбардів і страховиків — розмір небанківської альтернативи кредиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "non-banks",
+      "finance-companies",
+      "credit-unions",
+      "nbu",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/nbs",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "fininst",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "fininst",
+      "tzep",
+      "value"
+    ],
+    "notes": "New dataset (from 2026-Q1), 20 rows per quarter. fininst codes are not published in the dimension service; inferred from counts and assets for 2026-07-01: 01 = insurers (57, UAH 100 bn assets), 02 = credit unions (79, UAH 1.2 bn), 03 = pawnshops (96, UAH 4.9 bn), 04 = finance companies (389, UAH 289 bn — matches the NBU finance-company count). T080 = count, T070_7 = UAH m.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CASE fininst WHEN '01' THEN 'Страхові компанії' WHEN '02' THEN 'Кредитні спілки' WHEN '03' THEN 'Ломбарди' WHEN '04' THEN 'Фінансові компанії' ELSE NULL END",
+        "label": {
+          "uk": "Тип установи",
+          "en": "Institution type"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "'на ' || CAST(day(strptime(dt, '%Y%m%d')) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(dt, '%Y%m%d'))] || ' ' || CAST(year(strptime(dt, '%Y%m%d')) AS VARCHAR)",
+        "label": {
+          "uk": "Дані",
+          "en": "Data"
+        }
+      },
+      "value": {
+        "key": "assets",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Активи",
+          "en": "Assets"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "count",
+          "expr": "(SELECT max(p.value) FROM t_nbu_nonbank_lenders_aggregates p WHERE p.dt = t_nbu_nonbank_lenders_aggregates.dt AND p.fininst = t_nbu_nonbank_lenders_aggregates.fininst AND p.id_api = 'NBS_NUMBER_NON_BANKS')",
+          "label": {
+            "uk": "Установ",
+            "en": "Institutions"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "equity",
+          "expr": "(SELECT max(p.value) FROM t_nbu_nonbank_lenders_aggregates p WHERE p.dt = t_nbu_nonbank_lenders_aggregates.dt AND p.fininst = t_nbu_nonbank_lenders_aggregates.fininst AND p.id_api = 'NBS_EQUITY') / 1000",
+          "label": {
+            "uk": "Капітал",
+            "en": "Equity"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "net",
+          "expr": "(SELECT max(p.value) FROM t_nbu_nonbank_lenders_aggregates p WHERE p.dt = t_nbu_nonbank_lenders_aggregates.dt AND p.fininst = t_nbu_nonbank_lenders_aggregates.fininst AND p.id_api = 'NBS_NET') / 1000",
+          "label": {
+            "uk": "Чистий результат",
+            "en": "Net result"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 2
+        }
+      ],
+      "where": "id_api = 'NBS_ASSETS' AND fininst IN ('01', '02', '03', '04') AND dt = (SELECT max(dt) FROM t_nbu_nonbank_lenders_aggregates WHERE id_api = 'NBS_ASSETS')",
+      "order_by": "value DESC"
+    }
+  },
+  {
+    "id": "nbu-business-loans-by-bank-and-kved",
+    "name": "NBU — loans to businesses by bank and KVED division, with defaulted and non-performing loans",
+    "name_uk": "НБУ — кредити бізнесу по банках і галузях, з проблемними",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Method_Loans_KVED_Reg_351_Reg_97_2026-03-31.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Which banks actually lend to your industry (2-digit KVED) and how much of that book is in default — the shortlist of banks to approach for a loan in your sector.",
+    "business_value_uk": "Які банки кредитують вашу галузь і яка частка їхнього портфеля в дефолті — короткий список банків, куди йти по кредит.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~4 weeks after the reporting date)",
+    "tags": [
+      "loans",
+      "banks",
+      "kved",
+      "npl",
+      "credit-access",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Loans_KVED_2026-08-01.xlsx",
+      "sheet": 0,
+      "header_row": 4,
+      "key": [
+        "bank",
+        "kved_division"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22"
+        ],
+        "rename": {
+          "2": "bank",
+          "3": "kved_division",
+          "4": "kved_name",
+          "5": "loans_total",
+          "6": "loans_uah",
+          "7": "loans_fx",
+          "8": "default_loans_total",
+          "9": "default_loans_uah",
+          "10": "default_loans_fx",
+          "11": "npl_total",
+          "12": "npl_uah",
+          "13": "npl_fx",
+          "14": "ead_total",
+          "15": "ead_uah",
+          "16": "ead_fx",
+          "17": "default_ead_total",
+          "18": "default_ead_uah",
+          "19": "default_ead_fx",
+          "20": "npl_ead_total",
+          "21": "npl_ead_uah",
+          "22": "npl_ead_fx"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank",
+      "kved_division",
+      "kved_name",
+      "loans_total",
+      "loans_uah",
+      "loans_fx",
+      "default_loans_total",
+      "default_loans_uah",
+      "default_loans_fx",
+      "npl_total",
+      "npl_uah",
+      "npl_fx",
+      "ead_total",
+      "ead_uah",
+      "ead_fx",
+      "default_ead_total",
+      "default_ead_uah",
+      "default_ead_fx",
+      "npl_ead_total",
+      "npl_ead_uah",
+      "npl_ead_fx"
+    ],
+    "notes": "MAINTENANCE: the file name carries the reporting date (Loans_KVED_YYYY-MM-01.xlsx; 2026-08-01 = July 2026 data, latest on 2026-09-26) — bump monthly; the stable Loans_KVED.zip bundles every month (22 MB) and is not used. One sheet named after the month; header_row 4 is the column-number row. ~5,340 rows = ~60 banks x 89 KVED divisions (many zero rows). Amounts in thousand UAH; 'ead' = exposure at default; defaults per NBU Regulation 351, NPL per Regulation 97.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "kved",
+        "expr": "CASE WHEN kved_division = '00' THEN 'Фізособи й нерезиденти (без виду діяльності)' WHEN length(kved_name) > 60 AND position(',' IN kved_name) > 10 THEN split_part(kved_name, ',', 1) ELSE kved_name END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "bank",
+        "expr": "regexp_replace(trim(bank), '^[0-9]+\\s+', '')",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "value": {
+        "key": "loans",
+        "expr": "loans_total / 1e6",
+        "label": {
+          "uk": "Кредити",
+          "en": "Loans"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "npl",
+          "expr": "npl_total / nullif(loans_total, 0) * 100",
+          "label": {
+            "uk": "Непрацюючі",
+            "en": "Non-performing"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "fx",
+          "expr": "loans_fx / nullif(loans_total, 0) * 100",
+          "label": {
+            "uk": "Частка у валюті",
+            "en": "Foreign currency share"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "loans_total > 0 AND bank IS NOT NULL AND kved_name IS NOT NULL",
+      "order_by": "loans_total DESC"
+    }
+  },
+  {
+    "id": "nbu-sme-loans-by-size-kved-with-npl",
+    "name": "NBU — loans to businesses by firm size (large/medium/small/micro) and KVED division, with defaulted and non-performing loans",
+    "name_uk": "НБУ — кредити бізнесу за розміром і галуззю, з проблемними",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "credit",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Method_Loans_KVED_Reg_351_Reg_97_2026-03-31.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "How much banks lend to micro, small and medium firms in your exact KVED division and what share of it is in default — whether a business like yours is bankable.",
+    "business_value_uk": "Скільки банки позичають мікро-, малим і середнім фірмам вашого розділу КВЕД і скільки з цього в дефолті — чи дадуть кредит такому, як ви.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "loans",
+      "sme",
+      "kved",
+      "npl",
+      "firm-size",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Loans_MSE_KVED_2026-08-01.xlsx",
+      "sheet": 1,
+      "header_row": 4,
+      "transform": {
+        "rename": {
+          "1": "enterprise_size",
+          "2": "kved_division",
+          "3": "kved_name",
+          "4": "loans_total",
+          "5": "loans_uah",
+          "6": "loans_fx",
+          "7": "default_loans_total",
+          "8": "default_loans_uah",
+          "9": "default_loans_fx",
+          "10": "npl_total",
+          "11": "npl_uah",
+          "12": "npl_fx",
+          "13": "ead_total",
+          "14": "ead_uah",
+          "15": "ead_fx",
+          "16": "default_ead_total",
+          "17": "default_ead_uah",
+          "18": "default_ead_fx",
+          "19": "npl_ead_total",
+          "20": "npl_ead_uah",
+          "21": "npl_ead_fx"
+        }
+      }
+    },
+    "sample_fields": [
+      "enterprise_size",
+      "kved_division",
+      "kved_name",
+      "loans_total",
+      "loans_uah",
+      "loans_fx",
+      "default_loans_total",
+      "default_loans_uah",
+      "default_loans_fx",
+      "npl_total",
+      "npl_uah",
+      "npl_fx",
+      "ead_total",
+      "ead_uah",
+      "ead_fx",
+      "default_ead_total",
+      "default_ead_uah",
+      "default_ead_fx",
+      "npl_ead_total",
+      "npl_ead_uah",
+      "npl_ead_fx"
+    ],
+    "notes": "MAINTENANCE: dated file name (Loans_MSE_KVED_YYYY-MM-01.xlsx; 2026-08-01 = July 2026), bump monthly. Sheet 0 is the methodology, sheet 1 the data. ~530 rows: 5 size classes x ~89 KVED divisions; in the 2026-08-01 file every division appears twice under 'Суб'єкт мікропідприємництва' (the NBU is moving micro firms from three K140 sub-classes to one code) — sum both rows for total micro. 'Інші' = non-residents, government and NPISH. Thousand UAH. No stable key, records are hashed.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "kved",
+        "expr": "CASE WHEN kved_division = '00' THEN 'Фізособи й нерезиденти (без виду діяльності)' WHEN length(kved_name) > 60 AND position(',' IN kved_name) > 10 THEN split_part(kved_name, ',', 1) ELSE kved_name END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "enterprise_size",
+        "label": {
+          "uk": "Розмір бізнесу",
+          "en": "Firm size"
+        },
+        "map": {
+          "Суб'єкт великого підприємництва": {
+            "uk": "Великий бізнес",
+            "en": "Large business"
+          },
+          "Суб'єкт середнього підприємництва": {
+            "uk": "Середній бізнес",
+            "en": "Medium business"
+          },
+          "Суб'єкт малого підприємництва": {
+            "uk": "Малий бізнес",
+            "en": "Small business"
+          },
+          "Суб'єкт мікропідприємництва": {
+            "uk": "Мікробізнес",
+            "en": "Micro business"
+          },
+          "Інші": {
+            "uk": "Інші позичальники",
+            "en": "Other borrowers"
+          }
+        }
+      },
+      "value": {
+        "key": "loans",
+        "expr": "loans_total / 1e6",
+        "label": {
+          "uk": "Кредити",
+          "en": "Loans"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "npl",
+          "expr": "npl_total / nullif(loans_total, 0) * 100",
+          "label": {
+            "uk": "Непрацюючі",
+            "en": "Non-performing"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "fx",
+          "expr": "loans_fx / nullif(loans_total, 0) * 100",
+          "label": {
+            "uk": "Частка у валюті",
+            "en": "Foreign currency share"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "loans_total > 0 AND kved_name IS NOT NULL",
+      "order_by": "loans_total DESC"
+    }
+  },
+  {
+    "id": "nbu-finance-companies-indicators",
+    "name": "NBU — key financial indicators of each finance company (non-bank lenders, factoring, leasing)",
+    "name_uk": "НБУ — показники кожної фінансової компанії",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані, з посиланням на НБУ",
+    "business_value": "Size, loan/receivables book, income and profit of every licensed finance company (factoring, leasing and loan providers) by EDRPOU — vet a non-bank lender before signing.",
+    "business_value_uk": "Розмір, портфель, доходи й прибуток кожної фінкомпанії (факторинг, лізинг, позики) — перевірте небанківського кредитора до підписання.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (cumulative, ~6 weeks after quarter end)",
+    "tags": [
+      "non-banks",
+      "finance-companies",
+      "factoring",
+      "leasing",
+      "counterparty-risk",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Indicators_Financial_companies_2026-07-01.xlsx",
+      "sheet": 0,
+      "header_row": 5,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22"
+        ],
+        "rename": {
+          "2": "edrpou",
+          "3": "name",
+          "4": "assets",
+          "5": "cash",
+          "6": "financial_investments",
+          "7": "receivables_financial_services",
+          "8": "equity",
+          "9": "liabilities",
+          "10": "borrowed_funds",
+          "11": "payables_financial_services",
+          "12": "income_financial_services",
+          "13": "income_equity_participation",
+          "14": "other_income",
+          "15": "expenses_financial_services",
+          "16": "staff_costs",
+          "17": "other_expenses",
+          "18": "pretax_profit",
+          "19": "pretax_loss",
+          "20": "income_tax",
+          "21": "net_profit",
+          "22": "net_loss"
+        }
+      }
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "assets",
+      "cash",
+      "financial_investments",
+      "receivables_financial_services",
+      "equity",
+      "liabilities",
+      "borrowed_funds",
+      "payables_financial_services",
+      "income_financial_services",
+      "income_equity_participation",
+      "other_income",
+      "expenses_financial_services",
+      "staff_costs",
+      "other_expenses",
+      "pretax_profit",
+      "pretax_loss",
+      "income_tax",
+      "net_profit",
+      "net_loss"
+    ],
+    "notes": "MAINTENANCE: dated file name (Indicators_Financial_companies_YYYY-MM-01.xlsx; 2026-07-01 = H1 2026, published 2026-08-12), bump each quarter. ~380 companies; balance items (assets…payables) are end-of-period stocks, income/expense items are year-to-date, thousand UAH. receivables_financial_services is the closest proxy for the loan/factoring book. A few footnote rows at the bottom parse as empty records. Aggregates: nbu-nonbank-lenders-aggregates.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "value": {
+        "key": "assets",
+        "expr": "assets / 1000",
+        "label": {
+          "uk": "Активи",
+          "en": "Assets"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "book",
+          "expr": "receivables_financial_services / 1000",
+          "label": {
+            "uk": "Позики й факторинг",
+            "en": "Loans and factoring"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 0
+        },
+        {
+          "key": "income",
+          "expr": "income_financial_services / 1000",
+          "label": {
+            "uk": "Доходи від послуг",
+            "en": "Service income"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 0
+        },
+        {
+          "key": "net",
+          "expr": "(coalesce(nullif(net_profit, 0), 0) + coalesce(net_loss, 0)) / 1000",
+          "label": {
+            "uk": "Чистий результат",
+            "en": "Net result"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "name IS NOT NULL AND assets > 0",
+      "order_by": "assets DESC"
+    }
+  },
+  {
+    "id": "minfin-uird-deposit-index-uah",
+    "name": "UIRD — Ukrainian Index of Retail Deposit rates in UAH (3/6/9/12 months), daily",
+    "name_uk": "Ставки депозитів для людей у гривні (індекс UIRD)",
+    "publisher": "Minfin.com.ua (index calculated by LSEG/Refinitiv with the NBU)",
+    "publisher_uk": "Minfin.com.ua (індекс рахує LSEG за методикою НБУ)",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://index.minfin.com.ua/ua/banks/deposit/index/uah/",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/UIRD_Methodology_Banks_list.pdf",
+    "license": "Public web page; UIRD methodology by the NBU",
+    "license_uk": "Умови використання сайту",
+    "business_value": "UIRD 12m is the base rate most Ukrainian floating-rate business loans (including 5-7-9% compensation) are priced off — watch it to forecast your loan payments.",
+    "business_value_uk": "UIRD 12м — база для більшості плаваючих ставок бізнес-кредитів, зокрема «5-7-9%»: стежте за ним, щоб прогнозувати свої платежі.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (business days)",
+    "tags": [
+      "uird",
+      "floating-rate",
+      "deposit-rates",
+      "benchmark",
+      "interest-rates"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/banks/deposit/index/uah/",
+      "selectors": {
+        "rows": "table.zebra tr",
+        "skip": 1,
+        "fields": {
+          "date": "td:nth-child(1)",
+          "uird_uah_3m": "td:nth-child(2)",
+          "uird_uah_6m": "td:nth-child(3)",
+          "uird_uah_9m": "td:nth-child(4)",
+          "uird_uah_12m": "td:nth-child(5)"
+        }
+      },
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "uird_uah_3m",
+      "uird_uah_6m",
+      "uird_uah_9m",
+      "uird_uah_12m"
+    ],
+    "notes": "Rolling last ~3 months of business days (~65 rows); the lake keeps older days. date reads like '26.06.2026Пт' (weekday abbreviation glued on), rates are strings with a decimal comma. The NBU's own full-history file https://bank.gov.ua/files/UIRD.xls is legacy .xls, which the xlsx recipe cannot open. USD/EUR pages: /ua/banks/deposit/index/usd/ and /eur/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "CAST(day(strptime(left(date, 10), '%d.%m.%Y')) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(left(date, 10), '%d.%m.%Y'))] || ' ' || CAST(year(strptime(left(date, 10), '%d.%m.%Y')) AS VARCHAR)",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "m12",
+        "expr": "TRY_CAST(replace(uird_uah_12m, ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "На 12 місяців",
+          "en": "12 months"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "m3",
+          "expr": "TRY_CAST(replace(uird_uah_3m, ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "На 3 місяці",
+            "en": "3 months"
+          },
+          "format": "percent",
+          "digits": 2
+        },
+        {
+          "key": "m6",
+          "expr": "TRY_CAST(replace(uird_uah_6m, ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "На 6 місяців",
+            "en": "6 months"
+          },
+          "format": "percent",
+          "digits": 2
+        },
+        {
+          "key": "m9",
+          "expr": "TRY_CAST(replace(uird_uah_9m, ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "На 9 місяців",
+            "en": "9 months"
+          },
+          "format": "percent",
+          "digits": 2
+        }
+      ],
+      "where": "TRY_STRPTIME(left(date, 10), '%d.%m.%Y') IS NOT NULL AND TRY_CAST(replace(uird_uah_12m, ',', '.') AS DOUBLE) IS NOT NULL",
+      "order_by": "strptime(left(date, 10), '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "kmu-5-7-9-weekly-statistics",
+    "name": "Cabinet of Ministers — «Affordable loans 5-7-9%» weekly statistics",
+    "name_uk": "КМУ — «Доступні кредити 5-7-9%»: статистика щотижня",
+    "publisher": "Cabinet of Ministers of Ukraine",
+    "publisher_uk": "Кабінет Міністрів України",
+    "category": "finance",
+    "subcategory": "5-7-9",
+    "website": "https://www.kmu.gov.ua/news/dostupni-kredyty-5-7-9-shchotyzhneva-statystyka",
+    "docs_url": "https://bdf.gov.ua/programs/dostupni-kredyty-5-7-9/",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Weekly count and UAH volume of new state-subsidized 5-7-9% loans by purpose and region; this page stopped updating in January 2026, so it only holds the 2025 year-end summary.",
+    "business_value_uk": "Кількість і обсяг нових пільгових кредитів за цілями й регіонами; сторінка не оновлюється з січня 2026, тож тут лише підсумок 2025 року.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "frozen since 2026-01-05 (weekly figures moved to separate Minfin news posts)",
+    "status": "disabled",
+    "tags": [
+      "5-7-9",
+      "subsidised-loans",
+      "sme",
+      "state-program"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.kmu.gov.ua/news/dostupni-kredyty-5-7-9-shchotyzhneva-statystyka",
+      "selectors": {
+        "rows": "div.editor-content p, div.editor-content li",
+        "fields": {
+          "text": {}
+        }
+      }
+    },
+    "sample_fields": [
+      "text"
+    ],
+    "notes": "DISABLED 2026-09-26 by verifier: the page still returns 200 but was last published 05.01.2026 (text reads 'from the start of 2025 ... 30.1k loans, ~94 bn UAH'), so a live fetch only re-reads a stale 2025 snapshot. Since 2026 the weekly numbers are separate Minfin news items on kmu.gov.ua with unique slugs (e.g. /news/minfin-za-tyzhden-pidpryiemtsi-otrymaly-18-mlrd-hrn-na-521-pilhovyi-kredyt-za-derzhprohramoiu-5-7-9, 21.09.2026) and a few date-suffixed pages (/news/dostupni-kredyty-5-7-9-shchotyzhneva-statystyka17032026). No stable machine endpoint found: kmu.gov.ua /api/rss holds only the last ~20 posts (one day), the site search /api/search needs a session CSRF token (500 without it), and mof.gov.ua is Akamai-blocked from the US (403). Re-enable only with a connector that walks the news search, or switch to the BDF report files (bdf-5-7-9-report-files) from an EU host. Recipe kept for reference: each paragraph / bullet of the page becomes a record."
+  },
+  {
+    "id": "bdf-5-7-9-report-files",
+    "name": "Entrepreneurship Development Fund (BDF) — 5-7-9% program report files (WordPress media index)",
+    "name_uk": "Фонд розвитку підприємництва — звіти про «Доступні кредити 5-7-9%»",
+    "publisher": "National Development Institution (Entrepreneurship Development Fund, BDF)",
+    "publisher_uk": "Фонд розвитку підприємництва",
+    "category": "finance",
+    "subcategory": "5-7-9",
+    "website": "https://bdf.gov.ua/publichna-informatsiia/informatsiia-pro-rezultaty-derzhavnoi-prohramy-dostupni-kredyty-5-7-9/",
+    "docs_url": "https://bdf.gov.ua/programs/dostupni-kredyty-5-7-9/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Links and dates of every weekly 5-7-9% results report (loans and UAH volume by bank, region and purpose) — the detailed breakdown behind the government's weekly headline.",
+    "business_value_uk": "Дати й посилання на кожен тижневий звіт програми: кредити й обсяги за банками, регіонами та цілями — деталі за урядовими цифрами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (Monday snapshot)",
+    "status": "live",
+    "tags": [
+      "5-7-9",
+      "subsidised-loans",
+      "sme",
+      "reports",
+      "banks"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bdf.gov.ua/wp-json/wp/v2/media",
+      "params": {
+        "search": "5-7-9",
+        "per_page": "100",
+        "orderby": "date",
+        "order": "desc",
+        "_fields": "id,date,slug,title,source_url,mime_type"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "slug",
+      "title.rendered",
+      "source_url",
+      "mime_type"
+    ],
+    "notes": "bdf.gov.ua refuses connections from outside Ukraine (curl 000 after 25 s from the US, 2026-09-26), so this recipe is untested. The site is WordPress; the weekly reports are uploads named like wp-content/uploads/2026/01/SHCHotyzhneva-informatsiia-pro-rezultaty-Derzhavnoi-prohramy-5-7-9-stanom-na-19-01-2026.pptx (seen in the Wayback CDX). The standard WP REST media search should list them with dates; the figures stay inside the PPTX/PDF files. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (71 report files); status set to live.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "CASE WHEN \"title.rendered\" ILIKE 'L\\_5-7-9\\_MtM%' ESCAPE '\\' OR slug ILIKE 'l_5-7-9_mtm%' THEN 'Щомісячний звіт програми «5-7-9%» на ' ELSE 'Щотижневий звіт програми «5-7-9%» на ' END || CAST(day(coalesce(TRY_STRPTIME(nullif(regexp_extract(\"title.rendered\", '([0-9]{2}-[0-9]{2}-[0-9]{4})', 1), ''), '%d-%m-%Y'), CAST(date AS TIMESTAMP))) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(coalesce(TRY_STRPTIME(nullif(regexp_extract(\"title.rendered\", '([0-9]{2}-[0-9]{2}-[0-9]{4})', 1), ''), '%d-%m-%Y'), CAST(date AS TIMESTAMP)))] || ' ' || CAST(year(coalesce(TRY_STRPTIME(nullif(regexp_extract(\"title.rendered\", '([0-9]{2}-[0-9]{2}-[0-9]{4})', 1), ''), '%d-%m-%Y'), CAST(date AS TIMESTAMP))) AS VARCHAR)",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "format",
+          "expr": "CASE WHEN mime_type ILIKE '%presentation%' THEN 'Презентація PowerPoint' WHEN mime_type ILIKE '%pdf%' THEN 'PDF' WHEN mime_type ILIKE '%sheet%' THEN 'Таблиця Excel' ELSE 'Файл' END",
+          "label": {
+            "uk": "Формат",
+            "en": "Format"
+          }
+        }
+      ],
+      "link": {
+        "key": "source_url",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "source_url IS NOT NULL",
+      "order_by": "date DESC"
+    }
+  }
+]

@@ -1,0 +1,3390 @@
+[
+  {
+    "id": "edebo-higher-education-institutions",
+    "name": "EDEBO — register of higher education institutions",
+    "name_uk": "ЄДЕБО — заклади вищої освіти",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "institutions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every university and its branches with address, ownership, head and contacts — student-market sizing and B2B edtech/campus sales lists.",
+    "business_value_uk": "Кожен університет і філія з адресою, формою власності, керівником і контактами — оцінка студентського ринку та бази для B2B-продажів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "universities",
+      "higher-education",
+      "registry",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/universities",
+      "params": {
+        "ut": "1",
+        "exp": "json"
+      },
+      "key": [
+        "Код"
+      ]
+    },
+    "sample_fields": [
+      "Назва закладу освіти",
+      "Код",
+      "Категорія закладу освіти",
+      "Форма власності",
+      "Населений пункт (місцезнаходження)",
+      "Керівник"
+    ],
+    "notes": "ut=1 = заклади вищої освіти. Other ut values: 2 ПТО, 8 наукові установи, 9 фахова передвища, 10 післядипломна (separate entries). Optional rg=<region code> filter.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(\"Населений пункт (місцезнаходження)\"), ''), CASE WHEN nullif(trim(\"Регіон (місцезнаходження)\"), '') IS NOT NULL AND trim(\"Регіон (місцезнаходження)\") <> 'Київ' THEN trim(\"Регіон (місцезнаходження)\") || ' обл.' END)"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "founded",
+          "expr": "CASE WHEN regexp_matches(\"Рік заснування\", '\\d{4}$') THEN right(\"Рік заснування\", 4) || ' р.' END",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(\"Прізвище, ім'я, по батькові керівника\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(\"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"), '') IS NULL AND nullif(trim(\"Назва закладу освіти\"), '') IS NOT NULL",
+      "order_by": "\"Код\" DESC"
+    }
+  },
+  {
+    "id": "edebo-pre-higher-colleges",
+    "name": "EDEBO — register of professional pre-higher education colleges",
+    "name_uk": "ЄДЕБО — фахові коледжі",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "institutions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "All professional pre-higher education colleges with addresses and contacts — the mid-skill training market and partners for dual education.",
+    "business_value_uk": "Усі фахові коледжі з адресами й контактами — ринок підготовки кадрів середньої кваліфікації та партнери для дуальної освіти.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "colleges",
+      "pre-higher",
+      "registry",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/universities",
+      "params": {
+        "ut": "9",
+        "exp": "json"
+      },
+      "key": [
+        "Код"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(\"Населений пункт (місцезнаходження)\"), ''), CASE WHEN nullif(trim(\"Регіон (місцезнаходження)\"), '') IS NOT NULL AND trim(\"Регіон (місцезнаходження)\") <> 'Київ' THEN trim(\"Регіон (місцезнаходження)\") || ' обл.' END)"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "founded",
+          "expr": "CASE WHEN regexp_matches(\"Рік заснування\", '\\d{4}$') THEN right(\"Рік заснування\", 4) || ' р.' END",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(\"Прізвище, ім'я, по батькові керівника\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(\"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"), '') IS NULL AND nullif(trim(\"Назва закладу освіти\"), '') IS NOT NULL",
+      "order_by": "\"Код\" DESC"
+    }
+  },
+  {
+    "id": "edebo-vocational-schools",
+    "name": "EDEBO — register of vocational (professional-technical) schools",
+    "name_uk": "ЄДЕБО — заклади професійної освіти",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "institutions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every vocational school/lyceum — where employers find blue-collar trainees and where to pitch equipment and dual-education deals.",
+    "business_value_uk": "Кожне профтехучилище й профліцей — де роботодавцям шукати майбутніх робітників і кому пропонувати обладнання та дуальне навчання.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "vocational",
+      "pto",
+      "registry",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/universities",
+      "params": {
+        "ut": "2",
+        "exp": "json"
+      },
+      "key": [
+        "Код"
+      ]
+    },
+    "notes": "EDEBO builds the export on the fly: first byte in ~1-4 s, then it streams slowly (up to ~2 min for the big ones).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(\"Населений пункт (місцезнаходження)\"), ''), CASE WHEN nullif(trim(\"Регіон (місцезнаходження)\"), '') IS NOT NULL AND trim(\"Регіон (місцезнаходження)\") <> 'Київ' THEN trim(\"Регіон (місцезнаходження)\") || ' обл.' END)"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "founded",
+          "expr": "CASE WHEN regexp_matches(\"Рік заснування\", '\\d{4}$') THEN right(\"Рік заснування\", 4) || ' р.' END",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(\"Прізвище, ім'я, по батькові керівника\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(\"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"), '') IS NULL AND nullif(trim(\"Назва закладу освіти\"), '') IS NOT NULL",
+      "order_by": "\"Код\" DESC"
+    }
+  },
+  {
+    "id": "edebo-research-institutes",
+    "name": "EDEBO — register of research institutes (scientific institutions)",
+    "name_uk": "ЄДЕБО — наукові інститути",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "science",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Research institutes of the national academies and ministries — R&D partners, grant co-applicants and lab-equipment buyers.",
+    "business_value_uk": "Інститути національних академій і міністерств — партнери для R&D, співзаявники на гранти й покупці лабораторного обладнання.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "science",
+      "research",
+      "institutes",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/universities",
+      "params": {
+        "ut": "8",
+        "exp": "json"
+      },
+      "key": [
+        "Код"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(\"Населений пункт (місцезнаходження)\"), ''), CASE WHEN nullif(trim(\"Регіон (місцезнаходження)\"), '') IS NOT NULL AND trim(\"Регіон (місцезнаходження)\") <> 'Київ' THEN trim(\"Регіон (місцезнаходження)\") || ' обл.' END)"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "founded",
+          "expr": "CASE WHEN regexp_matches(\"Рік заснування\", '\\d{4}$') THEN right(\"Рік заснування\", 4) || ' р.' END",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(\"Прізвище, ім'я, по батькові керівника\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(\"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"), '') IS NULL AND nullif(trim(\"Назва закладу освіти\"), '') IS NOT NULL",
+      "order_by": "\"Код\" DESC"
+    }
+  },
+  {
+    "id": "edebo-postgraduate-institutions",
+    "name": "EDEBO — register of postgraduate (continuing) education institutions",
+    "name_uk": "ЄДЕБО — заклади післядипломної освіти",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "institutions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Continuing-education and teacher-training institutes — buyers and partners for professional-development courses.",
+    "business_value_uk": "Інститути підвищення кваліфікації, зокрема вчителів, — замовники й партнери для курсів професійного розвитку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "postgraduate",
+      "cpd",
+      "registry",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/universities",
+      "params": {
+        "ut": "10",
+        "exp": "json"
+      },
+      "key": [
+        "Код"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(\"Населений пункт (місцезнаходження)\"), ''), CASE WHEN nullif(trim(\"Регіон (місцезнаходження)\"), '') IS NOT NULL AND trim(\"Регіон (місцезнаходження)\") <> 'Київ' THEN trim(\"Регіон (місцезнаходження)\") || ' обл.' END)"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "founded",
+          "expr": "CASE WHEN regexp_matches(\"Рік заснування\", '\\d{4}$') THEN right(\"Рік заснування\", 4) || ' р.' END",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(\"Прізвище, ім'я, по батькові керівника\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(\"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"), '') IS NULL AND nullif(trim(\"Назва закладу освіти\"), '') IS NOT NULL",
+      "order_by": "\"Код\" DESC"
+    }
+  },
+  {
+    "id": "edebo-general-secondary-schools",
+    "name": "EDEBO — register of general secondary schools",
+    "name_uk": "ЄДЕБО — школи, ліцеї та гімназії",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "schools",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "All ~15k schools and lyceums (~14k operating, ~1.3k suspended) with status, ownership, KATOTTG code and address — school-supply, catering, edtech and tutoring market maps.",
+    "business_value_uk": "Близько 15 тис. шкіл і ліцеїв зі статусом, формою власності та адресою — карта ринку для шкільних товарів, харчування, edtech і репетиторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (registry updated continuously)",
+    "tags": [
+      "schools",
+      "lyceums",
+      "registry",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/institutions",
+      "params": {
+        "ut": "3",
+        "exp": "json"
+      },
+      "key": [
+        "Код в ЄДЕБО"
+      ]
+    },
+    "sample_fields": [
+      "Назва закладу освіти",
+      "Код в ЄДЕБО",
+      "Статус",
+      "Тип закладу",
+      "Форма власності",
+      "Регіон",
+      "Код КАТОТТГ"
+    ],
+    "notes": "~28 MB JSON; EDEBO builds the export on the fly: first byte in ~1-4 s, then it streams slowly (up to ~2 min for the big ones).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN nullif(trim(\"Скорочена назва\"), '') IS NOT NULL AND length(nullif(trim(\"Скорочена назва\"), '')) >= 12 AND NOT regexp_matches(nullif(trim(\"Скорочена назва\"), ''), '[A-Za-z]') AND NOT regexp_matches(nullif(trim(\"Скорочена назва\"), ''), '^(ТОВ|ТзОВ|ПП|ПрАТ|ПАТ|АТ|ФОП|КНП|ДП)(\\s|$)|^(товариство|приватне підприємство|приватна установа)', 'i') THEN nullif(trim(\"Скорочена назва\"), '') ELSE regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'державне підприємство', 'ДП', 'gi') END"
+      },
+      "subtitle": {
+        "key": "Населений пункт",
+        "expr": "nullif(trim(\"Населений пункт\"), '')"
+      },
+      "badge": {
+        "key": "Форма власності",
+        "label": {
+          "uk": "Власність",
+          "en": "Ownership"
+        },
+        "map": {
+          "Державна": {
+            "uk": "Державна",
+            "en": "State"
+          },
+          "Комунальна": {
+            "uk": "Комунальна",
+            "en": "Municipal"
+          },
+          "Приватна": {
+            "uk": "Приватна",
+            "en": "Private"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративна",
+            "en": "Corporate"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "type",
+          "expr": "upper(left(\"Тип закладу\", 1)) || substr(\"Тип закладу\", 2)",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "Ліцензовані обсяги",
+          "label": {
+            "uk": "Ліцензовано місць",
+            "en": "Licensed places"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "Керівник",
+          "expr": "nullif(trim(\"Керівник\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"Веб-сайт\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"Веб-сайт\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "\"Статус\" = 'працює' AND coalesce(nullif(trim(\"Скорочена назва\"), ''), nullif(trim(\"Назва закладу освіти\"), '')) IS NOT NULL",
+      "order_by": "\"Код в ЄДЕБО\" DESC"
+    }
+  },
+  {
+    "id": "edebo-university-admissions-bachelor-2025",
+    "name": "EDEBO — university admissions 2025 (bachelor, after secondary school)",
+    "name_uk": "ЄДЕБО — вступ на бакалаврат 2025 за спеціальностями",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "admissions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "How many first-year students each university enrolled per specialty and funding source — demand for professions and the student-housing/services market by city.",
+    "business_value_uk": "Скільки першокурсників набрав кожен виш за спеціальністю й джерелом фінансування — попит на професії та ринок студентського житла.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (after the admission campaign, updated through autumn)",
+    "tags": [
+      "admissions",
+      "students",
+      "specialities",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/university-entrant",
+      "params": {
+        "y": "2025",
+        "qf": "1",
+        "eb": "40",
+        "exp": "json"
+      }
+    },
+    "notes": "Params: y = admission year (2016–2025), qf = degree (1 бакалавр, 2 магістр, 7 доктор філософії, 9 фаховий молодший бакалавр), eb = entry basis (40 ПЗСО, 620 бакалавр…). Bump y after each campaign.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "speciality",
+        "expr": "coalesce(nullif(trim(regexp_replace(\"Спеціалізація\", '^[\\d.]+\\s*', '')), ''), \"Назва спеціальності\")"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+        "label": {
+          "uk": "Зараховано у 2025",
+          "en": "Enrolled in 2025"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "budget",
+          "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Вечірня (бюджет)\", 0))",
+          "label": {
+            "uk": "Бюджет",
+            "en": "State-funded"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "contract",
+          "expr": "(coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+          "label": {
+            "uk": "Контракт",
+            "en": "Paid"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) > 0",
+      "order_by": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) DESC"
+    }
+  },
+  {
+    "id": "edebo-university-admissions-master-2025",
+    "name": "EDEBO — university admissions 2025 (master, after bachelor)",
+    "name_uk": "ЄДЕБО — вступ до магістратури 2025 за спеціальностями",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "admissions",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Master's intake per university and speciality — where the upskilling and career-switch demand (IT, management, law) is growing.",
+    "business_value_uk": "Набір до магістратури за вишами й спеціальностями — де зростає попит на перекваліфікацію в ІТ, менеджменті та праві.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (after the admission campaign)",
+    "tags": [
+      "admissions",
+      "masters",
+      "specialities",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/university-entrant",
+      "params": {
+        "y": "2025",
+        "qf": "2",
+        "eb": "620",
+        "exp": "json"
+      }
+    },
+    "notes": "Same endpoint as the bachelor entry with qf=2 (магістр) and eb=620 (на основі бакалавра).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "speciality",
+        "expr": "coalesce(nullif(trim(regexp_replace(\"Спеціалізація\", '^[\\d.]+\\s*', '')), ''), \"Назва спеціальності\")"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+        "label": {
+          "uk": "Зараховано у 2025",
+          "en": "Enrolled in 2025"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "budget",
+          "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Вечірня (бюджет)\", 0))",
+          "label": {
+            "uk": "Бюджет",
+            "en": "State-funded"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "contract",
+          "expr": "(coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+          "label": {
+            "uk": "Контракт",
+            "en": "Paid"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) > 0",
+      "order_by": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) DESC"
+    }
+  },
+  {
+    "id": "edebo-university-graduates-bachelor-2025",
+    "name": "EDEBO — university graduates 2025 (bachelor)",
+    "name_uk": "ЄДЕБО — випускники бакалаврату 2025 за спеціальностями",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "graduates",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Graduate supply per speciality, university and region — a hiring-pipeline map for employers (IT, engineering, medicine).",
+    "business_value_uk": "Скільки випускників дає кожна спеціальність, виш і регіон — карта кадрового резерву для роботодавців в ІТ, інженерії та медицині.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "graduates",
+      "talent",
+      "specialities",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/university-graduate",
+      "params": {
+        "y": "2025",
+        "qf": "1",
+        "eb": "40",
+        "exp": "json"
+      }
+    },
+    "notes": "y = graduation year (2016–2025 as of 2026-09-26; 2025 = 4.6k rows, ~5 MB); bump when the next year appears in the EDEBO open-data form.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "speciality",
+        "expr": "coalesce(nullif(trim(regexp_replace(\"Спеціалізація\", '^[\\d.]+\\s*', '')), ''), \"Назва спеціальності\")"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+        "label": {
+          "uk": "Випущено у 2025",
+          "en": "Graduated in 2025"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "budget",
+          "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Вечірня (бюджет)\", 0))",
+          "label": {
+            "uk": "Бюджет",
+            "en": "State-funded"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "contract",
+          "expr": "(coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+          "label": {
+            "uk": "Контракт",
+            "en": "Paid"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) > 0",
+      "order_by": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) DESC"
+    }
+  },
+  {
+    "id": "edebo-university-students-bachelor",
+    "name": "EDEBO — current bachelor students per university and speciality",
+    "name_uk": "ЄДЕБО — студенти бакалаврату за спеціальностями",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "students",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Headcount of enrolled students by university, speciality and funding — the size of each campus market for student services and edtech.",
+    "business_value_uk": "Кількість студентів за вишами, спеціальностями й формою фінансування — розмір кожного кампусного ринку для сервісів і edtech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly snapshot (01.01, 01.04, 01.07, 01.10)",
+    "tags": [
+      "students",
+      "headcount",
+      "specialities",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/university-educators",
+      "params": {
+        "dt": "01.07.2026",
+        "qf": "1",
+        "eb": "40",
+        "exp": "json"
+      }
+    },
+    "notes": "dt is required and must be a published quarterly snapshot (dd=01, mm=01/04/07/10); 01.10.2026 returned 404 on 2026-09-25, so bump dt after each quarter lands. ~11 MB.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "speciality",
+        "expr": "coalesce(nullif(trim(regexp_replace(\"Спеціалізація\", '^[\\d.]+\\s*', '')), ''), \"Назва спеціальності\")"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+        "label": {
+          "uk": "Навчається зараз",
+          "en": "Studying now"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "budget",
+          "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Вечірня (бюджет)\", 0))",
+          "label": {
+            "uk": "Бюджет",
+            "en": "State-funded"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "contract",
+          "expr": "(coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+          "label": {
+            "uk": "Контракт",
+            "en": "Paid"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) > 0",
+      "order_by": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) DESC"
+    }
+  },
+  {
+    "id": "edebo-licensed-specialities-bachelor",
+    "name": "EDEBO — licensed bachelor specialties and license volumes",
+    "name_uk": "ЄДЕБО — ліцензовані спеціальності бакалаврату",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "licences",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which institution is licensed to teach which bachelor specialty and for how many students — competitor and capacity map for private universities and edtech.",
+    "business_value_uk": "Хто має ліцензію на яку бакалаврську спеціальність і на скільки місць — карта конкурентів і потужностей для приватних вишів та edtech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (licence decisions of MON)",
+    "tags": [
+      "licences",
+      "specialities",
+      "higher-education",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/licenses-specialities",
+      "params": {
+        "qf": "1",
+        "exp": "json"
+      }
+    },
+    "notes": "qf is required (1 бакалавр, 2 магістр, 7 PhD, 9 фаховий молодший бакалавр …); optional sp=<speciality id from /api/search/specialities>, rg=<region code>. Since about 2026-10-22 this endpoint answers 404 {\"error\":\"No results found\"} for qf=1, qf=1&eb=40 and qf=1&rg=80 (checked 2026-12-26), while the registry's other open-data endpoints answer. Cause on the publisher's side unknown.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "speciality",
+        "expr": "upper(left(trim(\"Назва спеціальності\"), 1)) || substr(trim(\"Назва спеціальності\"), 2)"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "volume",
+        "expr": "CASE WHEN \"Обсяг (на рік)\" > 0 THEN \"Обсяг (на рік)\" ELSE coalesce(\"Обсяг (денна)\", 0) + coalesce(\"Обсяг (заочна)\", 0) + coalesce(\"Обсяг (вечірня)\", 0) END",
+        "label": {
+          "uk": "Ліцензований обсяг",
+          "en": "Licensed places"
+        },
+        "format": "number",
+        "unit": "місць",
+        "digits": 0
+      },
+      "date": {
+        "key": "licensed",
+        "expr": "try_strptime(regexp_extract(\"Рішення про ліцензування\", '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y')",
+        "label": {
+          "uk": "Ліцензовано",
+          "en": "Licensed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "Акредитовано",
+        "label": {
+          "uk": "Акредитація",
+          "en": "Accreditation"
+        },
+        "map": {
+          "Так": {
+            "uk": "Акредитовано",
+            "en": "Accredited"
+          },
+          "Ні": {
+            "uk": "Без акредитації",
+            "en": "Not accredited"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "programme",
+          "expr": "CASE WHEN lower(trim(\"Освітня програма\")) <> lower(trim(\"Назва спеціальності\")) THEN nullif(trim(\"Освітня програма\"), '') END",
+          "label": {
+            "uk": "Програма",
+            "en": "Program"
+          }
+        },
+        {
+          "key": "until",
+          "expr": "try_strptime(\"Дата закінчення дії\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Акредитація до",
+            "en": "Accredited until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "nullif(trim(\"Назва спеціальності\"), '') IS NOT NULL",
+      "order_by": "try_strptime(regexp_extract(\"Рішення про ліцензування\", '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "edebo-vocational-students",
+    "name": "EDEBO — vocational students by profession (after basic secondary)",
+    "name_uk": "ЄДЕБО — учні професійної освіти за професіями",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "students",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "How many trainees each vocational school has per blue-collar profession — the incoming supply of welders, cooks, electricians.",
+    "business_value_uk": "Скільки учнів кожне училище готує за робітничими професіями — майбутні зварники, кухарі й електрики на ринку праці.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly snapshot (01.01, 01.04, 01.07, 01.10)",
+    "tags": [
+      "vocational",
+      "students",
+      "professions",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/prof-educators",
+      "params": {
+        "dt": "01.07.2026",
+        "eb": "30",
+        "exp": "json"
+      },
+      "transform": {
+        "add": {
+          "period": "2026-07-01"
+        }
+      }
+    },
+    "notes": "eb=30 = на основі базової середньої освіти (use 40 for ПЗСО, 510 for кваліфікований робітник). dt must be a published quarterly snapshot; bump quarterly, and bump transform.add.period with it (the views date the numbers by it).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "profession",
+        "expr": "array_to_string(list_filter(string_split(regexp_replace(regexp_replace(\"Професії\", '(^|\\s+)\\d{2,4}(\\.\\d+)?\\s+', ', ', 'g'), '^[,\\s]+', ''), ', '), lambda v, i: list_position(string_split(regexp_replace(regexp_replace(\"Професії\", '(^|\\s+)\\d{2,4}(\\.\\d+)?\\s+', ', ', 'g'), '^[,\\s]+', ''), ', '), v) = i), ', ')"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0))",
+        "label": {
+          "uk": "Навчається",
+          "en": "Students"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "budget",
+          "expr": "coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Вечірня (бюджет)\", 0)",
+          "label": {
+            "uk": "Бюджет",
+            "en": "State-funded"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "base",
+          "expr": "CASE \"База вступу\" WHEN 'Базова середня освіта' THEN '9 класу' WHEN 'Повна загальна середня освіта' THEN '11 класу' ELSE nullif(trim(\"База вступу\"), '') END",
+          "label": {
+            "uk": "Вступ після",
+            "en": "Entry level"
+          }
+        },
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) > 0 AND nullif(trim(\"Професії\"), '') IS NOT NULL",
+      "order_by": "(coalesce(\"Денна (бюджет)\", 0) + coalesce(\"Денна (контракт)\", 0) + coalesce(\"Заочна (бюджет)\", 0) + coalesce(\"Заочна (контракт)\", 0) + coalesce(\"Вечірня (бюджет)\", 0) + coalesce(\"Вечірня (контракт)\", 0)) DESC"
+    }
+  },
+  {
+    "id": "edebo-licensed-professions",
+    "name": "EDEBO — licensed vocational professions per school",
+    "name_uk": "ЄДЕБО — ліцензовані робітничі професії",
+    "publisher": "State enterprise Inforesurs / Ministry of Education and Science (EDEBO)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "licences",
+    "website": "https://registry.edbo.gov.ua/opendata",
+    "docs_url": "https://registry.edbo.gov.ua/opendata",
+    "license": "Open data (EDEBO registry of education providers)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which vocational school may train which profession and its licensed capacity — where to source or co-train skilled workers.",
+    "business_value_uk": "Яке училище може готувати яку професію і з яким ліцензованим обсягом — де шукати кваліфікованих робітників або навчати їх разом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (licence decisions)",
+    "tags": [
+      "licences",
+      "vocational",
+      "professions",
+      "edebo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://registry.edbo.gov.ua/api/opendata/licenses-professions",
+      "params": {
+        "exp": "json"
+      }
+    },
+    "notes": "Full export is large (15+ MB, ~2 min); optional pr=<profession id> or rg=<region code> filter.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "profession",
+        "expr": "array_to_string(list_filter(string_split(regexp_replace(regexp_replace(\"Професії\", '(^|\\s+)\\d{2,4}(\\.\\d+)?\\s+', ', ', 'g'), '^[,\\s]+', ''), ', '), lambda v, i: list_position(string_split(regexp_replace(regexp_replace(\"Професії\", '(^|\\s+)\\d{2,4}(\\.\\d+)?\\s+', ', ', 'g'), '^[,\\s]+', ''), ', '), v) = i), ', ')"
+      },
+      "subtitle": {
+        "key": "institution",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"Назва закладу освіти\"), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Заклад",
+          "en": "Institution"
+        }
+      },
+      "value": {
+        "key": "volume",
+        "expr": "\"Ліцензійний\n обсяг\"",
+        "label": {
+          "uk": "Ліцензований обсяг",
+          "en": "Licensed places"
+        },
+        "format": "number",
+        "unit": "місць",
+        "digits": 0
+      },
+      "date": {
+        "key": "licensed",
+        "expr": "try_strptime(regexp_extract_all(\"Рішення про видачу ліцензії\", '\\d{2}\\.\\d{2}\\.\\d{4}')[-1], '%d.%m.%Y')",
+        "label": {
+          "uk": "Ліцензія",
+          "en": "License"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "Атестовано",
+        "label": {
+          "uk": "Атестація",
+          "en": "Attestation"
+        },
+        "map": {
+          "так": {
+            "uk": "Атестовано",
+            "en": "Attested"
+          },
+          "ні": {
+            "uk": "Без атестації",
+            "en": "Not attested"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "Регіон",
+          "expr": "nullif(trim(\"Регіон\"), '')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "Форма власності",
+          "label": {
+            "uk": "Власність",
+            "en": "Ownership"
+          }
+        }
+      ],
+      "where": "nullif(trim(\"Професії\"), '') IS NOT NULL AND rowid = (SELECT min(p.rowid) FROM t_edebo_licensed_professions p WHERE p.\"Професії\" = t_edebo_licensed_professions.\"Професії\" AND p.\"Назва закладу освіти\" = t_edebo_licensed_professions.\"Назва закладу освіти\")",
+      "order_by": "try_strptime(regexp_extract_all(\"Рішення про видачу ліцензії\", '\\d{2}\\.\\d{2}\\.\\d{4}')[-1], '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-education-institutions",
+    "name": "Ukrstat — network and activity of educational institutions (latest year)",
+    "name_uk": "Держстат — заклади освіти та кількість учнів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "education",
+    "subcategory": "statistics",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Kindergartens, schools, colleges and universities by region: counts, places, children/pupils/students and staff — the demand side for childcare, tutoring and edtech by region.",
+    "business_value_uk": "Садочки, школи, коледжі й виші по областях: місця, діти, студенти та персонал — попит на догляд за дітьми, репетиторство й edtech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "preschool",
+      "schools",
+      "students",
+      "regions",
+      "ukrstat",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_EDUCATIONAL_INSTITUTIONS/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "DEGREE",
+        "TERRAIN_TYPE",
+        "POSITION_TYPE",
+        "COUNTRY",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG"
+    ],
+    "notes": "~26.6k rows, ~3.6 MB, ~1 min to stream. Covers preschool (the only national kindergarten figures here), general secondary, vocational, pre-higher and higher education; source = MON admin data, end of year. attributes=UNITS_OF_MEASURE,SCALE,OBS_FLAG keeps units but drops the multi-KB per-row NOTES_* text (without it the export is 3-10x larger and streams for minutes). OBS_VALUE is text in the lake (TRY_CAST to DOUBLE); blank = confidential/missing (OBS_FLAG). Code lists: /structure/codelist/SSSU/<CL_ID>.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "CASE INDICATOR WHEN 'EDIG01_03' THEN 'Дитячих садків' WHEN 'EDIG01_02' THEN 'Дітей у дитсадках' WHEN 'EDIG01_04' THEN 'Місць у дитсадках' WHEN 'EDIG02_04' THEN 'Шкіл' WHEN 'EDIG02_05' THEN 'Учнів у школах' WHEN 'EDIG02_03' THEN 'Вчителів у школах' WHEN 'EDIG03_01' THEN 'Профтехучилищ' WHEN 'EDIG03_06' THEN 'Учнів у профтехучилищах' WHEN 'EDIG04_02' THEN 'Фахових коледжів' WHEN 'EDIG04_07' THEN 'Студентів фахових коледжів' WHEN 'EDIG05_02' THEN 'Університетів та інститутів' WHEN 'EDIG05_07' THEN 'Студентів у вишах' WHEN 'EDIG05_04' THEN 'Вступили до вишів' WHEN 'EDIG05_03' THEN 'Випускників вишів' WHEN 'EDIG05_08' THEN 'Іноземних студентів у вишах' WHEN 'EDIG06_01' THEN 'Аспірантів' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Усього в Україні",
+          "en": "Ukraine total"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "rural",
+          "expr": "coalesce(CAST((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_education_institutions p WHERE p.INDICATOR = t_ukrstat_sdmx_education_institutions.INDICATOR AND p.REGION = 'UA00000000000000000' AND p.BREAKDOWN_CATEGORY = '_T' AND p.TERRAIN_TYPE = 'RUR' AND p.TIME_PERIOD = t_ukrstat_sdmx_education_institutions.TIME_PERIOD) AS VARCHAR), '–')",
+          "label": {
+            "uk": "У селах",
+            "en": "Rural"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "REGION = 'UA00000000000000000' AND BREAKDOWN_CATEGORY = '_T' AND POSITION_TYPE IN ('_T','_Z') AND COUNTRY IN ('_T','_Z') AND DEGREE IN ('_T','_Z') AND TERRAIN_TYPE IN ('_T','_Z') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND INDICATOR IN ('EDIG01_03','EDIG01_02','EDIG01_04','EDIG02_04','EDIG02_05','EDIG02_03','EDIG03_01','EDIG03_06','EDIG04_02','EDIG04_07','EDIG05_02','EDIG05_07','EDIG05_04','EDIG05_03','EDIG05_08','EDIG06_01')",
+      "order_by": "list_position(['EDIG01_03','EDIG01_02','EDIG01_04','EDIG02_04','EDIG02_05','EDIG02_03','EDIG03_01','EDIG03_06','EDIG04_02','EDIG04_07','EDIG05_02','EDIG05_07','EDIG05_04','EDIG05_03','EDIG05_08','EDIG06_01'], INDICATOR) ASC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-research-development",
+    "name": "Ukrstat — research and development: organizations, researchers, R&D spending",
+    "name_uk": "Держстат — наукові дослідження: витрати і дослідники",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "education",
+    "subcategory": "science",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Number of R&D organizations, researchers and R&D expenditure by sector, region and industry — where Ukraine's research capacity and contract-R&D partners sit.",
+    "business_value_uk": "Наукові організації, дослідники й витрати на R&D за секторами, регіонами та галузями — де шукати партнерів для контрактних досліджень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "science",
+      "r-and-d",
+      "researchers",
+      "ukrstat",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SCIENTIFIC_RESEARCH_DEVELOPMENT/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "NACE",
+        "ACTIVITY_SECTOR",
+        "EDUCATION_LEVEL",
+        "SIZE_ENTREPRENEURSHIP",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG"
+    ],
+    "notes": "~29.5k rows, ~4.3 MB; the server streams slowly (~2.5 min). attributes=UNITS_OF_MEASURE,SCALE,OBS_FLAG keeps units but drops the multi-KB per-row NOTES_* text (without it the export is 3-10x larger and streams for minutes). OBS_VALUE is text in the lake (TRY_CAST to DOUBLE); blank = confidential/missing (OBS_FLAG). Code lists: /structure/codelist/SSSU/<CL_ID>.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "(SELECT CASE WHEN k.\"names.uk\" IN ('Україна') THEN 'Україна загалом' WHEN k.\"names.uk\" IN ('Київ','Севастополь','Автономна Республіка Крим') THEN k.\"names.uk\" ELSE k.\"names.uk\" || ' обл.' END FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_research_development.REGION LIMIT 1)",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Витрати на наукові розробки",
+          "en": "R&D spending"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "researchers",
+          "expr": "coalesce(CAST((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_research_development p WHERE p.INDICATOR = 'NUM_RESRCHRS' AND p.REGION = t_ukrstat_sdmx_research_development.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_research_development.TIME_PERIOD AND p.ACTIVITY_SECTOR='_T' AND p.BREAKDOWN='_T' AND p.BREAKDOWN_CATEGORY='_T' AND p.EDUCATION_LEVEL='_T' AND p.NACE='_T' AND p.SIZE_ENTREPRENEURSHIP='_T') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Дослідників",
+            "en": "Researchers"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "growth",
+          "expr": "coalesce(CAST(round((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_research_development p WHERE p.INDICATOR = 'RD_ENT_EXPS_INDEX' AND p.REGION = t_ukrstat_sdmx_research_development.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_research_development.TIME_PERIOD AND p.ACTIVITY_SECTOR='_T' AND p.BREAKDOWN='_T' AND p.BREAKDOWN_CATEGORY='_T' AND p.EDUCATION_LEVEL='_T' AND p.NACE='_T' AND p.SIZE_ENTREPRENEURSHIP='_T') - 100, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зміна витрат за рік",
+            "en": "Spending change year over year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'RD_EXPEND' AND ACTIVITY_SECTOR='_T' AND BREAKDOWN='_T' AND BREAKDOWN_CATEGORY='_T' AND EDUCATION_LEVEL='_T' AND NACE='_T' AND SIZE_ENTREPRENEURSHIP='_T' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL",
+      "order_by": "REGION = 'UA00000000000000000' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-innovation-activity",
+    "name": "Ukrstat — innovation activity of enterprises",
+    "name_uk": "Держстат — інноваційна діяльність підприємств",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "startups",
+    "subcategory": "innovation",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Share of innovating firms, innovation spending and new-product sales by industry, size and region — benchmark for innovation-led B2B sales and grant targeting.",
+    "business_value_uk": "Частка підприємств, що впроваджують інновації, їхні витрати й продажі нової продукції за галузями — орієнтир для B2B-продажів і грантів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "innovation",
+      "enterprises",
+      "cis",
+      "ukrstat",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_INNOVATION_ENTERPRISE_ACTIVITY/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "GEOGRAPHICAL_SIGN",
+        "NACE",
+        "PEOPLE_SIZE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG"
+    ],
+    "notes": "~13.8k rows, ~2 MB, ~1.5 min to stream. Based on the Community Innovation Survey methodology. attributes=UNITS_OF_MEASURE,SCALE,OBS_FLAG keeps units but drops the multi-KB per-row NOTES_* text (without it the export is 3-10x larger and streams for minutes). OBS_VALUE is text in the lake (TRY_CAST to DOUBLE); blank = confidential/missing (OBS_FLAG). Code lists: /structure/codelist/SSSU/<CL_ID>.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "(SELECT CASE WHEN k.\"names.uk\" IN ('Україна') THEN 'Україна загалом' WHEN k.\"names.uk\" IN ('Київ','Севастополь','Автономна Республіка Крим') THEN k.\"names.uk\" ELSE k.\"names.uk\" || ' обл.' END FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_innovation_activity.REGION LIMIT 1)",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Інноваційних промислових підприємств",
+          "en": "Innovative industrial firms"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_innovation_activity p WHERE p.INDICATOR = 'SHARE_INNOV_IND_ENTRP' AND p.REGION = t_ukrstat_sdmx_innovation_activity.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_innovation_activity.TIME_PERIOD AND p.NACE = 'B-E' AND p.BREAKDOWN = '_T' AND p.GEOGRAPHICAL_SIGN = '_Z' AND p.PEOPLE_SIZE = '_Z') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка серед промислових",
+            "en": "Share of industrial firms"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "cost",
+          "expr": "coalesce(CAST(round((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE) / 1000) FROM t_ukrstat_sdmx_innovation_activity p WHERE p.INDICATOR = 'INNOV_COST_INDUSTR_ENTERPRISE' AND p.REGION = t_ukrstat_sdmx_innovation_activity.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_innovation_activity.TIME_PERIOD AND p.NACE = 'B-E' AND p.BREAKDOWN = '_T' AND p.GEOGRAPHICAL_SIGN = '_Z' AND p.PEOPLE_SIZE = '_Z'), 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Витрати на інновації",
+            "en": "Innovation spending"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'INNOV_ACT_IND_ENTRP' AND NACE = 'B-E' AND BREAKDOWN = '_T' AND GEOGRAPHICAL_SIGN = '_Z' AND PEOPLE_SIZE = '_Z' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_innovation_activity p WHERE p.INDICATOR = 'INNOV_ACT_IND_ENTRP')",
+      "order_by": "REGION = 'UA00000000000000000' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-ict-usage-enterprises",
+    "name": "Ukrstat — how businesses use the internet and IT",
+    "name_uk": "Держстат — як підприємства користуються інтернетом та ІТ",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "telecom",
+    "subcategory": "ict-adoption",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many firms use the internet, cloud, ERP/CRM, AI, e-commerce and websites by size and industry — market sizing for SaaS and IT services sold to Ukrainian small businesses.",
+    "business_value_uk": "Скільки фірм мають сайт, хмару, ERP/CRM, ШІ та e-commerce за розміром і галуззю — оцінка ринку SaaS та ІТ-послуг для малого бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ict",
+      "saas",
+      "digital-adoption",
+      "enterprises",
+      "ukrstat",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_INFORM_COMMUN_TECH_ENTRP/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "SIZE",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG"
+    ],
+    "notes": "~10.7k rows, ~1.6 MB. Eurostat isoc_* style indicator codes (e.g. ISOC_EMP_10PE_NR). attributes=UNITS_OF_MEASURE,SCALE,OBS_FLAG keeps units but drops the multi-KB per-row NOTES_* text (without it the export is 3-10x larger and streams for minutes). OBS_VALUE is text in the lake (TRY_CAST to DOUBLE); blank = confidential/missing (OBS_FLAG). Code lists: /structure/codelist/SSSU/<CL_ID>.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "CASE INDICATOR WHEN 'SH_ENTRP_INTERNET' THEN 'Мають доступ до інтернету' WHEN 'SH_ENTRP_WEBSITE' THEN 'Мають власний сайт' WHEN 'SH_ENTRP_SOCIAL_MEDIA' THEN 'Ведуть соцмережі' WHEN 'SH_ENTRP_ICT_SECURITY' THEN 'Захищають ІТ-системи' WHEN 'SH_ENTRP_BASIC_DIGITAL' THEN 'Базовий рівень цифровізації' WHEN 'SH_ENTRP_ERP_SOFTWARE' THEN 'Користуються ERP-системою' WHEN 'SH_ENTRP_CLOUD' THEN 'Купують хмарні сервіси' WHEN 'SH_ENTRP_BIGDATA' THEN 'Аналізують дані' WHEN 'SH_ENTRP_ICT' THEN 'Мають штатних ІТ-фахівців' WHEN 'SH_ENTRP_CRM_SOFTWARE' THEN 'Користуються CRM' WHEN 'SH_ENTRP_AI_TECHNOLOGIES' THEN 'Використовують штучний інтелект' WHEN 'SH_NMBR_ECOMMERCE' THEN 'Продають онлайн' WHEN 'SH_TURNOVER_ECOMMERCE' THEN 'Частка онлайн-продажів в обороті' WHEN 'SH_ENTRP_RECRUIT_ICT' THEN 'Шукали ІТ-фахівців' WHEN 'SH_ENTRP_SECURITY_INCIDENT' THEN 'Мали кіберінциденти' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Усі підприємства",
+          "en": "All firms"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "date": {
+        "key": "year",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "small",
+          "expr": "coalesce(CAST((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_ict_usage_enterprises p WHERE p.INDICATOR = t_ukrstat_sdmx_ict_usage_enterprises.INDICATOR AND p.TIME_PERIOD = t_ukrstat_sdmx_ict_usage_enterprises.TIME_PERIOD AND p.NACE = '_T' AND p.BREAKDOWN = '_T' AND p.SIZE = 'SIZE_ENTREPRENEURSHIP_10_49') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Малі (10–49 осіб)",
+            "en": "Small (10–49)"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "large",
+          "expr": "coalesce(CAST((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_ict_usage_enterprises p WHERE p.INDICATOR = t_ukrstat_sdmx_ict_usage_enterprises.INDICATOR AND p.TIME_PERIOD = t_ukrstat_sdmx_ict_usage_enterprises.TIME_PERIOD AND p.NACE = '_T' AND p.BREAKDOWN = '_T' AND p.SIZE = 'SIZE_ENTREPRENEURSHIP_250') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Великі (250+ осіб)",
+            "en": "Large (250+)"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "NACE = '_T' AND SIZE = '_T' AND BREAKDOWN = '_T' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND INDICATOR IN ('SH_ENTRP_INTERNET','SH_ENTRP_WEBSITE','SH_ENTRP_SOCIAL_MEDIA','SH_ENTRP_ICT_SECURITY','SH_ENTRP_BASIC_DIGITAL','SH_ENTRP_ERP_SOFTWARE','SH_ENTRP_CLOUD','SH_ENTRP_BIGDATA','SH_ENTRP_ICT','SH_ENTRP_CRM_SOFTWARE','SH_ENTRP_AI_TECHNOLOGIES','SH_NMBR_ECOMMERCE','SH_TURNOVER_ECOMMERCE','SH_ENTRP_RECRUIT_ICT','SH_ENTRP_SECURITY_INCIDENT')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-gbard-rd-funding",
+    "name": "Ukrstat — government budget allocations for R&D (GBARD)",
+    "name_uk": "Держстат — державне фінансування науки",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "education",
+    "subcategory": "science",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "State R&D budget by socio-economic objective (NABS) — how much public money flows to each research area, a lead for contract research and grants.",
+    "business_value_uk": "Держбюджет на науку за соціально-економічними цілями — скільки грошей іде в кожен напрям, підказка для контрактних досліджень і грантів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "science",
+      "r-and-d",
+      "budget",
+      "gbard",
+      "ukrstat",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_GBARD/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG"
+    ],
+    "notes": "Small (~20 rows), experimental statistics. attributes=UNITS_OF_MEASURE,SCALE,OBS_FLAG keeps units but drops the multi-KB per-row NOTES_* text (without it the export is 3-10x larger and streams for minutes). OBS_VALUE is text in the lake (TRY_CAST to DOUBLE); blank = confidential/missing (OBS_FLAG). Code lists: /structure/codelist/SSSU/<CL_ID>.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "CASE BREAKDOWN WHEN '_T' THEN 'Усього' WHEN 'NABS01' THEN 'Дослідження та освоєння Землі' WHEN 'NABS02' THEN 'Довкілля' WHEN 'NABS03' THEN 'Космос' WHEN 'NABS04' THEN 'Транспорт, зв’язок, інфраструктура' WHEN 'NABS05' THEN 'Енергетика' WHEN 'NABS06' THEN 'Промисловість і технології' WHEN 'NABS07' THEN 'Охорона здоров’я' WHEN 'NABS08' THEN 'Сільське господарство' WHEN 'NABS09' THEN 'Освіта' WHEN 'NABS10' THEN 'Культура, дозвілля, медіа' WHEN 'NABS11' THEN 'Суспільство та управління' WHEN 'NABS12' THEN 'Фундаментальна наука (кошти вишів)' WHEN 'NABS13' THEN 'Фундаментальна наука' WHEN 'NABS14' THEN 'Оборона' END",
+        "label": {
+          "uk": "Напрям",
+          "en": "Field"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1000",
+        "label": {
+          "uk": "З держбюджету",
+          "en": "State budget"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(100 * TRY_CAST(OBS_VALUE AS DOUBLE) / (SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_gbard_rd_funding p WHERE p.INDICATOR = 'GBARD' AND p.BREAKDOWN = '_T' AND p.TIME_PERIOD = t_ukrstat_sdmx_gbard_rd_funding.TIME_PERIOD), 1)",
+          "label": {
+            "uk": "Частка",
+            "en": "Share"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'GBARD' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL",
+      "order_by": "BREAKDOWN = '_T' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "worldbank-ukraine-ict-innovation-indicators",
+    "name": "World Bank WDI — Ukraine IT exports, R&D and innovation indicators",
+    "name_uk": "Світовий банк — ІТ-експорт, наука та інновації України",
+    "publisher": "World Bank",
+    "publisher_uk": "Світовий банк",
+    "category": "education",
+    "subcategory": "science-ict",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Long-run series on ICT service exports (a proxy for IT outsourcing), R&D spending, researchers, patents, scientific articles and high-tech exports for Ukraine — the macro story behind any IT or deep-tech pitch.",
+    "business_value_uk": "Довгі ряди експорту ІКТ-послуг, витрат на R&D, патентів, публікацій і хай-тек експорту — макроконтекст для ІТ- чи deep-tech-пітчу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (WDI revisions several times a year)",
+    "tags": [
+      "ict",
+      "it-exports",
+      "r-and-d",
+      "patents",
+      "world-bank"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/BX.GSR.CCIS.CD;BX.GSR.CCIS.ZS;IT.NET.USER.ZS;IT.NET.BBND.P2;GB.XPD.RSDV.GD.ZS;SP.POP.SCIE.RD.P6;IP.JRN.ARTC.SC;IP.PAT.RESD;IP.PAT.NRES;TX.VAL.TECH.CD;TX.VAL.TECH.MF.ZS",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "1000",
+        "date": "2000:2030"
+      },
+      "records_path": "1",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.id": "country_id",
+          "country.value": "country_name"
+        }
+      },
+      "key": [
+        "indicator_id",
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "Eleven series in one call (semicolon ids need source=2). BX.GSR.CCIS.* = ICT service exports (computer, communications, information services). Complements world-bank-ukraine-indicators (macro) without overlapping series.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_id",
+        "expr": "CASE indicator_id WHEN 'BX.GSR.CCIS.CD' THEN 'Експорт ІТ-послуг, млрд $' WHEN 'BX.GSR.CCIS.ZS' THEN 'Частка ІТ в експорті послуг, %' WHEN 'TX.VAL.TECH.CD' THEN 'Експорт високотехнологічних товарів, млрд $' WHEN 'TX.VAL.TECH.MF.ZS' THEN 'Частка хай-теку в експорті промтоварів, %' WHEN 'GB.XPD.RSDV.GD.ZS' THEN 'Витрати на наукові розробки, % ВВП' WHEN 'SP.POP.SCIE.RD.P6' THEN 'Дослідників на 1 млн жителів' WHEN 'IP.JRN.ARTC.SC' THEN 'Наукових статей за рік' WHEN 'IP.PAT.RESD' THEN 'Патентних заявок від українців' WHEN 'IP.PAT.NRES' THEN 'Патентних заявок від іноземців' WHEN 'IT.NET.USER.ZS' THEN 'Користуються інтернетом, % населення' WHEN 'IT.NET.BBND.P2' THEN 'Фіксований широкосмуговий інтернет, на 100 жителів' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "round(value / (CASE indicator_id WHEN 'BX.GSR.CCIS.CD' THEN 1000000000.0 WHEN 'TX.VAL.TECH.CD' THEN 1000000000.0 ELSE 1 END), 2)",
+        "label": {
+          "uk": "Останнє значення",
+          "en": "Latest"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "date",
+        "expr": "date || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT max(p.value) FROM t_worldbank_ukraine_ict_innovation_indicators p WHERE p.indicator_id = t_worldbank_ukraine_ict_innovation_indicators.indicator_id AND TRY_CAST(p.date AS INT) = TRY_CAST(t_worldbank_ukraine_ict_innovation_indicators.date AS INT) - 1) / (CASE indicator_id WHEN 'BX.GSR.CCIS.CD' THEN 1000000000.0 WHEN 'TX.VAL.TECH.CD' THEN 1000000000.0 ELSE 1 END), 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "value IS NOT NULL AND indicator_id IN ('BX.GSR.CCIS.CD','BX.GSR.CCIS.ZS','TX.VAL.TECH.CD','TX.VAL.TECH.MF.ZS','GB.XPD.RSDV.GD.ZS','SP.POP.SCIE.RD.P6','IP.JRN.ARTC.SC','IP.PAT.RESD','IP.PAT.NRES','IT.NET.USER.ZS','IT.NET.BBND.P2') AND date = (SELECT max(p.date) FROM t_worldbank_ukraine_ict_innovation_indicators p WHERE p.indicator_id = t_worldbank_ukraine_ict_innovation_indicators.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "list_position(['BX.GSR.CCIS.CD','BX.GSR.CCIS.ZS','TX.VAL.TECH.CD','TX.VAL.TECH.MF.ZS','GB.XPD.RSDV.GD.ZS','SP.POP.SCIE.RD.P6','IP.JRN.ARTC.SC','IP.PAT.RESD','IP.PAT.NRES','IT.NET.USER.ZS','IT.NET.BBND.P2'], indicator_id) ASC",
+      "limit": 11
+    }
+  },
+  {
+    "id": "unesco-uis-ukraine-education-indicators",
+    "name": "UNESCO UIS — Ukraine education and mobility indicators",
+    "name_uk": "ЮНЕСКО — ключові показники освіти в Україні",
+    "publisher": "UNESCO Institute for Statistics",
+    "publisher_uk": "Інститут статистики ЮНЕСКО",
+    "category": "education",
+    "subcategory": "statistics",
+    "website": "https://databrowser.uis.unesco.org/",
+    "docs_url": "https://api.uis.unesco.org/api/public/documentation/",
+    "license": "CC BY-SA 3.0 IGO",
+    "license_uk": "Відкриті дані (CC BY-SA 3.0 IGO)",
+    "business_value": "How many Ukrainian students study abroad (and where), how many foreign students study in Ukraine, higher education enrollment and public education spending — sizing for study-abroad agencies, language schools and universities recruiting foreigners.",
+    "business_value_uk": "Скільки українців навчається за кордоном і де, скільки іноземців вчиться тут, витрати на освіту — для агенцій, мовних шкіл і вишів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "twice a year (UIS data releases)",
+    "tags": [
+      "students-abroad",
+      "mobility",
+      "tertiary",
+      "unesco"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.uis.unesco.org/api/public/data/indicators?geoUnit=UKR&start=2000&indicator=26637&indicator=MSEP.5T8&indicator=OE.5T8.40510&indicator=OE.5T8.40500&indicator=MOR.5T8.40510&indicator=25053&indicator=GER.5T8&indicator=XGDP.FSGOV&indicator=EXPGDP.TOT&indicator=RESDEN.INHAB.TFTE&indicator=OFST.1.CP&indicator=PTRHC.1.QUALIFIED",
+      "records_path": "records",
+      "key": [
+        "indicatorId",
+        "year"
+      ]
+    },
+    "sample_fields": [
+      "indicatorId",
+      "geoUnit",
+      "year",
+      "value",
+      "magnitude",
+      "qualifier"
+    ],
+    "notes": "Codes: 26637 inbound mobile students; MSEP.5T8 inbound mobility rate; OE.5T8.40510 outbound mobile students (all destinations), OE.5T8.40500 to North America & W. Europe; MOR.5T8.40510 outbound mobility ratio; 25053 tertiary enrolment; GER.5T8 tertiary GER; XGDP.FSGOV education spend % GDP; EXPGDP.TOT GERD % GDP; RESDEN.INHAB.TFTE researchers per million; OFST.1.CP out-of-school rate; PTRHC.1.QUALIFIED pupil/qualified-teacher ratio. Names: /api/public/definitions/indicators. The API returns 'hints' for unknown codes instead of failing.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicatorId",
+        "expr": "CASE indicatorId WHEN '25053' THEN 'Студентів вищої освіти' WHEN 'GER.5T8' THEN 'Охоплення вищою освітою, %' WHEN '26637' THEN 'Іноземних студентів в Україні' WHEN 'MSEP.5T8' THEN 'Частка іноземців серед студентів, %' WHEN 'OE.5T8.40510' THEN 'Українців навчається за кордоном' WHEN 'OE.5T8.40500' THEN 'З них у Європі та Північній Америці' WHEN 'MOR.5T8.40510' THEN 'Виїзна мобільність студентів, %' WHEN 'XGDP.FSGOV' THEN 'Держвитрати на освіту, % ВВП' WHEN 'EXPGDP.TOT' THEN 'Витрати на наукові розробки, % ВВП' WHEN 'RESDEN.INHAB.TFTE' THEN 'Дослідників на 1 млн жителів' WHEN 'OFST.1.CP' THEN 'Дітей молодшого шкільного віку поза школою' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "round(value, 2)",
+        "label": {
+          "uk": "Останнє значення",
+          "en": "Latest"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "year",
+        "expr": "year || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT max(p.value) FROM t_unesco_uis_ukraine_education_indicators p WHERE p.indicatorId = t_unesco_uis_ukraine_education_indicators.indicatorId AND p.year = t_unesco_uis_ukraine_education_indicators.year - 1), 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "value IS NOT NULL AND indicatorId IN ('25053','GER.5T8','26637','MSEP.5T8','OE.5T8.40510','OE.5T8.40500','MOR.5T8.40510','XGDP.FSGOV','EXPGDP.TOT','RESDEN.INHAB.TFTE','OFST.1.CP') AND year = (SELECT max(p.year) FROM t_unesco_uis_ukraine_education_indicators p WHERE p.indicatorId = t_unesco_uis_ukraine_education_indicators.indicatorId AND p.value IS NOT NULL)",
+      "order_by": "list_position(['25053','GER.5T8','26637','MSEP.5T8','OE.5T8.40510','OE.5T8.40500','MOR.5T8.40510','XGDP.FSGOV','EXPGDP.TOT','RESDEN.INHAB.TFTE','OFST.1.CP'], indicatorId) ASC",
+      "limit": 11
+    }
+  },
+  {
+    "id": "openalex-ukraine-research-institutions",
+    "name": "OpenAlex — Ukrainian research institutions with output and citation metrics",
+    "name_uk": "OpenAlex — університети та наукові установи: публікації і цитування",
+    "publisher": "OurResearch (OpenAlex)",
+    "publisher_uk": "OpenAlex",
+    "category": "education",
+    "subcategory": "science",
+    "website": "https://openalex.org/",
+    "docs_url": "https://docs.openalex.org/api-entities/institutions",
+    "license": "CC0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Every Ukrainian university, academy institute and research company with works count, citations, h-index, ROR id and coordinates — shortlist R&D partners and benchmark research strength.",
+    "business_value_uk": "Виші, інститути й дослідницькі компанії з кількістю праць, цитуваннями, h-індексом і координатами — підбір R&D-партнерів і порівняння сили.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (OpenAlex snapshot updates)",
+    "tags": [
+      "science",
+      "universities",
+      "bibliometrics",
+      "ror"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.openalex.org/institutions",
+      "params": {
+        "filter": "country_code:UA",
+        "per-page": "200",
+        "select": "id,ror,display_name,type,works_count,cited_by_count,summary_stats,geo,homepage_url,updated_date"
+      },
+      "records_path": "results",
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 6
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "summary_stats.2yr_mean_citedness": "mean_citedness_2yr",
+          "summary_stats.h_index": "h_index",
+          "summary_stats.i10_index": "i10_index",
+          "geo.city": "city",
+          "geo.region": "region",
+          "geo.latitude": "lat",
+          "geo.longitude": "lon",
+          "geo.country_code": "country_code",
+          "geo.country": "country",
+          "geo.geonames_city_id": "geonames_city_id"
+        }
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "ror",
+      "display_name",
+      "type",
+      "works_count",
+      "cited_by_count",
+      "h_index",
+      "city"
+    ],
+    "notes": "~630 institutions (2026-09). Keyless; OpenAlex now meters usage (meta.cost_usd) with a free daily allowance — an optional api_key param raises limits. Sorting by created_date needs a paid plan, which is why no 'latest works' feed is included.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "display_name",
+        "expr": "coalesce(CASE display_name WHEN 'National Academy of Sciences of Ukraine' THEN 'Національна академія наук України' WHEN 'V. N. Karazin Kharkiv National University' THEN 'Харківський національний університет імені В. Н. Каразіна' END,CASE WHEN count(*) OVER (PARTITION BY regexp_extract(lower(homepage_url),'^(https?://)?(www\\.)?([^/:]+)',3))=1 THEN (SELECT arg_min(n,s*999+length(n)) FROM (SELECT 1 s,\"Назва закладу освіти\" n,\"Веб-сайт\" w FROM t_edebo_higher_education_institutions WHERE \"Дата блокування суб'єкта освітньої діяльності в ЄДЕБО\"='' UNION ALL SELECT 2,\"Назва закладу освіти\",\"Веб-сайт\" FROM t_edebo_research_institutes UNION ALL SELECT 3,\"Назва установи\",\"Веб-сторінка\" FROM t_mon_state_register_scientific_institutions) e WHERE regexp_extract(lower(e.w),'^(https?://)?(www\\.)?([^/:]+)',3)=regexp_extract(lower(t_openalex_ukraine_research_institutions.homepage_url),'^(https?://)?(www\\.)?([^/:]+)',3)) END,display_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(nullif(trim(city), ''), 'Kiev', 'Київ'), 'Kyiv', 'Київ'), 'Киев', 'Київ'), 'Kharkiv', 'Харків'), 'Odessa', 'Одеса'), 'Odesa', 'Одеса'), 'Lviv', 'Львів'), 'Dnipro', 'Дніпро'), 'Zaporizhzhia', 'Запоріжжя'), 'Zhytomyr', 'Житомир'), 'Poltava', 'Полтава'), 'Uzhgorod', 'Ужгород'), 'Uman', 'Умань'), 'Vinnytsia', 'Вінниця'), 'Rivne', 'Рівне'), 'Chernihiv', 'Чернігів'), 'Amsterdam', 'Амстердам'), 'Frankfurt am Main', 'Франкфурт'), 'Warsaw', 'Варшава')",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "works_count",
+        "label": {
+          "uk": "Наукових публікацій",
+          "en": "Publications"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "badge": {
+        "key": "type",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "education": {
+            "uk": "Університет",
+            "en": "University"
+          },
+          "government": {
+            "uk": "Державна установа",
+            "en": "Government"
+          },
+          "facility": {
+            "uk": "Науковий інститут",
+            "en": "Research facility"
+          },
+          "nonprofit": {
+            "uk": "Неприбуткова",
+            "en": "Non-profit"
+          },
+          "company": {
+            "uk": "Компанія",
+            "en": "Company"
+          },
+          "healthcare": {
+            "uk": "Медицина",
+            "en": "Healthcare"
+          },
+          "archive": {
+            "uk": "Архів чи музей",
+            "en": "Archive or museum"
+          },
+          "other": {
+            "uk": "Інше",
+            "en": "Other"
+          },
+          "funder": {
+            "uk": "Фонд",
+            "en": "Funder"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "cited_by_count",
+          "label": {
+            "uk": "Цитувань",
+            "en": "Citations"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "h_index",
+          "label": {
+            "uk": "Індекс Гірша",
+            "en": "h-index"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "homepage_url",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(display_name), '') IS NOT NULL",
+      "order_by": "works_count DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dou-top50-it-employers",
+    "name": "DOU — TOP-50 largest IT companies in Ukraine (headcount history since 2011)",
+    "name_uk": "DOU — ТОП-50 найбільших ІТ-компаній України",
+    "publisher": "DOU.ua",
+    "publisher_uk": "DOU.ua",
+    "category": "business",
+    "subcategory": "it-sector",
+    "website": "https://jobs.dou.ua/top50/",
+    "docs_url": "https://jobs.dou.ua/top50/",
+    "license": "Public data published by DOU.ua (attribution)",
+    "license_uk": "Публічні дані, з посиланням на DOU.ua",
+    "business_value": "Headcount, tech staff and open positions of the 50 biggest IT employers every six months since 2011 — who is growing or shrinking, for B2B sales, office real estate and recruiting.",
+    "business_value_uk": "Штат, технічні фахівці й вакансії 50 найбільших ІТ-роботодавців щопівроку з 2011 року — хто росте, а хто скорочується.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "twice a year (February and August releases)",
+    "tags": [
+      "it",
+      "employers",
+      "headcount",
+      "dou"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://s.dou.ua/files/top50/top50-2026-08_v3.csv",
+      "delimiter": ",",
+      "key": [
+        "date",
+        "company"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "rate",
+      "company",
+      "isDouData",
+      "cities",
+      "staffTotal",
+      "staffTech",
+      "openPositions"
+    ],
+    "notes": "The CSV behind the chart on jobs.dou.ua/top50 (found in the page bundle: PATH + 'top50-YYYY-MM_vN.csv'). The file name changes with each release — bump it when a new edition appears. Company names carry trailing spaces; isDouData marks DOU's own estimates.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "company"
+      },
+      "subtitle": {
+        "key": "cities",
+        "expr": "CASE WHEN len(string_split(cities, ', ')) > 4 THEN array_to_string(string_split(cities, ', ')[1:4], ', ') || ' та ще ' || (len(string_split(cities, ', ')) - 4) ELSE cities END",
+        "label": {
+          "uk": "Міста",
+          "en": "Cities"
+        }
+      },
+      "value": {
+        "key": "staffTotal",
+        "expr": "TRY_CAST(staffTotal AS INT)",
+        "label": {
+          "uk": "Працівників в Україні",
+          "en": "Staff in Ukraine"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(strptime(t_dou_top50_it_employers.date, '%m-%Y'))] || ' ' || year(strptime(t_dou_top50_it_employers.date, '%m-%Y'))",
+        "label": {
+          "uk": "Дані на",
+          "en": "As of"
+        }
+      },
+      "meta": [
+        {
+          "key": "rate",
+          "expr": "TRY_CAST(rate AS INT)",
+          "label": {
+            "uk": "Місце в рейтингу",
+            "en": "Rank"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "staffTech",
+          "expr": "TRY_CAST(staffTech AS INT)",
+          "label": {
+            "uk": "ІТ-фахівців",
+            "en": "Tech staff"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "delta",
+          "expr": "TRY_CAST(staffTotal AS INT) - (SELECT max(TRY_CAST(p.staffTotal AS INT)) FROM t_dou_top50_it_employers p WHERE p.company = t_dou_top50_it_employers.company AND strptime(p.date, '%m-%Y') = strptime(t_dou_top50_it_employers.date, '%m-%Y') - INTERVAL 6 MONTH)",
+          "label": {
+            "uk": "Зміна за пів року",
+            "en": "Change over 6 months"
+          },
+          "format": "change",
+          "digits": 0,
+          "unit": "осіб",
+          "better": "up"
+        }
+      ],
+      "where": "date = (SELECT p.date FROM t_dou_top50_it_employers p ORDER BY strptime(p.date, '%m-%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(rate AS INT) ASC"
+    }
+  },
+  {
+    "id": "itukraine-association-news-rss",
+    "name": "IT Ukraine Association — news and research feed",
+    "name_uk": "Асоціація «IT Ukraine» — новини та дослідження",
+    "publisher": "IT Ukraine Association",
+    "publisher_uk": "Асоціація «IT Ukraine»",
+    "category": "education",
+    "subcategory": "it-sector",
+    "website": "https://itukraine.org.ua/",
+    "docs_url": "https://itukraine.org.ua/feed/",
+    "license": "Public RSS",
+    "license_uk": "Публічні матеріали сайту",
+    "business_value": "Industry-association news on IT exports, Diia.City, tax and export policy, accelerators and sector research — early signal of rule changes for IT businesses.",
+    "business_value_uk": "Галузеві новини про ІТ-експорт, Дія.City, податки, акселератори та дослідження сектору — ранній сигнал змін правил для ІТ-бізнесу.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "it",
+      "association",
+      "policy",
+      "news"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://itukraine.org.ua/feed/"
+    },
+    "notes": "English feed at https://itukraine.org.ua/en/feed/.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> '' AND published_at = (SELECT max(p.published_at) FROM t_itukraine_association_news_rss p WHERE p.title = t_itukraine_association_news_rss.title)",
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "uceqa-testportal-news-rss",
+    "name": "UCEQA (testportal) — NMT/EVI/EFVV announcements",
+    "name_uk": "УЦОЯО — новини про НМТ та вступні тести",
+    "publisher": "Ukrainian Center for Educational Quality Assessment (UCEQA)",
+    "publisher_uk": "Український центр оцінювання якості освіти",
+    "category": "education",
+    "subcategory": "assessment",
+    "website": "https://testportal.gov.ua/",
+    "docs_url": "https://testportal.gov.ua/feed/",
+    "license": "Public RSS (attribution to UCEQA)",
+    "license_uk": "Публічні матеріали, з посиланням на УЦОЯО",
+    "business_value": "Official NMT/EVI registration windows, test dates, result releases and reports — the calendar test-prep, tutoring and admissions-consulting businesses run on.",
+    "business_value_uk": "Офіційні дати реєстрації, тестування й оголошення результатів — календар, за яким працюють репетитори, курси й консультанти зі вступу.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several posts a week (daily in exam season)",
+    "tags": [
+      "nmt",
+      "zno",
+      "exams",
+      "tutoring"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://testportal.gov.ua/feed/"
+    },
+    "notes": "WordPress; the same posts are available as JSON at /wp-json/wp/v2/posts.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> '' AND published_at = (SELECT max(p.published_at) FROM t_uceqa_testportal_news_rss p WHERE p.title = t_uceqa_testportal_news_rss.title)",
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "uceqa-nmt-participants-by-region",
+    "name": "UCEQA OpenData — NMT participants and results constructor",
+    "name_uk": "УЦОЯО — учасники та результати НМТ",
+    "publisher": "Ukrainian Center for Educational Quality Assessment (UCEQA)",
+    "publisher_uk": "Український центр оцінювання якості освіти",
+    "category": "education",
+    "subcategory": "assessment",
+    "website": "https://zno.testportal.com.ua/opendata",
+    "docs_url": "https://zno.testportal.com.ua/opendata",
+    "license": "Open data (attribution to UCEQA)",
+    "license_uk": "Відкриті дані, з посиланням на УЦОЯО",
+    "business_value": "NMT participant counts and score distributions by region, subject and school type (2016–2026) — sizing and targeting for tutoring, test-prep and school edtech.",
+    "business_value_uk": "Кількість учасників і розподіл балів НМТ за регіонами, предметами й типами шкіл з 2016 року — таргетинг для репетиторства та edtech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (after each NMT session)",
+    "status": "docs-only",
+    "tags": [
+      "nmt",
+      "zno",
+      "exam-results",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "html",
+      "method": "POST",
+      "url": "https://zno.testportal.com.ua/opendata/_filter",
+      "body": {
+        "year": "2025"
+      },
+      "selectors": {
+        "rows": "table.stattable tr"
+      }
+    },
+    "notes": "The constructor POSTs form data (year, fgs filter groups) to /opendata/_filter and gets back JSON {\"answer\": \"<html table>\"} — HTML wrapped in a JSON string with \\uXXXX escapes, which no generic recipe unwraps (html would parse the escaped text, http_json cannot parse the table). Needs a small custom connector: POST form, json.loads, then scrape table.stattable. Verified 2026-09-25: year=2025 returns participants by region (312,711 in Ukraine + 4,380 abroad). Per-participant CSVs exist only for ZNO 2016-2021 (data.gov.ua, 200+ MB, 7z/xlsx)."
+  },
+  {
+    "id": "nrfu-news-rss",
+    "name": "National Research Foundation of Ukraine — news and announcements",
+    "name_uk": "Національний фонд досліджень України — новини",
+    "publisher": "National Research Foundation of Ukraine (NRFU)",
+    "publisher_uk": "Національний фонд досліджень України",
+    "category": "education",
+    "subcategory": "science-grants",
+    "website": "https://nrfu.org.ua/",
+    "docs_url": "https://nrfu.org.ua/feed/",
+    "license": "Public RSS",
+    "license_uk": "Публічні матеріали сайту",
+    "business_value": "Grant calls, deadlines and funding results of Ukraine's main state research funder — R&D-heavy firms co-apply with universities for applied-science grants.",
+    "business_value_uk": "Гранти, дедлайни й результати головного державного фонду науки — компанії з R&D можуть подаватися разом з університетами.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "grants",
+      "science",
+      "research-funding"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://nrfu.org.ua/feed/"
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> '' AND published_at = (SELECT max(p.published_at) FROM t_nrfu_news_rss p WHERE p.title = t_nrfu_news_rss.title)",
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "nrfu-grant-competitions",
+    "name": "National Research Foundation of Ukraine — grant competitions (announced, results, closed)",
+    "name_uk": "Національний фонд досліджень — грантові конкурси",
+    "publisher": "National Research Foundation of Ukraine (NRFU)",
+    "publisher_uk": "Національний фонд досліджень України",
+    "category": "education",
+    "subcategory": "science-grants",
+    "website": "https://nrfu.org.ua/contests/",
+    "docs_url": "https://nrfu.org.ua/wp-json/wp/v2/categories",
+    "license": "Public WordPress REST API",
+    "license_uk": "Публічні матеріали сайту",
+    "business_value": "Structured list of every NRFU grant call and its results page (e.g. 'Applied science for resilience and recovery') — track funding windows for joint business-university R&D.",
+    "business_value_uk": "Усі оголошені й завершені грантові конкурси з результатами — відстежуйте вікна фінансування спільних досліджень бізнесу й університетів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "a few calls a year, results posts in between",
+    "tags": [
+      "grants",
+      "competitions",
+      "science",
+      "research-funding"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://nrfu.org.ua/wp-json/wp/v2/posts",
+      "params": {
+        "categories": "85,3,4,43",
+        "per_page": "100",
+        "_fields": "id,date,modified,link,title,excerpt,categories"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt_html"
+        },
+        "drop": [
+          "excerpt.protected"
+        ]
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "modified",
+      "link",
+      "title",
+      "categories"
+    ],
+    "notes": "WordPress categories: 85 Конкурси, 3 Оголошені конкурси, 4 Результати конкурсів, 43 Завершені конкурси (ids from /wp-json/wp/v2/categories, 2026-09-25).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(title, '^\\d{4}\\.\\d{2}(-\\d{2})?\\s+', ''))"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Оголошено",
+          "en": "Announced"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "about",
+          "expr": "regexp_replace(trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt_html, '<[^>]+>', ' ', 'g'), '&#8220;', '“'), '&#8221;', '”'), '&#8217;', '’'), '&#8211;', '–'), '&#8230;', '…'), '&hellip;', '…'), '&nbsp;', ' '), '&#171;', '«'), '&#187;', '»'), '&quot;', '\"'), '&amp;', '&'), '\\s+', ' ', 'g'), '\\s*\\[…\\]\\s*$', '')), '^(.{160})..+$', '\\1…')",
+          "label": {
+            "uk": "Про що",
+            "en": "About"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Умови конкурсу",
+          "en": "Call details"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "kyiv-schools-map",
+    "name": "Kyiv — map of educational institutions (schools, lyceums, gymnasiums)",
+    "name_uk": "Київ — школи, ліцеї та гімназії",
+    "publisher": "Kyiv City State Administration (GIS portal)",
+    "publisher_uk": "Київська міська державна адміністрація",
+    "category": "education",
+    "subcategory": "schools",
+    "website": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db/Schools_portal/MapServer/0",
+    "docs_url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db",
+    "license": "Kyiv city open data",
+    "license_uk": "Відкриті дані Києва",
+    "business_value": "Geocoded points for ~530 Kyiv schools with address, phone, website, email and director — site selection for tutoring centers, school supplies, cafés and after-school clubs.",
+    "business_value_uk": "Близько 530 шкіл столиці на мапі з адресою, телефоном, сайтом і директором — вибір локації для освітніх центрів, кав'ярень і гуртків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (layer edited by the city)",
+    "tags": [
+      "kyiv",
+      "schools",
+      "geo",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db/Schools_portal/MapServer/0/query",
+      "params": {
+        "f": "geojson",
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "returnGeometry": "true"
+      },
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "name_inst",
+      "address",
+      "phone",
+      "site",
+      "director",
+      "email",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "529 features (2026-09-25). Many planned attribute columns (student counts, teacher categories) are still null in the source layer; use EDEBO for registry facts. Dec 2026: gisserver.kyivcity.gov.ua no longer resolves and this layer is not on the new gis.kyivcity.gov.ua/server (checked 2026-12-26); the city's data portal still links the old address. Re-point the recipe when the city republishes it.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name_inst"
+      },
+      "subtitle": {
+        "key": "district",
+        "expr": "nullif(trim(district), '') || ' район'",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        }
+      },
+      "value": {
+        "key": "count_students",
+        "label": {
+          "uk": "Учнів",
+          "en": "Pupils"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "badge": {
+        "key": "load",
+        "expr": "CASE WHEN power > 0 AND count_students > power THEN 'over' WHEN power > 0 AND count_students >= 0.9 * power THEN 'full' WHEN power > 0 THEN 'free' END",
+        "label": {
+          "uk": "Заповненість",
+          "en": "Occupancy"
+        },
+        "map": {
+          "over": {
+            "uk": "Переповнена",
+            "en": "Overcrowded"
+          },
+          "full": {
+            "uk": "Майже повна",
+            "en": "Nearly full"
+          },
+          "free": {
+            "uk": "Є місця",
+            "en": "Spaces available"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "fill",
+          "expr": "CASE WHEN power > 0 THEN round(100.0 * count_students / power) END",
+          "label": {
+            "uk": "Заповнено",
+            "en": "Filled"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "count_teacher",
+          "label": {
+            "uk": "Вчителів",
+            "en": "Teachers"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "type_",
+          "expr": "upper(left(type_, 1)) || substr(type_, 2)",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(regexp_extract(regexp_replace(trim(\"site\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1), '^(?:[A-Za-z0-9_-]+\\.)+[A-Za-z]{2,}(?::\\d+)?(?:[/?#]\\S*)?$|^(?:[а-яіїєґ0-9-]+\\.)+укр(?:[/?#]\\S*)?$', 'i') THEN CASE WHEN trim(\"site\") ILIKE 'http:%' THEN 'http://' ELSE 'https://' END || regexp_extract(regexp_replace(trim(\"site\"), '^(?:https?\\s*[:;]?\\s*[/\\\\]*\\s*)+', '', 'i'), '^(\\S+)', 1) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "count_students > 0 AND nullif(trim(name_inst), '') IS NOT NULL",
+      "order_by": "count_students DESC"
+    }
+  },
+  {
+    "id": "kyiv-school-catchment-zones",
+    "name": "Kyiv — school catchment zones (polygons)",
+    "name_uk": "Київ — зони обслуговування шкіл",
+    "publisher": "Kyiv City State Administration (GIS portal)",
+    "publisher_uk": "Київська міська державна адміністрація",
+    "category": "education",
+    "subcategory": "schools",
+    "website": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db",
+    "docs_url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db",
+    "license": "Kyiv city open data",
+    "license_uk": "Відкриті дані Києва",
+    "business_value": "Which streets belong to which school — a key driver of apartment demand and rents for families, and of after-school service footfall.",
+    "business_value_uk": "Які вулиці закріплені за якою школою — важливий чинник попиту на квартири й оренду для сімей та відвідуваності позашкільних послуг.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (updated before each admission season)",
+    "tags": [
+      "kyiv",
+      "schools",
+      "catchment",
+      "real-estate",
+      "geo"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/schools_db/%D0%A8%D0%BA%D0%BE%D0%BB%D0%B8/MapServer/0/query",
+      "params": {
+        "f": "geojson",
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "returnGeometry": "true",
+        "geometryPrecision": "5"
+      },
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "title",
+      "shortname",
+      "edrpou",
+      "_geometry_type"
+    ],
+    "notes": "Service 'Школи' layer 'Зони покриття'; 205 polygons (2026-09-25) — partial coverage, not every school has a zone yet. ~0.8 MB. Dec 2026: gisserver.kyivcity.gov.ua no longer resolves and this layer is not on the new gis.kyivcity.gov.ua/server (checked 2026-12-26); the city's data portal still links the old address. Re-point the recipe when the city republishes it.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "value": {
+        "key": "area",
+        "expr": "round(\"st_area(shape)\" * 111.32 * 111.32 * cos(radians(50.45)), 2)",
+        "label": {
+          "uk": "Площа зони",
+          "en": "Zone area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "notes",
+          "expr": "nullif(trim(notes), '')",
+          "label": {
+            "uk": "Адреси",
+            "en": "Addresses"
+          }
+        }
+      ],
+      "where": "nullif(trim(title), '') IS NOT NULL",
+      "order_by": "\"st_area(shape)\" DESC"
+    }
+  },
+  {
+    "id": "osvita-ua-consolidated-university-ranking",
+    "name": "Osvita.ua — consolidated ranking of Ukrainian universities (NMT, TOP-200, Scopus)",
+    "name_uk": "Освіта.ua — зведений рейтинг університетів України",
+    "publisher": "Osvita.ua",
+    "publisher_uk": "Освіта.ua",
+    "category": "education",
+    "subcategory": "rankings",
+    "website": "https://osvita.ua/vnz/rating/51741/",
+    "docs_url": "https://osvita.ua/vnz/rating/",
+    "license": "Publicly published ranking (attribution to Osvita.ua)",
+    "license_uk": "Публічний рейтинг, з посиланням на Освіта.ua",
+    "business_value": "One table combining the 'TOP-200 Ukraine', Scopus and contract-NMT-score rankings for ~240 universities — which campuses attract the strongest students, for employer branding and partnerships.",
+    "business_value_uk": "Одна таблиця з рейтингами «ТОП-200 Україна», Scopus і балами НМТ для ~240 вишів — які заклади приваблюють найсильніших студентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (after TOP-200 and Scopus rankings are published)",
+    "tags": [
+      "rankings",
+      "universities",
+      "top-200",
+      "scopus"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://osvita.ua/vnz/rating/51741/",
+      "selectors": {
+        "rows": "#large_tab_rate tbody tr",
+        "fields": {
+          "university": "td:nth-child(1)",
+          "vstup_url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "overall_rank": "td:nth-child(2)",
+          "nmt_contract_rank": "td:nth-child(3)",
+          "top200_rank": "td:nth-child(4)",
+          "scopus_rank": "td:nth-child(5)",
+          "total_score": "td:nth-child(6)"
+        }
+      },
+      "key": [
+        "university"
+      ]
+    },
+    "sample_fields": [
+      "university",
+      "overall_rank",
+      "nmt_contract_rank",
+      "top200_rank",
+      "scopus_rank",
+      "total_score",
+      "vstup_url"
+    ],
+    "notes": "Page is updated in place each year (2026 edition at time of writing). The standalone TOP-200 Ukraine 2026 table is at https://osvita.ua/vnz/rating/97182/ (same html pattern, table#large).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "university",
+        "label": {
+          "uk": "Університет",
+          "en": "University"
+        }
+      },
+      "value": {
+        "key": "overall_rank",
+        "expr": "TRY_CAST(overall_rank AS INT)",
+        "label": {
+          "uk": "Місце в рейтингу",
+          "en": "Overall rank"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "top200",
+          "expr": "coalesce(CAST(TRY_CAST(top200_rank AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "ТОП-200 Україна",
+            "en": "Top-200 Ukraine"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "scopus",
+          "expr": "coalesce(CAST(TRY_CAST(scopus_rank AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За Scopus",
+            "en": "By Scopus"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "nmt",
+          "expr": "coalesce(CAST(TRY_CAST(nmt_contract_rank AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За балами НМТ",
+            "en": "By NMT scores"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "nullif(trim(university), '') IS NOT NULL AND TRY_CAST(overall_rank AS INT) IS NOT NULL",
+      "order_by": "TRY_CAST(overall_rank AS INT) ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "mon-state-register-scientific-institutions",
+    "name": "MON — State register of scientific institutions supported by the state",
+    "name_uk": "МОН — наукові установи з державною підтримкою",
+    "publisher": "Ministry of Education and Science of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "science",
+    "website": "https://data.gov.ua/dataset/b9cc665a-ed71-4718-8932-ac78c4d9b969",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=b9cc665a-ed71-4718-8932-ac78c4d9b969",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which universities and research institutes hold state-support status (tax/customs privileges on research equipment), with EDRPOU, address and validity dates — vetting R&D partners and equipment buyers.",
+    "business_value_uk": "Виші та інститути з державним статусом і пільгами на ввезення наукового обладнання, з терміном дії — перевірка R&D-партнерів і покупців.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last file dated 2024-01-03)",
+    "tags": [
+      "science",
+      "research-institutions",
+      "registry",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "b9cc665a-ed71-4718-8932-ac78c4d9b969",
+        "resource": {
+          "index": -1
+        }
+      },
+      "key": [
+        "Номер запису"
+      ]
+    },
+    "sample_fields": [
+      "Номер запису",
+      "Наказ яким включено установу",
+      "ЄДРПОУ",
+      "Дата початку",
+      "Дата завершення",
+      "Назва установи",
+      "Підпорядкування",
+      "Місцезнаходження"
+    ],
+    "notes": "~3.3k historical inclusion records since 2002 (one row per order/period, so an institution repeats). The dataset holds 2019, 2023 and two identical 2024 XLSX uploads; index -1 picks the newest upload automatically. Column Чинність marks whether each inclusion is still valid (e.g. 'Втратило чинність').",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "Назва установи"
+      },
+      "subtitle": {
+        "key": "Підпорядкування",
+        "expr": "nullif(trim(\"Підпорядкування\"), '')"
+      },
+      "date": {
+        "key": "Дата початку",
+        "label": {
+          "uk": "Внесено",
+          "en": "Listed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "Чинність",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "Чинне": {
+            "uk": "Чинне",
+            "en": "Valid"
+          },
+          "Втратило чинність": {
+            "uk": "Втратило чинність",
+            "en": "Expired"
+          },
+          "Строк минув": {
+            "uk": "Строк минув",
+            "en": "Term ended"
+          }
+        },
+        "expr": "CASE WHEN \"Дата завершення\" IS NULL OR \"Дата завершення\" >= current_date THEN 'Чинне' ELSE 'Строк минув' END"
+      },
+      "meta": [
+        {
+          "key": "Дата завершення",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "city",
+          "expr": "nullif(trim(regexp_extract(\"Місцезнаходження\", '(?:м\\.|місто)\\s*([^,]+)', 1)), '')",
+          "label": {
+            "uk": "Місто",
+            "en": "City"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN trim(\"Веб-сторінка\") ILIKE 'http%' THEN trim(\"Веб-сторінка\") WHEN trim(\"Веб-сторінка\") LIKE '%.%' AND trim(\"Веб-сторінка\") NOT LIKE '% %' THEN 'https://' || trim(\"Веб-сторінка\") END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "\"Чинність\" = 'Чинне'",
+      "order_by": "\"Дата завершення\" DESC, \"Дата початку\" DESC"
+    }
+  },
+  {
+    "id": "osvita-ua-nmt-2026-oblast-ranking",
+    "name": "Osvita.ua — NMT 2026 results by region",
+    "name_uk": "Освіта.ua — рейтинг областей за результатами НМТ 2026",
+    "publisher": "Osvita.ua (from UCEQA NMT open data)",
+    "publisher_uk": "Освіта.ua (за даними УЦОЯО)",
+    "category": "education",
+    "subcategory": "assessment",
+    "website": "https://osvita.ua/school/rating/97589/",
+    "docs_url": "https://osvita.ua/school/rating/65419/",
+    "license": "Publicly published ranking (attribution to Osvita.ua)",
+    "license_uk": "Публічний рейтинг, з посиланням на Освіта.ua",
+    "business_value": "Average NMT score, pass rate, number of schools, graduates and tests per region — where demand for tutoring and test-prep is largest and where scores lag.",
+    "business_value_uk": "Середній бал, частка тих, хто склав, кількість шкіл і випускників по областях — де попит на репетиторство найбільший, а де бали відстають.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (published in September after the NMT main session)",
+    "tags": [
+      "nmt",
+      "schools",
+      "exam-results",
+      "rankings"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://osvita.ua/school/rating/97589/",
+      "selectors": {
+        "rows": "table.w620 tbody tr",
+        "fields": {
+          "region": "td:nth-child(1)",
+          "rank": "td:nth-child(2)",
+          "schools": "td:nth-child(3)",
+          "nmt_avg_score": "td:nth-child(4)",
+          "students": "td:nth-child(5)",
+          "tests": "td:nth-child(6)",
+          "passed_pct": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "region"
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "rank",
+      "schools",
+      "nmt_avg_score",
+      "students",
+      "tests",
+      "passed_pct"
+    ],
+    "notes": "24 oblasts; Kyiv city is ranked on the separate oblast-centres page (https://osvita.ua/school/rating/97590/), Crimea is absent. A new page id is created every year (2026 edition at time of writing) — find it on https://osvita.ua/school/rating/ and bump the URL. Scores are NMT 100–200 scale; rating score method: https://osvita.ua/school/rating/65419/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "nmt_avg_score",
+        "expr": "TRY_CAST(nmt_avg_score AS DOUBLE)",
+        "label": {
+          "uk": "Середній бал НМТ",
+          "en": "Average NMT score"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "passed",
+          "expr": "coalesce(CAST(TRY_CAST(passed_pct AS DOUBLE) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Подолали поріг",
+            "en": "Passed"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "students",
+          "expr": "coalesce(CAST(TRY_CAST(students AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Учасників",
+            "en": "Participants"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "rank",
+          "expr": "coalesce(CAST(TRY_CAST(rank AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Місце",
+            "en": "Rank"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "nullif(trim(region), '') IS NOT NULL",
+      "order_by": "TRY_CAST(rank AS INT) ASC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "osvita-ua-nmt-2026-top200-schools",
+    "name": "Osvita.ua — TOP-200 schools of Ukraine by NMT 2026 results",
+    "name_uk": "Освіта.ua — ТОП-200 шкіл України за результатами НМТ 2026",
+    "publisher": "Osvita.ua (from UCEQA NMT open data)",
+    "publisher_uk": "Освіта.ua (за даними УЦОЯО)",
+    "category": "education",
+    "subcategory": "assessment",
+    "website": "https://osvita.ua/school/rating/97592/",
+    "docs_url": "https://osvita.ua/school/rating/65419/",
+    "license": "Publicly published ranking (attribution to Osvita.ua)",
+    "license_uk": "Публічний рейтинг, з посиланням на Освіта.ua",
+    "business_value": "The 200 best-performing schools nationally with average NMT score, graduates and pass rate — premium-segment targets for tutoring, edtech and family-oriented real estate.",
+    "business_value_uk": "Найсильніші школи країни за середнім балом і прохідністю — преміальний сегмент для репетиторства, edtech та житла для сімей.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (published in September after the NMT main session)",
+    "tags": [
+      "nmt",
+      "schools",
+      "exam-results",
+      "rankings"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://osvita.ua/school/rating/97592/",
+      "selectors": {
+        "rows": "table.w620 tbody tr",
+        "fields": {
+          "school": "td:nth-child(1)",
+          "region": "td:nth-child(2)",
+          "rank": "td:nth-child(3)",
+          "rating_score": "td:nth-child(4)",
+          "nmt_avg_score": "td:nth-child(5)",
+          "students_tests": "td:nth-child(6)",
+          "passed_pct": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "school",
+        "region"
+      ]
+    },
+    "sample_fields": [
+      "school",
+      "region",
+      "rank",
+      "rating_score",
+      "nmt_avg_score",
+      "students_tests",
+      "passed_pct"
+    ],
+    "notes": "students_tests is 'graduates/tests' text (e.g. 45/180). A new page id is created every year (2026 edition at time of writing) — find it on https://osvita.ua/school/rating/ and bump the URL. Scores are NMT 100–200 scale; rating score method: https://osvita.ua/school/rating/65419/.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "school",
+        "expr": "upper(left(trim(school), 1)) || substr(trim(school), 2)"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "regexp_replace(trim(region), '^м\\.\\s*', 'м. ')",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "nmt_avg_score",
+        "expr": "TRY_CAST(nmt_avg_score AS DOUBLE)",
+        "label": {
+          "uk": "Середній бал НМТ",
+          "en": "Average NMT score"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "rank",
+          "expr": "TRY_CAST(rank AS INT)",
+          "label": {
+            "uk": "Місце в Україні",
+            "en": "Rank in Ukraine"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "passed",
+          "expr": "TRY_CAST(passed_pct AS DOUBLE)",
+          "label": {
+            "uk": "Подолали поріг",
+            "en": "Passed"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "pupils",
+          "expr": "TRY_CAST(split_part(students_tests, '/', 1) AS INT)",
+          "label": {
+            "uk": "Учнів складали",
+            "en": "Pupils tested"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "nullif(trim(school), '') IS NOT NULL",
+      "order_by": "TRY_CAST(rank AS INT) ASC"
+    }
+  },
+  {
+    "id": "osvita-ua-nmt-2026-kyiv-schools",
+    "name": "Osvita.ua — Kyiv schools ranked by NMT 2026 results",
+    "name_uk": "Освіта.ua — рейтинг шкіл Києва за результатами НМТ 2026",
+    "publisher": "Osvita.ua (from UCEQA NMT open data)",
+    "publisher_uk": "Освіта.ua (за даними УЦОЯО)",
+    "category": "education",
+    "subcategory": "assessment",
+    "website": "https://osvita.ua/school/rating/97591/",
+    "docs_url": "https://osvita.ua/school/rating/65419/",
+    "license": "Publicly published ranking (attribution to Osvita.ua)",
+    "license_uk": "Публічний рейтинг, з посиланням на Освіта.ua",
+    "business_value": "Every Kyiv school with NMT graduates ranked by average score and pass rate (~450 schools) — pairs with the Kyiv school map and service zones for location decisions.",
+    "business_value_uk": "Близько 450 шкіл столиці за середнім балом і прохідністю — разом із мапою шкіл і зонами обслуговування допоможе обрати локацію.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (published in September after the NMT main session)",
+    "tags": [
+      "nmt",
+      "schools",
+      "exam-results",
+      "rankings"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://osvita.ua/school/rating/97591/",
+      "selectors": {
+        "rows": "table.w620 tbody tr",
+        "fields": {
+          "school": "td:nth-child(1)",
+          "rank": "td:nth-child(2)",
+          "national_top_rank": "td:nth-child(3)",
+          "rating_score": "td:nth-child(4)",
+          "nmt_avg_score": "td:nth-child(5)",
+          "students_tests": "td:nth-child(6)",
+          "passed_pct": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "school"
+      ]
+    },
+    "sample_fields": [
+      "school",
+      "rank",
+      "national_top_rank",
+      "rating_score",
+      "nmt_avg_score",
+      "students_tests",
+      "passed_pct"
+    ],
+    "notes": "national_top_rank = place in the national ranking; students_tests is 'graduates/tests' text. A new page id is created every year (2026 edition at time of writing) — find it on https://osvita.ua/school/rating/ and bump the URL. Scores are NMT 100–200 scale; rating score method: https://osvita.ua/school/rating/65419/.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "school",
+        "expr": "upper(left(trim(school), 1)) || substr(trim(school), 2)"
+      },
+      "value": {
+        "key": "nmt_avg_score",
+        "expr": "TRY_CAST(nmt_avg_score AS DOUBLE)",
+        "label": {
+          "uk": "Середній бал НМТ",
+          "en": "Average NMT score"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "rank",
+          "expr": "TRY_CAST(rank AS INT)",
+          "label": {
+            "uk": "Місце в Києві",
+            "en": "Rank in Kyiv"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "national",
+          "expr": "TRY_CAST(national_top_rank AS INT)",
+          "label": {
+            "uk": "Місце в Україні",
+            "en": "Rank in Ukraine"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "passed",
+          "expr": "TRY_CAST(passed_pct AS DOUBLE)",
+          "label": {
+            "uk": "Подолали поріг",
+            "en": "Passed"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "nullif(trim(school), '') IS NOT NULL",
+      "order_by": "TRY_CAST(rank AS INT) ASC"
+    }
+  }
+]

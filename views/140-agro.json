@@ -1,0 +1,2342 @@
+{
+  "id": "agro",
+  "title": {
+    "uk": "Агро і довкілля",
+    "en": "Agro & environment"
+  },
+  "summary": {
+    "uk": "Зерно, урожай, оренда землі, погода, екодозволи",
+    "en": "Grain, harvest, land rent, weather, eco permits"
+  },
+  "icon": "wheat",
+  "also": ["realestate-land-auctions", "economy-trade", "transport-shipping-costs"],
+  "order": 140,
+  "categories": [
+    "agriculture",
+    "environment"
+  ],
+  "ask": [
+    {
+      "uk": "Скільки зараз коштує пшениця на експорт і на елеваторі?",
+      "en": "What does wheat cost for export and at the elevator now?"
+    },
+    {
+      "uk": "Де найдешевше орендувати сільгоспземлю?",
+      "en": "Where is farmland cheapest to rent?"
+    }
+  ],
+  "views": [
+    {
+      "id": "agro-grain-prices",
+      "title": {
+        "uk": "Ціни на зерно",
+        "en": "Grain prices"
+      },
+      "summary": {
+        "uk": "Експортні ціни на зерно, олію та соняшник",
+        "en": "Export prices for grain, oil and sunflower"
+      },
+      "size": "l",
+      "sources": [
+        "apk-inform-ukraine-milling-wheat-fob-weekly",
+        "apk-inform-ukraine-feed-corn-fob-weekly",
+        "apk-inform-ukraine-sunflower-oil-fob-weekly",
+        "apk-inform-ukraine-sunflower-seed-cpt-weekly",
+        "fao-fpma-ukraine-grain-export-prices"
+      ],
+      "headline": {
+        "sql": "SELECT price[1] AS wheat, week::DATE AS as_of FROM t_apk_inform_ukraine_milling_wheat_fob_weekly WHERE price[1] IS NOT NULL ORDER BY week DESC LIMIT 1", "as_of": "as_of",
+        "value": {
+          "key": "wheat",
+          "format": "money",
+          "unit": "$/т",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Продовольча пшениця 12,5 % на експорт, ціна в порту",
+          "en": "Export milling wheat 12.5 %, port price"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Скільки зараз коштує пшениця на експорт?",
+          "en": "What does export wheat cost right now?"
+        },
+        {
+          "uk": "Як змінилася ціна соняшнику за місяць?",
+          "en": "How has the sunflower seed price changed this month?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "table",
+          "title": {
+            "uk": "Ціни проти місяця тому",
+            "en": "Prices against a month ago"
+          },
+          "note": {
+            "uk": "FOB: ціна в порту. CPT: з доставкою на завод",
+            "en": "FOB is the port price, CPT is delivered to the plant"
+          },
+          "sql": "SELECT *, (SELECT max(week) FROM t_apk_inform_ukraine_milling_wheat_fob_weekly) AS as_of FROM (WITH p AS (SELECT 1 AS ord, 'wheat' AS k, week, price[1] AS v FROM t_apk_inform_ukraine_milling_wheat_fob_weekly UNION ALL SELECT 2, 'corn', week, price[1] FROM t_apk_inform_ukraine_feed_corn_fob_weekly UNION ALL SELECT 3, 'oil', week, price[1] FROM t_apk_inform_ukraine_sunflower_oil_fob_weekly UNION ALL SELECT 4, 'seed', week, price[1] FROM t_apk_inform_ukraine_sunflower_seed_cpt_weekly), l AS (SELECT ord, k, max(week) AS wk, arg_max(v, week) AS now_v FROM p WHERE v IS NOT NULL GROUP BY ord, k), m AS (SELECT l.ord, arg_max(p.v, p.week) AS month_v FROM l JOIN p ON p.ord = l.ord AND p.week <= l.wk - INTERVAL 28 DAY AND p.v IS NOT NULL GROUP BY l.ord) SELECT k AS name, now_v, month_v, round((now_v / month_v - 1) * 100, 1) AS chg FROM l LEFT JOIN m USING (ord) ORDER BY ord)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Товар",
+                "en": "Product"
+              },
+              "map": {
+                "wheat": {
+                  "uk": "Пшениця 12,5 % FOB, $/т",
+                  "en": "Milling wheat 12.5 % FOB, $/t"
+                },
+                "corn": {
+                  "uk": "Кукурудза FOB, $/т",
+                  "en": "Corn FOB, $/t"
+                },
+                "oil": {
+                  "uk": "Олія FOB, $/т",
+                  "en": "Sunflower oil FOB, $/t"
+                },
+                "seed": {
+                  "uk": "Соняшник CPT, ₴/т",
+                  "en": "Sunflower seed CPT, ₴/t"
+                }
+              }
+            },
+            {
+              "key": "now_v",
+              "label": {
+                "uk": "Зараз",
+                "en": "Now"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "month_v",
+              "label": {
+                "uk": "Місяць тому",
+                "en": "A month ago"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "chg",
+              "label": {
+                "uk": "Зміна",
+                "en": "Change"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Фураж і добрива: рік до року",
+            "en": "Feed grain and fertilizer, year on year"
+          },
+          "note": {
+            "uk": "Експортні ціни, середні за місяць",
+            "en": "Export prices, average for the month"
+          },
+          "sql": "WITH d AS (SELECT commodity_name AS c, unnest(datapoints) AS p FROM t_fao_fpma_ukraine_grain_export_prices), m AS (SELECT c, p.date AS dt, p.price_value AS v FROM d WHERE p.periodicity = 'monthly' AND p.price_value IS NOT NULL), l AS (SELECT c, max(dt) AS dt, arg_max(v, dt) AS v FROM m GROUP BY c) SELECT l.c AS name, strftime(l.dt, '%m') AS mon, l.v AS price, y.v AS year_ago, round((l.v / y.v - 1) * 100, 1) AS chg FROM l LEFT JOIN m y ON y.c = l.c AND y.dt = l.dt - INTERVAL 1 YEAR WHERE l.c IN ('Barley (feed)', 'Wheat (feed, <11%)', 'Maize (feed)', 'Urea (N fertilizer)') ORDER BY CASE l.c WHEN 'Barley (feed)' THEN 1 WHEN 'Wheat (feed, <11%)' THEN 2 WHEN 'Maize (feed)' THEN 3 ELSE 4 END",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Товар",
+                "en": "Product"
+              },
+              "map": {
+                "Barley (feed)": {
+                  "uk": "Ячмінь фуражний",
+                  "en": "Feed barley"
+                },
+                "Wheat (feed, <11%)": {
+                  "uk": "Пшениця фуражна",
+                  "en": "Feed wheat"
+                },
+                "Maize (feed)": {
+                  "uk": "Кукурудза фуражна",
+                  "en": "Feed corn"
+                },
+                "Urea (N fertilizer)": {
+                  "uk": "Карбамід (добриво)",
+                  "en": "Urea (fertilizer)"
+                }
+              }
+            },
+            {
+              "key": "mon",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              },
+              "map": {
+                "01": {
+                  "uk": "січень",
+                  "en": "January"
+                },
+                "02": {
+                  "uk": "лютий",
+                  "en": "February"
+                },
+                "03": {
+                  "uk": "березень",
+                  "en": "March"
+                },
+                "04": {
+                  "uk": "квітень",
+                  "en": "April"
+                },
+                "05": {
+                  "uk": "травень",
+                  "en": "May"
+                },
+                "06": {
+                  "uk": "червень",
+                  "en": "June"
+                },
+                "07": {
+                  "uk": "липень",
+                  "en": "July"
+                },
+                "08": {
+                  "uk": "серпень",
+                  "en": "August"
+                },
+                "09": {
+                  "uk": "вересень",
+                  "en": "September"
+                },
+                "10": {
+                  "uk": "жовтень",
+                  "en": "October"
+                },
+                "11": {
+                  "uk": "листопад",
+                  "en": "November"
+                },
+                "12": {
+                  "uk": "грудень",
+                  "en": "December"
+                }
+              }
+            },
+            {
+              "key": "price",
+              "label": {
+                "uk": "Ціна",
+                "en": "Price"
+              },
+              "format": "money",
+              "unit": "$/т",
+              "digits": 0
+            },
+            {
+              "key": "year_ago",
+              "label": {
+                "uk": "Рік тому",
+                "en": "A year ago"
+              },
+              "format": "money",
+              "unit": "$/т",
+              "digits": 0
+            },
+            {
+              "key": "chg",
+              "label": {
+                "uk": "Зміна",
+                "en": "Change"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agro-harvest",
+      "title": {
+        "uk": "Урожай сезону",
+        "en": "This season's harvest"
+      },
+      "summary": {
+        "uk": "Скільки зібрано і яка врожайність",
+        "en": "How much is harvested and the yields"
+      },
+      "size": "m",
+      "sources": [
+        "ukrstat-harvest-progress-monthly",
+        "ukrstat-crop-area-harvest-yield-annual"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_harvest_progress_monthly) AS as_of FROM (SELECT round(max(TRY_CAST(OBS_VALUE AS DOUBLE)) / 1000, 1) AS grain FROM t_ukrstat_harvest_progress_monthly WHERE REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_harvest_progress_monthly WHERE REGION = 'UA00000000000000000' AND BREAKDOWN = 'C_0030') AND BREAKDOWN = 'C_0030' AND INDICATOR = 'VOL_AGRICULTURAL_CROP')", "as_of": "as_of",
+        "value": {
+          "key": "grain",
+          "format": "number",
+          "unit": "млн т",
+          "digits": 1
+        },
+        "caption": {
+          "uk": "Зерна зібрано з початку жнив",
+          "en": "Grain harvested so far this season"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Який урожай пшениці цього року порівняно з минулим?",
+          "en": "How does this year's wheat crop compare with last year?"
+        },
+        {
+          "uk": "Скільки кукурудзи Україна може експортувати цього сезону?",
+          "en": "How much corn can Ukraine export this season?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Жнива зернових",
+            "en": "Grain harvest"
+          },
+          "sql": "WITH last AS (SELECT (SELECT max(TIME_PERIOD) FROM t_ukrstat_harvest_progress_monthly WHERE REGION = 'UA00000000000000000' AND BREAKDOWN = 'C_0030') AS t), h AS (SELECT max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'AREA_HARVEST_AGRICULTURAL_CROP') AS area FROM t_ukrstat_harvest_progress_monthly, last WHERE REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND BREAKDOWN = 'C_0030' AND TIME_PERIOD = last.t), a AS (SELECT max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'AREA_PLANTED_AGRICULTURAL_CROP' AND TIME_PERIOD = substr(last.t, 1, 4)) AS sown, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'VOL_AGRICULTURAL_CROP' AND TIME_PERIOD = CAST(TRY_CAST(substr(last.t, 1, 4) AS INTEGER) - 1 AS VARCHAR)) AS prev_vol FROM t_ukrstat_crop_area_harvest_yield_annual, last WHERE REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND BREAKDOWN = 'C_0030') SELECT least(100, round(100 * h.area / nullif(a.sown, 0))) AS done, round(a.prev_vol / 10000, 1) AS prev_total, last_day(make_date(TRY_CAST(substr(last.t, 1, 4) AS INTEGER), TRY_CAST(substr(last.t, 7, 2) AS INTEGER), 1)) AS asof FROM h, a, last", "as_of": "asof",
+          "fields": [
+            {
+              "key": "done",
+              "label": {
+                "uk": "Площ зібрано",
+                "en": "Area harvested"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "prev_total",
+              "label": {
+                "uk": "Торік за весь сезон",
+                "en": "Last year, whole season"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "По культурах",
+            "en": "By crop"
+          },
+          "note": {
+            "uk": "Урожайність — центнерів з гектара проти підсумку минулого року",
+            "en": "Yield is in centners per hectare, compared with last year's final figure"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_harvest_progress_monthly) AS as_of FROM (WITH last AS (SELECT (SELECT max(TIME_PERIOD) FROM t_ukrstat_harvest_progress_monthly WHERE REGION = 'UA00000000000000000' AND BREAKDOWN = 'C_0030') AS t), h AS (SELECT BREAKDOWN AS c, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'VOL_AGRICULTURAL_CROP') AS vol, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'YIELD_AGRICULTURAL_CROP') AS yld, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'AREA_HARVEST_AGRICULTURAL_CROP') AS area FROM t_ukrstat_harvest_progress_monthly, last WHERE REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND TIME_PERIOD = last.t AND BREAKDOWN IN ('C_0040', 'C_0120', 'C_0480', 'C_0320', 'C_0160', 'C_0210', 'C_0410', 'C_0520', 'C_0110', 'C_0220', 'C_0240', 'C_1250') GROUP BY 1), a AS (SELECT BREAKDOWN AS c, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'YIELD_AGRICULTURAL_CROP' AND TIME_PERIOD = CAST(TRY_CAST(substr(last.t, 1, 4) AS INTEGER) - 1 AS VARCHAR)) AS yld_prev, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'AREA_PLANTED_AGRICULTURAL_CROP' AND TIME_PERIOD = substr(last.t, 1, 4)) AS sown FROM t_ukrstat_crop_area_harvest_yield_annual, last WHERE REGION = 'UA00000000000000000' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' GROUP BY 1) SELECT h.c AS name, round(h.vol / 1000, 1) AS vol, least(100, round(100 * h.area / nullif(a.sown, 0))) AS done, round((h.yld / nullif(a.yld_prev, 0) - 1) * 100, 1) AS yld_chg FROM h LEFT JOIN a USING (c) WHERE h.vol > 0 ORDER BY h.vol DESC)", "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Культура",
+                "en": "Crop"
+              },
+              "map": {
+                "C_0040": {
+                  "uk": "Пшениця",
+                  "en": "Wheat"
+                },
+                "C_0120": {
+                  "uk": "Ячмінь",
+                  "en": "Barley"
+                },
+                "C_0480": {
+                  "uk": "Ріпак",
+                  "en": "Rapeseed"
+                },
+                "C_0320": {
+                  "uk": "Горох",
+                  "en": "Peas"
+                },
+                "C_0160": {
+                  "uk": "Жито",
+                  "en": "Rye"
+                },
+                "C_0210": {
+                  "uk": "Овес",
+                  "en": "Oats"
+                },
+                "C_0410": {
+                  "uk": "Соя",
+                  "en": "Soybeans"
+                },
+                "C_0520": {
+                  "uk": "Соняшник",
+                  "en": "Sunflower"
+                },
+                "C_0110": {
+                  "uk": "Кукурудза",
+                  "en": "Corn"
+                },
+                "C_0220": {
+                  "uk": "Гречка",
+                  "en": "Buckwheat"
+                },
+                "C_0240": {
+                  "uk": "Просо",
+                  "en": "Millet"
+                },
+                "C_1250": {
+                  "uk": "Картопля",
+                  "en": "Potatoes"
+                }
+              }
+            },
+            {
+              "key": "vol",
+              "label": {
+                "uk": "Зібрано",
+                "en": "Harvested"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            },
+            {
+              "key": "done",
+              "label": {
+                "uk": "Площ зібрано",
+                "en": "Area harvested"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "yld_chg",
+              "label": {
+                "uk": "Урожайність до торік",
+                "en": "Yield vs. last year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше пшениці",
+            "en": "Where the most wheat is"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_harvest_progress_monthly) AS as_of FROM (SELECT CASE substr(REGION, 1, 4) WHEN 'UA05' THEN 'Вінницька' WHEN 'UA07' THEN 'Волинська' WHEN 'UA12' THEN 'Дніпропетровська' WHEN 'UA14' THEN 'Донецька' WHEN 'UA18' THEN 'Житомирська' WHEN 'UA21' THEN 'Закарпатська' WHEN 'UA23' THEN 'Запорізька' WHEN 'UA26' THEN 'Івано-Франківська' WHEN 'UA32' THEN 'Київська' WHEN 'UA35' THEN 'Кіровоградська' WHEN 'UA44' THEN 'Луганська' WHEN 'UA46' THEN 'Львівська' WHEN 'UA48' THEN 'Миколаївська' WHEN 'UA51' THEN 'Одеська' WHEN 'UA53' THEN 'Полтавська' WHEN 'UA56' THEN 'Рівненська' WHEN 'UA59' THEN 'Сумська' WHEN 'UA61' THEN 'Тернопільська' WHEN 'UA63' THEN 'Харківська' WHEN 'UA65' THEN 'Херсонська' WHEN 'UA68' THEN 'Хмельницька' WHEN 'UA71' THEN 'Черкаська' WHEN 'UA73' THEN 'Чернівецька' WHEN 'UA74' THEN 'Чернігівська' WHEN 'UA80' THEN 'Київ' END AS oblast, round(TRY_CAST(OBS_VALUE AS DOUBLE) / 1000, 1) AS vol FROM t_ukrstat_harvest_progress_monthly WHERE TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_harvest_progress_monthly WHERE REGION = 'UA00000000000000000' AND BREAKDOWN = 'C_0030') AND BREAKDOWN = 'C_0040' AND INDICATOR = 'VOL_AGRICULTURAL_CROP' AND FARM_TYPE = 'ALL_AGRICULTURAL_HOLDINGS' AND REGION <> 'UA00000000000000000' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND oblast IS NOT NULL ORDER BY TRY_CAST(OBS_VALUE AS DOUBLE) DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "oblast",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "vol",
+              "label": {
+                "uk": "Зібрано",
+                "en": "Harvested"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agro-elevators",
+      "title": {
+        "uk": "Ціни елеваторів",
+        "en": "Elevator prices"
+      },
+      "summary": {
+        "uk": "Почім елеватори і заводи купують зерно",
+        "en": "What elevators and plants pay for grain"
+      },
+      "size": "s",
+      "sources": [
+        "ukrstat-grain-stocks-at-storage-enterprises"
+      ],
+      "headline": {
+        "sql": "SELECT TRY_CAST(OBS_VALUE AS DOUBLE) AS wheat FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE REGION = 'UA00000000000000000' AND AGRICULTURAL_PRODUCT_TYPE = 'WHEAT' AND INDICATOR = 'APRI_GRAIN_PUR_AVRPRC' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE INDICATOR = 'APRI_GRAIN_PUR_AVRPRC')", "as_of": "live",
+        "value": {
+          "key": "wheat",
+          "format": "money",
+          "unit": "₴/т",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Пшениця, середня ціна закупівлі",
+          "en": "Wheat, average purchase price"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Де зараз найвигідніше продати пшеницю?",
+          "en": "Where is it best to sell wheat right now?"
+        },
+        {
+          "uk": "Наскільки ціна елеватора нижча за експортну?",
+          "en": "How far below the export price is the elevator price?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Закупівлі й запаси",
+            "en": "Purchases and stocks"
+          },
+          "note": {
+            "uk": "Місткість — з останнього річного звіту",
+            "en": "Capacity is from the latest annual report"
+          },
+          "sql": "WITH last AS (SELECT (SELECT max(TIME_PERIOD) FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE INDICATOR = 'APRI_GRAIN_PUR_AVRPRC') AS t), g AS (SELECT AGRICULTURAL_PRODUCT_TYPE AS p, INDICATOR AS i, TRY_CAST(OBS_VALUE AS DOUBLE) AS v, TIME_PERIOD AS t FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE REGION = 'UA00000000000000000') SELECT round(max(v) FILTER (WHERE p = 'CEREAL_LEGUMINOUS' AND i = 'APRO_GRAIN_PUR_NR' AND g.t = last.t) / 1000000, 1) AS bought, round(max(v) FILTER (WHERE p = 'CEREAL_LEGUMINOUS' AND i = 'APRO_GRAIN_AVA_ENT_NR' AND g.t = last.t) / 1000000, 1) AS elev_stock, round(arg_max(v, g.t) FILTER (WHERE i = 'APRO_GRAIN_SIMST_ENT_CP') / 1000, 1) AS capacity, last_day(make_date(TRY_CAST(substr(last.t, 1, 4) AS INTEGER), TRY_CAST(substr(last.t, 7, 2) AS INTEGER), 1)) AS asof FROM g, last GROUP BY last.t", "as_of": "asof",
+          "fields": [
+            {
+              "key": "bought",
+              "label": {
+                "uk": "Куплено за місяць",
+                "en": "Bought in the month"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            },
+            {
+              "key": "elev_stock",
+              "label": {
+                "uk": "Зберігається",
+                "en": "In storage"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            },
+            {
+              "key": "capacity",
+              "label": {
+                "uk": "Місткість елеваторів",
+                "en": "Elevator capacity"
+              },
+              "format": "number",
+              "unit": "млн т",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Ціни за культурами і класами",
+            "en": "Prices by crop and grade"
+          },
+          "note": {
+            "uk": "Залишки — на кінець місяця. Якщо залишок більший за місткість усіх елеваторів, це помилка в даних, і ми його не показуємо",
+            "en": "Stocks are at month end. If a stock is larger than all elevators can hold, it is a data error and is not shown"
+          },
+          "sql": "WITH k(p, ord) AS (VALUES ('WHEAT_HARD', 1), ('WHEAT_EXCPT_HARD_I', 2), ('WHEAT_EXCPT_HARD_II', 3), ('WHEAT_EXCPT_HARD_III', 4), ('WHEAT_EXCPT_HARD_IV', 5), ('CORN', 6), ('BARLEY_BREWING', 7), ('BARLEY_COMMER', 8), ('RYE', 9), ('OAT', 10), ('PEAS_DRIED', 11), ('MILLET', 12), ('BUCKWHEAT', 13), ('SOYBEANS', 14), ('SEED_RAPES_COLZA', 15), ('SEED_SUNFLOWER', 16)), g AS (SELECT AGRICULTURAL_PRODUCT_TYPE AS p, INDICATOR AS i, TRY_CAST(OBS_VALUE AS DOUBLE) AS v FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE REGION = 'UA00000000000000000' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE INDICATOR = 'APRI_GRAIN_PUR_AVRPRC')), r AS (SELECT k.p, k.ord, max(g.v) FILTER (WHERE g.i = 'APRI_GRAIN_PUR_AVRPRC') AS price, round(max(g.v) FILTER (WHERE g.i = 'APRO_GRAIN_PUR_NR') / 1000, 1) AS bought, round(max(g.v) FILTER (WHERE g.i = 'APRO_GRAIN_AVA_ENT_NR') / 1000, 1) AS stock FROM k JOIN g USING (p) GROUP BY k.p, k.ord HAVING price IS NOT NULL ORDER BY bought DESC NULLS LAST LIMIT 10), cap AS (SELECT arg_max(TRY_CAST(OBS_VALUE AS DOUBLE), TIME_PERIOD) AS c FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE REGION = 'UA00000000000000000' AND INDICATOR = 'APRO_GRAIN_SIMST_ENT_CP') SELECT p AS name, price, bought, CASE WHEN stock > cap.c THEN NULL ELSE stock END AS stock FROM r, cap ORDER BY ord", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Культура",
+                "en": "Crop"
+              },
+              "map": {
+                "WHEAT_HARD": {
+                  "uk": "Пшениця тверда",
+                  "en": "Durum wheat"
+                },
+                "WHEAT_EXCPT_HARD_I": {
+                  "uk": "Пшениця 1 класу",
+                  "en": "Wheat, grade 1"
+                },
+                "WHEAT_EXCPT_HARD_II": {
+                  "uk": "Пшениця 2 класу",
+                  "en": "Wheat, grade 2"
+                },
+                "WHEAT_EXCPT_HARD_III": {
+                  "uk": "Пшениця 3 класу",
+                  "en": "Wheat, grade 3"
+                },
+                "WHEAT_EXCPT_HARD_IV": {
+                  "uk": "Пшениця 4 класу",
+                  "en": "Wheat, grade 4"
+                },
+                "CORN": {
+                  "uk": "Кукурудза",
+                  "en": "Corn"
+                },
+                "BARLEY_BREWING": {
+                  "uk": "Ячмінь пивоварний",
+                  "en": "Malting barley"
+                },
+                "BARLEY_COMMER": {
+                  "uk": "Ячмінь товарний",
+                  "en": "Feed barley"
+                },
+                "RYE": {
+                  "uk": "Жито",
+                  "en": "Rye"
+                },
+                "OAT": {
+                  "uk": "Овес",
+                  "en": "Oats"
+                },
+                "PEAS_DRIED": {
+                  "uk": "Горох",
+                  "en": "Peas"
+                },
+                "MILLET": {
+                  "uk": "Просо",
+                  "en": "Millet"
+                },
+                "BUCKWHEAT": {
+                  "uk": "Гречка",
+                  "en": "Buckwheat"
+                },
+                "SOYBEANS": {
+                  "uk": "Соя",
+                  "en": "Soybeans"
+                },
+                "SEED_RAPES_COLZA": {
+                  "uk": "Ріпак",
+                  "en": "Rapeseed"
+                },
+                "SEED_SUNFLOWER": {
+                  "uk": "Соняшник",
+                  "en": "Sunflower seed"
+                }
+              }
+            },
+            {
+              "key": "price",
+              "label": {
+                "uk": "Ціна",
+                "en": "Price"
+              },
+              "format": "money",
+              "unit": "₴/т",
+              "digits": 0
+            },
+            {
+              "key": "bought",
+              "label": {
+                "uk": "Куплено за місяць",
+                "en": "Bought in the month"
+              },
+              "format": "number",
+              "unit": "тис. т",
+              "digits": 1
+            },
+            {
+              "key": "stock",
+              "label": {
+                "uk": "Залишок",
+                "en": "In storage"
+              },
+              "format": "number",
+              "unit": "тис. т",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де пшениця найдорожча",
+            "en": "Where wheat fetches the most"
+          },
+          "sql": "SELECT CASE substr(REGION, 1, 4) WHEN 'UA05' THEN 'Вінницька' WHEN 'UA07' THEN 'Волинська' WHEN 'UA12' THEN 'Дніпропетровська' WHEN 'UA14' THEN 'Донецька' WHEN 'UA18' THEN 'Житомирська' WHEN 'UA21' THEN 'Закарпатська' WHEN 'UA23' THEN 'Запорізька' WHEN 'UA26' THEN 'Івано-Франківська' WHEN 'UA32' THEN 'Київська' WHEN 'UA35' THEN 'Кіровоградська' WHEN 'UA44' THEN 'Луганська' WHEN 'UA46' THEN 'Львівська' WHEN 'UA48' THEN 'Миколаївська' WHEN 'UA51' THEN 'Одеська' WHEN 'UA53' THEN 'Полтавська' WHEN 'UA56' THEN 'Рівненська' WHEN 'UA59' THEN 'Сумська' WHEN 'UA61' THEN 'Тернопільська' WHEN 'UA63' THEN 'Харківська' WHEN 'UA65' THEN 'Херсонська' WHEN 'UA68' THEN 'Хмельницька' WHEN 'UA71' THEN 'Черкаська' WHEN 'UA73' THEN 'Чернівецька' WHEN 'UA74' THEN 'Чернігівська' WHEN 'UA80' THEN 'Київ' END AS oblast, TRY_CAST(OBS_VALUE AS DOUBLE) AS price FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_grain_stocks_at_storage_enterprises WHERE INDICATOR = 'APRI_GRAIN_PUR_AVRPRC') AND AGRICULTURAL_PRODUCT_TYPE = 'WHEAT' AND INDICATOR = 'APRI_GRAIN_PUR_AVRPRC' AND REGION <> 'UA00000000000000000' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND oblast IS NOT NULL ORDER BY price DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "oblast",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "price",
+              "label": {
+                "uk": "Ціна",
+                "en": "Price"
+              },
+              "format": "money",
+              "unit": "₴/т",
+              "digits": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agro-land-rent",
+      "title": {
+        "uk": "Оренда землі",
+        "en": "Farmland rent"
+      },
+      "summary": {
+        "uk": "Торги за оренду державної і комунальної землі",
+        "en": "Auctions to lease state and municipal land"
+      },
+      "size": "s",
+      "sources": [
+        "prozorro-sale-land-rental-active",
+        "prozorro-sale-land-rental-results"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(dateCompleted)::DATE FROM t_prozorro_sale_land_rental_results) AS as_of FROM (SELECT round(median(contracts[1].value.amount / items[1].itemProps.landArea), -1) AS rent_ha FROM t_prozorro_sale_land_rental_results WHERE items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND items[1].itemProps.landArea >= 1 AND contracts[1].value.amount > 0)", "as_of": "as_of",
+        "value": {
+          "key": "rent_ha",
+          "format": "money",
+          "unit": "₴/га",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Оренда гектара на рік, медіана 100 останніх торгів",
+          "en": "Rent per hectare a year, median of the 100 latest auctions"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Де найдешевше орендувати сільгоспземлю?",
+          "en": "Where is farmland cheapest to rent?"
+        },
+        {
+          "uk": "Наскільки зростає ціна оренди на аукціоні?",
+          "en": "How much does the rent rise at auction?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Скільки платять за гектар",
+            "en": "What a hectare costs"
+          },
+          "note": {
+            "uk": "Оренда за рік, медіана, ділянки від 1 га. Націнка — за 100 останніми торгами",
+            "en": "Yearly rent, median, plots from 1 ha. Markup: the 100 latest auctions"
+          },
+          "sql": "SELECT *, (SELECT max(dateCompleted)::DATE FROM t_prozorro_sale_land_rental_results) AS as_of FROM (SELECT (SELECT round(median(value.amount / items[1].itemProps.landArea), -1) FROM t_prozorro_sale_land_rental_active WHERE items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND items[1].itemProps.landArea >= 1 AND value.amount > 0) AS start_ha, (SELECT round(median((contracts[1].value.amount / value.amount - 1) * 100)) FROM t_prozorro_sale_land_rental_results WHERE items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND items[1].itemProps.landArea >= 1 AND value.amount > 0 AND contracts[1].value.amount > 0) AS uplift, (SELECT count(*) FROM t_prozorro_sale_land_rental_active WHERE status = 'active_tendering' AND items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND auctionPeriod.startDate >= timezone('UTC', now())) AS upcoming)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "start_ha",
+              "label": {
+                "uk": "Старт на нових торгах",
+                "en": "Starting price at upcoming auctions"
+              },
+              "format": "money",
+              "unit": "₴/га",
+              "digits": 0
+            },
+            {
+              "key": "uplift",
+              "label": {
+                "uk": "Надбавка на торгах",
+                "en": "Markup at auction"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найближчі аукціони",
+            "en": "Upcoming auctions"
+          },
+          "sql": "SELECT 'Ділянка ' || replace(regexp_replace(printf('%.2f', items[1].itemProps.landArea), '\\.?0+$', ''), '.', ',') || ' га' AS title, concat_ws(', ', nullif(trim(items[1].address.locality.uk_UA), ''), replace(items[1].address.region.uk_UA, ' область', ' обл.')) AS place, value.amount AS start_rent, round(value.amount / nullif(items[1].itemProps.landArea, 0), -1) AS per_ha, leaseDuration AS term, auctionPeriod.startDate AS auction_at, 'https://prozorro.sale/auction/' || auctionId AS url FROM t_prozorro_sale_land_rental_active WHERE status = 'active_tendering' AND items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND auctionPeriod.startDate >= timezone('UTC', now()) AND auctionId IS NOT NULL ORDER BY items[1].itemProps.landArea DESC NULLS LAST", "as_of": "live", "stale_by": "auction_at",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {
+              "key": "start_rent",
+              "label": {
+                "uk": "Старт, на рік",
+                "en": "Starting price, per year"
+              },
+              "format": "number",
+              "unit": "₴",
+              "digits": 0
+            },
+            "date": {
+              "key": "auction_at",
+              "format": "date"
+            },
+            "meta": [
+              {
+                "key": "per_ha",
+                "label": {
+                  "uk": "За гектар",
+                  "en": "Per hectare"
+                },
+                "format": "money",
+                "unit": "₴/га",
+                "digits": 0
+              },
+              {
+                "key": "term",
+                "label": {
+                  "uk": "Строк",
+                  "en": "Term"
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Щойно здали в оренду",
+            "en": "Just leased"
+          },
+          "note": {
+            "uk": "Оренда за гектар на рік",
+            "en": "Rent per hectare a year"
+          },
+          "sql": "SELECT *, (SELECT max(dateCompleted)::DATE FROM t_prozorro_sale_land_rental_results) AS as_of FROM (SELECT replace(items[1].address.region.uk_UA, ' область', '') AS oblast, round(items[1].itemProps.landArea, 1) AS area, round(contracts[1].value.amount / nullif(items[1].itemProps.landArea, 0), -1) AS rent_ha, CASE WHEN contracts[1].buyers[1].name.uk_UA IS NULL OR trim(contracts[1].buyers[1].name.uk_UA) = '' THEN NULL WHEN regexp_matches(upper(trim(replace(contracts[1].buyers[1].name.uk_UA, chr(173), ''))), '^(ФОП|ФІЗИЧНА ОСОБА\\s*-\\s*ПІДПРИЄМЕЦЬ)') THEN 'ФОП' WHEN regexp_matches(trim(replace(contracts[1].buyers[1].name.uk_UA, chr(173), '')), '[\"«“„]') OR regexp_matches(upper(trim(replace(contracts[1].buyers[1].name.uk_UA, chr(173), ''))), '(^|[\\s(])(ТОВАРИСТВО|ТОВ|ТЗОВ|СТОВ|ФГ|СФГ|ПП|ПСП|ПРАТ|ПАТ|АТ|КП|ДП|СВК|ФЕРМЕРСЬКЕ|СЕЛЯНСЬКЕ|ПРИВАТНЕ|ПРИВАТНА|КОМУНАЛЬНЕ|КОМУНАЛЬНА|ДЕРЖАВНЕ|ДЕРЖАВНА|АКЦІОНЕРНЕ|КООПЕРАТИВ|СІЛЬСЬКОГОСПОДАРСЬКИЙ|СІЛЬСЬКОГОСПОДАРСЬКЕ|АГРОФІРМА|КОРПОРАЦІЯ|УПРАВЛІННЯ|СЛУЖБА|РАДА|ЗАКЛАД|ЛІЦЕЙ|ЦЕНТР|ПІДПРИЄМСТВО|ОБ.ЄДНАННЯ|УНІВЕРСИТЕТ|ЛІКАРНЯ|ФІРМА|КОМПАНІЯ|ГОСПОДАРСТВО|ФОНД|ІНСТИТУТ|ЗАВОД|КОМБІНАТ)($|[\\s«\"(,])') THEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(replace(contracts[1].buyers[1].name.uk_UA, chr(173), '')), 'СІЛЬСЬКОГОСПОДАРСЬКЕ ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'СТОВ', 'i'), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'СЕЛЯНСЬКЕ \\(ФЕРМЕРСЬКЕ\\) ГОСПОДАРСТВО', 'СФГ', 'i'), 'ФЕРМЕРСЬКЕ ГОСПОДАРСТВО', 'ФГ', 'i'), 'СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ', 'СВК', 'i'), 'ПРИВАТНЕ СІЛЬСЬКОГОСПОДАРСЬКЕ ПІДПРИЄМСТВО', 'ПСП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), '\\s+', ' ', 'g')) ELSE 'Приватна особа' END AS tenant FROM t_prozorro_sale_land_rental_results WHERE items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND contracts[1].value.amount > 0 ORDER BY dateCompleted DESC)", "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "oblast",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "area",
+              "label": {
+                "uk": "Площа",
+                "en": "Area"
+              },
+              "format": "number",
+              "unit": "га",
+              "digits": 1
+            },
+            {
+              "key": "rent_ha",
+              "label": {
+                "uk": "За гектар",
+                "en": "Per hectare"
+              },
+              "format": "money",
+              "unit": "₴/га",
+              "digits": 0
+            },
+            {
+              "key": "tenant",
+              "label": {
+                "uk": "Орендар",
+                "en": "Tenant"
+              }
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Оренда по областях",
+            "en": "Rent by region"
+          },
+          "note": {
+            "uk": "Зі 100 останніх торгів: області, де їх було щонайменше три, за гектар на рік",
+            "en": "From the 100 latest auctions: regions with at least three, per hectare a year"
+          },
+          "sql": "SELECT *, (SELECT max(dateCompleted)::DATE FROM t_prozorro_sale_land_rental_results) AS as_of FROM (SELECT replace(items[1].address.region.uk_UA, ' область', '') AS oblast, round(median(contracts[1].value.amount / items[1].itemProps.landArea), -1) AS rent_ha FROM t_prozorro_sale_land_rental_results WHERE items[1].classification.description.uk_UA = 'Землі сільськогосподарського призначення' AND items[1].itemProps.landArea >= 1 AND contracts[1].value.amount > 0 AND items[1].address.region.uk_UA IS NOT NULL GROUP BY 1 HAVING count(*) >= 3 ORDER BY rent_ha DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "oblast",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "rent_ha",
+              "label": {
+                "uk": "За гектар на рік",
+                "en": "Per hectare a year"
+              },
+              "format": "money",
+              "unit": "₴/га",
+              "digits": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agro-weather",
+      "title": {
+        "uk": "Погода і повітря",
+        "en": "Weather and air"
+      },
+      "summary": {
+        "uk": "Погода, попередження і якість повітря",
+        "en": "Weather, warnings and air quality"
+      },
+      "size": "m",
+      "sources": [
+        "open-meteo-ua-cities-current-weather",
+        "open-meteo-ua-cities-air-quality",
+        "meteoalarm-ukraine-warnings"
+      ],
+      "headline": {
+        "sql": "WITH a AS (SELECT DISTINCT i.event AS event, replace(replace(i.area[1].areaDesc, ' області', ' обл.'), 'Автономна Республіка Крим', 'АР Крим') AS area, i.onset AS onset, i.expires AS expires, split_part(list_filter(i.parameter, lambda x: x.valueName = 'awareness_level')[1].value, '; ', 2) AS lvl FROM (SELECT unnest(\"alert.info\") AS i FROM t_meteoalarm_ukraine_warnings) WHERE i.language = 'uk-UA' AND i.event IS NOT NULL) SELECT count(*) AS active FROM (SELECT DISTINCT event, onset, expires, lvl FROM a WHERE expires >= timezone('UTC', now()))", "as_of": "live",
+        "value": {
+          "key": "active",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Чинних і найближчих погодних попереджень",
+          "en": "Weather warnings in force or coming"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Де зараз сильний вітер або дощ?",
+          "en": "Where is it windy or raining right now?"
+        },
+        {
+          "uk": "У якому місті зараз найгірше повітря?",
+          "en": "Which city has the worst air right now?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зараз в обласних центрах",
+            "en": "Now in regional centers"
+          },
+          "sql": "WITH c(id, city, zone) AS (VALUES (0, 'Київ', 1), (1, 'Львів', 1), (2, 'Одеса', 2), (3, 'Дніпро', 2), (4, 'Харків', 2), (5, 'Запоріжжя', 2), (6, 'Вінниця', 1), (7, 'Івано-Франківськ', 1), (8, 'Полтава', 2), (9, 'Чернігів', 1), (10, 'Суми', 2), (11, 'Черкаси', 2), (12, 'Житомир', 1), (13, 'Рівне', 1), (14, 'Луцьк', 1), (15, 'Тернопіль', 1), (16, 'Хмельницький', 1), (17, 'Чернівці', 1), (18, 'Ужгород', 1), (19, 'Миколаїв', 2), (20, 'Херсон', 2), (21, 'Кропивницький', 2), (22, 'Кривий Ріг', 2)), w AS (SELECT * FROM t_open_meteo_ua_cities_current_weather JOIN c ON c.id = coalesce(location_id, 0)) SELECT (SELECT round(avg(temperature_2m), 1) FROM w) AS avg_t, (SELECT round(min(temperature_2m), 1) FROM w) AS min_t, (SELECT round(max(temperature_2m), 1) FROM w) AS max_t, (SELECT round(max(wind_gusts_10m)) FROM w) AS gusts", "as_of": "live",
+          "fields": [
+            {
+              "key": "avg_t",
+              "label": {
+                "uk": "Середня температура",
+                "en": "Average temperature"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "min_t",
+              "label": {
+                "uk": "Найхолодніше",
+                "en": "Coldest"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "max_t",
+              "label": {
+                "uk": "Найтепліше",
+                "en": "Warmest"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "gusts",
+              "label": {
+                "uk": "Найсильніші пориви",
+                "en": "Strongest gusts"
+              },
+              "format": "number",
+              "unit": "км/год",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Попередження синоптиків",
+            "en": "Weather warnings"
+          },
+          "sql": "WITH a AS (SELECT DISTINCT i.event AS event, replace(replace(i.area[1].areaDesc, ' області', ' обл.'), 'Автономна Республіка Крим', 'АР Крим') AS area, i.onset AS onset, i.expires AS expires, split_part(list_filter(i.parameter, lambda x: x.valueName = 'awareness_level')[1].value, '; ', 2) AS lvl FROM (SELECT unnest(\"alert.info\") AS i FROM t_meteoalarm_ukraine_warnings) WHERE i.language = 'uk-UA' AND i.event IS NOT NULL), g AS (SELECT event, onset, expires, lvl, regexp_replace(string_agg(area, ', ' ORDER BY length(area)), '\\s+', ' ', 'g') AS areas, trim(regexp_replace(regexp_replace(event, '^Попередження про\\s+', ''), '\\s+(I{1,3}|І{1,3})\\s+рівня$', '')) AS x, CASE WHEN expires < timezone('UTC', now()) THEN 'past' WHEN onset > timezone('UTC', now()) THEN 'soon' ELSE 'now' END AS state FROM a GROUP BY event, onset, expires, lvl) SELECT CASE WHEN event ILIKE '%висоту хвиль%' THEN 'Високі хвилі' WHEN event ILIKE '%швидкість вітру%' THEN 'Сильний вітер' WHEN event ILIKE '%пориви вітру%' THEN 'Пориви вітру' WHEN event ILIKE '%спад рівня моря%' THEN 'Спад рівня моря' WHEN event ILIKE '%підйом рівня моря%' THEN 'Підйом рівня моря' WHEN event ILIKE '%видимості%' THEN 'Погана видимість' WHEN event ILIKE '%значний дощ%' THEN 'Значний дощ' WHEN event ILIKE '%сильний дощ%' THEN 'Сильний дощ' WHEN event ILIKE '%гроз%' THEN 'Грози' WHEN event ILIKE '%заморозк%' THEN 'Заморозки' WHEN event ILIKE '%спек%' OR event ILIKE '%висок% температур%' THEN 'Спека' WHEN event ILIKE '%пожежн%' THEN 'Пожежна небезпека' WHEN event ILIKE '%ожеледиц%' THEN 'Ожеледиця' WHEN event ILIKE '%сніг%' THEN 'Сніг' WHEN event ILIKE '%туман%' THEN 'Туман' ELSE upper(left(x, 1)) || substr(x, 2) END AS what, CASE WHEN length(areas) > 90 THEN regexp_replace(left(areas, 90), ',[^,]*$', '') || ' та ін.' ELSE areas END AS area, onset, expires, lvl, state FROM g WHERE state <> 'past' OR NOT EXISTS (SELECT 1 FROM g WHERE state <> 'past') ORDER BY CASE state WHEN 'now' THEN 0 WHEN 'soon' THEN 1 ELSE 2 END, onset DESC", "as_of": "live", "stale_by": "onset",
+          "limit": 6,
+          "card": {
+            "title": "what",
+            "subtitle": "area",
+            "date": {
+              "key": "onset",
+              "format": "datetime"
+            },
+            "badge": {
+              "key": "state",
+              "map": {
+                "now": {
+                  "uk": "Діє зараз",
+                  "en": "In force"
+                },
+                "soon": {
+                  "uk": "Очікується",
+                  "en": "Coming"
+                },
+                "past": {
+                  "uk": "Минуло",
+                  "en": "Expired"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "expires",
+                "label": {
+                  "uk": "До",
+                  "en": "Until"
+                },
+                "format": "datetime"
+              },
+              {
+                "key": "lvl",
+                "label": {
+                  "uk": "Рівень",
+                  "en": "Level"
+                },
+                "map": {
+                  "green": {
+                    "uk": "Зелений",
+                    "en": "Green"
+                  },
+                  "yellow": {
+                    "uk": "Жовтий",
+                    "en": "Yellow"
+                  },
+                  "orange": {
+                    "uk": "Помаранчевий",
+                    "en": "Orange"
+                  },
+                  "red": {
+                    "uk": "Червоний",
+                    "en": "Red"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Київ, центр і північ",
+            "en": "Kyiv, center and north"
+          },
+          "sql": "WITH c(id, city, zone) AS (VALUES (0, 'Київ', 1), (1, 'Львів', 2), (2, 'Одеса', 3), (3, 'Дніпро', 3), (4, 'Харків', 3), (5, 'Запоріжжя', 3), (6, 'Вінниця', 1), (7, 'Івано-Франківськ', 2), (8, 'Полтава', 1), (9, 'Чернігів', 1), (10, 'Суми', 1), (11, 'Черкаси', 1), (12, 'Житомир', 1), (13, 'Рівне', 2), (14, 'Луцьк', 2), (15, 'Тернопіль', 2), (16, 'Хмельницький', 2), (17, 'Чернівці', 2), (18, 'Ужгород', 2), (19, 'Миколаїв', 3), (20, 'Херсон', 3), (21, 'Кропивницький', 1), (22, 'Кривий Ріг', 3)) SELECT c.city, w.temperature_2m AS temp, w.weather_code AS sky, CASE WHEN a.european_aqi IS NULL THEN NULL WHEN a.european_aqi <= 20 THEN 'good' WHEN a.european_aqi <= 40 THEN 'fair' WHEN a.european_aqi <= 60 THEN 'moderate' WHEN a.european_aqi <= 80 THEN 'poor' WHEN a.european_aqi <= 100 THEN 'very_poor' ELSE 'extreme' END AS air FROM t_open_meteo_ua_cities_current_weather w JOIN c ON c.id = coalesce(w.location_id, 0) LEFT JOIN t_open_meteo_ua_cities_air_quality a ON coalesce(a.location_id, 0) = c.id WHERE c.zone = 1 ORDER BY c.city COLLATE uk", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "city",
+              "label": {
+                "uk": "Місто",
+                "en": "City"
+              }
+            },
+            {
+              "key": "temp",
+              "label": {
+                "uk": "Зараз",
+                "en": "Now"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "sky",
+              "label": {
+                "uk": "Небо",
+                "en": "Sky"
+              },
+              "map": {
+                "0": {
+                  "uk": "Ясно",
+                  "en": "Clear"
+                },
+                "1": {
+                  "uk": "Переважно ясно",
+                  "en": "Mostly clear"
+                },
+                "2": {
+                  "uk": "Мінлива хмарність",
+                  "en": "Partly cloudy"
+                },
+                "3": {
+                  "uk": "Хмарно",
+                  "en": "Overcast"
+                },
+                "45": {
+                  "uk": "Туман",
+                  "en": "Fog"
+                },
+                "48": {
+                  "uk": "Туман з інеєм",
+                  "en": "Freezing fog"
+                },
+                "51": {
+                  "uk": "Легка мряка",
+                  "en": "Light drizzle"
+                },
+                "53": {
+                  "uk": "Мряка",
+                  "en": "Drizzle"
+                },
+                "55": {
+                  "uk": "Густа мряка",
+                  "en": "Dense drizzle"
+                },
+                "56": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "57": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "61": {
+                  "uk": "Невеликий дощ",
+                  "en": "Light rain"
+                },
+                "63": {
+                  "uk": "Дощ",
+                  "en": "Rain"
+                },
+                "65": {
+                  "uk": "Сильний дощ",
+                  "en": "Heavy rain"
+                },
+                "66": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "67": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "71": {
+                  "uk": "Невеликий сніг",
+                  "en": "Light snow"
+                },
+                "73": {
+                  "uk": "Сніг",
+                  "en": "Snow"
+                },
+                "75": {
+                  "uk": "Сильний сніг",
+                  "en": "Heavy snow"
+                },
+                "77": {
+                  "uk": "Снігова крупа",
+                  "en": "Snow grains"
+                },
+                "80": {
+                  "uk": "Короткочасний дощ",
+                  "en": "Rain showers"
+                },
+                "81": {
+                  "uk": "Злива",
+                  "en": "Heavy showers"
+                },
+                "82": {
+                  "uk": "Сильна злива",
+                  "en": "Violent showers"
+                },
+                "85": {
+                  "uk": "Снігопад",
+                  "en": "Snow showers"
+                },
+                "86": {
+                  "uk": "Сильний снігопад",
+                  "en": "Heavy snow showers"
+                },
+                "95": {
+                  "uk": "Гроза",
+                  "en": "Thunderstorm"
+                },
+                "96": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                },
+                "99": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                }
+              }
+            },
+            {
+              "key": "air",
+              "label": {
+                "uk": "Повітря",
+                "en": "Air"
+              },
+              "map": {
+                "good": {
+                  "uk": "Добре",
+                  "en": "Good"
+                },
+                "fair": {
+                  "uk": "Задовільне",
+                  "en": "Fair"
+                },
+                "moderate": {
+                  "uk": "Помірне",
+                  "en": "Moderate"
+                },
+                "poor": {
+                  "uk": "Погане",
+                  "en": "Poor"
+                },
+                "very_poor": {
+                  "uk": "Дуже погане",
+                  "en": "Very poor"
+                },
+                "extreme": {
+                  "uk": "Небезпечне",
+                  "en": "Hazardous"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Захід",
+            "en": "West"
+          },
+          "sql": "WITH c(id, city, zone) AS (VALUES (0, 'Київ', 1), (1, 'Львів', 2), (2, 'Одеса', 3), (3, 'Дніпро', 3), (4, 'Харків', 3), (5, 'Запоріжжя', 3), (6, 'Вінниця', 1), (7, 'Івано-Франківськ', 2), (8, 'Полтава', 1), (9, 'Чернігів', 1), (10, 'Суми', 1), (11, 'Черкаси', 1), (12, 'Житомир', 1), (13, 'Рівне', 2), (14, 'Луцьк', 2), (15, 'Тернопіль', 2), (16, 'Хмельницький', 2), (17, 'Чернівці', 2), (18, 'Ужгород', 2), (19, 'Миколаїв', 3), (20, 'Херсон', 3), (21, 'Кропивницький', 1), (22, 'Кривий Ріг', 3)) SELECT c.city, w.temperature_2m AS temp, w.weather_code AS sky, CASE WHEN a.european_aqi IS NULL THEN NULL WHEN a.european_aqi <= 20 THEN 'good' WHEN a.european_aqi <= 40 THEN 'fair' WHEN a.european_aqi <= 60 THEN 'moderate' WHEN a.european_aqi <= 80 THEN 'poor' WHEN a.european_aqi <= 100 THEN 'very_poor' ELSE 'extreme' END AS air FROM t_open_meteo_ua_cities_current_weather w JOIN c ON c.id = coalesce(w.location_id, 0) LEFT JOIN t_open_meteo_ua_cities_air_quality a ON coalesce(a.location_id, 0) = c.id WHERE c.zone = 2 ORDER BY c.city COLLATE uk", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "city",
+              "label": {
+                "uk": "Місто",
+                "en": "City"
+              }
+            },
+            {
+              "key": "temp",
+              "label": {
+                "uk": "Зараз",
+                "en": "Now"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "sky",
+              "label": {
+                "uk": "Небо",
+                "en": "Sky"
+              },
+              "map": {
+                "0": {
+                  "uk": "Ясно",
+                  "en": "Clear"
+                },
+                "1": {
+                  "uk": "Переважно ясно",
+                  "en": "Mostly clear"
+                },
+                "2": {
+                  "uk": "Мінлива хмарність",
+                  "en": "Partly cloudy"
+                },
+                "3": {
+                  "uk": "Хмарно",
+                  "en": "Overcast"
+                },
+                "45": {
+                  "uk": "Туман",
+                  "en": "Fog"
+                },
+                "48": {
+                  "uk": "Туман з інеєм",
+                  "en": "Freezing fog"
+                },
+                "51": {
+                  "uk": "Легка мряка",
+                  "en": "Light drizzle"
+                },
+                "53": {
+                  "uk": "Мряка",
+                  "en": "Drizzle"
+                },
+                "55": {
+                  "uk": "Густа мряка",
+                  "en": "Dense drizzle"
+                },
+                "56": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "57": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "61": {
+                  "uk": "Невеликий дощ",
+                  "en": "Light rain"
+                },
+                "63": {
+                  "uk": "Дощ",
+                  "en": "Rain"
+                },
+                "65": {
+                  "uk": "Сильний дощ",
+                  "en": "Heavy rain"
+                },
+                "66": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "67": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "71": {
+                  "uk": "Невеликий сніг",
+                  "en": "Light snow"
+                },
+                "73": {
+                  "uk": "Сніг",
+                  "en": "Snow"
+                },
+                "75": {
+                  "uk": "Сильний сніг",
+                  "en": "Heavy snow"
+                },
+                "77": {
+                  "uk": "Снігова крупа",
+                  "en": "Snow grains"
+                },
+                "80": {
+                  "uk": "Короткочасний дощ",
+                  "en": "Rain showers"
+                },
+                "81": {
+                  "uk": "Злива",
+                  "en": "Heavy showers"
+                },
+                "82": {
+                  "uk": "Сильна злива",
+                  "en": "Violent showers"
+                },
+                "85": {
+                  "uk": "Снігопад",
+                  "en": "Snow showers"
+                },
+                "86": {
+                  "uk": "Сильний снігопад",
+                  "en": "Heavy snow showers"
+                },
+                "95": {
+                  "uk": "Гроза",
+                  "en": "Thunderstorm"
+                },
+                "96": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                },
+                "99": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                }
+              }
+            },
+            {
+              "key": "air",
+              "label": {
+                "uk": "Повітря",
+                "en": "Air"
+              },
+              "map": {
+                "good": {
+                  "uk": "Добре",
+                  "en": "Good"
+                },
+                "fair": {
+                  "uk": "Задовільне",
+                  "en": "Fair"
+                },
+                "moderate": {
+                  "uk": "Помірне",
+                  "en": "Moderate"
+                },
+                "poor": {
+                  "uk": "Погане",
+                  "en": "Poor"
+                },
+                "very_poor": {
+                  "uk": "Дуже погане",
+                  "en": "Very poor"
+                },
+                "extreme": {
+                  "uk": "Небезпечне",
+                  "en": "Hazardous"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Схід і південь",
+            "en": "East and south"
+          },
+          "sql": "WITH c(id, city, zone) AS (VALUES (0, 'Київ', 1), (1, 'Львів', 2), (2, 'Одеса', 3), (3, 'Дніпро', 3), (4, 'Харків', 3), (5, 'Запоріжжя', 3), (6, 'Вінниця', 1), (7, 'Івано-Франківськ', 2), (8, 'Полтава', 1), (9, 'Чернігів', 1), (10, 'Суми', 1), (11, 'Черкаси', 1), (12, 'Житомир', 1), (13, 'Рівне', 2), (14, 'Луцьк', 2), (15, 'Тернопіль', 2), (16, 'Хмельницький', 2), (17, 'Чернівці', 2), (18, 'Ужгород', 2), (19, 'Миколаїв', 3), (20, 'Херсон', 3), (21, 'Кропивницький', 1), (22, 'Кривий Ріг', 3)) SELECT c.city, w.temperature_2m AS temp, w.weather_code AS sky, CASE WHEN a.european_aqi IS NULL THEN NULL WHEN a.european_aqi <= 20 THEN 'good' WHEN a.european_aqi <= 40 THEN 'fair' WHEN a.european_aqi <= 60 THEN 'moderate' WHEN a.european_aqi <= 80 THEN 'poor' WHEN a.european_aqi <= 100 THEN 'very_poor' ELSE 'extreme' END AS air FROM t_open_meteo_ua_cities_current_weather w JOIN c ON c.id = coalesce(w.location_id, 0) LEFT JOIN t_open_meteo_ua_cities_air_quality a ON coalesce(a.location_id, 0) = c.id WHERE c.zone = 3 ORDER BY c.city COLLATE uk", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "city",
+              "label": {
+                "uk": "Місто",
+                "en": "City"
+              }
+            },
+            {
+              "key": "temp",
+              "label": {
+                "uk": "Зараз",
+                "en": "Now"
+              },
+              "format": "number",
+              "unit": "°C",
+              "digits": 1
+            },
+            {
+              "key": "sky",
+              "label": {
+                "uk": "Небо",
+                "en": "Sky"
+              },
+              "map": {
+                "0": {
+                  "uk": "Ясно",
+                  "en": "Clear"
+                },
+                "1": {
+                  "uk": "Переважно ясно",
+                  "en": "Mostly clear"
+                },
+                "2": {
+                  "uk": "Мінлива хмарність",
+                  "en": "Partly cloudy"
+                },
+                "3": {
+                  "uk": "Хмарно",
+                  "en": "Overcast"
+                },
+                "45": {
+                  "uk": "Туман",
+                  "en": "Fog"
+                },
+                "48": {
+                  "uk": "Туман з інеєм",
+                  "en": "Freezing fog"
+                },
+                "51": {
+                  "uk": "Легка мряка",
+                  "en": "Light drizzle"
+                },
+                "53": {
+                  "uk": "Мряка",
+                  "en": "Drizzle"
+                },
+                "55": {
+                  "uk": "Густа мряка",
+                  "en": "Dense drizzle"
+                },
+                "56": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "57": {
+                  "uk": "Крижана мряка",
+                  "en": "Freezing drizzle"
+                },
+                "61": {
+                  "uk": "Невеликий дощ",
+                  "en": "Light rain"
+                },
+                "63": {
+                  "uk": "Дощ",
+                  "en": "Rain"
+                },
+                "65": {
+                  "uk": "Сильний дощ",
+                  "en": "Heavy rain"
+                },
+                "66": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "67": {
+                  "uk": "Крижаний дощ",
+                  "en": "Freezing rain"
+                },
+                "71": {
+                  "uk": "Невеликий сніг",
+                  "en": "Light snow"
+                },
+                "73": {
+                  "uk": "Сніг",
+                  "en": "Snow"
+                },
+                "75": {
+                  "uk": "Сильний сніг",
+                  "en": "Heavy snow"
+                },
+                "77": {
+                  "uk": "Снігова крупа",
+                  "en": "Snow grains"
+                },
+                "80": {
+                  "uk": "Короткочасний дощ",
+                  "en": "Rain showers"
+                },
+                "81": {
+                  "uk": "Злива",
+                  "en": "Heavy showers"
+                },
+                "82": {
+                  "uk": "Сильна злива",
+                  "en": "Violent showers"
+                },
+                "85": {
+                  "uk": "Снігопад",
+                  "en": "Snow showers"
+                },
+                "86": {
+                  "uk": "Сильний снігопад",
+                  "en": "Heavy snow showers"
+                },
+                "95": {
+                  "uk": "Гроза",
+                  "en": "Thunderstorm"
+                },
+                "96": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                },
+                "99": {
+                  "uk": "Гроза з градом",
+                  "en": "Thunderstorm with hail"
+                }
+              }
+            },
+            {
+              "key": "air",
+              "label": {
+                "uk": "Повітря",
+                "en": "Air"
+              },
+              "map": {
+                "good": {
+                  "uk": "Добре",
+                  "en": "Good"
+                },
+                "fair": {
+                  "uk": "Задовільне",
+                  "en": "Fair"
+                },
+                "moderate": {
+                  "uk": "Помірне",
+                  "en": "Moderate"
+                },
+                "poor": {
+                  "uk": "Погане",
+                  "en": "Poor"
+                },
+                "very_poor": {
+                  "uk": "Дуже погане",
+                  "en": "Very poor"
+                },
+                "extreme": {
+                  "uk": "Небезпечне",
+                  "en": "Hazardous"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agro-eco-permits",
+      "title": {
+        "uk": "Екологічні дозволи",
+        "en": "Environmental permits"
+      },
+      "summary": {
+        "uk": "Хто отримав дозволи на воду і викиди",
+        "en": "Who got water and emission permits"
+      },
+      "size": "m",
+      "sources": [
+        "davr-special-water-use-permits",
+        "ivano-frankivsk-oda-air-emission-permits",
+        "vinnytsia-oda-air-emission-permits",
+        "odesa-oda-air-emission-permits",
+        "dnipropetrovsk-oda-air-emission-permits",
+        "zhytomyr-oda-air-emission-permits",
+        "rivne-oda-air-emission-permits",
+        "volyn-oda-air-emission-permits",
+        "ivano-frankivsk-oda-eia-conclusions"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS n FROM t_davr_special_water_use_permits WHERE date_trunc('month', strptime(issued, '%Y.%m.%d')) = date_trunc('month', (SELECT max(strptime(issued, '%Y.%m.%d')) FROM t_davr_special_water_use_permits))", "as_of": "live",
+        "value": {
+          "key": "n",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Дозволів на воду за останній місяць",
+          "en": "Water permits in the latest month"
+        }
+      },
+      "ask": [
+        {
+          "uk": "Хто цього місяця отримав дозвіл на зрошення?",
+          "en": "Who got an irrigation permit this month?"
+        },
+        {
+          "uk": "Які підприємства нещодавно отримали дозвіл на викиди?",
+          "en": "Which companies recently got an emission permit?"
+        }
+      ],
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Дозволи на воду за місяць",
+            "en": "Water permits in the month"
+          },
+          "sql": "SELECT count(*) FILTER (WHERE purpose ILIKE '%зрошен%') AS irrigation, round(sum(coalesce(TRY_CAST(nullif(undergroundWithdrawalLimit, 'null') AS DOUBLE), 0) + coalesce(TRY_CAST(nullif(surfaceWithdrawalLimit, 'null') AS DOUBLE), 0)) / 1000, 1) AS water, CAST(max(strptime(issued, '%Y.%m.%d')) AS DATE) AS asof FROM t_davr_special_water_use_permits WHERE date_trunc('month', strptime(issued, '%Y.%m.%d')) = date_trunc('month', (SELECT max(strptime(issued, '%Y.%m.%d')) FROM t_davr_special_water_use_permits))", "as_of": "asof",
+          "fields": [
+            {
+              "key": "irrigation",
+              "label": {
+                "uk": "На зрошення",
+                "en": "For irrigation"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "water",
+              "label": {
+                "uk": "Дозволений забір води",
+                "en": "Permitted water withdrawal"
+              },
+              "format": "number",
+              "unit": "млн м³/рік",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нові дозволи на воду",
+            "en": "New water-use permits"
+          },
+          "sql": "SELECT CASE WHEN userName IS NULL OR trim(userName) = '' THEN NULL WHEN regexp_matches(upper(trim(replace(userName, chr(173), ''))), '^(ФОП|ФІЗИЧНА ОСОБА\\s*-\\s*ПІДПРИЄМЕЦЬ)') THEN 'ФОП' WHEN regexp_matches(trim(replace(userName, chr(173), '')), '[\"«“„]') OR regexp_matches(upper(trim(replace(userName, chr(173), ''))), '(^|[\\s(])(ТОВАРИСТВО|ТОВ|ТЗОВ|СТОВ|ФГ|СФГ|ПП|ПСП|ПРАТ|ПАТ|АТ|КП|ДП|СВК|ФЕРМЕРСЬКЕ|СЕЛЯНСЬКЕ|ПРИВАТНЕ|ПРИВАТНА|КОМУНАЛЬНЕ|КОМУНАЛЬНА|ДЕРЖАВНЕ|ДЕРЖАВНА|АКЦІОНЕРНЕ|КООПЕРАТИВ|СІЛЬСЬКОГОСПОДАРСЬКИЙ|СІЛЬСЬКОГОСПОДАРСЬКЕ|АГРОФІРМА|КОРПОРАЦІЯ|УПРАВЛІННЯ|СЛУЖБА|РАДА|ЗАКЛАД|ЛІЦЕЙ|ЦЕНТР|ПІДПРИЄМСТВО|ОБ.ЄДНАННЯ|УНІВЕРСИТЕТ|ЛІКАРНЯ|ФІРМА|КОМПАНІЯ|ГОСПОДАРСТВО|ФОНД|ІНСТИТУТ|ЗАВОД|КОМБІНАТ)($|[\\s«\"(,])') THEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(replace(userName, chr(173), '')), 'СІЛЬСЬКОГОСПОДАРСЬКЕ ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'СТОВ', 'i'), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'СЕЛЯНСЬКЕ \\(ФЕРМЕРСЬКЕ\\) ГОСПОДАРСТВО', 'СФГ', 'i'), 'ФЕРМЕРСЬКЕ ГОСПОДАРСТВО', 'ФГ', 'i'), 'СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ', 'СВК', 'i'), 'ПРИВАТНЕ СІЛЬСЬКОГОСПОДАРСЬКЕ ПІДПРИЄМСТВО', 'ПСП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), '\\s+', ' ', 'g')) ELSE 'Приватна особа' END AS who, concat_ws(' · ', CASE WHEN region = 'Київ' THEN 'Київ' ELSE region || ' обл.' END, NULL) AS place, CASE WHEN purpose ILIKE '%зрошен%' THEN 'irrigation' WHEN purpose ILIKE '%рибогосп%' THEN 'fish' WHEN purpose ILIKE '%виробнич%' THEN 'industry' WHEN purpose ILIKE '%питн%' THEN 'drinking' ELSE 'other' END AS kind, nullif(coalesce(TRY_CAST(nullif(undergroundWithdrawalLimit, 'null') AS DOUBLE), 0) + coalesce(TRY_CAST(nullif(surfaceWithdrawalLimit, 'null') AS DOUBLE), 0), 0) AS water, strptime(issued, '%Y.%m.%d') AS issued_at, CAST(try_strptime(endDate, '%Y.%m.%d') AS DATE) AS valid FROM t_davr_special_water_use_permits WHERE userName IS NOT NULL ORDER BY strptime(issued, '%Y.%m.%d') DESC, water DESC NULLS LAST", "as_of": "issued_at",
+          "limit": 6,
+          "card": {
+            "title": "who",
+            "subtitle": "place",
+            "value": {
+              "key": "water",
+              "label": {
+                "uk": "Ліміт забору",
+                "en": "Withdrawal limit"
+              },
+              "format": "number",
+              "unit": "тис. м³/рік",
+              "digits": 0
+            },
+            "date": {
+              "key": "issued_at",
+              "format": "date"
+            },
+            "badge": {
+              "key": "kind",
+              "map": {
+                "irrigation": {
+                  "uk": "Зрошення",
+                  "en": "Irrigation"
+                },
+                "fish": {
+                  "uk": "Рибництво",
+                  "en": "Fish farming"
+                },
+                "industry": {
+                  "uk": "Виробництво",
+                  "en": "Industry"
+                },
+                "drinking": {
+                  "uk": "Питна вода",
+                  "en": "Drinking water"
+                },
+                "other": {
+                  "uk": "Інше",
+                  "en": "Other"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "valid",
+                "label": {
+                  "uk": "Діє до",
+                  "en": "Valid until"
+                },
+                "format": "date"
+              }
+            ]
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де видають найбільше",
+            "en": "Where most permits go"
+          },
+          "sql": "SELECT CASE WHEN region = 'Київ' THEN 'Київ' ELSE region END AS oblast, count(*) AS n FROM t_davr_special_water_use_permits WHERE date_trunc('month', strptime(issued, '%Y.%m.%d')) = date_trunc('month', (SELECT max(strptime(issued, '%Y.%m.%d')) FROM t_davr_special_water_use_permits)) AND region IS NOT NULL GROUP BY 1 ORDER BY n DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "oblast",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "n",
+              "label": {
+                "uk": "Дозволів",
+                "en": "Permits"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нові дозволи на викиди в повітря",
+            "en": "New air-emission permits"
+          },
+          "note": {
+            "uk": "Реєстри публікують лише 7 областей",
+            "en": "Only 7 regions publish registers"
+          },
+          "sql": "SELECT CASE WHEN length(who_full) > 70 THEN regexp_replace(left(who_full, 70), '\\s+\\S*$', '') || '…' ELSE who_full END AS who, where_at, issued, nullif(valid, 0) AS valid_until, CASE WHEN valid = 0 THEN 'forever' END AS term FROM (WITH p AS ( SELECT organization_name AS org, 'Івано-Франківська' AS oblast, actual_locality AS place, TRY_CAST(issue_date AS DATE) AS issued, CASE WHEN lower(CAST(validity_date AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(validity_date AS DATE) IS NOT NULL THEN year(TRY_CAST(validity_date AS DATE)) WHEN TRY_CAST(validity_date AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(validity_date AS TIMESTAMP)) ELSE NULL END AS valid FROM t_ivano_frankivsk_oda_air_emission_permits UNION ALL SELECT companyName, 'Вінницька', addressPostName, TRY_CAST(permissionIssued AS DATE), CASE WHEN lower(CAST(permissionValid AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(permissionValid AS DATE) IS NOT NULL THEN year(TRY_CAST(permissionValid AS DATE)) WHEN TRY_CAST(permissionValid AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(permissionValid AS TIMESTAMP)) ELSE NULL END FROM t_vinnytsia_oda_air_emission_permits UNION ALL SELECT companyName, 'Одеська', addressPostName, TRY_CAST(permissionIssued AS DATE), CASE WHEN lower(CAST(permissionValid AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(permissionValid AS DATE) IS NOT NULL THEN year(TRY_CAST(permissionValid AS DATE)) WHEN TRY_CAST(permissionValid AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(permissionValid AS TIMESTAMP)) ELSE NULL END FROM t_odesa_oda_air_emission_permits UNION ALL SELECT prefLabel, 'Дніпропетровська', NULL, TRY_CAST(permissionDate AS DATE), CASE WHEN lower(CAST(validityPeriod AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(validityPeriod AS DATE) IS NOT NULL THEN year(TRY_CAST(validityPeriod AS DATE)) WHEN TRY_CAST(validityPeriod AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(validityPeriod AS TIMESTAMP)) ELSE NULL END FROM t_dnipropetrovsk_oda_air_emission_permits UNION ALL SELECT objectName, 'Житомирська', addressPostName, TRY_CAST(issuedDate AS DATE), CASE WHEN lower(CAST(validThrough AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(validThrough AS DATE) IS NOT NULL THEN year(TRY_CAST(validThrough AS DATE)) WHEN TRY_CAST(validThrough AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(validThrough AS TIMESTAMP)) ELSE NULL END FROM t_zhytomyr_oda_air_emission_permits UNION ALL SELECT Name_subject, 'Рівненська', Name_settlement, TRY_CAST(Date_permission AS DATE), NULL FROM t_rivne_oda_air_emission_permits UNION ALL SELECT \"entity.name\", 'Волинська', \"address.post.name\", TRY_CAST(issued_on AS DATE), CASE WHEN lower(CAST(valid_until AS VARCHAR)) LIKE 'необмеж%' THEN 0 WHEN TRY_CAST(valid_until AS DATE) IS NOT NULL THEN year(TRY_CAST(valid_until AS DATE)) WHEN TRY_CAST(valid_until AS TIMESTAMP) IS NOT NULL THEN year(TRY_CAST(valid_until AS TIMESTAMP)) ELSE NULL END FROM t_volyn_oda_air_emission_permits) SELECT CASE WHEN org IS NULL OR trim(org) = '' THEN NULL WHEN regexp_matches(upper(trim(replace(org, chr(173), ''))), '^(ФОП|ФІЗИЧНА ОСОБА\\s*-\\s*ПІДПРИЄМЕЦЬ)') THEN 'ФОП' WHEN regexp_matches(trim(replace(org, chr(173), '')), '[\"«“„]') OR regexp_matches(upper(trim(replace(org, chr(173), ''))), '(^|[\\s(])(ТОВАРИСТВО|ТОВ|ТЗОВ|СТОВ|ФГ|СФГ|ПП|ПСП|ПРАТ|ПАТ|АТ|КП|ДП|СВК|ФЕРМЕРСЬКЕ|СЕЛЯНСЬКЕ|ПРИВАТНЕ|ПРИВАТНА|КОМУНАЛЬНЕ|КОМУНАЛЬНА|ДЕРЖАВНЕ|ДЕРЖАВНА|АКЦІОНЕРНЕ|КООПЕРАТИВ|СІЛЬСЬКОГОСПОДАРСЬКИЙ|СІЛЬСЬКОГОСПОДАРСЬКЕ|АГРОФІРМА|КОРПОРАЦІЯ|УПРАВЛІННЯ|СЛУЖБА|РАДА|ЗАКЛАД|ЛІЦЕЙ|ЦЕНТР|ПІДПРИЄМСТВО|ОБ.ЄДНАННЯ|УНІВЕРСИТЕТ|ЛІКАРНЯ|ФІРМА|КОМПАНІЯ|ГОСПОДАРСТВО|ФОНД|ІНСТИТУТ|ЗАВОД|КОМБІНАТ)($|[\\s«\"(,])') THEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(replace(org, chr(173), '')), 'СІЛЬСЬКОГОСПОДАРСЬКЕ ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'СТОВ', 'i'), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'СЕЛЯНСЬКЕ \\(ФЕРМЕРСЬКЕ\\) ГОСПОДАРСТВО', 'СФГ', 'i'), 'ФЕРМЕРСЬКЕ ГОСПОДАРСТВО', 'ФГ', 'i'), 'СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ', 'СВК', 'i'), 'ПРИВАТНЕ СІЛЬСЬКОГОСПОДАРСЬКЕ ПІДПРИЄМСТВО', 'ПСП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), '\\s+', ' ', 'g')) ELSE 'Приватна особа' END AS who_full, concat_ws(', ', nullif(trim(place), ''), oblast || ' обл.') AS where_at, issued, valid FROM p WHERE issued <= current_date AND org IS NOT NULL ORDER BY issued DESC) ORDER BY issued DESC", "as_of": "issued",
+          "limit": 6,
+          "card": {
+            "title": "who",
+            "subtitle": "where_at",
+            "date": {
+              "key": "issued",
+              "format": "date"
+            },
+            "badge": {
+              "key": "term",
+              "map": {
+                "forever": {
+                  "uk": "Безстроковий",
+                  "en": "No expiry"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "valid_until",
+                "label": {
+                  "uk": "Діє до",
+                  "en": "Valid until"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Проєкти з оцінкою впливу на довкілля",
+            "en": "Projects with an impact assessment"
+          },
+          "note": {
+            "uk": "Висновки публікує лише Івано-Франківська область",
+            "en": "Only Ivano-Frankivsk region publishes these conclusions"
+          },
+          "sql": "SELECT CASE WHEN length(trim(regexp_replace(regexp_replace(regexp_replace(planned_activity_name, ',?\\s*(що розташован|за адресою|розташован).*$', ''), '([а-яіїєґА-ЯІЇЄҐ]{4,})\\.\\s.*$', '\\1'), '\\s*\\(.*$', ''))) > 80 THEN regexp_replace(left(trim(regexp_replace(regexp_replace(regexp_replace(planned_activity_name, ',?\\s*(що розташован|за адресою|розташован).*$', ''), '([а-яіїєґА-ЯІЇЄҐ]{4,})\\.\\s.*$', '\\1'), '\\s*\\(.*$', '')), 80), '[\\s,;:–-]+\\S*$', '') || '…' ELSE trim(regexp_replace(regexp_replace(regexp_replace(planned_activity_name, ',?\\s*(що розташован|за адресою|розташован).*$', ''), '([а-яіїєґА-ЯІЇЄҐ]{4,})\\.\\s.*$', '\\1'), '\\s*\\(.*$', '')) END AS what, CASE WHEN organization_name IS NULL OR trim(organization_name) = '' THEN NULL WHEN regexp_matches(upper(trim(replace(organization_name, chr(173), ''))), '^(ФОП|ФІЗИЧНА ОСОБА\\s*-\\s*ПІДПРИЄМЕЦЬ)') THEN 'ФОП' WHEN regexp_matches(trim(replace(organization_name, chr(173), '')), '[\"«“„]') OR regexp_matches(upper(trim(replace(organization_name, chr(173), ''))), '(^|[\\s(])(ТОВАРИСТВО|ТОВ|ТЗОВ|СТОВ|ФГ|СФГ|ПП|ПСП|ПРАТ|ПАТ|АТ|КП|ДП|СВК|ФЕРМЕРСЬКЕ|СЕЛЯНСЬКЕ|ПРИВАТНЕ|ПРИВАТНА|КОМУНАЛЬНЕ|КОМУНАЛЬНА|ДЕРЖАВНЕ|ДЕРЖАВНА|АКЦІОНЕРНЕ|КООПЕРАТИВ|СІЛЬСЬКОГОСПОДАРСЬКИЙ|СІЛЬСЬКОГОСПОДАРСЬКЕ|АГРОФІРМА|КОРПОРАЦІЯ|УПРАВЛІННЯ|СЛУЖБА|РАДА|ЗАКЛАД|ЛІЦЕЙ|ЦЕНТР|ПІДПРИЄМСТВО|ОБ.ЄДНАННЯ|УНІВЕРСИТЕТ|ЛІКАРНЯ|ФІРМА|КОМПАНІЯ|ГОСПОДАРСТВО|ФОНД|ІНСТИТУТ|ЗАВОД|КОМБІНАТ)($|[\\s«\"(,])') THEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(replace(organization_name, chr(173), '')), 'СІЛЬСЬКОГОСПОДАРСЬКЕ ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'СТОВ', 'i'), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ\\s+ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'СЕЛЯНСЬКЕ \\(ФЕРМЕРСЬКЕ\\) ГОСПОДАРСТВО', 'СФГ', 'i'), 'ФЕРМЕРСЬКЕ ГОСПОДАРСТВО', 'ФГ', 'i'), 'СІЛЬСЬКОГОСПОДАРСЬКИЙ ВИРОБНИЧИЙ КООПЕРАТИВ', 'СВК', 'i'), 'ПРИВАТНЕ СІЛЬСЬКОГОСПОДАРСЬКЕ ПІДПРИЄМСТВО', 'ПСП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), '\\s+', ' ', 'g')) ELSE 'Приватна особа' END AS who, date_of_issue FROM t_ivano_frankivsk_oda_eia_conclusions WHERE planned_activity_name IS NOT NULL AND date_of_issue <= current_date ORDER BY date_of_issue DESC", "as_of": "date_of_issue",
+          "limit": 6,
+          "card": {
+            "title": "what",
+            "subtitle": "who",
+            "date": {
+              "key": "date_of_issue",
+              "format": "date"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "id": "jobs",
+  "title": {"uk": "Робота", "en": "Jobs"},
+  "summary": {"uk": "Вакансії, зарплати, пенсії і дефіцит кадрів", "en": "Vacancies, pay, pensions and staff shortages"},
+  "icon": "users",
+  "also": ["regions-compared", "business-grants-who", "prices-basket"],
+  "order": 80,
+  "categories": ["labor", "education"],
+  "ask": [
+    {"uk": "Скільки зараз пропонують кухарю чи водію?", "en": "What do employers offer a cook or a driver now?"},
+    {"uk": "Яких працівників найважче знайти?", "en": "Which workers are hardest to find?"}
+  ],
+  "views": [
+    {
+      "id": "jobs-vacancies",
+      "title": {"uk": "Нові вакансії", "en": "New vacancies"},
+      "summary": {"uk": "Хто наймає просто зараз і скільки пропонує", "en": "Who is hiring right now and for how much"},
+      "size": "l",
+      "sources": ["dcz-vacancies-count-all-sources", "dcz-vacancies-count-registered", "dcz-vacancies-newest-all-sources", "dcz-vacancies-by-sector-and-oblast", "work-ua-salary-by-sector"],
+      "headline": {
+        "sql": "SELECT max(count) AS total FROM t_dcz_vacancies_count_all_sources WHERE count > 0", "as_of": "live",
+        "value": {"key": "total", "format": "number", "digits": 0},
+        "caption": {"uk": "Актуальних вакансій в Україні", "en": "Open vacancies in Ukraine"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Попит на працівників", "en": "Demand for workers"},
+          "sql": "SELECT (SELECT max(count) FROM t_dcz_vacancies_count_registered) AS dcz_vac, (SELECT max(TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS DOUBLE)) FROM t_work_ua_salary_by_sector WHERE sector ILIKE 'Середня%') AS workua_pay, (SELECT max(TRY_CAST(regexp_replace(avg_salary_resumes, '[^0-9]', '', 'g') AS DOUBLE)) FROM t_work_ua_salary_by_sector WHERE sector ILIKE 'Середня%') AS workua_ask, (SELECT max(_fetched_at)::DATE FROM t_work_ua_salary_by_sector) AS workua_asof", "as_of": "workua_asof",
+          "fields": [
+            {"key": "dcz_vac", "label": {"uk": "З них у центрах зайнятості", "en": "Of them at job centers"}, "format": "number", "digits": 0},
+            {"key": "workua_pay", "label": {"uk": "Середня пропозиція на Work.ua", "en": "Average offer on Work.ua"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "workua_ask", "label": {"uk": "Очікують кандидати на Work.ua", "en": "Pay candidates expect on Work.ua"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Найновіші вакансії", "en": "Newest vacancies"},
+          "sql": "WITH v AS (SELECT trim(regexp_replace(trim(vacname), ' *[(][^)]*[)]', '', 'g')) AS t, regexp_replace(trim(companyname), '([А-Яа-яІіЇїЄєҐґ])[?]([А-Яа-яІіЇїЄєҐґ])', '\\1ʼ\\2', 'g') AS company, CASE WHEN salarytxt ILIKE '%грн%' AND salary > 0 THEN salary END AS salary, reg_date, cityname AS city, upper(left(trim(branchnname), 1)) || substr(trim(branchnname), 2) AS field, vac_url AS url FROM t_dcz_vacancies_newest_all_sources WHERE vacname IS NOT NULL) SELECT upper(left(t, 1)) || substr(t, 2) AS title, company, salary, timezone('UTC', timezone('Europe/Kyiv', reg_date)) AS posted, city, field, url FROM v QUALIFY row_number() OVER (PARTITION BY lower(COALESCE(company, t)) ORDER BY salary IS NULL, reg_date DESC) = 1 ORDER BY reg_date DESC NULLS LAST", "as_of": "posted",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "company",
+            "value": {"key": "salary", "format": "money", "unit": "₴", "digits": 0},
+            "date": {"key": "posted", "format": "ago"},
+            "meta": [
+              {"key": "city", "label": {"uk": "Місто", "en": "City"}},
+              {"key": "field", "label": {"uk": "Сфера", "en": "Field"}}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де найбільше вакансій", "en": "Fields with the most vacancies"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_vacancies_by_sector_and_oblast) AS period FROM (SELECT CASE WHEN sector LIKE 'оптова%' THEN 'Торгівля' WHEN sector LIKE 'державне управління%' THEN 'Держуправління й оборона' WHEN sector LIKE 'переробна%' THEN 'Промисловість' WHEN sector LIKE 'сільське%' THEN 'Сільське господарство' WHEN sector LIKE 'охорона здоров%' THEN 'Медицина і соцдопомога' WHEN sector LIKE 'транспорт%' THEN 'Транспорт і склади' WHEN sector LIKE 'освіта%' THEN 'Освіта' WHEN sector LIKE 'тимчасове розміщування%' THEN 'Готелі й ресторани' WHEN sector LIKE 'діяльність у сфері адміністративного%' THEN 'Адміністративні послуги' WHEN sector LIKE 'постачання електроенергії%' THEN 'Енергетика' WHEN sector LIKE 'будівництво%' THEN 'Будівництво' WHEN sector LIKE 'водопостачання%' THEN 'Водопостачання й відходи' WHEN sector LIKE 'добувна%' THEN 'Видобування' WHEN sector LIKE 'мистецтво%' THEN 'Мистецтво, спорт, розваги' WHEN sector LIKE 'операції з нерухомим%' THEN 'Нерухомість' WHEN sector LIKE 'професійна%' THEN 'Професійні послуги' WHEN sector LIKE 'фінансова%' THEN 'Фінанси і страхування' WHEN sector LIKE 'інформація%' THEN 'IT і зв''язок' END AS field, n FROM (UNPIVOT (SELECT * EXCLUDE (_fetched_at, period, \"Кількість вакансій на кінець періоду\") FROM t_dcz_vacancies_by_sector_and_oblast WHERE \"регіон\" IN ('Усього', 'Україна')) ON COLUMNS(* EXCLUDE (\"регіон\")) INTO NAME sector VALUE n) WHERE field IS NOT NULL AND n > 0 ORDER BY n DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "field", "label": {"uk": "Сфера", "en": "Field"}},
+            {"key": "n", "label": {"uk": "Вакансій", "en": "Vacancies"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Хто сьогодні шукає бухгалтера в Києві і скільки платить?", "en": "Who is hiring an accountant in Kyiv today and for how much?"},
+        {"uk": "У яких сферах зараз найбільше вакансій?", "en": "Which fields have the most vacancies now?"}
+      ]
+    },
+    {
+      "id": "jobs-pay",
+      "title": {"uk": "Середня і мінімальна зарплата", "en": "Average and minimum wage"},
+      "summary": {"uk": "Скільки платять за професіями і галузями", "en": "Pay by profession and industry"},
+      "size": "m",
+      "sources": ["nbu-labor-market", "minfin-index-minimum-wage-history", "dsz-vacancy-wages-by-profession", "work-ua-salary-by-sector"],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_labor_market) AS as_of FROM (SELECT value AS wage FROM t_nbu_labor_market WHERE tzep = 'N_ONE' AND mcrk110 = 'TOTAL' AND txt LIKE 'Нарахована заробітна плата%' AND value > 0 ORDER BY dt DESC)", "as_of": "as_of",
+        "value": {"key": "wage", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Середня зарплата за місяць", "en": "Average wage per month"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Головні цифри", "en": "Key figures"},
+          "note": {
+            "uk": "До податків, на штатного працівника",
+            "en": "Before tax, per full-time employee"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_labor_market) AS as_of FROM (WITH w AS (SELECT strptime(dt, '%Y%m%d') AS d, value FROM t_nbu_labor_market WHERE tzep = 'N_ONE' AND mcrk110 = 'TOTAL' AND txt LIKE 'Нарахована заробітна плата%' AND value > 0), cur AS (SELECT d, value FROM w ORDER BY d DESC LIMIT 1), mw AS (SELECT TRY_CAST(monthly_uah AS DOUBLE) AS monthly, TRY_CAST(replace(hourly_uah, ',', '.') AS DOUBLE) AS hourly FROM t_minfin_index_minimum_wage_history ORDER BY TRY_STRPTIME(regexp_extract(period, '([0-9]{2}[.][0-9]{2}[.][0-9]{4})', 1), '%d.%m.%Y') DESC NULLS LAST LIMIT 1) SELECT round((cur.value / (SELECT max(value) FROM w WHERE d = cur.d - INTERVAL 1 YEAR) - 1) * 100, 1) AS yoy, mw.monthly AS min_wage, mw.hourly AS min_hour FROM cur, mw)", "as_of": "as_of",
+          "fields": [
+            {"key": "yoy", "label": {"uk": "Зміна середньої за рік", "en": "Average, change over a year"}, "format": "change", "unit": "%", "digits": 1},
+            {"key": "min_wage", "label": {"uk": "Мінімальна зарплата", "en": "Minimum wage"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "min_hour", "label": {"uk": "Мінімальна за годину", "en": "Minimum per hour"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Скільки пропонують за професіями", "en": "Offered pay by profession"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dsz_vacancy_wages_by_profession) AS period FROM (SELECT CASE profession WHEN 'Машиніст котельної' THEN 'Оператор котельні' ELSE profession END AS profession, sum(vacancies) AS vacancies, round(sum(pay * vacancies) / sum(vacancies)) AS pay FROM (SELECT CASE upper(left(p, 1)) || substr(p, 2) WHEN 'Водій автотранспортних засобів' THEN 'Водій' WHEN 'Електромонтер з ремонту та обслуговування електроустаткування' THEN 'Електромонтер' WHEN 'Слюсар з ремонту колісних транспортних засобів' THEN 'Автослюсар' WHEN 'Слюсар з ремонту сільськогосподарських машин та устаткування' THEN 'Слюсар агротехніки' WHEN 'Тракторист-машиніст сільськогосподарського виробництва' THEN 'Тракторист' WHEN 'Прибиральник службових приміщень' THEN 'Прибиральник' WHEN 'Продавець продовольчих товарів' THEN 'Продавець продуктів' WHEN 'Укладальник-пакувальник' THEN 'Пакувальник' ELSE upper(left(p, 1)) || substr(p, 2) END AS profession, sum(vacancies) AS vacancies, round(sum(pay * vacancies) / sum(vacancies)) AS pay FROM (SELECT trim(regexp_replace(trim(\"назва професії\"), ' *[(][^)]*[)]', '', 'g')) AS p, COLUMNS('^Кількість вакансій') AS vacancies, COLUMNS('^Середній розмір') AS pay FROM t_dsz_vacancy_wages_by_profession WHERE \"код професії\" <> 'NA') WHERE pay > 0 AND vacancies > 0 AND lower(p) NOT LIKE 'спеціаліст державної служби%' GROUP BY p ORDER BY vacancies DESC) GROUP BY 1 ORDER BY 2 DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {"key": "profession", "label": {"uk": "Професія", "en": "Profession"}},
+            {"key": "pay", "label": {"uk": "Середня пропозиція", "en": "Average offer"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "vacancies", "label": {"uk": "Вакансій", "en": "Vacancies"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Пропонують і очікують — за сферами", "en": "Offered vs expected, by field"},
+          "note": {
+            "uk": "За даними Work.ua. Мінус — кандидати хочуть більше, ніж пропонують",
+            "en": "From Work.ua. A minus means candidates ask for more than is offered"
+          },
+          "sql": "SELECT field, offered, asked, offered - asked AS gap FROM (SELECT CASE split_part(replace(sector, 'i', 'і'), ',', 1) WHEN 'Готельно-ресторанний бізнес' THEN 'Готелі й ресторани' WHEN 'Краса' THEN 'Краса і фітнес' WHEN 'Фінанси' THEN 'Фінанси і банки' WHEN 'IT' THEN 'IT' ELSE split_part(replace(sector, 'i', 'і'), ',', 1) END AS field, TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS DOUBLE) AS offered, TRY_CAST(regexp_replace(avg_salary_resumes, '[^0-9]', '', 'g') AS DOUBLE) AS asked FROM t_work_ua_salary_by_sector WHERE sector NOT ILIKE 'Середня%') WHERE offered > 0 AND asked > 0 ORDER BY offered DESC",
+          "limit": 10,
+          "fields": [
+            {"key": "field", "label": {"uk": "Сфера", "en": "Field"}},
+            {"key": "offered", "label": {"uk": "Пропонують", "en": "Offered"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "asked", "label": {"uk": "Очікують кандидати", "en": "Candidates expect"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "gap", "label": {"uk": "Різниця", "en": "Gap"}, "format": "change", "unit": "₴", "digits": 0, "better": "up"}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Офіційна зарплата за галузями", "en": "Official wage by industry"},
+          "note": {
+            "uk": "До податків",
+            "en": "Before tax"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_labor_market) AS as_of FROM (SELECT CASE mcrk110 WHEN 'A' THEN 'Сільське господарство' WHEN 'BCDE' THEN 'Промисловість' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля' WHEN 'H' THEN 'Транспорт і склади' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'IT і зв''язок' WHEN 'K' THEN 'Фінанси і страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні послуги' WHEN 'N' THEN 'Адміністративні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Медицина і соцдопомога' WHEN 'R' THEN 'Мистецтво, спорт, розваги' WHEN 'S' THEN 'Інші послуги' END AS industry, value AS wage FROM t_nbu_labor_market WHERE tzep = 'N_ONE' AND txt LIKE 'Нарахована заробітна плата%' AND mcrk110 <> 'TOTAL' AND value > 0 AND dt = (SELECT max(dt) FROM t_nbu_labor_market WHERE tzep = 'N_ONE' AND txt LIKE 'Нарахована заробітна плата%' AND mcrk110 = 'TOTAL') AND industry IS NOT NULL ORDER BY wage DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "industry", "label": {"uk": "Галузь", "en": "Industry"}},
+            {"key": "wage", "label": {"uk": "Зарплата", "en": "Wage"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки зараз пропонують водію вантажівки?", "en": "What is the going pay for a truck driver?"},
+        {"uk": "Наскільки зросла середня зарплата за рік?", "en": "How much has the average wage grown in a year?"}
+      ]
+    },
+    {
+      "id": "jobs-regions",
+      "title": {"uk": "Зарплати в областях", "en": "Wages by region"},
+      "summary": {"uk": "Де платять більше і де зарплати ростуть", "en": "Where pay is higher and where it grows"},
+      "size": "s",
+      "sources": ["minfin-index-average-wage-by-region"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(period) FROM t_minfin_index_average_wage_by_region) AS period FROM (SELECT TRY_CAST(avg_wage_uah AS DOUBLE) AS kyiv FROM t_minfin_index_average_wage_by_region WHERE replace(region, ' ', '') = 'м.Київ')", "as_of": "period",
+        "value": {"key": "kyiv", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Середня зарплата в Києві за місяць", "en": "Average monthly wage in Kyiv"}
+      },
+      "blocks": [
+        {
+          "type": "bars",
+          "title": {"uk": "Середня зарплата за місяць", "en": "Average monthly wage"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_minfin_index_average_wage_by_region) AS period FROM (WITH r(id, short) AS (VALUES ('vinnytsia', 'Вінницька'), ('volyn', 'Волинська'), ('dnipropetrovsk', 'Дніпропетровська'), ('donetsk', 'Донецька'), ('zhytomyr', 'Житомирська'), ('zakarpattia', 'Закарпатська'), ('zaporizhzhia', 'Запорізька'), ('ivano-frankivsk', 'Івано-Франківська'), ('kyiv-region', 'Київська'), ('kirovohrad', 'Кіровоградська'), ('luhansk', 'Луганська'), ('lviv', 'Львівська'), ('mykolaiv', 'Миколаївська'), ('odesa', 'Одеська'), ('poltava', 'Полтавська'), ('rivne', 'Рівненська'), ('sumy', 'Сумська'), ('ternopil', 'Тернопільська'), ('kharkiv', 'Харківська'), ('kherson', 'Херсонська'), ('khmelnytskyi', 'Хмельницька'), ('cherkasy', 'Черкаська'), ('chernivtsi', 'Чернівецька'), ('chernihiv', 'Чернігівська'), ('kyiv', 'м. Київ')) SELECT CASE WHEN replace(region, ' ', '') = 'м.Київ' THEN 'м. Київ' ELSE region || ' обл.' END AS region, '#/v/region-' || r.id AS page, TRY_CAST(avg_wage_uah AS DOUBLE) AS wage FROM t_minfin_index_average_wage_by_region LEFT JOIN r ON replace(r.short, ' ', '') = replace(region, ' ', '') WHERE region <> 'Україна' AND TRY_CAST(avg_wage_uah AS DOUBLE) > 0 ORDER BY wage DESC)", "as_of": "period",
+          "limit": 30,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "wage", "label": {"uk": "Середня зарплата", "en": "Average wage"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Найбільше зросли за місяць", "en": "Biggest monthly rises"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_minfin_index_average_wage_by_region) AS period FROM (SELECT CASE WHEN replace(region, ' ', '') = 'м.Київ' THEN 'м. Київ' ELSE region || ' обл.' END AS region, TRY_CAST(avg_wage_uah AS DOUBLE) AS wage, TRY_CAST(replace(mom_change_pct, '%', '') AS DOUBLE) AS mom FROM t_minfin_index_average_wage_by_region WHERE region <> 'Україна' AND TRY_CAST(replace(mom_change_pct, '%', '') AS DOUBLE) > 0 ORDER BY mom DESC)", "as_of": "period",
+          "limit": 6,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "wage", "label": {"uk": "Зарплата", "en": "Wage"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "mom", "label": {"uk": "За місяць", "en": "Month change"}, "format": "change", "unit": "%", "digits": 1}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки в середньому заробляють у Львівській області?", "en": "What is the average wage in Lviv region?"},
+        {"uk": "У якій області найдешевше наймати персонал?", "en": "In which region is staff cheapest to hire?"}
+      ]
+    },
+    {
+      "id": "jobs-pensions",
+      "title": {"uk": "Пенсії", "en": "Pensions"},
+      "summary": {"uk": "Середня пенсія і скільки людей її отримує", "en": "Average pension and how many people get it"},
+      "size": "s",
+      "sources": ["pfu-pensioners-by-pension-size"],
+      "headline": {
+        "sql": "SELECT avg_pension_uah AS pension, period FROM t_pfu_pensioners_by_pension_size WHERE line = '01'",
+        "as_of": "period",
+        "value": {"key": "pension", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Середня пенсія за місяць", "en": "Average monthly pension"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Головні цифри", "en": "Key figures"},
+          "sql": "SELECT max(pensioners) FILTER (WHERE line = '01') AS people, max(pensioners) FILTER (WHERE contains(indicator, 'працюючі пенсіонери')) AS working, max(period) AS period FROM t_pfu_pensioners_by_pension_size",
+          "as_of": "period",
+          "fields": [
+            {"key": "people", "label": {"uk": "Пенсіонерів", "en": "Pensioners"}, "format": "number"},
+            {"key": "working", "label": {"uk": "З них працюють", "en": "Of them, working"}, "format": "number"}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Скільки людей отримує таку пенсію", "en": "How many people get each pension"},
+          "sql": "SELECT CASE WHEN lo IS NULL THEN 'до ' || regexp_replace(hi, '(\\d)(\\d{3})$', '\\1 \\2') || ' ₴' WHEN hi IS NULL THEN 'понад ' || regexp_replace(lo, '(\\d)(\\d{3})$', '\\1 \\2') || ' ₴' ELSE regexp_replace(lo, '(\\d)(\\d{3})$', '\\1 \\2') || '–' || regexp_replace(hi, '(\\d)(\\d{3})$', '\\1 \\2') || ' ₴' END AS size, CASE WHEN lo IS NULL THEN 'up to ₴' || regexp_replace(hi, '(\\d)(\\d{3})$', '\\1,\\2') WHEN hi IS NULL THEN 'over ₴' || regexp_replace(lo, '(\\d)(\\d{3})$', '\\1,\\2') ELSE '₴' || regexp_replace(lo, '(\\d)(\\d{3})$', '\\1,\\2') || '–' || regexp_replace(hi, '(\\d)(\\d{3})$', '\\1,\\2') END AS size__en, pensioners, period FROM (SELECT nullif(regexp_extract(s, '(?:від|понад)\\s*(\\d+)', 1), '') AS lo, nullif(regexp_extract(s, 'до\\s*(\\d+)', 1), '') AS hi, pensioners, period, line FROM (SELECT regexp_replace(replace(indicator, 'вiд', 'від'), '(\\d)\\s+(\\d)', '\\1\\2', 'g') AS s, * FROM t_pfu_pensioners_by_pension_size WHERE regexp_matches(indicator, '\\d.*грн') AND pensioners > 0)) ORDER BY line",
+          "as_of": "period",
+          "limit": 20,
+          "fields": [
+            {"key": "size", "label": {"uk": "Пенсія за місяць", "en": "Pension per month"}},
+            {"key": "pensioners", "label": {"uk": "Людей", "en": "People"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "За видом пенсії", "en": "By kind of pension"},
+          "sql": "WITH k(find, kind, kind_en, ord) AS (VALUES ('за віком', 'За віком', 'Old age', 0), ('по інвалідності', 'За інвалідністю', 'Disability', 1), ('втрати годувальника', 'У разі втрати годувальника', 'Loss of a breadwinner', 2), ('за вислугу років', 'За вислугу років', 'Length of service', 3), ('соціальні пенсії', 'Соціальні', 'Social', 4), ('утримання суддів', 'Довічне утримання суддів', 'Retired judges', 5)) SELECT kind, kind_en AS kind__en, pensioners, avg_pension_uah AS average, period FROM k JOIN t_pfu_pensioners_by_pension_size t ON contains(t.indicator, k.find) WHERE pensioners > 0 ORDER BY pensioners DESC",
+          "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {"key": "kind", "label": {"uk": "Вид", "en": "Kind"}},
+            {"key": "pensioners", "label": {"uk": "Людей", "en": "People"}, "format": "number", "digits": 0},
+            {"key": "average", "label": {"uk": "Середня за місяць", "en": "Average per month"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Яка зараз середня пенсія?", "en": "What is the average pension now?"},
+        {"uk": "Скільки пенсіонерів отримує менше 4 000 гривень?", "en": "How many pensioners get less than 4,000 hryvnias?"}
+      ]
+    },
+    {
+      "id": "jobs-unemployment",
+      "title": {"uk": "Зареєстроване безробіття", "en": "Registered unemployment"},
+      "summary": {"uk": "Хто шукає роботу через центри зайнятості", "en": "Who looks for work through job centers"},
+      "size": "s",
+      "sources": ["dcz-unemployed-by-category-and-oblast", "dcz-registered-unemployed-and-vacancies-by-oblast", "dcz-unemployment-benefit-recipients-by-oblast", "dcz-unemployed-by-previous-sector-and-oblast", "dcz-vacancies-by-sector-and-oblast"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast) AS period FROM (SELECT \"Чисельність безробітних на кінець періоду\" AS n FROM t_dcz_unemployed_by_category_and_oblast WHERE \"регіон\" IN ('Усього', 'Україна'))", "as_of": "period",
+        "value": {"key": "n", "format": "number", "digits": 0},
+        "caption": {"uk": "Зареєстрованих безробітних", "en": "Registered unemployed"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Хто зараз на обліку", "en": "Who is registered now"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast) AS period FROM (SELECT \"жінки\" AS women, \"молодь у віці до 35 років\" AS youth, \"внутрішньо переміщені особи\" AS idp, \"учасники бойових дій\" AS veterans FROM t_dcz_unemployed_by_category_and_oblast WHERE \"регіон\" IN ('Усього', 'Україна'))", "as_of": "period",
+          "fields": [
+            {"key": "women", "label": {"uk": "Жінки", "en": "Women"}, "format": "number", "digits": 0},
+            {"key": "youth", "label": {"uk": "Молодь до 35 років", "en": "Under 35"}, "format": "number", "digits": 0},
+            {"key": "idp", "label": {"uk": "Переселенці", "en": "Displaced people"}, "format": "number", "digits": 0},
+            {"key": "veterans", "label": {"uk": "Учасники бойових дій", "en": "Combat veterans"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "stats",
+          "title": {"uk": "З початку року", "en": "Since January"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_registered_unemployed_and_vacancies_by_oblast) AS period FROM (SELECT r.served_total AS served, r.served_unemployed AS unemployed, r.found_job AS found, (SELECT max(COLUMNS('^Чисельність безробітних, які')) FROM t_dcz_unemployment_benefit_recipients_by_oblast WHERE \"регіон\" IN ('Усього', 'Україна')) AS benefit FROM t_dcz_registered_unemployed_and_vacancies_by_oblast r WHERE r.\"регіон\" IN ('Усього', 'Україна'))", "as_of": "period",
+          "fields": [
+            {"key": "served", "label": {"uk": "Зверталися до центрів зайнятості", "en": "Contacted job centers"}, "format": "number", "digits": 0},
+            {"key": "unemployed", "label": {"uk": "Мали статус безробітного", "en": "Had unemployed status"}, "format": "number", "digits": 0},
+            {"key": "found", "label": {"uk": "Отримали роботу", "en": "Found a job"}, "format": "number", "digits": 0},
+            {"key": "benefit", "label": {"uk": "Отримували допомогу", "en": "Received benefit"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Безробітних на одну вакансію", "en": "Job-seekers per vacancy"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast) AS period FROM (SELECT CASE WHEN replace(u.\"регіон\", ' ', '') = 'м.Київ' THEN 'м. Київ' ELSE u.\"регіон\" || ' обл.' END AS region, round(u.\"Чисельність безробітних на кінець періоду\" / v.\"Кількість вакансій на кінець періоду\", 1) AS ratio FROM t_dcz_unemployed_by_category_and_oblast u JOIN t_dcz_vacancies_by_sector_and_oblast v ON v.\"регіон\" = u.\"регіон\" WHERE u.\"регіон\" NOT IN ('Усього', 'Україна') AND v.\"Кількість вакансій на кінець періоду\" >= 50 ORDER BY ratio DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "ratio", "label": {"uk": "Безробітних на вакансію", "en": "Job-seekers per vacancy"}, "format": "number", "digits": 1}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де раніше працювали", "en": "Where they used to work"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_previous_sector_and_oblast) AS period FROM (SELECT CASE WHEN sector LIKE 'оптова%' THEN 'Торгівля' WHEN sector LIKE 'державне управління%' THEN 'Держуправління й оборона' WHEN sector LIKE 'переробна%' THEN 'Промисловість' WHEN sector LIKE 'сільське%' THEN 'Сільське господарство' WHEN sector LIKE 'охорона здоров%' THEN 'Медицина і соцдопомога' WHEN sector LIKE 'транспорт%' THEN 'Транспорт і склади' WHEN sector LIKE 'освіта%' THEN 'Освіта' WHEN sector LIKE 'тимчасове розміщування%' THEN 'Готелі й ресторани' WHEN sector LIKE 'діяльність у сфері адміністративного%' THEN 'Адміністративні послуги' WHEN sector LIKE 'постачання електроенергії%' THEN 'Енергетика' WHEN sector LIKE 'будівництво%' THEN 'Будівництво' WHEN sector LIKE 'водопостачання%' THEN 'Водопостачання й відходи' WHEN sector LIKE 'добувна%' THEN 'Видобування' WHEN sector LIKE 'мистецтво%' THEN 'Мистецтво, спорт, розваги' WHEN sector LIKE 'операції з нерухомим%' THEN 'Нерухомість' WHEN sector LIKE 'професійна%' THEN 'Професійні послуги' WHEN sector LIKE 'фінансова%' THEN 'Фінанси і страхування' WHEN sector LIKE 'інформація%' THEN 'IT і зв''язок' END AS industry, n FROM (UNPIVOT (SELECT * EXCLUDE (_fetched_at, period) FROM t_dcz_unemployed_by_previous_sector_and_oblast WHERE \"регіон\" IN ('Усього', 'Україна')) ON COLUMNS(* EXCLUDE (\"регіон\")) INTO NAME sector VALUE n) WHERE industry IS NOT NULL AND n > 0 ORDER BY n DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "industry", "label": {"uk": "Галузь", "en": "Industry"}},
+            {"key": "n", "label": {"uk": "Безробітних", "en": "Job-seekers"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки безробітних зареєстровано в моїй області?", "en": "How many unemployed are registered in my region?"},
+        {"uk": "Де найлегше знайти працівників для складу?", "en": "Where is it easiest to find warehouse staff?"}
+      ]
+    },
+    {
+      "id": "jobs-shortage",
+      "title": {"uk": "Кого бракує", "en": "Who is in short supply"},
+      "summary": {"uk": "Професії, де вакансій більше, ніж кандидатів", "en": "Jobs with more vacancies than job-seekers"},
+      "size": "m",
+      "sources": ["dcz-unemployed-vs-vacancies-by-profession", "dcz-unemployed-by-category-and-oblast", "dcz-vacancies-by-sector-and-oblast", "work-ua-salary-by-sector", "edebo-vocational-students"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast) AS period FROM (SELECT round(100.0 * v.\"Кількість вакансій на кінець періоду\" / u.\"Чисельність безробітних на кінець періоду\") AS per100 FROM t_dcz_unemployed_by_category_and_oblast u JOIN t_dcz_vacancies_by_sector_and_oblast v ON v.\"регіон\" = u.\"регіон\" WHERE u.\"регіон\" IN ('Усього', 'Україна') AND u.\"Чисельність безробітних на кінець періоду\" > 0)", "as_of": "period",
+        "value": {"key": "per100", "format": "number", "digits": 0},
+        "caption": {"uk": "Вакансій на 100 безробітних", "en": "Vacancies per 100 job-seekers"}
+      },
+      "blocks": [
+        {
+          "type": "bars",
+          "title": {"uk": "Найважче найняти", "en": "Hardest to hire"},
+          "note": {"uk": "На скільки вакансій більше, ніж зареєстрованих кандидатів", "en": "How many more vacancies than registered job-seekers"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_vs_vacancies_by_profession) AS period FROM (SELECT CASE upper(left(p, 1)) || substr(p, 2) WHEN 'Водій автотранспортних засобів' THEN 'Водій' WHEN 'Електромонтер з ремонту та обслуговування електроустаткування' THEN 'Електромонтер' WHEN 'Слюсар з ремонту колісних транспортних засобів' THEN 'Автослюсар' WHEN 'Слюсар з ремонту сільськогосподарських машин та устаткування' THEN 'Слюсар агротехніки' WHEN 'Тракторист-машиніст сільськогосподарського виробництва' THEN 'Тракторист' WHEN 'Прибиральник службових приміщень' THEN 'Прибиральник' WHEN 'Продавець продовольчих товарів' THEN 'Продавець продуктів' WHEN 'Укладальник-пакувальник' THEN 'Пакувальник' ELSE upper(left(p, 1)) || substr(p, 2) END AS profession, sum(gap) AS gap FROM (SELECT trim(regexp_replace(trim(\"назва професії\"), ' *[(][^)]*[)]', '', 'g')) AS p, TRY_CAST(balance_end::VARCHAR AS BIGINT) AS gap FROM t_dcz_unemployed_vs_vacancies_by_profession WHERE left(\"код професії\", 1) BETWEEN '1' AND '9') WHERE lower(p) NOT LIKE 'спеціаліст державної служби%' GROUP BY p HAVING sum(gap) > 0 ORDER BY gap DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "profession", "label": {"uk": "Професія", "en": "Profession"}},
+            {"key": "gap", "label": {"uk": "Вакансій понад кандидатів", "en": "Vacancies over job-seekers"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Кандидатів із запасом", "en": "Plenty of candidates"},
+          "note": {"uk": "На скільки зареєстрованих кандидатів більше, ніж вакансій", "en": "How many more job-seekers than vacancies"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_vs_vacancies_by_profession) AS period FROM (SELECT CASE upper(left(p, 1)) || substr(p, 2) WHEN 'Водій автотранспортних засобів' THEN 'Водій' WHEN 'Електромонтер з ремонту та обслуговування електроустаткування' THEN 'Електромонтер' WHEN 'Слюсар з ремонту колісних транспортних засобів' THEN 'Автослюсар' WHEN 'Слюсар з ремонту сільськогосподарських машин та устаткування' THEN 'Слюсар агротехніки' WHEN 'Тракторист-машиніст сільськогосподарського виробництва' THEN 'Тракторист' WHEN 'Прибиральник службових приміщень' THEN 'Прибиральник' WHEN 'Продавець продовольчих товарів' THEN 'Продавець продуктів' WHEN 'Укладальник-пакувальник' THEN 'Пакувальник' ELSE upper(left(p, 1)) || substr(p, 2) END AS profession, sum(surplus) AS surplus FROM (SELECT trim(regexp_replace(trim(\"назва професії\"), ' *[(][^)]*[)]', '', 'g')) AS p, -TRY_CAST(balance_end::VARCHAR AS BIGINT) AS surplus FROM t_dcz_unemployed_vs_vacancies_by_profession WHERE left(\"код професії\", 1) BETWEEN '1' AND '9') WHERE lower(p) NOT LIKE 'спеціаліст державної служби%' GROUP BY p HAVING sum(surplus) > 0 ORDER BY surplus DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "profession", "label": {"uk": "Професія", "en": "Profession"}},
+            {"key": "surplus", "label": {"uk": "Кандидатів понад вакансії", "en": "Job-seekers over vacancies"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де найгостріша конкуренція за людей", "en": "Where hiring is tightest"},
+          "note": {"uk": "Вакансій на 100 зареєстрованих безробітних", "en": "Vacancies per 100 registered job-seekers"},
+          "sql": "SELECT *, (SELECT max(period) FROM t_dcz_unemployed_by_category_and_oblast) AS period FROM (SELECT CASE WHEN replace(u.\"регіон\", ' ', '') = 'м.Київ' THEN 'м. Київ' ELSE u.\"регіон\" || ' обл.' END AS region, round(100.0 * v.\"Кількість вакансій на кінець періоду\" / u.\"Чисельність безробітних на кінець періоду\") AS per100 FROM t_dcz_unemployed_by_category_and_oblast u JOIN t_dcz_vacancies_by_sector_and_oblast v ON v.\"регіон\" = u.\"регіон\" WHERE u.\"регіон\" NOT IN ('Усього', 'Україна') AND v.\"Кількість вакансій на кінець періоду\" >= 50 AND u.\"Чисельність безробітних на кінець періоду\" > 0 ORDER BY per100 DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "per100", "label": {"uk": "Вакансій на 100 безробітних", "en": "Vacancies per 100 job-seekers"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Найменше резюме на вакансію", "en": "Fewest résumés per vacancy"},
+          "note": {
+            "uk": "За даними Work.ua",
+            "en": "From Work.ua"
+          },
+          "sql": "SELECT field, round(resumes / vacancies) AS per_vac, offered FROM (SELECT CASE split_part(replace(sector, 'i', 'і'), ',', 1) WHEN 'Готельно-ресторанний бізнес' THEN 'Готелі й ресторани' WHEN 'Краса' THEN 'Краса і фітнес' WHEN 'Фінанси' THEN 'Фінанси і банки' WHEN 'IT' THEN 'IT' ELSE split_part(replace(sector, 'i', 'і'), ',', 1) END AS field, TRY_CAST(regexp_replace(vacancies, '[^0-9]', '', 'g') AS DOUBLE) AS vacancies, TRY_CAST(regexp_replace(resumes, '[^0-9]', '', 'g') AS DOUBLE) AS resumes, TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS DOUBLE) AS offered FROM t_work_ua_salary_by_sector WHERE sector NOT ILIKE 'Середня%') WHERE vacancies >= 100 AND resumes > 0 ORDER BY per_vac ASC",
+          "limit": 8,
+          "fields": [
+            {"key": "field", "label": {"uk": "Сфера", "en": "Field"}},
+            {"key": "per_vac", "label": {"uk": "Резюме на вакансію", "en": "Résumés per vacancy"}, "format": "number", "digits": 0},
+            {"key": "offered", "label": {"uk": "Пропонують", "en": "Offered"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Кого зараз готують профтехи", "en": "Trades in vocational training"},
+          "note": {
+            "uk": "Одна програма часто навчає кількох професій",
+            "en": "One program often teaches several trades"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_edebo_vocational_students) AS period FROM (WITH s AS (SELECT unnest(string_split(\"Професії\", chr(10))) AS raw, COALESCE(\"Денна (бюджет)\", 0) + COALESCE(\"Денна (контракт)\", 0) + COALESCE(\"Вечірня (бюджет)\", 0) + COALESCE(\"Вечірня (контракт)\", 0) + COALESCE(\"Заочна (бюджет)\", 0) + COALESCE(\"Заочна (контракт)\", 0) AS n FROM t_edebo_vocational_students WHERE \"Професії\" IS NOT NULL) SELECT CASE t WHEN 'Водій автотранспортних засобів' THEN 'Водій' WHEN 'Електромонтер з ремонту та обслуговування електроустаткування' THEN 'Електромонтер' WHEN 'Слюсар з ремонту колісних транспортних засобів' THEN 'Автослюсар' WHEN 'Слюсар з ремонту сільськогосподарських машин та устаткування' THEN 'Слюсар агротехніки' WHEN 'Тракторист-машиніст сільськогосподарського виробництва' THEN 'Тракторист' WHEN 'Прибиральник службових приміщень' THEN 'Прибиральник' WHEN 'Продавець продовольчих товарів' THEN 'Продавець продуктів' WHEN 'Укладальник-пакувальник' THEN 'Пакувальник' ELSE t END AS trade, sum(n) AS students FROM (SELECT trim(regexp_replace(regexp_replace(trim(raw), '^[0-9.]+ *', ''), ' *[(][^)]*[)]', '', 'g')) AS t, n FROM s WHERE trim(raw) <> '') GROUP BY 1 HAVING sum(n) > 0 ORDER BY students DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {"key": "trade", "label": {"uk": "Професія", "en": "Trade"}},
+            {"key": "students", "label": {"uk": "Учнів", "en": "Students"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Чи важко зараз найняти зварника?", "en": "Is it hard to hire a welder right now?"},
+        {"uk": "Яких робітників бракує найбільше і скільки їм пропонують?", "en": "Which workers are most scarce and what are they offered?"}
+      ]
+    },
+    {
+      "id": "jobs-it",
+      "title": {"uk": "Найм IT-фахівців", "en": "Hiring IT staff"},
+      "summary": {"uk": "Скільки платять айтівцям і хто з компаній росте", "en": "What IT staff earn and which companies grow"},
+      "size": "m",
+      "sources": ["dou-it-salary-survey-2026-june", "dou-top50-it-employers", "dou-jobs-vacancies-rss"],
+      "headline": {
+        "sql": "SELECT *, '2026-06' AS period FROM (SELECT round(median(TRY_CAST(\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE)) / 50) * 50 AS pay FROM t_dou_it_salary_survey_2026_june WHERE Title_clean = 'Middle' AND \"Посади\" LIKE 'Software Engineer%' AND \"Ваша основна зайнятість зараз\" LIKE 'Працюю в ІТ%' AND \"Де ви зараз живете?\" = 'В Україні' AND TRY_CAST(\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) > 0)", "as_of": "period",
+        "value": {"key": "pay", "format": "money", "unit": "$", "digits": 0},
+        "caption": {"uk": "Типова зарплата Middle-розробника на місяць", "en": "Typical monthly pay of a middle developer"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Скільки платять за посадами", "en": "Pay by role"},
+          "note": {
+            "uk": "Типова зарплата за місяць до податків",
+            "en": "Typical monthly pay before tax"
+          },
+          "sql": "SELECT *, '2026-06' AS period FROM (WITH s AS (SELECT CASE \"Посади\" WHEN 'Software Engineer  Developer (frontend, backend, mobile, gamedev, embedded etc)' THEN 'Розробник' WHEN 'Manual QA' THEN 'Тестувальник' WHEN 'Automation QA (AQA)' THEN 'Тестувальник-автоматизатор' WHEN 'DevOps Engineer' THEN 'DevOps-інженер' WHEN 'Project Manager (PM)' THEN 'Проєктний менеджер' WHEN 'Product Manager' THEN 'Продакт-менеджер' WHEN 'Business Analyst (BA)' THEN 'Бізнес-аналітик' WHEN 'Data Analyst' THEN 'Аналітик даних' WHEN 'Data Engineer / Big Data Engineer' THEN 'Дата-інженер' WHEN 'UIUX Designer' THEN 'UI/UX-дизайнер' WHEN 'Recruiter / Recruitment Specialist / Technical Recruiter' THEN 'Рекрутер' WHEN 'HR Manager  HR Specialist' THEN 'HR-менеджер' WHEN 'SysAdmin' THEN 'Системний адміністратор' WHEN 'Technical Support' THEN 'Технічна підтримка' END AS role, Title_clean AS lvl, TRY_CAST(\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) AS pay FROM t_dou_it_salary_survey_2026_june WHERE \"Ваша основна зайнятість зараз\" LIKE 'Працюю в ІТ%' AND \"Де ви зараз живете?\" = 'В Україні') SELECT role, CASE WHEN count(pay) FILTER (WHERE lvl = 'Junior') >= 10 THEN round(median(pay) FILTER (WHERE lvl = 'Junior') / 50) * 50 END AS junior, CASE WHEN count(pay) FILTER (WHERE lvl = 'Middle') >= 10 THEN round(median(pay) FILTER (WHERE lvl = 'Middle') / 50) * 50 END AS middle, CASE WHEN count(pay) FILTER (WHERE lvl = 'Senior') >= 10 THEN round(median(pay) FILTER (WHERE lvl = 'Senior') / 50) * 50 END AS senior FROM s WHERE role IS NOT NULL AND pay > 0 GROUP BY role ORDER BY count(pay) DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {"key": "role", "label": {"uk": "Посада", "en": "Role"}},
+            {"key": "junior", "label": {"uk": "Початківець", "en": "Junior"}, "format": "money", "unit": "$", "digits": 0},
+            {"key": "middle", "label": {"uk": "Досвідчений", "en": "Middle"}, "format": "money", "unit": "$", "digits": 0},
+            {"key": "senior", "label": {"uk": "Старший", "en": "Senior"}, "format": "money", "unit": "$", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Великі IT-компанії, що ростуть", "en": "Big IT companies that grow"},
+          "note": {
+            "uk": "За пів року",
+            "en": "Over six months"
+          },
+          "sql": "WITH d AS (SELECT trim(company) AS company, TRY_STRPTIME(date, '%m-%Y') AS dt, TRY_CAST(staffTotal AS INT) AS staff FROM t_dou_top50_it_employers), r AS (SELECT DISTINCT dt FROM d WHERE dt IS NOT NULL ORDER BY dt DESC LIMIT 2), l AS (SELECT max(dt) AS cur, min(dt) AS prev FROM r) SELECT c.company, c.staff - p.staff AS growth FROM d c JOIN l ON c.dt = l.cur JOIN d p ON p.company = c.company AND p.dt = l.prev WHERE c.staff - p.staff > 0 ORDER BY growth DESC", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {"key": "company", "label": {"uk": "Компанія", "en": "Company"}},
+            {"key": "growth", "label": {"uk": "Приріст штату", "en": "Headcount growth"}, "format": "number", "unit": "осіб", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Нові IT-вакансії", "en": "New IT vacancies"},
+          "sql": "WITH v AS (SELECT replace(replace(replace(title, '&amp;', '&'), '&nbsp;', ' '), '&quot;', '\"') AS t, published_at, link FROM t_dou_jobs_vacancies_rss WHERE title IS NOT NULL), c AS (SELECT trim(regexp_replace(regexp_replace(COALESCE(NULLIF(regexp_extract(t, '^(.*) в [^,]+', 1), ''), t), ' *[(][^)]*[)]', '', 'g'), ' in [^,]* [Tt]eam$', '')) AS role, NULLIF(regexp_extract(t, '^.* в ([^,]+)', 1), '') AS company, NULLIF(regexp_extract(t, '(?:від |до )?[$][0-9]+(?:–[0-9]+)?', 0), '') AS pay, NULLIF(trim(regexp_replace(regexp_extract(t, '^.* в [^,]+, (.*)$', 1), '(?:від |до )?[$][0-9]+(?:–[0-9]+)?(?:, )?', '')), '') AS place, published_at AS posted, link AS url FROM v) SELECT role, company, pay, place, posted, url FROM c QUALIFY row_number() OVER (PARTITION BY COALESCE(company, role) ORDER BY pay IS NULL, posted DESC) = 1 ORDER BY pay IS NULL, posted DESC NULLS LAST", "as_of": "posted",
+          "limit": 6,
+          "card": {
+            "title": "role",
+            "subtitle": "company",
+            "value": {"key": "pay", "label": {"uk": "Зарплата", "en": "Pay"}, "format": "text"},
+            "date": {"key": "posted", "format": "ago"},
+            "meta": [
+              {"key": "place", "label": {"uk": "Де", "en": "Where"}}
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки зараз коштує Middle-розробник?", "en": "How much does a middle developer cost now?"},
+        {"uk": "Які IT-компанії зараз найбільше наймають?", "en": "Which IT companies are hiring the most now?"}
+      ]
+    }
+  ]
+}

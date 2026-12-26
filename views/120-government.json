@@ -1,0 +1,857 @@
+{
+  "id": "government",
+  "title": {
+    "uk": "Держава",
+    "en": "Government"
+  },
+  "summary": {
+    "uk": "Закони, рішення уряду, бюджет і держреєстри",
+    "en": "Laws, Cabinet decisions, budget and registers"
+  },
+  "icon": "landmark",
+  "also": ["economy-budget", "regions-compared", "business-new-rules"],
+  "order": 120,
+  "categories": [
+    "government",
+    "open-data"
+  ],
+  "ask": [
+    {
+      "uk": "Які законопроєкти про податки зареєстрували цього місяця?",
+      "en": "Which tax bills were registered this month?"
+    },
+    {
+      "uk": "Скільки податків зібрав держбюджет і який це відсоток плану?",
+      "en": "How much tax has the state budget collected and what share of the plan is that?"
+    }
+  ],
+  "views": [
+    {
+      "id": "government-bills",
+      "title": {
+        "uk": "Нові законопроєкти",
+        "en": "New bills"
+      },
+      "summary": {
+        "uk": "Що Рада збирається змінити для бізнесу",
+        "en": "What parliament plans to change for business"
+      },
+      "size": "l",
+      "sources": [
+        "rada-bills-skl9"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(registrationDate)::DATE FROM t_rada_bills_skl9) AS as_of FROM (SELECT count(*) AS biz FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) >= current_date - INTERVAL 30 DAY AND regexp_matches(lower(name), 'податк|оподаткув|митн|мито|акциз|підприєм|господарськ|господарюван|бізнес|ліценз|дозвільн|закупів|оренд|банк|валют|інвест|експорт|імпорт|реклам|земел|енергет|ринок|ринку|ринків|працю|трудов|страхув|кредит|конкуренц|споживач|сертифікац|технічн\\S* регламент'))", "as_of": "as_of",
+        "value": {
+          "key": "biz",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Законопроєктів про бізнес і податки за 30 днів",
+          "en": "Business and tax bills, last 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зареєстровано у Раді",
+            "en": "Registered in parliament"
+          },
+          "sql": "SELECT *, (SELECT max(registrationDate)::DATE FROM t_rada_bills_skl9) AS as_of FROM (WITH b AS (SELECT TRY_CAST(registrationDate AS TIMESTAMP) AS d, subject, lower(name) AS n FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%') SELECT count(*) FILTER (WHERE d >= current_date - INTERVAL 7 DAY) AS week, count(*) FILTER (WHERE d >= current_date - INTERVAL 30 DAY) AS month, count(*) FILTER (WHERE d >= current_date - INTERVAL 30 DAY AND subject = 'Кабінет Міністрів України') AS gov, count(*) FILTER (WHERE d >= current_date - INTERVAL 30 DAY AND regexp_matches(n, 'податк|оподаткув|митн|мито|акциз')) AS tax FROM b)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "week",
+              "label": {
+                "uk": "За 7 днів",
+                "en": "Last 7 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "month",
+              "label": {
+                "uk": "За 30 днів",
+                "en": "Last 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "gov",
+              "label": {
+                "uk": "Від уряду за 30 днів",
+                "en": "From the government, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "tax",
+              "label": {
+                "uk": "Про податки й мито за 30 днів",
+                "en": "On taxes and duties, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Стосуються бізнесу",
+            "en": "Affect business"
+          },
+          "sql": "WITH b AS (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), '\\s+', ' ', 'g'), '^Проєкт Закону (України )?про ', 'Про '), '^Про прийняття за основу проекту Закону України про внесення (змін|зміни) до ', 'Перше читання: зміни до '), '^Про прийняття за основу проекту Закону України ', 'Перше читання: '), '^Про внесення (змін|зміни|доповнень|доповнення) (до )?', 'Зміни до '), '^Про внесення до (.+?) (змін|зміни) ', 'Зміни до \\1 '), ' від \\d{1,2} \\pL+ \\d{4} (р\\.|року) № ?[\\w/-]+', '', 'g'), ' від \\d{2}\\.\\d{2}\\.\\d{4}( р\\.)? № ?[\\w/-]+', '', 'g'), '(до|у) (пункт\\S*|стат\\S*|підпункт\\S*|абзац\\S*|розділ\\S*|частин\\S*) [\\dIVX][\\w.\\-–]*(( і| та|,) [\\dIVX][\\w.\\-–]*)*( [\"«][^\"»]+[\"»])? ', '\\1 ', 'g'), '\"([^\"]*)\"', '«\\1»', 'g'), '“([^”]*)”', '«\\1»', 'g'), 'Кабінету Міністрів України', 'уряду', 'g'), 'деяких (інших )?(законів|законодавчих актів) України', '\\1законів', 'g'), '(інших|деяких) законодавчих актів( України)?', '\\1 законів', 'g'), '(інших|деяких) законів України', '\\1 законів', 'g'), ',? затверджен\\S+ (постановою|наказом|розпорядженням)( уряду| Мінекономіки)?', '', 'g'), '([Кк]одекс\\S*) України', '\\1', 'g'), ' Закону України', ' закону', 'g'), 'суб.єкт(ів|ам) (мікропідприємництва та малого підприємництва|господарювання|підприємництва)', 'бізнесу', 'g'), 'суб.єктами господарювання', 'бізнесом', 'g'), 'суб.єкти господарювання', 'бізнес', 'g')) AS title, subject AS who, TRY_CAST(registrationDate AS TIMESTAMP) AS registered, TRY_CAST(regexp_extract(registrationNumber, '^\\d+', 0) AS INT) AS n, 'https://itd.rada.gov.ua/billInfo/Bills/Card/' || id AS url FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) IS NOT NULL AND regexp_matches(lower(name), 'податк|оподаткув|митн|мито|акциз|підприєм|господарськ|господарюван|бізнес|ліценз|дозвільн|закупів|оренд|банк|валют|інвест|експорт|імпорт|реклам|земел|енергет|ринок|ринку|ринків|працю|трудов|страхув|кредит|конкуренц|споживач|сертифікац|технічн\\S* регламент')), u AS (SELECT * FROM b QUALIFY row_number() OVER (PARTITION BY title ORDER BY registered DESC, n DESC NULLS LAST) = 1) SELECT title, who, registered, url FROM u ORDER BY registered DESC, n DESC NULLS LAST", "as_of": "registered",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "date": {
+              "key": "registered",
+              "format": "date"
+            },
+            "badge": {
+              "key": "who",
+              "map": {
+                "Народний депутат України": {
+                  "uk": "Депутати",
+                  "en": "MPs"
+                },
+                "Кабінет Міністрів України": {
+                  "uk": "Уряд",
+                  "en": "Government"
+                },
+                "Президент України": {
+                  "uk": "Президент",
+                  "en": "President"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Що хочуть змінити найчастіше",
+            "en": "Most amended laws"
+          },
+          "note": {
+            "uk": "За 90 днів",
+            "en": "Last 90 days"
+          },
+          "sql": "SELECT *, (SELECT max(registrationDate)::DATE FROM t_rada_bills_skl9) AS as_of FROM (WITH b AS (SELECT name FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) >= current_date - INTERVAL 90 DAY), t AS (SELECT COALESCE(NULLIF(regexp_extract(name, '(Податков\\S* кодекс|Митн\\S* кодекс|Кодекс\\S* України про адміністративні правопорушення|Кримінальн\\S* процесуальн\\S* кодекс|Кримінальн\\S* кодекс|Цивільн\\S* процесуальн\\S* кодекс|Цивільн\\S* кодекс|Бюджетн\\S* кодекс|Кодекс\\S* законів про працю|Господарськ\\S* кодекс|Земельн\\S* кодекс|Сімейн\\S* кодекс|Кодекс\\S* України з процедур банкрутства|Виборч\\S* кодекс|Трудов\\S* кодекс)', 1), ''), '«' || NULLIF(regexp_extract(name, 'Закону України [\"«“]([^\"»”]+)', 1), '') || '»') AS target FROM b) SELECT CASE WHEN target LIKE 'Податков%' THEN 'Податковий кодекс' WHEN target LIKE 'Митн%' THEN 'Митний кодекс' WHEN target LIKE 'Кодекс% про адміністративні правопорушення' THEN 'Кодекс про адмінправопорушення' WHEN target LIKE 'Кримінальн% процесуальн%' THEN 'Кримінальний процесуальний кодекс' WHEN target LIKE 'Кримінальн%' THEN 'Кримінальний кодекс' WHEN target LIKE 'Цивільн% процесуальн%' THEN 'Цивільний процесуальний кодекс' WHEN target LIKE 'Цивільн%' THEN 'Цивільний кодекс' WHEN target LIKE 'Бюджетн%' THEN 'Бюджетний кодекс' WHEN target LIKE 'Кодекс% законів про працю' THEN 'Кодекс законів про працю' WHEN target LIKE 'Господарськ%' THEN 'Господарський кодекс' WHEN target LIKE 'Земельн%' THEN 'Земельний кодекс' WHEN target LIKE 'Сімейн%' THEN 'Сімейний кодекс' WHEN target LIKE 'Кодекс% з процедур банкрутства' THEN 'Кодекс з процедур банкрутства' WHEN target LIKE 'Виборч%' THEN 'Виборчий кодекс' WHEN target LIKE 'Трудов%' THEN 'Трудовий кодекс' ELSE 'Закон ' || target END AS law, count(*) AS bills FROM t WHERE target IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1)", "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "law",
+              "label": {
+                "uk": "Закон чи кодекс",
+                "en": "Law or code"
+              }
+            },
+            {
+              "key": "bills",
+              "label": {
+                "uk": "Законопроєктів",
+                "en": "Bills"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Інші законопроєкти",
+            "en": "Other bills"
+          },
+          "sql": "WITH b AS (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), '\\s+', ' ', 'g'), '^Проєкт Закону (України )?про ', 'Про '), '^Про прийняття за основу проекту Закону України про внесення (змін|зміни) до ', 'Перше читання: зміни до '), '^Про прийняття за основу проекту Закону України ', 'Перше читання: '), '^Про внесення (змін|зміни|доповнень|доповнення) (до )?', 'Зміни до '), '^Про внесення до (.+?) (змін|зміни) ', 'Зміни до \\1 '), ' від \\d{1,2} \\pL+ \\d{4} (р\\.|року) № ?[\\w/-]+', '', 'g'), ' від \\d{2}\\.\\d{2}\\.\\d{4}( р\\.)? № ?[\\w/-]+', '', 'g'), '(до|у) (пункт\\S*|стат\\S*|підпункт\\S*|абзац\\S*|розділ\\S*|частин\\S*) [\\dIVX][\\w.\\-–]*(( і| та|,) [\\dIVX][\\w.\\-–]*)*( [\"«][^\"»]+[\"»])? ', '\\1 ', 'g'), '\"([^\"]*)\"', '«\\1»', 'g'), '“([^”]*)”', '«\\1»', 'g'), 'Кабінету Міністрів України', 'уряду', 'g'), 'деяких (інших )?(законів|законодавчих актів) України', '\\1законів', 'g'), '(інших|деяких) законодавчих актів( України)?', '\\1 законів', 'g'), '(інших|деяких) законів України', '\\1 законів', 'g'), ',? затверджен\\S+ (постановою|наказом|розпорядженням)( уряду| Мінекономіки)?', '', 'g'), '([Кк]одекс\\S*) України', '\\1', 'g'), ' Закону України', ' закону', 'g'), 'суб.єкт(ів|ам) (мікропідприємництва та малого підприємництва|господарювання|підприємництва)', 'бізнесу', 'g'), 'суб.єктами господарювання', 'бізнесом', 'g'), 'суб.єкти господарювання', 'бізнес', 'g')) AS t, subject AS who, TRY_CAST(registrationDate AS TIMESTAMP) AS registered, TRY_CAST(regexp_extract(registrationNumber, '^\\d+', 0) AS INT) AS n FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) IS NOT NULL AND NOT regexp_matches(lower(name), 'податк|оподаткув|митн|мито|акциз|підприєм|господарськ|господарюван|бізнес|ліценз|дозвільн|закупів|оренд|банк|валют|інвест|експорт|імпорт|реклам|земел|енергет|ринок|ринку|ринків|працю|трудов|страхув|кредит|конкуренц|споживач|сертифікац|технічн\\S* регламент')), u AS (SELECT * FROM b QUALIFY row_number() OVER (PARTITION BY t ORDER BY registered DESC, n DESC NULLS LAST) = 1) SELECT CASE WHEN length(t) > 110 THEN regexp_replace(left(t, 110), '[\\s,;:—–-]+\\S*$', '') || '…' ELSE t END AS title, who, registered FROM u ORDER BY registered DESC, n DESC NULLS LAST", "as_of": "registered",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "title",
+              "label": {
+                "uk": "Законопроєкт",
+                "en": "Bill"
+              }
+            },
+            {
+              "key": "who",
+              "label": {
+                "uk": "Хто вніс",
+                "en": "Proposed by"
+              },
+              "map": {
+                "Народний депутат України": {
+                  "uk": "Депутати",
+                  "en": "MPs"
+                },
+                "Кабінет Міністрів України": {
+                  "uk": "Уряд",
+                  "en": "Government"
+                },
+                "Президент України": {
+                  "uk": "Президент",
+                  "en": "President"
+                }
+              }
+            },
+            {
+              "key": "registered",
+              "label": {
+                "uk": "Зареєстровано",
+                "en": "Registered"
+              },
+              "format": "date"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які законопроєкти про податки зареєстрували цього місяця?",
+          "en": "Which tax bills were registered this month?"
+        },
+        {
+          "uk": "Що уряд пропонує змінити в Податковому кодексі?",
+          "en": "What does the government propose to change in the Tax Code?"
+        }
+      ]
+    },
+    {
+      "id": "government-rada-votes",
+      "title": {
+        "uk": "Рішення Ради",
+        "en": "Parliament decisions"
+      },
+      "summary": {
+        "uk": "Що Рада підтримала і які закони набирають чинності",
+        "en": "What parliament backed and which laws take effect"
+      },
+      "size": "m",
+      "sources": [
+        "rada-plenary-agenda-skl9",
+        "rada-plenary-votes-skl9",
+        "rada-bills-skl9",
+        "rada-primary-acts-registry"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(date_agenda) FROM t_rada_plenary_votes_skl9) AS as_of FROM (WITH v AS (SELECT id_question AS q, max(TRY_CAST(\"for\" AS INT)) AS yes, bool_or(voting_result = '1' AND TRY_CAST(\"for\" AS INT) >= 226) AS ok FROM t_rada_plenary_votes_skl9 GROUP BY 1), a AS (SELECT date_agenda, name_question AS name, json_extract_string(number_question, '$') AS num, CAST(id_question AS VARCHAR) AS q FROM t_rada_plenary_agenda_skl9 WHERE name_question LIKE 'Проєкт Закону%' AND date_agenda >= (SELECT max(date_agenda) FROM t_rada_plenary_agenda_skl9) - INTERVAL 14 DAY), j AS (SELECT a.num, max(a.date_agenda) AS day, any_value(a.name) AS name, max(v.yes) AS yes, bool_or(v.ok) AS ok FROM a JOIN v USING (q) WHERE a.num IS NOT NULL GROUP BY a.num HAVING max(v.yes) >= 150) SELECT count(*) FILTER (WHERE ok) AS passed FROM j)", "as_of": "as_of",
+        "value": {
+          "key": "passed",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Законопроєктів підтримано за 2 тижні засідань",
+          "en": "Bills backed in the last 2 weeks of sittings"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Останні пленарні тижні",
+            "en": "Latest plenary weeks"
+          },
+          "sql": "WITH v AS (SELECT id_question AS q, max(TRY_CAST(\"for\" AS INT)) AS yes, bool_or(voting_result = '1' AND TRY_CAST(\"for\" AS INT) >= 226) AS ok FROM t_rada_plenary_votes_skl9 GROUP BY 1), a AS (SELECT date_agenda, name_question AS name, json_extract_string(number_question, '$') AS num, CAST(id_question AS VARCHAR) AS q FROM t_rada_plenary_agenda_skl9 WHERE name_question LIKE 'Проєкт Закону%' AND date_agenda >= (SELECT max(date_agenda) FROM t_rada_plenary_agenda_skl9) - INTERVAL 14 DAY), j AS (SELECT a.num, max(a.date_agenda) AS day, any_value(a.name) AS name, max(v.yes) AS yes, bool_or(v.ok) AS ok FROM a JOIN v USING (q) WHERE a.num IS NOT NULL GROUP BY a.num HAVING max(v.yes) >= 150) SELECT count(*) AS voted, count(*) FILTER (WHERE NOT ok) AS failed, (SELECT max(date_agenda) FROM t_rada_plenary_agenda_skl9) AS last_day FROM j", "as_of": "last_day",
+          "fields": [
+            {
+              "key": "voted",
+              "label": {
+                "uk": "Голосували законопроєктів",
+                "en": "Bills put to a vote"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "failed",
+              "label": {
+                "uk": "Не набрали 226 голосів",
+                "en": "Fell short of 226 votes"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "last_day",
+              "label": {
+                "uk": "Останнє засідання",
+                "en": "Last sitting"
+              },
+              "format": "date"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Голосування в залі",
+            "en": "Floor votes"
+          },
+          "note": {
+            "uk": "«Підтримано» — 226+ голосів хоча б в одному голосуванні",
+            "en": "“Backed” means 226+ votes in at least one vote"
+          },
+          "sql": "WITH v AS (SELECT id_question AS q, max(TRY_CAST(\"for\" AS INT)) AS yes, bool_or(voting_result = '1' AND TRY_CAST(\"for\" AS INT) >= 226) AS ok FROM t_rada_plenary_votes_skl9 GROUP BY 1), a AS (SELECT date_agenda, name_question AS name, json_extract_string(number_question, '$') AS num, CAST(id_question AS VARCHAR) AS q FROM t_rada_plenary_agenda_skl9 WHERE name_question LIKE 'Проєкт Закону%' AND date_agenda >= (SELECT max(date_agenda) FROM t_rada_plenary_agenda_skl9) - INTERVAL 14 DAY), j AS (SELECT a.num, max(a.date_agenda) AS day, any_value(a.name) AS name, max(v.yes) AS yes, bool_or(v.ok) AS ok FROM a JOIN v USING (q) WHERE a.num IS NOT NULL GROUP BY a.num HAVING max(v.yes) >= 150), r AS (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(j.name), '\\s+', ' ', 'g'), '^Проєкт Закону (України )?про ', 'Про '), '^Про прийняття за основу проекту Закону України про внесення (змін|зміни) до ', 'Перше читання: зміни до '), '^Про прийняття за основу проекту Закону України ', 'Перше читання: '), '^Про внесення (змін|зміни|доповнень|доповнення) (до )?', 'Зміни до '), '^Про внесення до (.+?) (змін|зміни) ', 'Зміни до \\1 '), ' від \\d{1,2} \\pL+ \\d{4} (р\\.|року) № ?[\\w/-]+', '', 'g'), ' від \\d{2}\\.\\d{2}\\.\\d{4}( р\\.)? № ?[\\w/-]+', '', 'g'), '(до|у) (пункт\\S*|стат\\S*|підпункт\\S*|абзац\\S*|розділ\\S*|частин\\S*) [\\dIVX][\\w.\\-–]*(( і| та|,) [\\dIVX][\\w.\\-–]*)*( [\"«][^\"»]+[\"»])? ', '\\1 ', 'g'), '\"([^\"]*)\"', '«\\1»', 'g'), '“([^”]*)”', '«\\1»', 'g'), 'Кабінету Міністрів України', 'уряду', 'g'), 'деяких (інших )?(законів|законодавчих актів) України', '\\1законів', 'g'), '(інших|деяких) законодавчих актів( України)?', '\\1 законів', 'g'), '(інших|деяких) законів України', '\\1 законів', 'g'), ',? затверджен\\S+ (постановою|наказом|розпорядженням)( уряду| Мінекономіки)?', '', 'g'), '([Кк]одекс\\S*) України', '\\1', 'g'), ' Закону України', ' закону', 'g'), 'суб.єкт(ів|ам) (мікропідприємництва та малого підприємництва|господарювання|підприємництва)', 'бізнесу', 'g'), 'суб.єктами господарювання', 'бізнесом', 'g'), 'суб.єкти господарювання', 'бізнес', 'g')) AS title, CASE WHEN j.ok THEN 'passed' ELSE 'failed' END AS result, j.yes, j.day, 'https://itd.rada.gov.ua/billInfo/Bills/Card/' || b.id AS url FROM j LEFT JOIN t_rada_bills_skl9 b ON b.registrationNumber = j.num) SELECT title, result, yes, day, url FROM r QUALIFY row_number() OVER (PARTITION BY title ORDER BY yes DESC, day DESC) = 1 ORDER BY day DESC, yes DESC", "as_of": "day",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "value": {
+              "key": "yes",
+              "label": {
+                "uk": "голосів «за»",
+                "en": "votes in favor"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            "date": {
+              "key": "day",
+              "format": "date"
+            },
+            "badge": {
+              "key": "result",
+              "map": {
+                "passed": {
+                  "uk": "Підтримано",
+                  "en": "Backed"
+                },
+                "failed": {
+                  "uk": "Не набрав 226 голосів",
+                  "en": "Fell short of 226 votes"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Закони набирають чинності",
+            "en": "Laws taking effect"
+          },
+          "sql": "WITH l AS (SELECT nazva, n_vlas, nreg, try_strptime(CAST(orgdat AS VARCHAR), '%Y%m%d') AS adopted, CAST(try_strptime(NULLIF(regexp_extract(history, '(\\d{8}):1:', 1), ''), '%Y%m%d') AS DATE) AS in_force FROM t_rada_primary_acts_registry WHERE typ = 1 AND org = 1 AND nazva IS NOT NULL) SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(nazva), '\\s+', ' ', 'g'), '^Проєкт Закону (України )?про ', 'Про '), '^Про прийняття за основу проекту Закону України про внесення (змін|зміни) до ', 'Перше читання: зміни до '), '^Про прийняття за основу проекту Закону України ', 'Перше читання: '), '^Про внесення (змін|зміни|доповнень|доповнення) (до )?', 'Зміни до '), '^Про внесення до (.+?) (змін|зміни) ', 'Зміни до \\1 '), ' від \\d{1,2} \\pL+ \\d{4} (р\\.|року) № ?[\\w/-]+', '', 'g'), ' від \\d{2}\\.\\d{2}\\.\\d{4}( р\\.)? № ?[\\w/-]+', '', 'g'), '(до|у) (пункт\\S*|стат\\S*|підпункт\\S*|абзац\\S*|розділ\\S*|частин\\S*) [\\dIVX][\\w.\\-–]*(( і| та|,) [\\dIVX][\\w.\\-–]*)*( [\"«][^\"»]+[\"»])? ', '\\1 ', 'g'), '\"([^\"]*)\"', '«\\1»', 'g'), '“([^”]*)”', '«\\1»', 'g'), 'Кабінету Міністрів України', 'уряду', 'g'), 'деяких (інших )?(законів|законодавчих актів) України', '\\1законів', 'g'), '(інших|деяких) законодавчих актів( України)?', '\\1 законів', 'g'), '(інших|деяких) законів України', '\\1 законів', 'g'), ',? затверджен\\S+ (постановою|наказом|розпорядженням)( уряду| Мінекономіки)?', '', 'g'), '([Кк]одекс\\S*) України', '\\1', 'g'), ' Закону України', ' закону', 'g'), 'суб.єкт(ів|ам) (мікропідприємництва та малого підприємництва|господарювання|підприємництва)', 'бізнесу', 'g'), 'суб.єктами господарювання', 'бізнесом', 'g'), 'суб.єкти господарювання', 'бізнес', 'g')) AS title, in_force, CASE WHEN in_force > current_date THEN 'soon' ELSE 'now' END AS state, 'https://zakon.rada.gov.ua/laws/show/' || nreg AS url FROM l WHERE in_force >= current_date - INTERVAL 45 DAY AND in_force < DATE '2100-01-01' ORDER BY in_force < current_date, CASE WHEN in_force >= current_date THEN in_force END ASC, in_force DESC", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "badge": {
+              "key": "state",
+              "map": {
+                "soon": {
+                  "uk": "Набере чинності",
+                  "en": "Takes effect"
+                },
+                "now": {
+                  "uk": "Уже діє",
+                  "en": "In force"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "in_force",
+                "label": {
+                  "uk": "Чинний з",
+                  "en": "In force from"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які податкові законопроєкти Рада підтримала цього місяця?",
+          "en": "Which tax bills did parliament back this month?"
+        },
+        {
+          "uk": "Які закони набирають чинності найближчим часом?",
+          "en": "Which laws take effect soon?"
+        }
+      ]
+    },
+    {
+      "id": "government-cabinet",
+      "title": {
+        "uk": "Рішення уряду",
+        "en": "Cabinet decisions"
+      },
+      "summary": {
+        "uk": "Нові постанови і розпорядження Кабміну",
+        "en": "New Cabinet resolutions and orders"
+      },
+      "size": "s",
+      "sources": [
+        "rada-legislation-publications"
+      ],
+      "headline": {
+        "sql": "WITH p AS (SELECT nreg, min(try_strptime(pubdat, '%Y%m%d')) AS first_pub FROM t_rada_legislation_publications WHERE regexp_matches(nreg, '^\\d+-\\d{4}-[пр]$') GROUP BY 1) SELECT count(*) AS acts FROM p WHERE first_pub >= current_date - INTERVAL 30 DAY", "as_of": "live",
+        "value": {
+          "key": "acts",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Рішень уряду опубліковано за 30 днів",
+          "en": "Cabinet acts published, last 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Офіційно опубліковано",
+            "en": "Officially published"
+          },
+          "sql": "WITH p AS (SELECT nreg, min(try_strptime(pubdat, '%Y%m%d')) AS first_pub FROM t_rada_legislation_publications WHERE regexp_matches(nreg, '^\\d+-\\d{4}-[пр]$') GROUP BY 1) SELECT count(*) FILTER (WHERE first_pub >= current_date - INTERVAL 30 DAY AND nreg LIKE '%-п') AS res, count(*) FILTER (WHERE first_pub >= current_date - INTERVAL 30 DAY AND nreg LIKE '%-р') AS ord, count(*) FILTER (WHERE first_pub >= current_date - INTERVAL 7 DAY) AS week FROM p", "as_of": "live",
+          "fields": [
+            {
+              "key": "res",
+              "label": {
+                "uk": "Постанов за 30 днів",
+                "en": "Resolutions, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "ord",
+              "label": {
+                "uk": "Розпоряджень за 30 днів",
+                "en": "Orders, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "week",
+              "label": {
+                "uk": "Усього за 7 днів",
+                "en": "All acts, 7 days"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які рішення уряду про компенсації бізнесу ухвалили цього тижня?",
+          "en": "Which Cabinet decisions on business compensation were adopted this week?"
+        },
+        {
+          "uk": "Що Кабмін змінив у правилах ввезення товарів?",
+          "en": "What did the Cabinet change in import rules?"
+        }
+      ]
+    },
+    {
+      "id": "government-business-rules",
+      "title": {
+        "uk": "Правила для бізнесу",
+        "en": "Rules for business"
+      },
+      "summary": {
+        "uk": "Законопроєкти про малий бізнес і поради податкової",
+        "en": "Small-business bills and tax guidance"
+      },
+      "size": "s",
+      "sources": [
+        "rada-bills-skl9",
+        "dps-tax-telegram-posts"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(registrationDate)::DATE FROM t_rada_bills_skl9) AS as_of FROM (SELECT count(*) AS bills FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) >= current_date - INTERVAL 365 DAY AND regexp_matches(lower(name), 'фоп|фізичн\\S* ос\\S* *[-–—] *підприєм|малого (і|та|й) середнього|малого підприємництва|мікропідприєм|малого бізнесу|єдиного податку|спрощен\\S* систем'))", "as_of": "as_of",
+        "value": {
+          "key": "bills",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Законопроєктів про малий бізнес і ФОП за рік",
+          "en": "Small-business and sole-trader bills, last 12 months"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Законопроєкти про малий бізнес і ФОП",
+            "en": "Bills on small business and sole traders"
+          },
+          "note": {
+            "uk": "Зареєстровані за рік",
+            "en": "Registered in the past year"
+          },
+          "sql": "WITH b AS (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), '\\s+', ' ', 'g'), '^Проєкт Закону (України )?про ', 'Про '), '^Про прийняття за основу проекту Закону України про внесення (змін|зміни) до ', 'Перше читання: зміни до '), '^Про прийняття за основу проекту Закону України ', 'Перше читання: '), '^Про внесення (змін|зміни|доповнень|доповнення) (до )?', 'Зміни до '), '^Про внесення до (.+?) (змін|зміни) ', 'Зміни до \\1 '), ' від \\d{1,2} \\pL+ \\d{4} (р\\.|року) № ?[\\w/-]+', '', 'g'), ' від \\d{2}\\.\\d{2}\\.\\d{4}( р\\.)? № ?[\\w/-]+', '', 'g'), '(до|у) (пункт\\S*|стат\\S*|підпункт\\S*|абзац\\S*|розділ\\S*|частин\\S*) [\\dIVX][\\w.\\-–]*(( і| та|,) [\\dIVX][\\w.\\-–]*)*( [\"«][^\"»]+[\"»])? ', '\\1 ', 'g'), '\"([^\"]*)\"', '«\\1»', 'g'), '“([^”]*)”', '«\\1»', 'g'), 'Кабінету Міністрів України', 'уряду', 'g'), 'деяких (інших )?(законів|законодавчих актів) України', '\\1законів', 'g'), '(інших|деяких) законодавчих актів( України)?', '\\1 законів', 'g'), '(інших|деяких) законів України', '\\1 законів', 'g'), ',? затверджен\\S+ (постановою|наказом|розпорядженням)( уряду| Мінекономіки)?', '', 'g'), '([Кк]одекс\\S*) України', '\\1', 'g'), ' Закону України', ' закону', 'g'), 'суб.єкт(ів|ам) (мікропідприємництва та малого підприємництва|господарювання|підприємництва)', 'бізнесу', 'g'), 'суб.єктами господарювання', 'бізнесом', 'g'), 'суб.єкти господарювання', 'бізнес', 'g')) AS title, subject AS who, TRY_CAST(registrationDate AS TIMESTAMP) AS registered, TRY_CAST(regexp_extract(registrationNumber, '^\\d+', 0) AS INT) AS n, 'https://itd.rada.gov.ua/billInfo/Bills/Card/' || id AS url FROM t_rada_bills_skl9 WHERE name IS NOT NULL AND name NOT LIKE 'Проєкт Постанови%' AND TRY_CAST(registrationDate AS TIMESTAMP) >= current_date - INTERVAL 365 DAY AND regexp_matches(lower(name), 'фоп|фізичн\\S* ос\\S* *[-–—] *підприєм|малого (і|та|й) середнього|малого підприємництва|мікропідприєм|малого бізнесу|єдиного податку|спрощен\\S* систем')), u AS (SELECT * FROM b QUALIFY row_number() OVER (PARTITION BY title ORDER BY registered DESC, n DESC NULLS LAST) = 1) SELECT title, who, registered, url FROM u ORDER BY registered DESC, n DESC NULLS LAST", "as_of": "registered",
+          "limit": 12,
+          "card": {
+            "title": "title",
+            "date": {
+              "key": "registered",
+              "format": "date"
+            },
+            "badge": {
+              "key": "who",
+              "map": {
+                "Народний депутат України": {
+                  "uk": "Депутати",
+                  "en": "MPs"
+                },
+                "Кабінет Міністрів України": {
+                  "uk": "Уряд",
+                  "en": "Government"
+                },
+                "Президент України": {
+                  "uk": "Президент",
+                  "en": "President"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Податкова нагадує",
+            "en": "The tax service reminds"
+          },
+          "sql": "WITH p AS (SELECT published_at, link, trim(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, 'https?://\\S+', '', 'g'), '[^\\p{L}\\p{N}\\p{P}\\p{Zs}₴%+№]+', ' ¶ ', 'g'), '([\\p{L}\\p{N}»\"”)])\\s*¶\\s*', '\\1. ', 'g'), '\\s*¶\\s*', ' ', 'g'), '\\s+', ' ', 'g')), '^Державна податкова служба України нагадує!\\s*', '')) AS t FROM t_dps_tax_telegram_posts WHERE text IS NOT NULL) SELECT COALESCE(NULLIF(regexp_extract(t, '^(.{25,220}?[.!?])(\\s|\\p{Lu}|$)', 1), ''), left(t, 180) || '…') AS title, published_at, link FROM p WHERE length(t) > 30 AND regexp_matches(lower(t), 'звіт|сплат|внеск|внесок|пдв|рро|декларац|saf-t|платник|строк|дайджест|роз.яснен') AND NOT regexp_matches(lower(t), 'захисник|ветеран|фронт|армійськ|вшанов|управління проєктами') ORDER BY published_at DESC", "as_of": "published_at",
+          "limit": 5,
+          "card": {
+            "title": "title",
+            "date": {
+              "key": "published_at",
+              "format": "ago"
+            },
+            "link": "link"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Що змінилося в програмах держпідтримки малого бізнесу цього року?",
+          "en": "What changed in state support for small business this year?"
+        },
+        {
+          "uk": "Які найближчі строки звітів і сплати податків?",
+          "en": "What are the next tax filing and payment deadlines?"
+        }
+      ]
+    },
+    {
+      "id": "government-budget",
+      "title": {
+        "uk": "Державний бюджет",
+        "en": "State budget"
+      },
+      "summary": {
+        "uk": "Скільки податків зібрано і на що витрачено",
+        "en": "Taxes collected and where the money goes"
+      },
+      "size": "m",
+      "sources": [
+        "openbudget-state-revenues-monthly",
+        "openbudget-state-expenditures-functional-monthly"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(max(strptime('01.' || REP_PERIOD, '%d.%m.%Y')), '%Y-%m') FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL) AS period FROM (WITH r AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL), last AS (SELECT * FROM r WHERE p = (SELECT max(p) FROM r)) SELECT max(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) FILTER (WHERE COD_INCO = '10000000') AS taxes FROM last)", "as_of": "period",
+        "value": {
+          "key": "taxes",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Податків до держбюджету з початку року",
+          "en": "Taxes paid into the state budget this year"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Державний бюджет з початку року",
+            "en": "State budget, year to date"
+          },
+          "note": {
+            "uk": "Видатки разом із трансфертами місцевим бюджетам",
+            "en": "Spending includes transfers to local budgets"
+          },
+          "sql": "WITH r AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL), last AS (SELECT * FROM r WHERE p = (SELECT max(p) FROM r)) , e AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_expenditures_functional_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL AND (regexp_matches(COD_CONS_FK, '^\\d\\d00$') OR COD_CONS_FK = '0180')), elast AS (SELECT * FROM e WHERE p = (SELECT max(p) FROM e)) SELECT CAST(last_day(max(last.p)) AS DATE) AS as_of, strftime(max(last.p), '%Y-%m') AS month, 100 * max(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) FILTER (WHERE COD_INCO = '10000000') / NULLIF(max(TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE)) FILTER (WHERE COD_INCO = '10000000'), 0) AS taxes_pct, max(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) FILTER (WHERE COD_INCO = '42000000') AS donors, (SELECT sum(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) FROM elast) AS spent, (SELECT 100 * sum(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) FILTER (WHERE COD_CONS_FK = '0200') / NULLIF(sum(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)), 0) FROM elast) AS defence_pct FROM last", "as_of": "month",
+          "fields": [
+            {
+              "key": "taxes_pct",
+              "label": {
+                "uk": "Виконано річного плану з податків",
+                "en": "Annual tax plan met"
+              },
+              "format": "percent",
+              "digits": 1
+            },
+            {
+              "key": "donors",
+              "label": {
+                "uk": "Гранти й допомога партнерів",
+                "en": "Grants from partners"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "spent",
+              "label": {
+                "uk": "Витрачено",
+                "en": "Spent"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "defence_pct",
+              "label": {
+                "uk": "Частка оборони у видатках",
+                "en": "Defense share of spending"
+              },
+              "format": "percent",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Головні податки з початку року",
+            "en": "Main taxes, year to date"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(strptime('01.' || REP_PERIOD, '%d.%m.%Y')), '%Y-%m') FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL) AS period FROM (WITH r AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL), last AS (SELECT * FROM r WHERE p = (SELECT max(p) FROM r)) , t AS (SELECT CASE COD_INCO WHEN '14070000' THEN 'ПДВ з імпорту' WHEN '11010000' THEN 'ПДФО і військовий збір' WHEN '11020000' THEN 'Податок на прибуток' WHEN '14060000' THEN 'ПДВ в Україні (мінус відшкодування)' WHEN '14030000' THEN 'Акциз з імпорту' WHEN '14020000' THEN 'Акциз з товарів в Україні' WHEN '15010000' THEN 'Ввізне мито' WHEN '13000000' THEN 'Рента за надра й ресурси' END AS tax, TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) AS done, TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE) AS plan FROM last WHERE COD_INCO IN ('14070000','11010000','11020000','14060000','14030000','14020000','15010000','13000000')) SELECT tax, done / 1e9 AS done_bn, 100 * done / NULLIF(plan, 0) AS pct FROM t WHERE tax IS NOT NULL ORDER BY done DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "tax",
+              "label": {
+                "uk": "Податок",
+                "en": "Tax"
+              }
+            },
+            {
+              "key": "done_bn",
+              "label": {
+                "uk": "Зібрано",
+                "en": "Collected"
+              },
+              "format": "money",
+              "unit": "млрд ₴",
+              "digits": 0
+            },
+            {
+              "key": "pct",
+              "label": {
+                "uk": "Виконано плану",
+                "en": "Of annual plan"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "На що витрачає держава",
+            "en": "What the state spends on"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(strptime('01.' || REP_PERIOD, '%d.%m.%Y')), '%Y-%m') FROM t_openbudget_state_expenditures_functional_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL) AS period FROM (WITH e AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_expenditures_functional_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL AND (regexp_matches(COD_CONS_FK, '^\\d\\d00$') OR COD_CONS_FK = '0180')), elast AS (SELECT * FROM e WHERE p = (SELECT max(p) FROM e)) SELECT CASE COD_CONS_FK WHEN '0100' THEN 'Держуправління і борг' WHEN '0180' THEN 'Трансферти громадам' WHEN '0200' THEN 'Оборона' WHEN '0300' THEN 'Безпека, поліція і суди' WHEN '0400' THEN 'Економіка і транспорт' WHEN '0500' THEN 'Довкілля' WHEN '0600' THEN 'Житлово-комунальне господарство' WHEN '0700' THEN 'Охорона здоров''я' WHEN '0800' THEN 'Культура і спорт' WHEN '0900' THEN 'Освіта' WHEN '1000' THEN 'Соціальний захист і пенсії' ELSE COD_CONS_FK_NAME END AS area, sum(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) AS spent FROM elast GROUP BY 1 HAVING sum(TRY_CAST(DONE_PERIOD_AMT AS DOUBLE)) > 0 ORDER BY 2 DESC)", "as_of": "period",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "area",
+              "label": {
+                "uk": "Напрям",
+                "en": "Area"
+              }
+            },
+            {
+              "key": "spent",
+              "label": {
+                "uk": "Витрачено",
+                "en": "Spent"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Наскільки держбюджет виконує план з податків цього року?",
+          "en": "How is the state budget doing against its tax plan this year?"
+        },
+        {
+          "uk": "Скільки ПДВ з імпорту зібрали з початку року?",
+          "en": "How much import VAT has been collected this year?"
+        }
+      ]
+    },
+    {
+      "id": "government-registers",
+      "title": {
+        "uk": "Державні реєстри",
+        "en": "State registers"
+      },
+      "summary": {
+        "uk": "Держпідприємства, послуги для бізнесу, лобісти",
+        "en": "State companies, business services, lobbyists"
+      },
+      "size": "m",
+      "sources": [
+        "fdmu-state-property-register",
+        "diia-guide-admin-services-registry",
+        "nazk-transparency-register-lobbyists"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS companies FROM t_fdmu_state_property_register WHERE \"Повне найменування\" IS NOT NULL", "as_of": "live",
+        "value": {
+          "key": "companies",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Підприємств державного сектору",
+          "en": "State-sector companies"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Держпослуги й лобісти",
+            "en": "Public services and lobbyists"
+          },
+          "sql": "SELECT *, (SELECT max(periodYear)::VARCHAR FROM t_nazk_transparency_register_lobbyists) AS as_of FROM (SELECT (SELECT count(*) FROM t_diia_guide_admin_services_registry WHERE (applicant_type ILIKE '%юридична особа%' OR applicant_type ILIKE '%підприєм%')) AS services, (SELECT count(*) FROM t_diia_guide_admin_services_registry WHERE (applicant_type ILIKE '%юридична особа%' OR applicant_type ILIKE '%підприєм%') AND costs ILIKE '%безоплатн%' AND costs NOT ILIKE '%UAH%') AS free_services, (SELECT count(DISTINCT name) FROM t_nazk_transparency_register_lobbyists WHERE isActive) AS lobbyists)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "services",
+              "label": {
+                "uk": "Держпослуг для бізнесу",
+                "en": "Public services for business"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "free_services",
+              "label": {
+                "uk": "З них безоплатних",
+                "en": "Of them free"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "lobbyists",
+              "label": {
+                "uk": "Зареєстрованих лобістів",
+                "en": "Registered lobbyists"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Хто керує держпідприємствами",
+            "en": "Who manages state companies"
+          },
+          "sql": "SELECT regexp_replace(replace(upper(left(trim(\"Назва суб'єкта управління\"), 1)) || lower(substr(trim(\"Назва суб'єкта управління\"), 2)), 'україни', 'України'), ' України$', '') AS manager, count(*) AS companies FROM t_fdmu_state_property_register WHERE \"Назва суб'єкта управління\" IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "manager",
+              "label": {
+                "uk": "Орган управління",
+                "en": "Managing body"
+              }
+            },
+            {
+              "key": "companies",
+              "label": {
+                "uk": "Підприємств",
+                "en": "Companies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Держпослуги для бізнесу за темами",
+            "en": "Public services for business by topic"
+          },
+          "sql": "SELECT trim(thematic_area) AS topic, count(*) AS services FROM t_diia_guide_admin_services_registry WHERE (applicant_type ILIKE '%юридична особа%' OR applicant_type ILIKE '%підприєм%') AND thematic_area IS NOT NULL AND trim(thematic_area) <> '' GROUP BY 1 ORDER BY 2 DESC, 1", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "topic",
+              "label": {
+                "uk": "Тема",
+                "en": "Topic"
+              }
+            },
+            {
+              "key": "services",
+              "label": {
+                "uk": "Послуг",
+                "en": "Services"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Лобісти: свіжі звіти",
+            "en": "Lobbyists: latest reports"
+          },
+          "sql": "SELECT *, \"submissionDate\" AS as_of FROM (WITH l AS (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), '(?i)^асоціація\\s+', 'Асоціація '), '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)громадська організація', 'ГО'), '(?i)адвокатське об.єднання', 'АО'), '[\"“”«»]', '', 'g')) AS n, submissionDate FROM t_nazk_transparency_register_lobbyists WHERE subjectType = 2 AND isActive AND name IS NOT NULL AND submissionDate IS NOT NULL) SELECT CASE WHEN regexp_matches(n, '^(ТОВ|ПрАТ|АТ|ГО|АО|Асоціація) ') THEN regexp_extract(n, '^(\\S+) ', 1) || ' «' || regexp_replace(n, '^\\S+ ', '') || '»' ELSE n END AS name, submissionDate FROM l ORDER BY submissionDate DESC)", "as_of": "as_of",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "date": {
+              "key": "submissionDate",
+              "format": "date"
+            }
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які держпідприємства підпорядковані Міністерству енергетики?",
+          "en": "Which state companies report to the Ministry of Energy?"
+        },
+        {
+          "uk": "Які держпослуги для бізнесу платні і скільки коштують?",
+          "en": "Which public services for business are paid and how much do they cost?"
+        }
+      ]
+    }
+  ]
+}

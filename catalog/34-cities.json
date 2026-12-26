@@ -1,0 +1,4605 @@
+[
+  {
+    "id": "kyiv-trade-spots-vacant",
+    "name": "Kyiv — vacant municipal spots for kiosks, vending machines and parcel lockers",
+    "name_uk": "Київ — вільні місця для МАФ, вендингу й поштоматів",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Industry and Entrepreneurship",
+    "publisher_uk": "КМДА — Департамент промисловості та розвитку підприємництва",
+    "category": "cities",
+    "subcategory": "street-retail",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-rozmishchennia-tymchasovykh-sporud-dlia-provadzhennia-pidpryiemnytskoi-dii-dep-architecture",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=dani-pro-obiekty-ta-zasoby-torhivli-peresuvnoi-sezonnoi-toshcho-dep-industry",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every city-owned spot currently free for a kiosk, coffee point, vending machine or parcel locker, with address, district, area and power limit — the pipeline of Prozorro lease auctions to bid on.",
+    "business_value_uk": "Вільні міські місця під кіоск, каву, вендинг чи поштомат з адресою, площею й потужністю — майбутні аукціони оренди на Prozorro.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "as spots change (Prozorro.Sale auctions)",
+    "tags": [
+      "kyiv",
+      "kiosk",
+      "maf",
+      "vending",
+      "parcel-lockers",
+      "street-retail",
+      "prozorro-sale",
+      "geojson"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/Prozorro_public/FeatureServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "id_object",
+      "district",
+      "address",
+      "type_object",
+      "target_destination",
+      "status_object",
+      "square",
+      "energy_max",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "ArcGIS FeatureServer layer 0 = 'Вільно' (vacant). Layer 1 = on auction (usually a handful), layer 2 = leased (kyiv-trade-spots-leased). type_object covers ТС (МАФ), Вендинг, Поштомат, seasonal/mobile trade, etc. maxRecordCount 5000. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 0 'Вільно', same fields (checked 2026-12-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "address",
+        "expr": "trim(address)"
+      },
+      "subtitle": {
+        "key": "district",
+        "expr": "district || ' район'"
+      },
+      "badge": {
+        "key": "type_object",
+        "label": {
+          "uk": "Тип місця",
+          "en": "Spot type"
+        },
+        "format": "badge",
+        "map": {
+          "ТС (МАФ)": {
+            "uk": "Тимчасова споруда (МАФ)",
+            "en": "Kiosk (temporary structure)"
+          },
+          "Поштомат": {
+            "uk": "Поштомат",
+            "en": "Parcel locker"
+          },
+          "Вендинг": {
+            "uk": "Вендинговий автомат",
+            "en": "Vending machine"
+          },
+          "Купава": {
+            "uk": "Сезонна торгівля («Купава»)",
+            "en": "Seasonal stall"
+          },
+          "Водомат": {
+            "uk": "Водомат",
+            "en": "Water vending machine"
+          },
+          "Термінал": {
+            "uk": "Платіжний термінал",
+            "en": "Payment terminal"
+          },
+          "Візок": {
+            "uk": "Торговий візок",
+            "en": "Trade cart"
+          },
+          "Електрозарядна станція": {
+            "uk": "Електрозарядна станція",
+            "en": "EV charger"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "square",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "note",
+        "expr": "CASE WHEN note ILIKE 'http%' THEN note END",
+        "format": "link"
+      },
+      "where": "address IS NOT NULL AND type_object IS NOT NULL",
+      "order_by": "(type_object = 'ТС (МАФ)') DESC, square DESC NULLS LAST, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-trade-spots-leased",
+    "name": "Kyiv — leased municipal spots for kiosks, vending and parcel lockers",
+    "name_uk": "Київ — орендовані місця для МАФ, вендингу й поштоматів",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Industry and Entrepreneurship",
+    "publisher_uk": "КМДА — Департамент промисловості та розвитку підприємництва",
+    "category": "cities",
+    "subcategory": "street-retail",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-rozmishchennia-tymchasovykh-sporud-dlia-provadzhennia-pidpryiemnytskoi-dii-dep-architecture",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which municipal kiosk, vending and parcel-locker spots are already leased — a map of competitors' locations and of spots that will return to auction.",
+    "business_value_uk": "Які міські місця під кіоски, вендинг і поштомати вже в оренді — карта точок конкурентів і тих, що повернуться на аукціон.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "as leases change",
+    "tags": [
+      "kyiv",
+      "kiosk",
+      "maf",
+      "vending",
+      "parcel-lockers",
+      "lease",
+      "geojson"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/Prozorro_public/FeatureServer/2/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "id_object",
+      "district",
+      "address",
+      "type_object",
+      "status_object",
+      "square",
+      "energy_max",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "ArcGIS FeatureServer layer 2 ('Передано в оренду'). Sibling of kyiv-trade-spots-vacant. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 2 'Укладений договір', same fields (checked 2026-12-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "address",
+        "expr": "trim(address)"
+      },
+      "subtitle": {
+        "key": "contragent",
+        "expr": "trim(contragent)",
+        "label": {
+          "uk": "Орендар",
+          "en": "Tenant"
+        }
+      },
+      "value": {
+        "key": "sum_contract",
+        "label": {
+          "uk": "Сума договору",
+          "en": "Contract amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "date_contract",
+        "expr": "CAST(to_timestamp(date_contract / 1000) AT TIME ZONE 'Europe/Kyiv' AS DATE)",
+        "label": {
+          "uk": "Договір від",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "type_object",
+        "label": {
+          "uk": "Тип місця",
+          "en": "Spot type"
+        },
+        "format": "badge",
+        "map": {
+          "ТС (МАФ)": {
+            "uk": "Тимчасова споруда (МАФ)",
+            "en": "Kiosk (temporary structure)"
+          },
+          "Поштомат": {
+            "uk": "Поштомат",
+            "en": "Parcel locker"
+          },
+          "Вендинг": {
+            "uk": "Вендинговий автомат",
+            "en": "Vending machine"
+          },
+          "Купава": {
+            "uk": "Сезонна торгівля («Купава»)",
+            "en": "Seasonal stall"
+          },
+          "Водомат": {
+            "uk": "Водомат",
+            "en": "Water vending machine"
+          },
+          "Термінал": {
+            "uk": "Платіжний термінал",
+            "en": "Payment terminal"
+          },
+          "Візок": {
+            "uk": "Торговий візок",
+            "en": "Trade cart"
+          },
+          "Електрозарядна станція": {
+            "uk": "Електрозарядна станція",
+            "en": "EV charger"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "square",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 0
+        },
+        {
+          "key": "till",
+          "expr": "CAST(to_timestamp(CAST(date_till AS BIGINT) / 1000) AT TIME ZONE 'Europe/Kyiv' AS DATE)",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "district",
+          "label": {
+            "uk": "Район",
+            "en": "District"
+          }
+        }
+      ],
+      "link": {
+        "key": "note",
+        "expr": "CASE WHEN note ILIKE 'http%' THEN note END",
+        "format": "link"
+      },
+      "where": "address IS NOT NULL",
+      "order_by": "date_contract DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-outdoor-advertising-permits",
+    "name": "Kyiv — outdoor advertising permits (billboards, facade signs) with locations",
+    "name_uk": "Київ — дозволи на зовнішню рекламу",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Advertising (Kyivreklama)",
+    "publisher_uk": "КП «Київреклама» (КМДА)",
+    "category": "cities",
+    "subcategory": "outdoor-advertising",
+    "website": "https://data.kyivcity.gov.ua/dataset/informatsiia-pro-reklamni-zasoby-dani-pro-mistse-rozmishchennia-reklamnoho-zasobu-i-upr-adsvertising",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every legal billboard, citylight and facade sign in Kyiv with owner, size, validity dates and coordinates — size up the outdoor advertising market, find media owners and check whether a competitor's sign is permitted.",
+    "business_value_uk": "Кожен легальний білборд, сітілайт і вивіска з власником, розміром і строком дозволу — ринок зовнішньої реклами та перевірка конкурентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "kyiv",
+      "advertising",
+      "billboards",
+      "ooh",
+      "permits",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "77b0519b-2327-4aa6-a134-60abdceb0943",
+        "resource": {
+          "id": "7d80f582-19c0-402a-bdcd-27e41b62e6fe"
+        }
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "issuedDate",
+      "distributorName",
+      "distributorId",
+      "status",
+      "validFrom",
+      "validThrough",
+      "type",
+      "planesValue",
+      "horizontalSize",
+      "verticalSize",
+      "area",
+      "district",
+      "addressThoroughfare",
+      "addressLocatorDesignator",
+      "lat",
+      "lon"
+    ],
+    "notes": "~20k permits, ~13 MB CSV served via a signed MinIO redirect (slow from outside UA: ~2-4 min). Sibling resource distributors.csv (31861924-185d-4e11-a797-30fbe32e6ff9) lists the ~4k distributors with EDRPOU and contacts.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "distributorName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"distributorName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "type",
+        "expr": "trim(type)",
+        "label": {
+          "uk": "Конструкція",
+          "en": "Structure"
+        }
+      },
+      "date": {
+        "key": "issuedDate",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), ''), nullif(trim(district), 'null') || ' район')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "area",
+          "expr": "TRY_CAST(area AS DOUBLE)",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "validThrough",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"distributorName\" IS NOT NULL AND status = 'Чинний'",
+      "order_by": "\"issuedDate\" DESC NULLS LAST, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-utility-tariffs",
+    "name": "Kyiv — municipal utility tariffs (heating, hot water, water, waste, housing services)",
+    "name_uk": "Київ — тарифи на комунальні послуги",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Economy and Investment",
+    "publisher_uk": "КМДА — Департамент економіки та інвестицій",
+    "category": "cities",
+    "subcategory": "utility-tariffs",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-taryfy-na-komunalni-posluhy-iaki-zatverdzhuiutsia-orhanom-mistsevoho-samovriadu-dep-economy",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every approved Kyiv utility tariff by provider, consumer type and validity date — budget premises costs and model rent/service-charge increases.",
+    "business_value_uk": "Затверджені тарифи за постачальником і типом споживача — плануйте витрати на приміщення та прогнозуйте подорожчання оренди й послуг.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "tariffs",
+      "utilities",
+      "heating",
+      "water",
+      "costs"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "d5755e10-92dc-4e74-8f50-55860ebc897c",
+        "resource": {
+          "id": "ecb93010-cb10-4753-bae8-2ce3fe05ce66"
+        }
+      }
+    },
+    "sample_fields": [
+      "uid",
+      "type",
+      "consumerType",
+      "unitAmountValue",
+      "unitAmountCurrency",
+      "unitName",
+      "status",
+      "providerName",
+      "providerId",
+      "validFrom",
+      "validThrough",
+      "legalActTitle"
+    ],
+    "notes": "Resolved through CKAN by resource id because the download URL is versioned (uploads/versions/version_*.csv). Includes historic tariffs; filter status='Чинний' for current ones.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "type",
+        "expr": "upper(left(trim(type), 1)) || substr(trim(type), 2)"
+      },
+      "subtitle": {
+        "key": "providerName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"providerName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Постачальник",
+          "en": "Provider"
+        }
+      },
+      "value": {
+        "key": "unitAmountValue",
+        "expr": "TRY_CAST(\"unitAmountValue\" AS DOUBLE)",
+        "label": {
+          "uk": "Тариф",
+          "en": "Tariff"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "validFrom",
+        "label": {
+          "uk": "Діє з",
+          "en": "Valid from"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "unitName",
+          "expr": "nullif(trim(\"unitName\"), 'null')",
+          "label": {
+            "uk": "За одиницю",
+            "en": "Per unit"
+          }
+        },
+        {
+          "key": "consumerType",
+          "expr": "nullif(trim(\"consumerType\"), 'null')",
+          "label": {
+            "uk": "Для кого",
+            "en": "For"
+          }
+        }
+      ],
+      "link": {
+        "key": "legalActUrl",
+        "expr": "CASE WHEN \"legalActUrl\" ILIKE 'http%' THEN \"legalActUrl\" END",
+        "format": "link"
+      },
+      "where": "status = 'Чинний' AND TRY_CAST(\"unitAmountValue\" AS DOUBLE) > 0",
+      "order_by": "\"validFrom\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-osbb-register",
+    "name": "Kyiv — condominium associations and housing cooperatives",
+    "name_uk": "Київ — ОСББ та житлово-будівельні кооперативи",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Housing and Communal Infrastructure",
+    "publisher_uk": "КМДА — Департамент житлово-комунальної інфраструктури",
+    "category": "cities",
+    "subcategory": "housing",
+    "website": "https://data.kyivcity.gov.ua/dataset/pereliky-osbb-ta-zhbk-dep-zhki",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "All Kyiv condominium associations and housing co-ops with EDRPOU, address, coordinates and foundation date — B2B leads for building management, repairs, energy efficiency, security and internet providers.",
+    "business_value_uk": "Усі ОСББ і ЖБК столиці з ЄДРПОУ, адресою та датою створення — ліди для ремонту, енергоефективності, охорони й інтернет-провайдерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "osbb",
+      "housing",
+      "condominiums",
+      "leads",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "32003b24-4af7-4f8a-80f0-0a79131d2adb",
+        "resource": {
+          "id": "44486b77-c141-4dd2-811a-32c26793c1ad"
+        }
+      }
+    },
+    "sample_fields": [
+      "entityId",
+      "entityName",
+      "CATUTTC",
+      "addressPostDistrict",
+      "addressThoroughfare",
+      "addressLocatorDesignator",
+      "contactPointEmail",
+      "lat",
+      "lon",
+      "foundationDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entityName",
+        "expr": "trim(\"entityName\")"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), ''), CASE WHEN nullif(trim(\"addressLocatorBuilding\"), 'null') IS NOT NULL THEN 'корпус ' || trim(\"addressLocatorBuilding\") END)"
+      },
+      "date": {
+        "key": "foundationDate",
+        "expr": "TRY_CAST(\"foundationDate\" AS DATE)",
+        "label": {
+          "uk": "Створено",
+          "en": "Founded"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "district",
+          "expr": "regexp_replace(nullif(trim(\"addressPostDistrict\"), 'null'), '\\s*район$', '')",
+          "label": {
+            "uk": "Район",
+            "en": "District"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(concat_ws(' ', nullif(trim(\"headFamilyName\"), 'null'), nullif(trim(\"headName\"), 'null'), nullif(trim(\"headAdditionalName\"), 'null'))), '')",
+          "label": {
+            "uk": "Голова",
+            "en": "Head"
+          }
+        }
+      ],
+      "where": "\"entityName\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"foundationDate\" AS DATE) DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-housing-maintenance-companies",
+    "name": "Kyiv — companies servicing the housing stock (management companies)",
+    "name_uk": "Київ — керуючі компанії житлового фонду: контакти",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Housing and Communal Infrastructure",
+    "publisher_uk": "КМДА — Департамент житлово-комунальної інфраструктури",
+    "category": "cities",
+    "subcategory": "housing",
+    "website": "https://data.kyivcity.gov.ua/dataset/reiestr-pidpryiemstv-ta-orhanizatsii-iaki-zdiisniuiut-obsluhovuvannia-zhytlovoho-fondu-na-t-dep-zhki",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who manages Kyiv apartment buildings (municipal and private management companies) with EDRPOU and contacts — the buyers for maintenance, cleaning and building-tech services.",
+    "business_value_uk": "Хто обслуговує багатоповерхівки столиці: комунальні й приватні управителі з контактами — покупці прибирання, ремонту й техніки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "kyiv",
+      "housing",
+      "management-companies",
+      "leads",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "b424650f-c5b1-4a0c-bffb-51c63fd99560",
+        "resource": {
+          "id": "a8222ff7-d9fe-496f-b479-d53f65176beb"
+        }
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "description",
+      "addressPostDistrict ",
+      "addressThoroughfare",
+      "contactPointEmail",
+      "contactPointTelephone",
+      "homepage",
+      "openingHours"
+    ],
+    "notes": "The sibling areaServed.csv (~3 MB) maps each provider to the buildings it serves.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(trim(name), '^(Комунальне підприємство|КП)\\s*«Керуюча компанія з обслуговування житлового фонду (\\S+) району м\\.\\s*Києва»$', 'Керуюча компанія \\2 району'), '^Комунальне підприємство', 'КП')"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), '')"
+      },
+      "meta": [
+        {
+          "key": "phone",
+          "expr": "nullif(trim(\"contactPointTelephone\"), 'null')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "nullif(trim(\"openingHours\"), 'null')",
+          "label": {
+            "uk": "Графік",
+            "en": "Hours"
+          }
+        }
+      ],
+      "link": {
+        "key": "homepage",
+        "expr": "CASE WHEN homepage ILIKE 'http%' THEN homepage END",
+        "format": "link"
+      },
+      "where": "name IS NOT NULL",
+      "order_by": "\"addressPostDistrict\" ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-investment-agreements",
+    "name": "Kyiv — city investment agreements with developers and investors",
+    "name_uk": "Київ — інвестиційні договори міста",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Economy and Investment",
+    "publisher_uk": "КМДА — Департамент економіки та інвестицій",
+    "category": "cities",
+    "subcategory": "investment",
+    "website": "https://data.kyivcity.gov.ua/dataset/perelik-investytsiinykh-dohovoriv-dodatkiv-dodatkovykh-uhod-ta-inshykh-materialiv-do-nyk-dep-economy",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every investment contract Kyiv signed (investor, EDRPOU, object, amount, term, status) — track who builds what on city land and find subcontracting leads.",
+    "business_value_uk": "Усі інвестдоговори міста: інвестор, об'єкт, сума, строк і статус — видно, хто що будує на міській землі і де шукати субпідряд.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "investment",
+      "developers",
+      "contracts",
+      "real-estate"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "d95c4115-6cc2-4238-82be-67ce90312a95",
+        "resource": {
+          "id": "f0c7e7c8-bc04-42c5-9690-d9cec3da0ddb"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "number",
+      "dateSigned",
+      "investorName",
+      "investorId",
+      "description",
+      "amountValue",
+      "startDate",
+      "endDate",
+      "status"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "description",
+        "expr": "CASE WHEN length(trim(regexp_replace(description, '\\s+', ' ', 'g'))) > 150 THEN rtrim(left(trim(regexp_replace(description, '\\s+', ' ', 'g')), 149)) || '…' ELSE trim(regexp_replace(description, '\\s+', ' ', 'g')) END"
+      },
+      "subtitle": {
+        "key": "investorName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"investorName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Інвестор",
+          "en": "Investor"
+        }
+      },
+      "date": {
+        "key": "dateSigned",
+        "label": {
+          "uk": "Підписано",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "Чинний": {
+            "uk": "Чинний",
+            "en": "In force"
+          },
+          "Розірваний": {
+            "uk": "Розірваний",
+            "en": "Terminated"
+          },
+          "Виконаний": {
+            "uk": "Виконаний",
+            "en": "Fulfilled"
+          },
+          "Припинений": {
+            "uk": "Припинений",
+            "en": "Ended"
+          },
+          "Закінчився строк дії": {
+            "uk": "Строк дії минув",
+            "en": "Expired"
+          },
+          "Скасований": {
+            "uk": "Скасований",
+            "en": "Canceled"
+          },
+          "Втратив чинність": {
+            "uk": "Втратив чинність",
+            "en": "No longer in force"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "endDate",
+          "expr": "CASE WHEN TRY_CAST(\"endDate\" AS DATE) IS NOT NULL THEN CAST(TRY_CAST(\"endDate\" AS DATE) AS VARCHAR) WHEN trim(\"endDate\") ILIKE 'до %' THEN CASE WHEN length(trim(\"endDate\")) > 63 THEN rtrim(left(substr(trim(\"endDate\"), 4), 59)) || '…' ELSE substr(trim(\"endDate\"), 4) END END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "description IS NOT NULL AND description <> 'null'",
+      "order_by": "\"dateSigned\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-developer-shared-participation",
+    "name": "Kyiv — developers' shared-participation contributions",
+    "name_uk": "Київ — пайові внески забудовників",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Economy and Investment",
+    "publisher_uk": "КМДА — Департамент економіки та інвестицій",
+    "category": "real-estate",
+    "subcategory": "construction",
+    "website": "https://data.kyivcity.gov.ua/dataset/vidomosti-pro-zaluchennia-rozrakhunok-rozmiru-i-vykorystannia-koshtiv-paiovoi-uchasti-u--dep-economy",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which developers are building where (cadastral number, address), how much they owe the city and whether they paid — an early signal of new construction and developer solvency.",
+    "business_value_uk": "Хто з забудовників де будує, скільки винен місту пайових і чи заплатив — ранній сигнал нових будов і платоспроможності девелоперів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "construction",
+      "developers",
+      "cadastre",
+      "infrastructure-fee"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "6c48e0b0-c167-4255-888f-64e707484e3b",
+        "resource": {
+          "id": "9281a60f-1048-41ff-92de-0fca85cb60b5"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "number",
+      "dateSigned",
+      "customerName1",
+      "customerId1",
+      "description",
+      "cadastralNumber",
+      "district",
+      "addressThoroughfare",
+      "amountValue",
+      "paymentAmountValue",
+      "debtAmountValue",
+      "status"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "description",
+        "expr": "CASE WHEN length(trim(regexp_replace(description, '\\s+', ' ', 'g'))) > 150 THEN rtrim(left(trim(regexp_replace(description, '\\s+', ' ', 'g')), 149)) || '…' ELSE trim(regexp_replace(description, '\\s+', ' ', 'g')) END"
+      },
+      "subtitle": {
+        "key": "customer",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"customerName1\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Забудовник",
+          "en": "Developer"
+        }
+      },
+      "value": {
+        "key": "amountValue",
+        "expr": "TRY_CAST(\"amountValue\" AS DOUBLE)",
+        "label": {
+          "uk": "Пайовий внесок",
+          "en": "Contribution"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateSigned",
+        "label": {
+          "uk": "Підписано",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "Чинний": {
+            "uk": "Чинний",
+            "en": "In force"
+          },
+          "Розірваний": {
+            "uk": "Розірваний",
+            "en": "Terminated"
+          },
+          "Виконаний": {
+            "uk": "Виконаний",
+            "en": "Fulfilled"
+          },
+          "Припинений": {
+            "uk": "Припинений",
+            "en": "Ended"
+          },
+          "Закінчився строк дії": {
+            "uk": "Строк дії минув",
+            "en": "Expired"
+          },
+          "Скасований": {
+            "uk": "Скасований",
+            "en": "Canceled"
+          },
+          "Втратив чинність": {
+            "uk": "Втратив чинність",
+            "en": "No longer in force"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "paid",
+          "expr": "100 * TRY_CAST(\"paymentAmountValue\" AS DOUBLE) / nullif(TRY_CAST(\"amountValue\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Сплачено",
+            "en": "Paid"
+          },
+          "format": "percent",
+          "unit": "",
+          "digits": 0
+        },
+        {
+          "key": "debt",
+          "expr": "nullif(TRY_CAST(\"debtAmountValue\" AS DOUBLE), 0)",
+          "label": {
+            "uk": "Борг",
+            "en": "Debt"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "district",
+          "expr": "nullif(trim(district), 'null')",
+          "label": {
+            "uk": "Район",
+            "en": "District"
+          }
+        }
+      ],
+      "where": "description IS NOT NULL",
+      "order_by": "\"dateSigned\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-communal-property-for-rent",
+    "name": "Kyiv — city-owned premises available for rent",
+    "name_uk": "Київ — комунальні приміщення, доступні для оренди",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Communal Property",
+    "publisher_uk": "КМДА — Департамент комунальної власності",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://data.kyivcity.gov.ua/dataset/pereliky-obiektiv-komunalnoi-vlasnosti-iaki-mozhut-buty-peredani-v-orendu-do-daty-vyzna-dep-communal",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Municipal shops, offices and basements Kyiv is ready to lease (address, area, purpose) — cheaper commercial space ahead of the Prozorro.Sale auction.",
+    "business_value_uk": "Міські магазини, офіси й підвали, які столиця готова здати, з адресою й площею — дешевші приміщення ще до аукціону.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "geo-blocked",
+    "tags": [
+      "kyiv",
+      "commercial-real-estate",
+      "lease",
+      "municipal",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "ea6f22c9-42a3-4953-8a6c-ca4c478a833d",
+        "resource": {
+          "id": "d6738ba4-4cf6-438a-afdb-6ed803b5fdda"
+        }
+      }
+    },
+    "notes": "Package metadata resolves fine, but the CSV lives on dkv.kyivcity.gov.ua/DataReports/..., which times out from outside Ukraine (HTTP 000 from US). Sibling resource listProzorroSales_buildingsRentable.csv = kyiv-communal-property-rent-auctions. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "kyiv-communal-property-rent-auctions",
+    "name": "Kyiv — Prozorro.Sale rent auctions for city-owned premises",
+    "name_uk": "Київ — аукціони оренди комунального майна",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Communal Property",
+    "publisher_uk": "КМДА — Департамент комунальної власності",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://data.kyivcity.gov.ua/dataset/pereliky-obiektiv-komunalnoi-vlasnosti-iaki-mozhut-buty-peredani-v-orendu-do-daty-vyzna-dep-communal",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Kyiv premises currently on lease auction with the Prozorro.Sale link — bid on retail or office space at municipal starting rents.",
+    "business_value_uk": "Приміщення, що зараз на аукціоні оренди, — подавайте ставку на торгову чи офісну площу за стартовою міською ціною.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "geo-blocked",
+    "tags": [
+      "kyiv",
+      "commercial-real-estate",
+      "lease",
+      "auction",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "ea6f22c9-42a3-4953-8a6c-ca4c478a833d",
+        "resource": {
+          "id": "ead3ba1b-b6a2-4d6c-a5b3-2db9b3c6e725"
+        }
+      }
+    },
+    "notes": "CSV served from dkv.kyivcity.gov.ua (unreachable from outside Ukraine). Already-leased objects: resource dfe09cdb-f520-461f-aebb-4635c491bed9 in package e8dab5c5-2255-4077-9792-9b13e34e8e26. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "kyiv-fair-trade-zones-upcoming",
+    "name": "Kyiv — upcoming fair trading zones with goods type and place price",
+    "name_uk": "Київ — найближчі ярмарки: товари та ціна місця",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Industry and Entrepreneurship",
+    "publisher_uk": "КМДА — Департамент промисловості та розвитку підприємництва",
+    "category": "retail",
+    "subcategory": "fairs",
+    "website": "https://data.kyivcity.gov.ua/dataset/vidomosti-pro-iarmarky-strok-provedennia-mistse-kilkist-ta-vartist-mists-orhanizatoriv--dep-industry",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Upcoming Kyiv fairs by goods type (fish, meat, vegetables…) with the price per trading spot — book a stall and budget for it in advance.",
+    "business_value_uk": "Найближчі ярмарки за товарними групами з ціною торгового місця — бронюйте місце й закладайте витрати заздалегідь.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "kyiv",
+      "fairs",
+      "stall-prices",
+      "farmers",
+      "geojson"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/Trade_api/MapServer/2/query",
+      "params": {
+        "where": "date_release > CURRENT_TIMESTAMP",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "address",
+      "organizer",
+      "orgnzr_edrpou",
+      "zone_type",
+      "goods_type_kd",
+      "price",
+      "status_text",
+      "date_release",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "Layer 2 filtered server-side to future dates (~600 zones when fairs are scheduled; can drop near zero between announcement waves). Without the filter the layer holds ~54k historic zones. Fair venues (polygons, organiser, date) = layer 1; held/cancelled = layers 5/8. Host moved in Dec 2026: gisserver.kyivcity.gov.ua/mayno no longer resolves; the data portal now links gis.kyivcity.gov.ua/server (same layers).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "goods",
+        "expr": "trim(goods_type_kd)",
+        "label": {
+          "uk": "Товари",
+          "en": "Goods"
+        }
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "trim(address)",
+        "label": {
+          "uk": "Адреса ярмарку",
+          "en": "Fair address"
+        }
+      },
+      "value": {
+        "key": "price",
+        "label": {
+          "uk": "Ціна місця",
+          "en": "Spot price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "date_release",
+        "expr": "CAST(to_timestamp(date_release / 1000) AT TIME ZONE 'Europe/Kyiv' AS DATE)",
+        "label": {
+          "uk": "Дата ярмарку",
+          "en": "Fair date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "spots",
+          "expr": "(SELECT count(*) FROM t_kyiv_fair_trade_zones_upcoming x WHERE x.address = t_kyiv_fair_trade_zones_upcoming.address AND x.goods_type_kd = t_kyiv_fair_trade_zones_upcoming.goods_type_kd)",
+          "label": {
+            "uk": "Місць",
+            "en": "Spots"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "price > 0 AND goods_type_kd IS NOT NULL AND id = (SELECT min(x.id) FROM t_kyiv_fair_trade_zones_upcoming x WHERE x.address = t_kyiv_fair_trade_zones_upcoming.address AND x.goods_type_kd = t_kyiv_fair_trade_zones_upcoming.goods_type_kd)",
+      "order_by": "date_release ASC, address ASC, price DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-invincibility-points",
+    "name": "Kyiv — Invincibility Points (heating, power, water, internet during blackouts)",
+    "name_uk": "Київ — пункти незламності",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Municipal Security",
+    "publisher_uk": "КМДА — Департамент муніципальної безпеки",
+    "category": "cities",
+    "subcategory": "resilience",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-roztashuvannia-punktiv-obihrivu-punktiv-nezlamnosti-v-misti-kyievi-dep-municipal",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "State and business-run points with generators, heating, water and Starlink, including cafes and shops that joined — plan operations during outages and see which businesses gain extra foot traffic.",
+    "business_value_uk": "Точки з генераторами, теплом, водою й Starlink, серед них кафе й магазини, — план роботи під час відключень і додатковий потік людей.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "as points change",
+    "tags": [
+      "kyiv",
+      "blackout",
+      "generators",
+      "resilience",
+      "geojson"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/stiykist/MapServer/2/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "name_po",
+      "type_po",
+      "type_po1",
+      "district",
+      "address",
+      "working_time",
+      "generator",
+      "heater",
+      "water",
+      "internet",
+      "charge",
+      "count_people",
+      "actual",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "Public_protection MapServer layer 1 (layer 0 = shelters, already in kyiv-civil-protection-shelters). Contains no military information. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 2 'Пункти обігріву' of KYIV_API/stiykist, same fields (checked 2026-12-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(coalesce(title, name_po))"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', trim(address), district || ' район')"
+      },
+      "badge": {
+        "key": "timeworkfilter",
+        "label": {
+          "uk": "Режим",
+          "en": "Opening"
+        },
+        "format": "badge",
+        "map": {
+          "Цілодобово": {
+            "uk": "Цілодобово",
+            "en": "24/7"
+          },
+          "За графіком": {
+            "uk": "За графіком",
+            "en": "Scheduled hours"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "working_time",
+          "expr": "CASE WHEN timeworkfilter = 'Цілодобово' OR trim(working_time) ILIKE 'цілодоб%' THEN NULL ELSE nullif(trim(working_time), 'null') END",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "availability",
+          "expr": "CASE WHEN length(lower(nullif(trim(availability), 'null'))) > 110 THEN rtrim(left(lower(nullif(trim(availability), 'null')), 109)) || '…' ELSE lower(nullif(trim(availability), 'null')) END",
+          "label": {
+            "uk": "Є на місці",
+            "en": "Available"
+          }
+        },
+        {
+          "key": "count_people",
+          "expr": "nullif(count_people, 0)",
+          "label": {
+            "uk": "Місткість",
+            "en": "Capacity"
+          },
+          "format": "number",
+          "unit": "осіб",
+          "digits": 0
+        }
+      ],
+      "where": "actual = 1 AND coalesce(title, name_po) IS NOT NULL",
+      "order_by": "(timeworkfilter = 'Цілодобово') DESC, count_people DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-air-quality-sensors-live",
+    "name": "Kyiv — city air-quality sensor network (live API)",
+    "name_uk": "Київ — якість повітря з міських датчиків",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Environmental Protection and Climate Change Adaptation",
+    "publisher_uk": "КМДА — Департамент захисту довкілля та адаптації до зміни клімату",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-otsinky-iakosti-povitria-dep-ecology",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Current PM2.5/PM10/NO2/SO2/O3/CO and gamma background from ~50 municipal stations — pick clean-air locations for kindergartens, clinics and cafés, and plan outdoor ads and events.",
+    "business_value_uk": "PM2.5, NO2, озон і радіаційний фон з ~50 міських станцій — обирайте чисті локації для садків, клінік і кафе, плануйте події надворі.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "status": "geo-blocked",
+    "tags": [
+      "kyiv",
+      "air-quality",
+      "pm2.5",
+      "radiation",
+      "sensors"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://air-api.kyivcity.gov.ua/api/sensors",
+      "records_path": "",
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "devicsId",
+      "providerName",
+      "lat",
+      "lon",
+      "pm25",
+      "pm10",
+      "so2",
+      "no2",
+      "o3",
+      "co",
+      "radiationLevel",
+      "updatedAt"
+    ],
+    "notes": "air-api.kyivcity.gov.ua does not answer from outside Ukraine (connect timeout from US, re-checked 2026-09-26). Field names taken from the same dataset's daily dump airMonitoringStations.json (CKAN resource 3c4bc347-225f-4feb-beb7-2da4e6398355, served from minio.kyivcity.gov.ua and reachable from the US, ~20 MB); if the live API wraps the list, set records_path accordingly. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "kyiv-digital-air-alert-history",
+    "name": "Kyiv Digital — air-raid alert start/stop history for Kyiv city",
+    "name_uk": "Київ Цифровий — історія повітряних тривог у Києві",
+    "publisher": "Kyiv City State Administration — Kyiv Digital",
+    "publisher_uk": "КМДА — «Київ Цифровий»",
+    "category": "security",
+    "subcategory": "air-alerts",
+    "website": "https://data.kyivcity.gov.ua/dataset/statystyka-povitrianykh-tryvoh-u-misti-kyievi-dep-municipal",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Log of every Kyiv air-raid alert start and end with its cause (drone, missile…) — count lost trading hours and plan night logistics and shifts.",
+    "business_value_uk": "Журнал усіх тривог із причиною, дрони чи ракети, — рахуйте втрачені години торгівлі й плануйте нічну логістику та зміни.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "kyiv",
+      "air-alerts",
+      "history",
+      "downtime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://kyiv.digital/open-api/air-alert/history",
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "items",
+      "key": [
+        "created_at",
+        "state"
+      ]
+    },
+    "sample_fields": [
+      "state",
+      "causes",
+      "created_at"
+    ],
+    "notes": "Official Kyiv Digital open API; returns XML unless Accept: application/json is sent. state 1 = alert started, 0 = all-clear. Current state + totals: https://kyiv.digital/open-api/air-alert/state. Aggregated history only — no locations of strikes.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "threat",
+        "expr": "CASE causes[1] WHEN 'drone' THEN 'Загроза дронів' WHEN 'massive-drone' THEN 'Масована атака дронів' WHEN 'missile' THEN 'Ракетна загроза' WHEN 'ballistic' THEN 'Загроза балістики' ELSE 'Повітряна тривога' END"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Київ'"
+      },
+      "value": {
+        "key": "minutes",
+        "expr": "date_diff('minute', created_at, (SELECT min(x.created_at) FROM t_kyiv_digital_air_alert_history x WHERE x.state = 0 AND x.created_at > t_kyiv_digital_air_alert_history.created_at))",
+        "label": {
+          "uk": "тривала",
+          "en": "long"
+        },
+        "format": "number",
+        "unit": "хв",
+        "digits": 0
+      },
+      "date": {
+        "key": "start",
+        "expr": "((created_at) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC'",
+        "label": {
+          "uk": "Почалася",
+          "en": "Started"
+        },
+        "format": "datetime"
+      },
+      "meta": [
+        {
+          "key": "end",
+          "expr": "(((SELECT min(x.created_at) FROM t_kyiv_digital_air_alert_history x WHERE x.state = 0 AND x.created_at > t_kyiv_digital_air_alert_history.created_at)) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC'",
+          "label": {
+            "uk": "Відбій",
+            "en": "All clear"
+          },
+          "format": "datetime"
+        },
+        {
+          "key": "state",
+          "expr": "CASE WHEN (SELECT min(x.created_at) FROM t_kyiv_digital_air_alert_history x WHERE x.state = 0 AND x.created_at > t_kyiv_digital_air_alert_history.created_at) IS NULL THEN 'ongoing' END",
+          "label": {
+            "uk": "Стан",
+            "en": "Status"
+          },
+          "map": {
+            "ongoing": {
+              "uk": "тривога триває",
+              "en": "alert in progress"
+            }
+          }
+        }
+      ],
+      "where": "state = 1",
+      "order_by": "created_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-energy-efficiency-cofinancing",
+    "name": "Kyiv — energy-efficiency co-financing contests for apartment buildings (winners and contracts)",
+    "name_uk": "Київ — переможці конкурсів з енергоефективності будинків",
+    "publisher": "Kyiv City State Administration (KMDA) — Department of Housing and Communal Infrastructure",
+    "publisher_uk": "КМДА — Департамент житлово-комунальної інфраструктури",
+    "category": "cities",
+    "subcategory": "housing",
+    "website": "https://data.kyivcity.gov.ua/dataset/rezultaty-provedenykh-konkursiv-iz-realizatsii-enerhoefektyvnykh-zakhodiv-u-zhytlovykh-budy-dep-zhki",
+    "license": "CC BY 4.0 (data.kyivcity.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which condominium associations (OSBB) won city co-financing for insulation, heating units, windows and roofs, with budget/own shares and contract values — direct leads for energy-efficiency contractors.",
+    "business_value_uk": "Які ОСББ виграли міське співфінансування на утеплення, ІТП, вікна й дахи і на яку суму — прямі ліди для підрядників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "kyiv",
+      "energy-efficiency",
+      "osbb",
+      "construction",
+      "grants",
+      "leads"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "836ab740-d41e-4bf7-89ab-30f60e9c2e03",
+        "resource": {
+          "id": "0fea9b77-644e-4bf0-bf3a-a7a9d3ccfd89"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "addressDistrict",
+      "addressThoroughfare",
+      "year",
+      "scopeBudget",
+      "scopeOwn",
+      "contractNumber",
+      "contractStatus",
+      "contractValueAmaunt"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), ''), nullif(trim(\"addressDistrict\"), 'null') || ' район')"
+      },
+      "meta": [
+        {
+          "key": "year",
+          "expr": "nullif(trim(year), 'null')",
+          "label": {
+            "uk": "Переможець конкурсу",
+            "en": "Contest winner"
+          }
+        },
+        {
+          "key": "scopeBudget",
+          "expr": "CASE WHEN length(nullif(trim(\"scopeBudget\"), 'null')) > 140 THEN rtrim(left(nullif(trim(\"scopeBudget\"), 'null'), 139)) || '…' ELSE nullif(trim(\"scopeBudget\"), 'null') END",
+          "label": {
+            "uk": "Роботи за кошти міста",
+            "en": "Works co-funded by the city"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "nullif(trim(concat_ws(' ', nullif(trim(\"headFamilyName\"), 'null'), nullif(trim(\"headName\"), 'null'), nullif(trim(\"headAdditionalName\"), 'null'))), '')",
+          "label": {
+            "uk": "Голова",
+            "en": "Head"
+          }
+        }
+      ],
+      "where": "name IS NOT NULL",
+      "order_by": "year DESC, name ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "lviv-temporary-structures",
+    "name": "Lviv — permits for temporary structures (kiosks) for business",
+    "name_uk": "Львів — дозволи на тимчасові споруди (МАФ)",
+    "publisher": "Lviv City Council",
+    "publisher_uk": "Львівська міська рада",
+    "category": "cities",
+    "subcategory": "street-retail",
+    "website": "https://opendata.city-adm.lviv.ua/dataset/perelik-dozvoliv_mafy_u_lvovi",
+    "docs_url": "https://data.gov.ua/dataset/fb70a579-7b39-49ee-b412-6fff44c84550",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every permitted kiosk in Lviv with owner, address and term — map street-retail competition and spot permits about to expire.",
+    "business_value_uk": "Усі дозволені МАФи з власником, адресою й строком — карта вуличної торгівлі та місця, дозволи на які незабаром спливають.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "status": "geo-blocked",
+    "tags": [
+      "lviv",
+      "kiosk",
+      "maf",
+      "street-retail",
+      "permits"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://opendata.city-adm.lviv.ua",
+        "package_id": "fb70a579-7b39-49ee-b412-6fff44c84550",
+        "resource": {
+          "id": "b8ab3f83-d404-4eb4-a7cd-e8a5ee55f96b"
+        }
+      }
+    },
+    "notes": "opendata.city-adm.lviv.ua answers 403 with a JS connection check to non-UA clients; data.gov.ua only harvests metadata and links back to the Lviv portal. Resource ~670 KB CSV (last update 2026-08-28). First full pull from the US development host (2026-09-26) was refused: RecipeError: lviv-temporary-structures: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "lviv-mobile-seasonal-trade-objects",
+    "name": "Lviv — mobile and seasonal trading spots",
+    "name_uk": "Львів — пересувна та сезонна торгівля",
+    "publisher": "Lviv City Council",
+    "publisher_uk": "Львівська міська рада",
+    "category": "retail",
+    "subcategory": "street-retail",
+    "website": "https://opendata.city-adm.lviv.ua/dataset/e38079fc-2a9c-48eb-88a1-7bcaa0d76fe9",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Where Lviv allows coffee carts, seasonal terraces and mobile stalls and who runs them — scout pitches for street-food and seasonal sales.",
+    "business_value_uk": "Де у Львові дозволені кавові візки, літні майданчики й лотки і хто їх тримає — шукайте місце для стріт-фуду й сезонної торгівлі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "status": "geo-blocked",
+    "tags": [
+      "lviv",
+      "street-retail",
+      "seasonal-trade",
+      "coffee-carts"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://opendata.city-adm.lviv.ua",
+        "package_id": "e38079fc-2a9c-48eb-88a1-7bcaa0d76fe9",
+        "resource": {
+          "format": "CSV",
+          "index": 0
+        }
+      }
+    },
+    "notes": "Portal geo-blocked outside UA. CSV resource 'CommercialObjects-2025' (c2694d90-6e39-4fd7-bba6-41f628e583f9); the other CSV is the field description ('Structure'). First full pull from the US development host (2026-09-26) was refused: RecipeError: lviv-mobile-seasonal-trade-objects: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "ivano-frankivsk-communal-property-leases",
+    "name": "Ivano-Frankivsk — city-owned property leased out (with rent and contract terms)",
+    "name_uk": "Івано-Франківськ — комунальне майно в оренді",
+    "publisher": "Ivano-Frankivsk City Council (executive committee) via data.gov.ua",
+    "publisher_uk": "Виконавчий комітет Івано-Франківської міської ради",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://data.gov.ua/dataset/03995162-3261-43a9-b5bf-186276c130ab",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every municipal premises leased in Ivano-Frankivsk with area, valuation, rental rate, tenant and contract end — benchmark commercial rents and find leases about to expire.",
+    "business_value_uk": "Орендовані міські приміщення з площею, ставкою, орендарем і строком — орієнтир орендних цін і договори, що скоро завершаться.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ivano-frankivsk",
+      "commercial-real-estate",
+      "lease",
+      "municipal",
+      "rent"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "03995162-3261-43a9-b5bf-186276c130ab",
+        "resource": {
+          "name_contains": "list.csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "uіd",
+      "tіtle",
+      "descrіptіon",
+      "addressThoroughfare",
+      "quantіty",
+      "valueAmount",
+      "contractNumber",
+      "contractRentalRate",
+      "contractUserName",
+      "contractPerіodEndDate"
+    ],
+    "notes": "Header uses Latin/Cyrillic-mixed letters (e.g. 'uіd' with Cyrillic і) exactly as published. Sibling resource listprozorrosales.csv = objects offered via Prozorro.Sale.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "tenant",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"contractUserName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesіgnator\"), 'null'), '')), ''), nullif(trim(\"addressPostName\"), 'null'))"
+      },
+      "value": {
+        "key": "rent",
+        "expr": "TRY_CAST(\"contractValueAmaunt\" AS DOUBLE)",
+        "label": {
+          "uk": "оренда на місяць",
+          "en": "rent per month"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "signed",
+        "expr": "\"contractDateSіgned\"",
+        "label": {
+          "uk": "Договір від",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "TRY_CAST(\"quantіty\" AS DOUBLE)",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "purpose",
+          "expr": "CASE WHEN length(trim(nullif(trim(\"contractPurpose\"), 'null'))) > 110 THEN rtrim(left(trim(nullif(trim(\"contractPurpose\"), 'null')), 109)) || '…' ELSE trim(nullif(trim(\"contractPurpose\"), 'null')) END",
+          "label": {
+            "uk": "Призначення",
+            "en": "Purpose"
+          }
+        },
+        {
+          "key": "till",
+          "expr": "TRY_CAST(\"contractPerіodEndDate\" AS DATE)",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"contractStatus\" = 'Чинний' AND \"contractUserName\" IS NOT NULL",
+      "order_by": "\"contractDateSіgned\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ivano-frankivsk-utility-tariffs",
+    "name": "Ivano-Frankivsk — municipal utility tariffs",
+    "name_uk": "Івано-Франківськ — тарифи на комунальні послуги",
+    "publisher": "Ivano-Frankivsk City Council (executive committee) via data.gov.ua",
+    "publisher_uk": "Виконавчий комітет Івано-Франківської міської ради",
+    "category": "cities",
+    "subcategory": "utility-tariffs",
+    "website": "https://data.gov.ua/dataset/cc859380-a83a-4e49-bb15-6b7f6aa339f1",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Water, heating and waste tariffs approved by the city, per provider and consumer type — cost planning for premises and production in Ivano-Frankivsk.",
+    "business_value_uk": "Тарифи на воду, тепло й вивезення сміття за постачальником і типом споживача — плануйте витрати на приміщення та виробництво.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "as tariffs change",
+    "tags": [
+      "ivano-frankivsk",
+      "tariffs",
+      "utilities",
+      "costs"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "cc859380-a83a-4e49-bb15-6b7f6aa339f1",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "type",
+      "consumerType",
+      "unitAmountValue",
+      "unitName",
+      "status",
+      "providerName",
+      "providerId",
+      "validFrom",
+      "validThrough"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "type",
+        "expr": "upper(left(trim(type), 1)) || substr(trim(type), 2)"
+      },
+      "subtitle": {
+        "key": "providerName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(replace(\"providerName\", 'підпрємство', 'підприємство'), '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Постачальник",
+          "en": "Provider"
+        }
+      },
+      "value": {
+        "key": "unitAmountValue",
+        "expr": "TRY_CAST(\"unitAmountValue\" AS DOUBLE)",
+        "label": {
+          "uk": "Тариф",
+          "en": "Tariff"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "validFrom",
+        "label": {
+          "uk": "Діє з",
+          "en": "Valid from"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "unitName",
+          "expr": "regexp_replace(nullif(trim(\"unitName\"), 'null'), '^за\\s+', '')",
+          "label": {
+            "uk": "За одиницю",
+            "en": "Per unit"
+          }
+        },
+        {
+          "key": "consumerType",
+          "expr": "CASE WHEN length(nullif(trim(\"consumerType\"), 'null')) > 90 THEN rtrim(left(nullif(trim(\"consumerType\"), 'null'), 89)) || '…' ELSE nullif(trim(\"consumerType\"), 'null') END",
+          "label": {
+            "uk": "Для кого",
+            "en": "For"
+          }
+        }
+      ],
+      "link": {
+        "key": "legalActUrl",
+        "expr": "CASE WHEN \"legalActUrl\" ILIKE 'http%' THEN \"legalActUrl\" END",
+        "format": "link"
+      },
+      "where": "lower(trim(status)) = 'чинний' AND TRY_CAST(\"unitAmountValue\" AS DOUBLE) > 0",
+      "order_by": "(\"providerName\" ILIKE '%ритуальн%') ASC, \"validFrom\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "saveecobot-air-quality-stations",
+    "name": "SaveEcoBot — latest air-quality readings from ~470 stations across Ukraine",
+    "name_uk": "SaveEcoBot — поточна якість повітря на станціях по всій Україні",
+    "publisher": "SaveEcoBot / SaveDnipro",
+    "publisher_uk": "SaveEcoBot (SaveDnipro)",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://www.saveecobot.com/",
+    "docs_url": "https://www.saveecobot.com/en/api",
+    "license": "Open data (attribution to SaveEcoBot)",
+    "license_uk": "Відкриті дані (з посиланням на SaveEcoBot)",
+    "business_value": "Street-level PM2.5/PM10 and AQI for Dnipro, Kyiv, Zaporizhzhia and 100+ towns — site selection for clinics, schools and cafés, and air-purifier/HVAC demand targeting.",
+    "business_value_uk": "PM2.5, PM10 та AQI на рівні вулиці в понад 100 містах — вибір місця для клінік, шкіл і кафе, таргетинг очищувачів повітря й HVAC.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "every few minutes",
+    "tags": [
+      "air-quality",
+      "pm2.5",
+      "aqi",
+      "sensors",
+      "nationwide"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.saveecobot.com/output.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "cityName",
+      "stationName",
+      "localName",
+      "latitude",
+      "longitude",
+      "platformName",
+      "pollutants"
+    ],
+    "notes": "~380 KB. pollutants is a list of {pol, unit, time, value, averaging} (PM2.5, PM10, Air Quality Index, Temperature, Humidity, Pressure) kept as JSON per station.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "city",
+        "expr": "(SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-TRY_CAST(latitude AS DOUBLE))^2+((o-TRY_CAST(longitude AS DOUBLE))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1)"
+      },
+      "value": {
+        "key": "aqi",
+        "expr": "list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value",
+        "label": {
+          "uk": "індекс якості повітря (AQI)",
+          "en": "air quality index (AQI)"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "time",
+        "expr": "((list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].time) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC'",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CASE WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value IS NULL THEN NULL WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value <= 50 THEN 'good' WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value <= 100 THEN 'moderate' WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value <= 150 THEN 'sensitive' WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value <= 200 THEN 'unhealthy' WHEN list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value <= 300 THEN 'very' ELSE 'hazard' END",
+        "label": {
+          "uk": "Якість повітря",
+          "en": "Air quality"
+        },
+        "format": "badge",
+        "map": {
+          "good": {
+            "uk": "Добре",
+            "en": "Good"
+          },
+          "moderate": {
+            "uk": "Помірно",
+            "en": "Moderate"
+          },
+          "sensitive": {
+            "uk": "Шкідливо для чутливих",
+            "en": "Unhealthy for sensitive groups"
+          },
+          "unhealthy": {
+            "uk": "Шкідливо",
+            "en": "Unhealthy"
+          },
+          "very": {
+            "uk": "Дуже шкідливо",
+            "en": "Very unhealthy"
+          },
+          "hazard": {
+            "uk": "Небезпечно",
+            "en": "Hazardous"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "pm25",
+          "expr": "list_filter(pollutants, lambda p: p.pol = 'PM2.5')[1].value",
+          "label": {
+            "uk": "PM2.5",
+            "en": "PM2.5"
+          },
+          "format": "number",
+          "unit": "мкг/м³",
+          "digits": 1
+        },
+        {
+          "key": "temp",
+          "expr": "CASE WHEN list_filter(pollutants, lambda p: p.pol = 'Temperature')[1].value BETWEEN -50 AND 60 THEN list_filter(pollutants, lambda p: p.pol = 'Temperature')[1].value END",
+          "label": {
+            "uk": "Температура",
+            "en": "Temperature"
+          },
+          "format": "number",
+          "unit": "°C",
+          "digits": 0
+        }
+      ],
+      "where": "list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value IS NOT NULL AND list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].time > (now() AT TIME ZONE 'Europe/Kyiv') - INTERVAL 6 HOUR",
+      "order_by": "list_filter(pollutants, lambda p: p.pol = 'Air Quality Index')[1].value DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "sensor-community-ukraine-latest",
+    "name": "Sensor.Community — latest readings of citizen air sensors in Ukraine",
+    "name_uk": "Sensor.Community — громадські датчики якості повітря",
+    "publisher": "Sensor.Community (OK Lab Stuttgart)",
+    "publisher_uk": "Sensor.Community",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://sensor.community/",
+    "docs_url": "https://github.com/opendata-stuttgart/meta/wiki/EN-APIs",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Independent PM10/PM2.5, temperature and humidity from volunteer sensors in Ukrainian cities, refreshed every 5 minutes — a second opinion to municipal networks for location scouting.",
+    "business_value_uk": "Незалежні волонтерські дані про пил, температуру й вологість щоп'ять хвилин — друга думка до міських мереж при виборі локації.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "5-minute averages",
+    "tags": [
+      "air-quality",
+      "pm10",
+      "pm2.5",
+      "citizen-science",
+      "sensors"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.sensor.community/airrohr/v1/filter/country=UA",
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "timestamp",
+      "location.latitude",
+      "location.longitude",
+      "location.altitude",
+      "sensor.id",
+      "sensor.sensor_type.name",
+      "sensordatavalues"
+    ],
+    "notes": "One record per sensor measurement (last 5 min). sensordatavalues holds value_type P1 (PM10), P2 (PM2.5), temperature, humidity, pressure.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "place",
+        "expr": "(SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-TRY_CAST(\"location.latitude\" AS DOUBLE))^2+((o-TRY_CAST(\"location.longitude\" AS DOUBLE))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1)"
+      },
+      "subtitle": {
+        "key": "what",
+        "expr": "'Громадський датчик пилу'"
+      },
+      "value": {
+        "key": "pm25",
+        "expr": "TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE)",
+        "label": {
+          "uk": "дрібний пил PM2.5",
+          "en": "fine dust PM2.5"
+        },
+        "format": "number",
+        "unit": "мкг/м³",
+        "digits": 1
+      },
+      "date": {
+        "key": "timestamp",
+        "label": {
+          "uk": "Виміряно",
+          "en": "Measured"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CASE WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) IS NULL THEN NULL WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) <= 10 THEN 'good' WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) <= 20 THEN 'fair' WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) <= 25 THEN 'moderate' WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) <= 50 THEN 'poor' WHEN TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) <= 75 THEN 'very_poor' ELSE 'extreme' END",
+        "label": {
+          "uk": "Якість повітря",
+          "en": "Air quality"
+        },
+        "format": "badge",
+        "map": {
+          "good": {
+            "uk": "Добре",
+            "en": "Good"
+          },
+          "fair": {
+            "uk": "Задовільно",
+            "en": "Fair"
+          },
+          "moderate": {
+            "uk": "Помірно",
+            "en": "Moderate"
+          },
+          "poor": {
+            "uk": "Погано",
+            "en": "Poor"
+          },
+          "very_poor": {
+            "uk": "Дуже погано",
+            "en": "Very poor"
+          },
+          "extreme": {
+            "uk": "Вкрай погано",
+            "en": "Extremely poor"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "pm10",
+          "expr": "TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P1')[1].value AS VARCHAR), '\"') AS DOUBLE)",
+          "label": {
+            "uk": "PM10",
+            "en": "PM10"
+          },
+          "format": "number",
+          "unit": "мкг/м³",
+          "digits": 1
+        }
+      ],
+      "where": "TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) IS NOT NULL AND coalesce(\"location.indoor\", 0) = 0",
+      "order_by": "TRY_CAST(trim(CAST(list_filter(sensordatavalues, lambda v: v.value_type = 'P2')[1].value AS VARCHAR), '\"') AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "open-meteo-ua-cities-air-quality",
+    "name": "Open-Meteo — current air quality (CAMS) for 23 Ukrainian cities",
+    "name_uk": "Open-Meteo — якість повітря у 23 містах України",
+    "publisher": "Open-Meteo (Copernicus CAMS model data)",
+    "publisher_uk": "Open-Meteo (модель Copernicus CAMS)",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://open-meteo.com/en/docs/air-quality-api",
+    "license": "CC BY 4.0 (Open-Meteo; CAMS)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Modeled European AQI, PM, NO2, O3, dust and UV for every regional center, even where no ground sensor works — consistent city-to-city comparison for health and outdoor businesses.",
+    "business_value_uk": "Модельований індекс якості повітря, пил, NO2, озон і УФ для всіх обласних центрів, навіть без датчиків, — зручне порівняння міст.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "air-quality",
+      "aqi",
+      "uv",
+      "cams",
+      "cities"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+      "params": {
+        "latitude": "50.4501,49.8397,46.4825,48.4647,49.9935,47.8388,49.2331,48.9226,49.5883,51.4982,50.9077,49.4444,50.2547,50.6199,50.7472,49.5535,49.423,48.2915,48.6208,46.975,46.6354,48.5079,47.9105",
+        "longitude": "30.5234,24.0297,30.7233,35.0462,36.2304,35.1396,28.4682,24.7111,34.5514,31.2893,34.7981,32.0598,28.6587,26.2516,25.3254,25.5948,26.9871,25.9403,22.2879,31.9946,32.6169,32.2623,33.3918",
+        "timezone": "Europe/Kyiv",
+        "current": "european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,sulphur_dioxide,carbon_monoxide,dust,uv_index"
+      },
+      "records_path": "",
+      "key": [
+        "latitude",
+        "longitude"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "location_id",
+          "latitude",
+          "longitude",
+          "elevation",
+          "current.time",
+          "current.european_aqi",
+          "current.pm10",
+          "current.pm2_5",
+          "current.nitrogen_dioxide",
+          "current.ozone",
+          "current.sulphur_dioxide",
+          "current.carbon_monoxide",
+          "current.dust",
+          "current.uv_index"
+        ],
+        "rename": {
+          "current.european_aqi": "european_aqi",
+          "current.pm10": "pm10",
+          "current.pm2_5": "pm2_5",
+          "current.nitrogen_dioxide": "nitrogen_dioxide",
+          "current.ozone": "ozone",
+          "current.sulphur_dioxide": "sulphur_dioxide",
+          "current.carbon_monoxide": "carbon_monoxide",
+          "current.dust": "dust",
+          "current.uv_index": "uv_index",
+          "current.time": "time"
+        }
+      }
+    },
+    "sample_fields": [
+      "location_id",
+      "latitude",
+      "longitude",
+      "time",
+      "european_aqi",
+      "pm2_5",
+      "pm10",
+      "nitrogen_dioxide",
+      "ozone",
+      "uv_index"
+    ],
+    "notes": "One row per city; location_id (absent for the first) gives the order: 0=Kyiv, 1=Lviv, 2=Odesa, 3=Dnipro, 4=Kharkiv, 5=Zaporizhzhia, 6=Vinnytsia, 7=Ivano-Frankivsk, 8=Poltava, 9=Chernihiv, 10=Sumy, 11=Cherkasy, 12=Zhytomyr, 13=Rivne, 14=Lutsk, 15=Ternopil, 16=Khmelnytskyi, 17=Chernivtsi, 18=Uzhhorod, 19=Mykolaiv, 20=Kherson, 21=Kropyvnytskyi, 22=Kryvyi Rih. Latitude/longitude are snapped to the model grid.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "city",
+        "expr": "['Київ','Львів','Одеса','Дніпро','Харків','Запоріжжя','Вінниця','Івано-Франківськ','Полтава','Чернігів','Суми','Черкаси','Житомир','Рівне','Луцьк','Тернопіль','Хмельницький','Чернівці','Ужгород','Миколаїв','Херсон','Кропивницький','Кривий Ріг'][coalesce(location_id, 0) + 1]",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "european_aqi",
+        "label": {
+          "uk": "Індекс якості повітря",
+          "en": "Air quality index"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CASE WHEN european_aqi IS NULL THEN NULL WHEN european_aqi <= 20 THEN 'good' WHEN european_aqi <= 40 THEN 'fair' WHEN european_aqi <= 60 THEN 'moderate' WHEN european_aqi <= 80 THEN 'poor' WHEN european_aqi <= 100 THEN 'very_poor' ELSE 'extreme' END",
+        "label": {
+          "uk": "Оцінка",
+          "en": "Rating"
+        },
+        "format": "badge",
+        "map": {
+          "good": {
+            "uk": "Добре",
+            "en": "Good"
+          },
+          "fair": {
+            "uk": "Задовільно",
+            "en": "Fair"
+          },
+          "moderate": {
+            "uk": "Помірно",
+            "en": "Moderate"
+          },
+          "poor": {
+            "uk": "Погано",
+            "en": "Poor"
+          },
+          "very_poor": {
+            "uk": "Дуже погано",
+            "en": "Very poor"
+          },
+          "extreme": {
+            "uk": "Вкрай погано",
+            "en": "Extremely poor"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "pm2_5",
+          "label": {
+            "uk": "PM2.5",
+            "en": "PM2.5"
+          },
+          "format": "number",
+          "unit": "мкг/м³",
+          "digits": 1
+        },
+        {
+          "key": "pm10",
+          "label": {
+            "uk": "PM10",
+            "en": "PM10"
+          },
+          "format": "number",
+          "unit": "мкг/м³",
+          "digits": 1
+        }
+      ],
+      "where": "european_aqi IS NOT NULL AND pm2_5 IS NOT NULL AND pm10 IS NOT NULL",
+      "order_by": "european_aqi DESC",
+      "limit": 23
+    }
+  },
+  {
+    "id": "uhmc-current-weather-stations",
+    "name": "Ukrainian Hydrometeorological Center — current observations at weather stations",
+    "name_uk": "Укргідрометцентр — погода на метеостанціях зараз",
+    "publisher": "Ukrainian Hydrometeorological Center (State Emergency Service)",
+    "publisher_uk": "Український гідрометеорологічний центр",
+    "category": "environment",
+    "subcategory": "weather",
+    "website": "https://www.meteo.gov.ua/ua/Potochni-umovi",
+    "license": "Public information (meteo.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official observations (temperature, humidity, pressure, wind, cloud, visibility) from ~150 national stations — the reference for weather-dependent contracts, agriculture and construction logs.",
+    "business_value_uk": "Офіційні спостереження ~150 метеостанцій: температура, тиск, вітер, видимість — еталон для погодозалежних договорів, агро й будівництва.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "every 3 hours (synoptic terms)",
+    "tags": [
+      "weather",
+      "observations",
+      "stations",
+      "official",
+      "wmo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.meteo.gov.ua/_/m/current.js",
+      "headers": {
+        "Referer": "https://www.meteo.gov.ua/ua/Potochni-umovi"
+      },
+      "records_path": "*",
+      "key": [
+        "_key"
+      ]
+    },
+    "sample_fields": [
+      "_key",
+      "CD",
+      "CT",
+      "C_T",
+      "C_V",
+      "C_A",
+      "C_W",
+      "C_D",
+      "C_O",
+      "C_I",
+      "SR",
+      "SS"
+    ],
+    "notes": "Undocumented JSON behind the site's map; returns 403 without a meteo.gov.ua Referer. Dict keyed by WMO station index (_key, e.g. 33345 = Kyiv); names/coords are in https://www.meteo.gov.ua/ua/_meteo-stations.js. Field guess: C_T temp °C, C_V humidity %, C_A pressure mm Hg, C_W wind m/s, C_D wind direction, C_O cloud, CD/CT date and UTC term, SR/SS sunrise/sunset.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "station",
+        "expr": "CASE \"_key\" WHEN '33345' THEN 'Київ' WHEN '33393' THEN 'Львів' WHEN '33837' THEN 'Одеса' WHEN '34300' THEN 'Харків' WHEN '34602' THEN 'Запоріжжя' WHEN '33562' THEN 'Вінниця' WHEN '33526' THEN 'Івано-Франківськ' WHEN '33506' THEN 'Полтава' WHEN '33135' THEN 'Чернігів' WHEN '33275' THEN 'Суми' WHEN '33325' THEN 'Житомир' WHEN '33301' THEN 'Рівне' WHEN '33187' THEN 'Луцьк' WHEN '33415' THEN 'Тернопіль' WHEN '33429' THEN 'Хмельницький' WHEN '33658' THEN 'Чернівці' WHEN '33631' THEN 'Ужгород' WHEN '33846' THEN 'Миколаїв' WHEN '33902' THEN 'Херсон' WHEN '33711' THEN 'Кропивницький' WHEN '33791' THEN 'Кривий Ріг' ELSE 'Метеостанція' END",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "C_T",
+        "label": {
+          "uk": "Температура",
+          "en": "Temperature"
+        },
+        "format": "number",
+        "unit": "°C",
+        "digits": 1
+      },
+      "badge": {
+        "key": "sky",
+        "expr": "CASE WHEN \"IT\" = 1 THEN 'w' || \"TX\" ELSE 'c' || \"TX\" END",
+        "label": {
+          "uk": "Погода",
+          "en": "Weather"
+        },
+        "format": "badge",
+        "map": {
+          "c0": {
+            "uk": "Ясно",
+            "en": "Clear"
+          },
+          "c1": {
+            "uk": "Малохмарно",
+            "en": "Mostly clear"
+          },
+          "c2": {
+            "uk": "Малохмарно",
+            "en": "Mostly clear"
+          },
+          "c3": {
+            "uk": "Мінлива хмарність",
+            "en": "Partly cloudy"
+          },
+          "c4": {
+            "uk": "Мінлива хмарність",
+            "en": "Partly cloudy"
+          },
+          "c5": {
+            "uk": "Мінлива хмарність",
+            "en": "Partly cloudy"
+          },
+          "c6": {
+            "uk": "Хмарно з проясненнями",
+            "en": "Cloudy with clear spells"
+          },
+          "c7": {
+            "uk": "Хмарно з проясненнями",
+            "en": "Cloudy with clear spells"
+          },
+          "c8": {
+            "uk": "Хмарно",
+            "en": "Overcast"
+          },
+          "c9": {
+            "uk": "Хмарно",
+            "en": "Overcast"
+          },
+          "w4": {
+            "uk": "Імла",
+            "en": "Haze"
+          },
+          "w5": {
+            "uk": "Імла",
+            "en": "Haze"
+          },
+          "w6": {
+            "uk": "Слабка пилова буря",
+            "en": "Light dust storm"
+          },
+          "w7": {
+            "uk": "Слабка пилова буря",
+            "en": "Light dust storm"
+          },
+          "w8": {
+            "uk": "Пилова буря",
+            "en": "Dust storm"
+          },
+          "w9": {
+            "uk": "Пилова буря",
+            "en": "Dust storm"
+          },
+          "w10": {
+            "uk": "Димка",
+            "en": "Mist"
+          },
+          "w11": {
+            "uk": "Місцями туман",
+            "en": "Patchy fog"
+          },
+          "w12": {
+            "uk": "Місцями туман",
+            "en": "Patchy fog"
+          },
+          "w13": {
+            "uk": "Гроза",
+            "en": "Thunderstorm"
+          },
+          "w14": {
+            "uk": "Хмарно з проясненнями",
+            "en": "Cloudy with clear spells"
+          },
+          "w15": {
+            "uk": "Хмарно з проясненнями",
+            "en": "Cloudy with clear spells"
+          },
+          "w16": {
+            "uk": "Хмарно з проясненнями",
+            "en": "Cloudy with clear spells"
+          },
+          "w17": {
+            "uk": "Гроза",
+            "en": "Thunderstorm"
+          },
+          "w18": {
+            "uk": "Шквал",
+            "en": "Squall"
+          },
+          "w19": {
+            "uk": "Смерч",
+            "en": "Tornado"
+          },
+          "w20": {
+            "uk": "Мряка",
+            "en": "Drizzle"
+          },
+          "w21": {
+            "uk": "Дощ",
+            "en": "Rain"
+          },
+          "w22": {
+            "uk": "Сніг",
+            "en": "Snow"
+          },
+          "w23": {
+            "uk": "Дощ зі снігом",
+            "en": "Sleet"
+          },
+          "w24": {
+            "uk": "Льодяний дощ, ожеледь",
+            "en": "Freezing rain, glaze"
+          },
+          "w25": {
+            "uk": "Зливовий дощ",
+            "en": "Rain shower"
+          },
+          "w26": {
+            "uk": "Сніг з дощем",
+            "en": "Snow and rain"
+          },
+          "w27": {
+            "uk": "Град, крупа",
+            "en": "Hail"
+          },
+          "w28": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w29": {
+            "uk": "Гроза",
+            "en": "Thunderstorm"
+          },
+          "w30": {
+            "uk": "Слабка пилова буря",
+            "en": "Light dust storm"
+          },
+          "w31": {
+            "uk": "Помірна пилова буря",
+            "en": "Moderate dust storm"
+          },
+          "w32": {
+            "uk": "Помірна пилова буря",
+            "en": "Moderate dust storm"
+          },
+          "w33": {
+            "uk": "Сильна пилова буря",
+            "en": "Severe dust storm"
+          },
+          "w34": {
+            "uk": "Сильна пилова буря",
+            "en": "Severe dust storm"
+          },
+          "w35": {
+            "uk": "Сильна пилова буря",
+            "en": "Severe dust storm"
+          },
+          "w36": {
+            "uk": "Поземок",
+            "en": "Drifting snow"
+          },
+          "w37": {
+            "uk": "Сильний поземок",
+            "en": "Heavy drifting snow"
+          },
+          "w38": {
+            "uk": "Хуртовина",
+            "en": "Blizzard"
+          },
+          "w39": {
+            "uk": "Сильна хуртовина",
+            "en": "Severe blizzard"
+          },
+          "w40": {
+            "uk": "Місцями туман",
+            "en": "Patchy fog"
+          },
+          "w41": {
+            "uk": "Місцями туман",
+            "en": "Patchy fog"
+          },
+          "w42": {
+            "uk": "Місцями туман",
+            "en": "Patchy fog"
+          },
+          "w43": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w44": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w45": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w46": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w47": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "w48": {
+            "uk": "Туман і паморозь",
+            "en": "Fog with rime"
+          },
+          "w49": {
+            "uk": "Туман і паморозь",
+            "en": "Fog with rime"
+          },
+          "w50": {
+            "uk": "Слабка мряка",
+            "en": "Light drizzle"
+          },
+          "w51": {
+            "uk": "Слабка мряка",
+            "en": "Light drizzle"
+          },
+          "w52": {
+            "uk": "Помірна мряка",
+            "en": "Moderate drizzle"
+          },
+          "w53": {
+            "uk": "Помірна мряка",
+            "en": "Moderate drizzle"
+          },
+          "w54": {
+            "uk": "Сильна мряка",
+            "en": "Heavy drizzle"
+          },
+          "w55": {
+            "uk": "Сильна мряка",
+            "en": "Heavy drizzle"
+          },
+          "w56": {
+            "uk": "Мряка та ожеледь",
+            "en": "Freezing drizzle"
+          },
+          "w57": {
+            "uk": "Мряка та ожеледь",
+            "en": "Freezing drizzle"
+          },
+          "w58": {
+            "uk": "Слабкий дощ",
+            "en": "Light rain"
+          },
+          "w59": {
+            "uk": "Слабкий дощ",
+            "en": "Light rain"
+          },
+          "w60": {
+            "uk": "Слабкий дощ",
+            "en": "Light rain"
+          },
+          "w61": {
+            "uk": "Слабкий дощ",
+            "en": "Light rain"
+          },
+          "w62": {
+            "uk": "Помірний дощ",
+            "en": "Moderate rain"
+          },
+          "w63": {
+            "uk": "Помірний дощ",
+            "en": "Moderate rain"
+          },
+          "w64": {
+            "uk": "Сильний дощ",
+            "en": "Heavy rain"
+          },
+          "w65": {
+            "uk": "Сильний дощ",
+            "en": "Heavy rain"
+          },
+          "w66": {
+            "uk": "Дощ, ожеледь",
+            "en": "Freezing rain"
+          },
+          "w67": {
+            "uk": "Дощ, ожеледь",
+            "en": "Freezing rain"
+          },
+          "w68": {
+            "uk": "Дощ зі снігом",
+            "en": "Sleet"
+          },
+          "w69": {
+            "uk": "Дощ зі снігом",
+            "en": "Sleet"
+          },
+          "w70": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w71": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w72": {
+            "uk": "Помірний сніг",
+            "en": "Moderate snow"
+          },
+          "w73": {
+            "uk": "Помірний сніг",
+            "en": "Moderate snow"
+          },
+          "w74": {
+            "uk": "Сильний сніг",
+            "en": "Heavy snow"
+          },
+          "w75": {
+            "uk": "Сильний сніг",
+            "en": "Heavy snow"
+          },
+          "w76": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w77": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w78": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w79": {
+            "uk": "Льодяний дощ",
+            "en": "Ice pellets"
+          },
+          "w80": {
+            "uk": "Слабкий зливовий дощ",
+            "en": "Light rain shower"
+          },
+          "w81": {
+            "uk": "Зливовий дощ",
+            "en": "Rain shower"
+          },
+          "w82": {
+            "uk": "Сильний зливовий дощ",
+            "en": "Heavy rain shower"
+          },
+          "w83": {
+            "uk": "Слабкий дощ зі снігом",
+            "en": "Light sleet"
+          },
+          "w84": {
+            "uk": "Помірний дощ зі снігом",
+            "en": "Moderate sleet"
+          },
+          "w85": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "w86": {
+            "uk": "Помірний сніг",
+            "en": "Moderate snow"
+          },
+          "w87": {
+            "uk": "Сніжна крупа",
+            "en": "Snow pellets"
+          },
+          "w88": {
+            "uk": "Сніжна крупа",
+            "en": "Snow pellets"
+          },
+          "w89": {
+            "uk": "Слабкий град",
+            "en": "Light hail"
+          },
+          "w90": {
+            "uk": "Град",
+            "en": "Hail"
+          },
+          "w91": {
+            "uk": "Дощ невеликий, гроза",
+            "en": "Thunderstorm, light rain"
+          },
+          "w92": {
+            "uk": "Дощ помірний, гроза",
+            "en": "Thunderstorm, moderate rain"
+          },
+          "w93": {
+            "uk": "Гроза з градом",
+            "en": "Thunderstorm with hail"
+          },
+          "w94": {
+            "uk": "Гроза з градом",
+            "en": "Thunderstorm with hail"
+          },
+          "w95": {
+            "uk": "Гроза, дощ",
+            "en": "Thunderstorm with rain"
+          },
+          "w96": {
+            "uk": "Гроза з градом",
+            "en": "Thunderstorm with hail"
+          },
+          "w97": {
+            "uk": "Гроза сильна з дощем",
+            "en": "Heavy thunderstorm with rain"
+          },
+          "w98": {
+            "uk": "Гроза і пилова буря",
+            "en": "Thunderstorm and dust storm"
+          },
+          "w99": {
+            "uk": "Гроза сильна з градом",
+            "en": "Heavy thunderstorm with hail"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "C_W",
+          "label": {
+            "uk": "Вітер",
+            "en": "Wind"
+          },
+          "format": "number",
+          "unit": "м/с",
+          "digits": 0
+        },
+        {
+          "key": "C_V",
+          "label": {
+            "uk": "Вологість",
+            "en": "Humidity"
+          },
+          "format": "number",
+          "unit": "%",
+          "digits": 0
+        }
+      ],
+      "where": "\"_key\" IN ('33345','33393','33837','34300','34602','33562','33526','33506','33135','33275','33325','33301','33187','33415','33429','33658','33631','33846','33902','33711','33791') AND \"C_T\" IS NOT NULL",
+      "order_by": "\"C_T\" DESC",
+      "limit": 21
+    }
+  },
+  {
+    "id": "uhmc-radiation-background-daily",
+    "name": "Ukrainian Hydrometeorological Center — daily gamma radiation background by station",
+    "name_uk": "Укргідрометцентр — радіаційний фон за містами",
+    "publisher": "Ukrainian Hydrometeorological Center (State Emergency Service)",
+    "publisher_uk": "Український гідрометеорологічний центр",
+    "category": "environment",
+    "subcategory": "radiation",
+    "website": "https://www.meteo.gov.ua/ua/Radiolohichni-poperedzhennya",
+    "license": "Public information (meteo.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official daily gamma radiation background across ~150 stations — reassure customers and insurers, and react fast if the Zaporizhzhia NPP situation changes.",
+    "business_value_uk": "Офіційний щоденний радіаційний фон на ~150 станціях — аргумент для клієнтів і страховиків та швидка реакція на зміни довкола ЗАЕС.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "radiation",
+      "gamma",
+      "znpp",
+      "safety",
+      "official"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.meteo.gov.ua/_/m/radioday.js",
+      "headers": {
+        "Referer": "https://www.meteo.gov.ua/ua/Potochni-umovi"
+      },
+      "records_path": "*",
+      "key": [
+        "_key"
+      ]
+    },
+    "sample_fields": [
+      "_key",
+      "CD",
+      "CH",
+      "VR",
+      "VZ"
+    ],
+    "notes": "Dict keyed by station index; station names/coords in https://www.meteo.gov.ua/ua/_radio-posts.js. VR ≈ µR/h, VZ ≈ nSv/h (site labels). Needs a meteo.gov.ua Referer. Includes one stray _key='0' row whose only field (value) is the report date.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "post",
+        "expr": "CASE \"_key\" WHEN '33345' THEN 'Київ' WHEN '33393' THEN 'Львів' WHEN '33837' THEN 'Одеса' WHEN '34300' THEN 'Харків' WHEN '34504' THEN 'Дніпро' WHEN '34602' THEN 'Запоріжжя' WHEN '33562' THEN 'Вінниця' WHEN '33526' THEN 'Івано-Франківськ' WHEN '33506' THEN 'Полтава' WHEN '33135' THEN 'Чернігів' WHEN '33275' THEN 'Суми' WHEN '33325' THEN 'Житомир' WHEN '33301' THEN 'Рівне' WHEN '33187' THEN 'Луцьк' WHEN '33415' THEN 'Тернопіль' WHEN '33429' THEN 'Хмельницький' WHEN '33658' THEN 'Чернівці' WHEN '33631' THEN 'Ужгород' WHEN '33846' THEN 'Миколаїв' WHEN '33902' THEN 'Херсон' WHEN '33711' THEN 'Кропивницький' WHEN '33791' THEN 'Кривий Ріг' WHEN '33487' THEN 'Черкаси' ELSE 'Пост спостереження' END",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "VZ",
+        "label": {
+          "uk": "Гамма-фон",
+          "en": "Gamma dose rate"
+        },
+        "format": "number",
+        "unit": "нЗв/год",
+        "digits": 0
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CASE WHEN \"VZ\" < 300 THEN 'normal' ELSE 'high' END",
+        "label": {
+          "uk": "Оцінка",
+          "en": "Rating"
+        },
+        "format": "badge",
+        "map": {
+          "normal": {
+            "uk": "Звичайний фон",
+            "en": "Normal background"
+          },
+          "high": {
+            "uk": "Підвищений фон",
+            "en": "Elevated"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "VR",
+          "label": {
+            "uk": "У мікрорентгенах",
+            "en": "In microroentgens"
+          },
+          "format": "number",
+          "unit": "мкР/год",
+          "digits": 0
+        },
+        {
+          "key": "CD",
+          "label": {
+            "uk": "Дата",
+            "en": "Date"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"_key\" IN ('33345','33393','33837','34300','34504','34602','33562','33526','33506','33135','33275','33325','33301','33187','33415','33429','33658','33631','33846','33902','33711','33791','33487') AND \"VZ\" >= 0",
+      "order_by": "\"VZ\" DESC",
+      "limit": 23
+    }
+  },
+  {
+    "id": "uhmc-hydrology-daily",
+    "name": "Ukrainian Hydrometeorological Center — daily river water levels at gauging posts",
+    "name_uk": "Укргідрометцентр — рівень води в річках",
+    "publisher": "Ukrainian Hydrometeorological Center (State Emergency Service)",
+    "publisher_uk": "Український гідрометеорологічний центр",
+    "category": "environment",
+    "subcategory": "hydrology",
+    "website": "https://www.meteo.gov.ua/ua/Shchodenna-hidrolohichna-situaciya",
+    "license": "Public information (meteo.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Daily water levels, their change and water temperature on Ukraine's rivers — flood risk for warehouses and farms in the Carpathians, low-water risk for river logistics.",
+    "business_value_uk": "Щоденні рівні й температура води на річках — ризик паводку для складів і ферм у Карпатах та маловоддя для річкової логістики.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (08:00 observations)",
+    "tags": [
+      "hydrology",
+      "rivers",
+      "floods",
+      "water-level",
+      "official"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.meteo.gov.ua/_/m/hydroday.js",
+      "headers": {
+        "Referer": "https://www.meteo.gov.ua/ua/Potochni-umovi"
+      },
+      "records_path": "*",
+      "key": [
+        "_key"
+      ]
+    },
+    "sample_fields": [
+      "_key",
+      "PD",
+      "FR",
+      "FR_BS",
+      "C_FR",
+      "TW",
+      "L"
+    ],
+    "notes": "Dict keyed by gauging-post code; river/post names in https://www.meteo.gov.ua/ua/_hydro-posts.js. FR water level cm, FR_BS level in Baltic system m, C_FR daily change, TW water temperature °C, L warning level flag. Needs a meteo.gov.ua Referer. Automatic posts (hourly): /_/m/hydroauto.js.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "post",
+        "expr": "CASE \"_key\" WHEN '80986' THEN 'Київ (Дніпро)' WHEN '80131' THEN 'Чернігів (Десна)' WHEN '80903' THEN 'Чорнобиль (Прип’ять)' WHEN '81033' THEN 'Галич (Дністер)' WHEN '81052' THEN 'Могилів-Подільський (Дністер)' WHEN '81077' THEN 'Маяки (Дністер)' WHEN '42804' THEN 'Ізмаїл (Дунай)' WHEN '42814' THEN 'Вилкове (Дунай)' WHEN '44006' THEN 'Рахів (Тиса)' WHEN '44015' THEN 'Хуст (Тиса)' WHEN '44023' THEN 'Чоп (Тиса)' WHEN '42148' THEN 'Чернівці (Прут)' WHEN '42140' THEN 'Коломия (Прут)' WHEN '44116' THEN 'Ужгород (Уж)' WHEN '44090' THEN 'Мукачеве (Латориця)' WHEN '79477' THEN 'Луцьк (Стир)' WHEN '80450' THEN 'Полтава (Ворскла)' WHEN '80408' THEN 'Суми (Псел)' WHEN '81365' THEN 'Первомайськ (Південний Буг)' WHEN '78289' THEN 'Зміїв (Сіверський Донець)' WHEN '81446' THEN 'Кропивницький (Інгул)' WHEN '80568' THEN 'Кривий Ріг (Інгулець)' WHEN '80077' THEN 'Житомир (Тетерів)' ELSE 'Гідропост' END",
+        "label": {
+          "uk": "Пост (річка)",
+          "en": "Gauge (river)"
+        }
+      },
+      "value": {
+        "key": "FR",
+        "label": {
+          "uk": "Рівень води",
+          "en": "Water level"
+        },
+        "format": "number",
+        "unit": "см",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round(\"C_FR\" * 100)",
+          "label": {
+            "uk": "Зміна за добу",
+            "en": "Change in 24 h"
+          },
+          "format": "change",
+          "unit": "см",
+          "digits": 0
+        },
+        {
+          "key": "TW",
+          "expr": "CASE WHEN \"TW\" > 0 AND \"TW\" < 40 THEN \"TW\" END",
+          "label": {
+            "uk": "Температура води",
+            "en": "Water temperature"
+          },
+          "format": "number",
+          "unit": "°C",
+          "digits": 0
+        }
+      ],
+      "where": "\"_key\" IN ('80986','80131','80903','81033','81052','81077','42804','42814','44006','44015','44023','42148','42140','44116','44090','79477','80450','80408','81365','78289','81446','80568','80077') AND \"FR\" IS NOT NULL AND \"C_FR\" IS NOT NULL",
+      "order_by": "\"C_FR\" DESC, \"FR\" DESC",
+      "limit": 23
+    }
+  },
+  {
+    "id": "open-meteo-ua-cities-current-weather",
+    "name": "Open-Meteo — current weather for 23 Ukrainian cities",
+    "name_uk": "Open-Meteo — поточна погода в 23 містах України",
+    "publisher": "Open-Meteo (DWD ICON, ECMWF and national models)",
+    "publisher_uk": "Open-Meteo",
+    "category": "environment",
+    "subcategory": "weather",
+    "website": "https://open-meteo.com/en/docs",
+    "license": "CC BY 4.0 (Open-Meteo)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Temperature, feels-like, precipitation, wind gusts and cloud cover for every regional center every 15 minutes — drive delivery times, HoReCa staffing, energy demand and weather-triggered promos.",
+    "business_value_uk": "Температура, опади, пориви вітру й хмарність в обласних центрах щочверть години — для доставки, змін у HoReCa, енергетики й акцій.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "15-minutely",
+    "tags": [
+      "weather",
+      "forecast-model",
+      "cities",
+      "temperature",
+      "precipitation"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.4501,49.8397,46.4825,48.4647,49.9935,47.8388,49.2331,48.9226,49.5883,51.4982,50.9077,49.4444,50.2547,50.6199,50.7472,49.5535,49.423,48.2915,48.6208,46.975,46.6354,48.5079,47.9105",
+        "longitude": "30.5234,24.0297,30.7233,35.0462,36.2304,35.1396,28.4682,24.7111,34.5514,31.2893,34.7981,32.0598,28.6587,26.2516,25.3254,25.5948,26.9871,25.9403,22.2879,31.9946,32.6169,32.2623,33.3918",
+        "timezone": "Europe/Kyiv",
+        "current": "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,snowfall,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day"
+      },
+      "records_path": "",
+      "key": [
+        "latitude",
+        "longitude"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "location_id",
+          "latitude",
+          "longitude",
+          "elevation",
+          "current.time",
+          "current.temperature_2m",
+          "current.apparent_temperature",
+          "current.relative_humidity_2m",
+          "current.precipitation",
+          "current.rain",
+          "current.snowfall",
+          "current.weather_code",
+          "current.cloud_cover",
+          "current.pressure_msl",
+          "current.wind_speed_10m",
+          "current.wind_gusts_10m",
+          "current.wind_direction_10m",
+          "current.is_day"
+        ],
+        "rename": {
+          "current.temperature_2m": "temperature_2m",
+          "current.apparent_temperature": "apparent_temperature",
+          "current.relative_humidity_2m": "relative_humidity_2m",
+          "current.precipitation": "precipitation",
+          "current.rain": "rain",
+          "current.snowfall": "snowfall",
+          "current.weather_code": "weather_code",
+          "current.cloud_cover": "cloud_cover",
+          "current.pressure_msl": "pressure_msl",
+          "current.wind_speed_10m": "wind_speed_10m",
+          "current.wind_gusts_10m": "wind_gusts_10m",
+          "current.wind_direction_10m": "wind_direction_10m",
+          "current.is_day": "is_day",
+          "current.time": "time"
+        }
+      }
+    },
+    "sample_fields": [
+      "location_id",
+      "latitude",
+      "longitude",
+      "elevation",
+      "time",
+      "temperature_2m",
+      "apparent_temperature",
+      "precipitation",
+      "weather_code",
+      "wind_gusts_10m"
+    ],
+    "notes": "One row per city; location_id (absent for the first) gives the order: 0=Kyiv, 1=Lviv, 2=Odesa, 3=Dnipro, 4=Kharkiv, 5=Zaporizhzhia, 6=Vinnytsia, 7=Ivano-Frankivsk, 8=Poltava, 9=Chernihiv, 10=Sumy, 11=Cherkasy, 12=Zhytomyr, 13=Rivne, 14=Lutsk, 15=Ternopil, 16=Khmelnytskyi, 17=Chernivtsi, 18=Uzhhorod, 19=Mykolaiv, 20=Kherson, 21=Kropyvnytskyi, 22=Kryvyi Rih. weather_code = WMO code. Free tier: no key, <10k calls/day.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "city",
+        "expr": "['Київ','Львів','Одеса','Дніпро','Харків','Запоріжжя','Вінниця','Івано-Франківськ','Полтава','Чернігів','Суми','Черкаси','Житомир','Рівне','Луцьк','Тернопіль','Хмельницький','Чернівці','Ужгород','Миколаїв','Херсон','Кропивницький','Кривий Ріг'][coalesce(location_id, 0) + 1]",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "temperature_2m",
+        "label": {
+          "uk": "Температура",
+          "en": "Temperature"
+        },
+        "format": "number",
+        "unit": "°C",
+        "digits": 1
+      },
+      "badge": {
+        "key": "weather_code",
+        "label": {
+          "uk": "Погода",
+          "en": "Weather"
+        },
+        "format": "badge",
+        "map": {
+          "0": {
+            "uk": "Ясно",
+            "en": "Clear"
+          },
+          "1": {
+            "uk": "Переважно ясно",
+            "en": "Mainly clear"
+          },
+          "2": {
+            "uk": "Мінлива хмарність",
+            "en": "Partly cloudy"
+          },
+          "3": {
+            "uk": "Хмарно",
+            "en": "Overcast"
+          },
+          "45": {
+            "uk": "Туман",
+            "en": "Fog"
+          },
+          "48": {
+            "uk": "Туман із памороззю",
+            "en": "Rime fog"
+          },
+          "51": {
+            "uk": "Слабка мряка",
+            "en": "Light drizzle"
+          },
+          "53": {
+            "uk": "Мряка",
+            "en": "Drizzle"
+          },
+          "55": {
+            "uk": "Сильна мряка",
+            "en": "Dense drizzle"
+          },
+          "56": {
+            "uk": "Крижана мряка",
+            "en": "Freezing drizzle"
+          },
+          "57": {
+            "uk": "Сильна крижана мряка",
+            "en": "Dense freezing drizzle"
+          },
+          "61": {
+            "uk": "Слабкий дощ",
+            "en": "Light rain"
+          },
+          "63": {
+            "uk": "Дощ",
+            "en": "Rain"
+          },
+          "65": {
+            "uk": "Сильний дощ",
+            "en": "Heavy rain"
+          },
+          "66": {
+            "uk": "Крижаний дощ",
+            "en": "Freezing rain"
+          },
+          "67": {
+            "uk": "Сильний крижаний дощ",
+            "en": "Heavy freezing rain"
+          },
+          "71": {
+            "uk": "Слабкий сніг",
+            "en": "Light snow"
+          },
+          "73": {
+            "uk": "Сніг",
+            "en": "Snow"
+          },
+          "75": {
+            "uk": "Сильний сніг",
+            "en": "Heavy snow"
+          },
+          "77": {
+            "uk": "Снігова крупа",
+            "en": "Snow grains"
+          },
+          "80": {
+            "uk": "Слабка злива",
+            "en": "Light showers"
+          },
+          "81": {
+            "uk": "Злива",
+            "en": "Showers"
+          },
+          "82": {
+            "uk": "Сильна злива",
+            "en": "Violent showers"
+          },
+          "85": {
+            "uk": "Снігопад",
+            "en": "Snow showers"
+          },
+          "86": {
+            "uk": "Сильний снігопад",
+            "en": "Heavy snow showers"
+          },
+          "95": {
+            "uk": "Гроза",
+            "en": "Thunderstorm"
+          },
+          "96": {
+            "uk": "Гроза з градом",
+            "en": "Thunderstorm with hail"
+          },
+          "99": {
+            "uk": "Сильна гроза з градом",
+            "en": "Severe thunderstorm with hail"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "apparent_temperature",
+          "label": {
+            "uk": "Відчувається як",
+            "en": "Feels like"
+          },
+          "format": "number",
+          "unit": "°C",
+          "digits": 0
+        },
+        {
+          "key": "wind",
+          "expr": "wind_speed_10m / 3.6",
+          "label": {
+            "uk": "Вітер",
+            "en": "Wind"
+          },
+          "format": "number",
+          "unit": "м/с",
+          "digits": 0
+        }
+      ],
+      "where": "temperature_2m IS NOT NULL AND apparent_temperature IS NOT NULL AND wind_speed_10m IS NOT NULL",
+      "order_by": "coalesce(location_id, 0) ASC",
+      "limit": 23
+    }
+  },
+  {
+    "id": "osm-ukraine-supermarkets",
+    "name": "OpenStreetMap — supermarkets in Ukraine (all chains)",
+    "name_uk": "OpenStreetMap — супермаркети України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "retail",
+    "subcategory": "store-locations",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "~7,300 supermarkets with brand, operator, hours and address — map chain coverage (ATB, Silpo, Novus…), find gaps for a new store or distribution route.",
+    "business_value_uk": "Близько 7,3 тис. супермаркетів з мережею, годинами роботи й адресою — покриття АТБ, Сільпо, Novus і вільні ніші для магазину.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "supermarkets",
+      "retail-chains",
+      "poi",
+      "store-locator"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"shop\"=\"supermarket\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.name",
+          "tags.brand",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.addr:housenumber",
+          "tags.phone",
+          "tags.website",
+          "tags.brand:wikidata",
+          "tags.shop"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.name": "name",
+          "tags.brand": "brand",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.addr:housenumber": "addr_housenumber",
+          "tags.phone": "phone",
+          "tags.website": "website",
+          "tags.brand:wikidata": "brand_wikidata",
+          "tags.shop": "shop"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "lat",
+      "lon",
+      "center_lat",
+      "center_lon",
+      "name",
+      "brand",
+      "operator",
+      "opening_hours",
+      "addr_city",
+      "addr_street",
+      "addr_housenumber"
+    ],
+    "notes": "Overpass takes ~50 s for the whole country (~3 MB); run off-peak. Ways/relations carry center_lat/center_lon instead of lat/lon. Coverage of Crimea/occupied areas follows OSM data.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(name, brand)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(addr_city, (SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-coalesce(lat, center_lat))^2+((o-coalesce(lon, center_lon))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1))"
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(addr_street || coalesce(' ' || addr_housenumber, '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(opening_hours, '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "brand",
+          "expr": "CASE WHEN brand IS DISTINCT FROM name THEN brand END",
+          "label": {
+            "uk": "Мережа",
+            "en": "Chain"
+          }
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "coalesce(name, brand) IS NOT NULL",
+      "order_by": "(addr_street IS NULL) ASC, (opening_hours IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "osm-ukraine-marketplaces",
+    "name": "OpenStreetMap — marketplaces and bazaars in Ukraine",
+    "name_uk": "OpenStreetMap — ринки та базари України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "retail",
+    "subcategory": "markets",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dmarketplace",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "~2.3k food and clothing markets with names, hours and locations — pick trading spots, plan wholesale deliveries to market traders.",
+    "business_value_uk": "Близько 2,3 тис. продуктових і речових ринків з назвами, годинами й розташуванням — вибір точки та гуртові доставки продавцям.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "markets",
+      "bazaars",
+      "poi",
+      "retail"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:90];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"amenity\"=\"marketplace\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.name",
+          "tags.brand",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.addr:housenumber",
+          "tags.phone",
+          "tags.website"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.name": "name",
+          "tags.brand": "brand",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.addr:housenumber": "addr_housenumber",
+          "tags.phone": "phone",
+          "tags.website": "website"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "lat",
+      "lon",
+      "center_lat",
+      "center_lon",
+      "name",
+      "operator",
+      "opening_hours",
+      "addr_city",
+      "addr_street"
+    ],
+    "notes": "~0.6 MB; Overpass ~40 s.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "name"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(addr_city, (SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-coalesce(lat, center_lat))^2+((o-coalesce(lon, center_lon))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1))"
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(addr_street || coalesce(' ' || addr_housenumber, '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(opening_hours, '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "operator",
+          "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(operator, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Управляє",
+            "en": "Operator"
+          }
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "name IS NOT NULL",
+      "order_by": "(opening_hours IS NULL) ASC, (addr_street IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "osm-ukraine-shopping-malls",
+    "name": "OpenStreetMap — shopping malls in Ukraine",
+    "name_uk": "OpenStreetMap — торговельні центри України",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "retail",
+    "subcategory": "store-locations",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Tag:shop%3Dmall",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Every mapped shopping mall with name, operator, hours and website — a starting list for tenant prospecting and retail-footprint planning.",
+    "business_value_uk": "Усі позначені на карті ТЦ з оператором, годинами роботи й сайтом — стартовий список для пошуку орендарів і планування мережі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "malls",
+      "shopping-centres",
+      "poi",
+      "retail"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:90];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"shop\"=\"mall\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.name",
+          "tags.brand",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.addr:housenumber",
+          "tags.phone",
+          "tags.website",
+          "tags.building:levels"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.name": "name",
+          "tags.brand": "brand",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.addr:housenumber": "addr_housenumber",
+          "tags.phone": "phone",
+          "tags.website": "website",
+          "tags.building:levels": "building_levels"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "center_lat",
+      "center_lon",
+      "name",
+      "operator",
+      "opening_hours",
+      "addr_city",
+      "addr_street",
+      "website"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "name"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(addr_city, (SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-coalesce(lat, center_lat))^2+((o-coalesce(lon, center_lon))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1))"
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(addr_street || coalesce(' ' || addr_housenumber, '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(opening_hours, '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "floors",
+          "expr": "TRY_CAST(building_levels AS INT)",
+          "label": {
+            "uk": "Поверхів",
+            "en": "Floors"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "name IS NOT NULL",
+      "order_by": "(opening_hours IS NULL) ASC, (addr_street IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "osm-kyiv-food-and-drink",
+    "name": "OpenStreetMap — restaurants, cafés, fast food and bars in Kyiv",
+    "name_uk": "OpenStreetMap — ресторани, кафе, фастфуд і бари Києва",
+    "publisher": "OpenStreetMap contributors (Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "cities",
+    "subcategory": "horeca",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Key:amenity",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "~4.5k Kyiv food & drink venues with cuisine, hours, brand and contacts — competitor density by street before opening a café, and a lead list for hospitality suppliers.",
+    "business_value_uk": "Близько 4,5 тис. закладів столиці з кухнею, годинами й контактами — щільність конкурентів перед відкриттям кафе та ліди для постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits)",
+    "tags": [
+      "osm",
+      "kyiv",
+      "horeca",
+      "restaurants",
+      "cafes",
+      "poi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:90];area[\"wikidata\"=\"Q1899\"]->.a;nwr[\"amenity\"~\"^(restaurant|cafe|fast_food|bar|pub)$\"](area.a);out center tags;"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "type",
+          "id",
+          "lat",
+          "lon",
+          "center.lat",
+          "center.lon",
+          "tags.name",
+          "tags.brand",
+          "tags.operator",
+          "tags.opening_hours",
+          "tags.addr:city",
+          "tags.addr:street",
+          "tags.addr:housenumber",
+          "tags.phone",
+          "tags.website",
+          "tags.amenity",
+          "tags.cuisine",
+          "tags.name:uk",
+          "tags.outdoor_seating",
+          "tags.takeaway",
+          "tags.delivery",
+          "tags.contact:instagram"
+        ],
+        "rename": {
+          "center.lat": "center_lat",
+          "center.lon": "center_lon",
+          "tags.name": "name",
+          "tags.brand": "brand",
+          "tags.operator": "operator",
+          "tags.opening_hours": "opening_hours",
+          "tags.addr:city": "addr_city",
+          "tags.addr:street": "addr_street",
+          "tags.addr:housenumber": "addr_housenumber",
+          "tags.phone": "phone",
+          "tags.website": "website",
+          "tags.amenity": "amenity",
+          "tags.cuisine": "cuisine",
+          "tags.name:uk": "name_uk",
+          "tags.outdoor_seating": "outdoor_seating",
+          "tags.takeaway": "takeaway",
+          "tags.delivery": "delivery",
+          "tags.contact:instagram": "contact_instagram"
+        }
+      }
+    },
+    "sample_fields": [
+      "type",
+      "id",
+      "lat",
+      "lon",
+      "name",
+      "amenity",
+      "cuisine",
+      "brand",
+      "opening_hours",
+      "addr_street",
+      "addr_housenumber",
+      "phone",
+      "website"
+    ],
+    "notes": "Area = Kyiv city boundary (wikidata Q1899). ~1.5 MB, Overpass ~7 s.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(name_uk, name)"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "nullif(trim(addr_street || coalesce(' ' || addr_housenumber, '')), '')"
+      },
+      "badge": {
+        "key": "amenity",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "restaurant": {
+            "uk": "Ресторан",
+            "en": "Restaurant"
+          },
+          "cafe": {
+            "uk": "Кафе",
+            "en": "Café"
+          },
+          "fast_food": {
+            "uk": "Фастфуд",
+            "en": "Fast food"
+          },
+          "bar": {
+            "uk": "Бар",
+            "en": "Bar"
+          },
+          "pub": {
+            "uk": "Паб",
+            "en": "Pub"
+          },
+          "food_court": {
+            "uk": "Фудкорт",
+            "en": "Food court"
+          },
+          "ice_cream": {
+            "uk": "Морозиво",
+            "en": "Ice cream"
+          },
+          "biergarten": {
+            "uk": "Пивний сад",
+            "en": "Beer garden"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(opening_hours, '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "services",
+          "expr": "nullif(concat_ws(', ', CASE WHEN delivery = 'yes' THEN 'доставка' END, CASE WHEN takeaway = 'yes' THEN 'на винос' END, CASE WHEN outdoor_seating = 'yes' THEN 'тераса' END), '')",
+          "label": {
+            "uk": "Послуги",
+            "en": "Services"
+          }
+        },
+        {
+          "key": "phone",
+          "expr": "phone",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "coalesce(name_uk, name) IS NOT NULL",
+      "order_by": "(addr_street IS NULL) ASC, (opening_hours IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ecocity-air-stations-map",
+    "name": "EcoCity — public air-quality monitoring stations across Ukraine (current level)",
+    "name_uk": "EcoCity — якість повітря на громадських станціях",
+    "publisher": "EcoCity civic organization",
+    "publisher_uk": "ГО «Екосіті»",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://reborn.eco-city.org.ua/",
+    "license": "Public data (eco-city.org.ua terms)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "~220 citizen and school-run stations with their current air-quality level and last-online time — hyperlocal pollution flags for small towns that official networks miss.",
+    "business_value_uk": "Близько 220 громадських і шкільних станцій з поточним рівнем забруднення — сигнали для малих міст, яких не бачать офіційні мережі.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "every few minutes",
+    "tags": [
+      "air-quality",
+      "sensors",
+      "citizen-science",
+      "ecocity"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://reborn.eco-city.org.ua/api/v1/map",
+      "params": {
+        "south": "43.5",
+        "west": "22",
+        "north": "53.5",
+        "east": "40.3"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "address",
+      "latitude",
+      "longitude",
+      "last_online",
+      "current_level",
+      "service",
+      "type"
+    ],
+    "notes": "Undocumented JSON used by the EcoCity 'Reborn' map (bounding box = Ukraine). current_level is the EcoCity AQI band (0 = no fresh data/offline, 1 good … 6 hazardous). The legacy eco-city.org.ua host does not answer from the US.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "address",
+        "expr": "coalesce(nullif(trim(address), ''), 'Станція EcoCity')"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "(SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-latitude)^2+((o-longitude)*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1)"
+      },
+      "date": {
+        "key": "last_online",
+        "expr": "((last_online) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC'",
+        "label": {
+          "uk": "На зв'язку",
+          "en": "Last online"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "current_level",
+        "label": {
+          "uk": "Якість повітря",
+          "en": "Air quality"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Добре",
+            "en": "Good"
+          },
+          "2": {
+            "uk": "Помірно",
+            "en": "Moderate"
+          },
+          "3": {
+            "uk": "Шкідливо для чутливих",
+            "en": "Unhealthy for sensitive groups"
+          },
+          "4": {
+            "uk": "Шкідливо",
+            "en": "Unhealthy"
+          },
+          "5": {
+            "uk": "Дуже шкідливо",
+            "en": "Very unhealthy"
+          },
+          "6": {
+            "uk": "Небезпечно",
+            "en": "Hazardous"
+          },
+          "0": {
+            "uk": "Немає свіжих даних",
+            "en": "No fresh data"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "type",
+          "label": {
+            "uk": "Розміщення",
+            "en": "Placement"
+          },
+          "map": {
+            "outdoor": {
+              "uk": "надворі",
+              "en": "outdoors"
+            },
+            "indoor": {
+              "uk": "у приміщенні",
+              "en": "indoors"
+            }
+          }
+        }
+      ],
+      "where": "current_level > 0",
+      "order_by": "current_level DESC, last_online DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ecocity-oblast-air-quality",
+    "name": "EcoCity — region-level average PM2.5/PM10 and station counts",
+    "name_uk": "EcoCity — якість повітря по областях",
+    "publisher": "EcoCity civic organization",
+    "publisher_uk": "ГО «Екосіті»",
+    "category": "environment",
+    "subcategory": "air-quality",
+    "website": "https://reborn.eco-city.org.ua/",
+    "license": "Public data (eco-city.org.ua terms)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Hourly region averages of PM2.5/PM10 with installed vs online station counts — a quick regional air-quality index for health, HVAC and tourism businesses.",
+    "business_value_uk": "Щогодинні середні PM2.5 і PM10 по областях із кількістю станцій онлайн — швидкий регіональний індекс для медицини, HVAC і туризму.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "air-quality",
+      "oblasts",
+      "pm2.5",
+      "ecocity"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://reborn.eco-city.org.ua/api/v1/regions",
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "installed_stations",
+      "online_stations",
+      "level",
+      "timestamp",
+      "pollutants"
+    ],
+    "notes": "25 regions; pollutants is a list of {type, unit, value, level} (null when no station is online).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "replace(name, ' область', ' обл.')",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CAST(level AS VARCHAR)",
+        "label": {
+          "uk": "Якість повітря",
+          "en": "Air quality"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Добре",
+            "en": "Good"
+          },
+          "2": {
+            "uk": "Помірно",
+            "en": "Moderate"
+          },
+          "3": {
+            "uk": "Шкідливо для чутливих",
+            "en": "Unhealthy for sensitive groups"
+          },
+          "4": {
+            "uk": "Шкідливо",
+            "en": "Unhealthy"
+          },
+          "5": {
+            "uk": "Дуже шкідливо",
+            "en": "Very unhealthy"
+          },
+          "6": {
+            "uk": "Небезпечно",
+            "en": "Hazardous"
+          },
+          "0": {
+            "uk": "Немає свіжих даних",
+            "en": "No fresh data"
+          }
+        }
+      },
+      "value": {
+        "key": "pm25",
+        "expr": "list_filter(pollutants, lambda p: p.type = 'PM2.5')[1].value",
+        "label": {
+          "uk": "PM2.5",
+          "en": "PM2.5"
+        },
+        "format": "number",
+        "unit": "мкг/м³",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "pm10",
+          "expr": "list_filter(pollutants, lambda p: p.type = 'PM10')[1].value",
+          "label": {
+            "uk": "PM10",
+            "en": "PM10"
+          },
+          "format": "number",
+          "unit": "мкг/м³",
+          "digits": 1
+        },
+        {
+          "key": "online",
+          "expr": "online_stations || ' з ' || installed_stations",
+          "label": {
+            "uk": "Станцій онлайн",
+            "en": "Stations online"
+          }
+        }
+      ],
+      "where": "online_stations > 0 AND list_filter(pollutants, lambda p: p.type = 'PM2.5')[1].value IS NOT NULL AND list_filter(pollutants, lambda p: p.type = 'PM10')[1].value IS NOT NULL",
+      "order_by": "level DESC, list_filter(pollutants, lambda p: p.type = 'PM2.5')[1].value DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "meteoalarm-ukraine-warnings",
+    "name": "Meteoalarm — active official weather warnings for Ukraine (CAP)",
+    "name_uk": "Meteoalarm — чинні погодні попередження в Україні",
+    "publisher": "EUMETNET Meteoalarm (issued by the Ukrainian Hydrometeorological Center)",
+    "publisher_uk": "Meteoalarm (EUMETNET), дані Укргідрометцентру",
+    "category": "environment",
+    "subcategory": "weather-warnings",
+    "website": "https://meteoalarm.org/en/live/region/UA",
+    "docs_url": "https://feeds.meteoalarm.org/",
+    "license": "Meteoalarm terms (attribution to EUMETNET and the issuing service)",
+    "license_uk": "Умови Meteoalarm (з посиланням на джерело)",
+    "business_value": "Official storm, heat, frost, fog and sea-wave warnings by region with severity and validity window — pause deliveries, protect crops and stock, and warn staff before the event.",
+    "business_value_uk": "Офіційні попередження про шторм, спеку, заморозки й туман по областях — зупиніть доставку, захистіть посіви й запаси, попередьте людей.",
+    "refresh_seconds": 900,
+    "volatile": true,
+    "upstream_refresh": "as issued",
+    "tags": [
+      "weather",
+      "warnings",
+      "cap",
+      "storms",
+      "official"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://feeds.meteoalarm.org/api/v1/warnings/feeds-ukraine",
+      "records_path": "warnings",
+      "key": [
+        "uuid"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "uuid",
+      "alert.identifier",
+      "alert.sender",
+      "alert.sent",
+      "alert.status",
+      "alert.msgType",
+      "alert.info"
+    ],
+    "notes": "CAP alerts from the UHMC and its regional centres. alert.info is a list (en-GB and uk-UA) with event, severity, certainty, onset, expires, description and area[].areaDesc/polygon — query it with DuckDB JSON functions. Count can legitimately be 0 on calm days.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "event",
+        "expr": "trim(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].event)"
+      },
+      "subtitle": {
+        "key": "area",
+        "expr": "CASE WHEN length(array_to_string(list_transform(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].area, lambda a: a.areaDesc), '; ')) > 170 THEN rtrim(left(array_to_string(list_transform(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].area, lambda a: a.areaDesc), '; '), 169)) || '…' ELSE array_to_string(list_transform(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].area, lambda a: a.areaDesc), '; ') END"
+      },
+      "date": {
+        "key": "onset",
+        "expr": "list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].onset",
+        "label": {
+          "uk": "Початок",
+          "en": "Starts"
+        },
+        "format": "datetime"
+      },
+      "badge": {
+        "key": "level",
+        "expr": "split_part(list_filter(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].parameter, lambda p: p.valueName = 'awareness_level')[1].value, ';', 2)",
+        "label": {
+          "uk": "Рівень",
+          "en": "Level"
+        },
+        "format": "badge",
+        "map": {
+          " yellow": {
+            "uk": "Жовтий рівень",
+            "en": "Yellow"
+          },
+          " orange": {
+            "uk": "Помаранчевий рівень",
+            "en": "Orange"
+          },
+          " red": {
+            "uk": "Червоний рівень",
+            "en": "Red"
+          },
+          " green": {
+            "uk": "Зелений рівень",
+            "en": "Green"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "expires",
+          "expr": "list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].expires",
+          "label": {
+            "uk": "Діє до",
+            "en": "Until"
+          },
+          "format": "datetime"
+        },
+        {
+          "key": "description",
+          "expr": "CASE WHEN length(trim(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].description)) > 140 THEN rtrim(left(trim(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].description), 139)) || '…' ELSE trim(list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].description) END",
+          "label": {
+            "uk": "Що очікується",
+            "en": "Expected"
+          }
+        },
+        {
+          "key": "sender",
+          "expr": "list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].\"senderName\"",
+          "label": {
+            "uk": "Джерело",
+            "en": "Issued by"
+          }
+        }
+      ],
+      "where": "list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].expires >= (now() AT TIME ZONE 'UTC')",
+      "order_by": "list_filter(\"alert.info\", lambda x: x.language = 'uk-UA')[1].onset ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "lutsk-shops-horeca-opening-hours",
+    "name": "Lutsk — shops, restaurants and service businesses with approved opening hours",
+    "name_uk": "Луцьк — магазини, кафе й послуги: режим роботи",
+    "publisher": "Lutsk City Council",
+    "publisher_uk": "Луцька міська рада",
+    "category": "cities",
+    "subcategory": "horeca",
+    "website": "https://data.lutskrada.gov.ua/dataset/4cf2f36c-7102-4652-849e-4c02e2c15550",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Registry of Lutsk stores, cafés and malls with owner, EDRPOU, address, contacts and permitted hours — a local lead list for suppliers and a competitor map for new openings.",
+    "business_value_uk": "Магазини, кафе й ТЦ міста з власником, ЄДРПОУ, контактами й годинами роботи — ліди для постачальників і карта конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "lutsk",
+      "retail",
+      "horeca",
+      "opening-hours",
+      "leads",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.lutskrada.gov.ua",
+        "package_id": "4cf2f36c-7102-4652-849e-4c02e2c15550",
+        "resource": {
+          "id": "9f6fcc1c-098b-4365-8b2b-a7c2c6a7a0d7"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectType",
+      "objectName",
+      "objectId",
+      "subjectType",
+      "subjectName",
+      "registrationDate",
+      "addressThoroughfare",
+      "addressLocatorDesignator",
+      "contactPointTelephone",
+      "permissionValidThrough",
+      "timetableStart",
+      "timetableEnd"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "objectName",
+        "expr": "replace(CASE WHEN trim(\"objectName\") LIKE '\"%\"' AND length(\"objectName\") - length(replace(\"objectName\", '\"', '')) = 2 THEN trim(both '\"' from trim(\"objectName\")) ELSE trim(\"objectName\") END, '\"\"', '')"
+      },
+      "subtitle": {
+        "key": "subjectName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"subjectName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Власник",
+          "en": "Operator"
+        }
+      },
+      "badge": {
+        "key": "objectType",
+        "expr": "CASE WHEN \"objectType\" ILIKE '%там там%' OR \"objectType\" ILIKE '%павільйон%' THEN 'kiosk' WHEN \"objectType\" ILIKE 'ТРЦ%' OR \"objectType\" ILIKE '%торгово-розважальн%' THEN 'mall' WHEN \"objectType\" ILIKE '%супермаркет%' OR \"objectType\" ILIKE '%гіпермаркет%' THEN 'supermarket' WHEN \"objectType\" ILIKE '%продовольч%магазин%' THEN 'grocery' WHEN \"objectType\" ILIKE '%магазин%' THEN 'shop' WHEN \"objectType\" ILIKE '%ресторан%' OR \"objectType\" ILIKE '%ресторац%' THEN 'restaurant' WHEN \"objectType\" ILIKE '%бар%' OR trim(\"objectType\") ILIKE 'паб' THEN 'bar' WHEN \"objectType\" ILIKE '%кафе%' THEN 'cafe' WHEN \"objectType\" ILIKE '%розважальн%' THEN 'entertainment' WHEN \"objectType\" ILIKE '%автостоянк%' THEN 'parking' WHEN \"objectType\" ILIKE '%комплекс%' THEN 'complex' WHEN nullif(trim(\"objectType\"), 'null') IS NOT NULL THEN 'other' END",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "kiosk": {
+            "uk": "Торговий павільйон",
+            "en": "Kiosk"
+          },
+          "mall": {
+            "uk": "ТРЦ",
+            "en": "Shopping mall"
+          },
+          "supermarket": {
+            "uk": "Супермаркет",
+            "en": "Supermarket"
+          },
+          "grocery": {
+            "uk": "Продуктовий магазин",
+            "en": "Grocery"
+          },
+          "shop": {
+            "uk": "Магазин",
+            "en": "Shop"
+          },
+          "restaurant": {
+            "uk": "Ресторан",
+            "en": "Restaurant"
+          },
+          "bar": {
+            "uk": "Бар",
+            "en": "Bar"
+          },
+          "cafe": {
+            "uk": "Кафе",
+            "en": "Café"
+          },
+          "entertainment": {
+            "uk": "Розважальний заклад",
+            "en": "Entertainment"
+          },
+          "parking": {
+            "uk": "Автостоянка",
+            "en": "Parking lot"
+          },
+          "complex": {
+            "uk": "Комплекс",
+            "en": "Complex"
+          },
+          "other": {
+            "uk": "Інший заклад",
+            "en": "Other"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "CASE WHEN \"timetableStart\" ILIKE 'цілодоб%' THEN 'цілодобово' WHEN nullif(trim(\"timetableStart\"), 'null') IS NOT NULL THEN replace(trim(\"timetableStart\"), '.', ':') || '–' || replace(trim(\"timetableEnd\"), '.', ':') END",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "permission",
+          "expr": "CASE WHEN TRY_CAST(\"permissionValidThrough\" AS DATE) < DATE '2100-01-01' THEN TRY_CAST(\"permissionValidThrough\" AS DATE) END",
+          "label": {
+            "uk": "Дозвіл до",
+            "en": "Permit until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"objectName\" IS NOT NULL AND \"objectName\" <> 'null'",
+      "order_by": "(TRY_CAST(\"permissionValidThrough\" AS DATE) >= current_date) DESC NULLS LAST, regexp_matches(lower(\"objectType\"), 'кафе|бар|паб|ресторан|ресторац|розважальн') DESC NULLS LAST, TRY_CAST(\"registrationDate\" AS DATE) DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "lutsk-communal-property-for-rent",
+    "name": "Lutsk — city-owned premises available for rent",
+    "name_uk": "Луцьк — комунальні приміщення, доступні для оренди",
+    "publisher": "Lutsk City Council",
+    "publisher_uk": "Луцька міська рада",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://data.lutskrada.gov.ua/dataset/7197c923-270c-48c2-9cb7-776964a52d8e",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Vacant municipal premises in Lutsk (address, area, purpose, condition) that can be leased — affordable space for shops, offices and workshops.",
+    "business_value_uk": "Вільні міські приміщення з адресою, площею й станом — доступні площі для магазину, офісу чи майстерні в Луцьку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "lutsk",
+      "commercial-real-estate",
+      "lease",
+      "municipal"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.lutskrada.gov.ua",
+        "package_id": "7197c923-270c-48c2-9cb7-776964a52d8e",
+        "resource": {
+          "id": "d0439fc3-ae71-4f56-9af6-5bd37c48bdcf"
+        }
+      }
+    },
+    "notes": "Sibling resources: schemaBuildings.csv (field descriptions) and ListProzorroSales.csv (objects already sent to Prozorro.Sale).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "address",
+        "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), ''), nullif(trim(\"addressPostName\"), 'null'))"
+      },
+      "subtitle": {
+        "key": "what",
+        "expr": "upper(left(trim(\"buildingTitle\"), 1)) || substr(trim(\"buildingTitle\"), 2) || coalesce(', ' || nullif(trim(description), 'null'), '')"
+      },
+      "value": {
+        "key": "area",
+        "expr": "TRY_CAST(replace(regexp_replace(\"buildingArea\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "площа",
+          "en": "area"
+        },
+        "format": "number",
+        "unit": "м²",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "holder",
+          "expr": "regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"balanceHolderName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g')), '\\s+(Луцької міської (ради|територіальної громади)|м\\. Луцька)', '', 'g')",
+          "label": {
+            "uk": "Хто здає",
+            "en": "Landlord"
+          }
+        }
+      ],
+      "where": "\"buildingTitle\" IS NOT NULL",
+      "order_by": "TRY_CAST(replace(regexp_replace(\"buildingArea\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "lutsk-communal-property-leased",
+    "name": "Lutsk — city-owned property leased out, with rent terms",
+    "name_uk": "Луцьк — комунальне майно в оренді",
+    "publisher": "Lutsk City Council",
+    "publisher_uk": "Луцька міська рада",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://data.lutskrada.gov.ua/dataset/ca9188c5-529a-45ef-b5be-6490687bfc16",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Current municipal leases in Lutsk with tenant, area, rent and end date — benchmark local commercial rents and spot leases that will be re-auctioned.",
+    "business_value_uk": "Чинні договори оренди з орендарем, ставкою й строком — порівняйте місцеві ціни та знайдіть площі, що підуть на повторний аукціон.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "lutsk",
+      "commercial-real-estate",
+      "lease",
+      "rent",
+      "municipal"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.lutskrada.gov.ua",
+        "package_id": "ca9188c5-529a-45ef-b5be-6490687bfc16",
+        "resource": {
+          "id": "5fca4595-127e-4ce4-b8d2-5ab37d71b5bc"
+        }
+      }
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "tenant",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"contractUserName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "concat_ws(', ', nullif(trim(coalesce(nullif(trim(\"addressThoroughfare\"), 'null'), '') || coalesce(', ' || nullif(trim(\"addressLocatorDesignator\"), 'null'), '')), ''), nullif(trim(\"addressPostName\"), 'null'))"
+      },
+      "value": {
+        "key": "rent",
+        "expr": "TRY_CAST(replace(regexp_replace(\"contractValueAmaunt\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "оренда на місяць",
+          "en": "rent per month"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "contractDateSigned",
+        "label": {
+          "uk": "Договір від",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "TRY_CAST(replace(regexp_replace(quantity, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "purpose",
+          "expr": "CASE WHEN length(nullif(trim(\"contractPurpose\"), 'null')) > 110 THEN rtrim(left(nullif(trim(\"contractPurpose\"), 'null'), 109)) || '…' ELSE nullif(trim(\"contractPurpose\"), 'null') END",
+          "label": {
+            "uk": "Призначення",
+            "en": "Purpose"
+          }
+        },
+        {
+          "key": "till",
+          "expr": "\"contractPeriodEndDate\"",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"contractStatus\" = 'Чинний' AND \"contractUserName\" IS NOT NULL",
+      "order_by": "\"contractDateSigned\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ternopil-temporary-structures",
+    "name": "Ternopil — permits for temporary retail structures (kiosks)",
+    "name_uk": "Тернопіль — дозволи на тимчасові споруди (МАФ)",
+    "publisher": "Ternopil City Council",
+    "publisher_uk": "Тернопільська міська рада",
+    "category": "cities",
+    "subcategory": "street-retail",
+    "website": "https://opendata.ternopilcity.gov.ua/dataset/a7a99170-4de1-44ff-a765-5182b8e67d5b",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every permitted kiosk in Ternopil with owner, EDRPOU, address, activity and permit term — map street-retail competition and expiring spots in a western regional center.",
+    "business_value_uk": "Усі дозволені МАФи з власником, видом діяльності й строком дозволу — конкуренти у вуличній торгівлі та місця, що звільняються.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "semi-annual snapshots",
+    "tags": [
+      "ternopil",
+      "kiosk",
+      "maf",
+      "street-retail",
+      "permits"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://opendata.ternopilcity.gov.ua",
+        "package_id": "a7a99170-4de1-44ff-a765-5182b8e67d5b",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "transform": {
+        "drop": [
+          "col_15"
+        ]
+      }
+    },
+    "notes": "One dated XLSX per half-year (45.-2026_07_01.xlsx newest at build); index -1 takes the latest. The sheet has an empty unnamed 15th column (col_15), dropped by the transform. Answers only from Ukraine: connect timeout from a Swiss host, the dataset card answers from Ukraine (2026-12-25).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "NameOrganization",
+        "expr": "trim(\"NameOrganization\")"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "trim(coalesce(nullif(trim(\"ObjectAddressStreetType\"), 'null') || ' ', '') || trim(\"AddressStreetName\") || coalesce(', ' || nullif(trim(\"addressLocality\"), 'null'), '') || ', ' || coalesce(\"PlaceLocation\", 'Тернопіль'))"
+      },
+      "badge": {
+        "key": "DirectionActivity",
+        "expr": "lower(trim(\"DirectionActivity\"))",
+        "label": {
+          "uk": "Діяльність",
+          "en": "Activity"
+        },
+        "format": "badge",
+        "map": {
+          "торгівля": {
+            "uk": "Торгівля",
+            "en": "Retail"
+          },
+          "послуги": {
+            "uk": "Послуги",
+            "en": "Services"
+          },
+          "громадське харчування": {
+            "uk": "Громадське харчування",
+            "en": "Food service"
+          }
+        }
+      },
+      "date": {
+        "key": "start",
+        "expr": "TRY_CAST(\"PermissionDateStart\" AS DATE)",
+        "label": {
+          "uk": "Дозвіл з",
+          "en": "Permit from"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "trim(\"NameTemporary\")",
+          "label": {
+            "uk": "Споруда",
+            "en": "Structure"
+          }
+        },
+        {
+          "key": "spec",
+          "expr": "CASE WHEN \"objectSpecification\" NOT ILIKE 'КВЕД%' THEN nullif(trim(\"objectSpecification\"), 'null') END",
+          "label": {
+            "uk": "Спеціалізація",
+            "en": "Specialty"
+          }
+        },
+        {
+          "key": "till",
+          "expr": "TRY_CAST(\"PermissionDateEnd\" AS DATE)",
+          "label": {
+            "uk": "Дозвіл до",
+            "en": "Permit until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"NameOrganization\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"PermissionDateStart\" AS DATE) DESC NULLS LAST",
+      "limit": 12
+    },
+    "status": "geo-blocked"
+  },
+  {
+    "id": "vinnytsia-communal-property-leased",
+    "name": "Vinnytsia — city-owned property leased out, with rent terms",
+    "name_uk": "Вінниця — комунальне майно в оренді",
+    "publisher": "Vinnytsia City Council",
+    "publisher_uk": "Вінницька міська рада",
+    "category": "real-estate",
+    "subcategory": "municipal-leases",
+    "website": "https://opendata.gov.ua/dataset/f9362fbe-df48-48bd-acd8-a79272f4f4ad",
+    "docs_url": "https://data.gov.ua/dataset/f9362fbe-df48-48bd-acd8-a79272f4f4ad",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Municipal leases in Vinnytsia (object, area, tenant, rent, term) — benchmark commercial rents and find premises coming back to auction.",
+    "business_value_uk": "Орендовані міські об'єкти з площею, орендарем, ставкою й строком — орієнтир комерційних цін і приміщення, що повернуться на аукціон.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly snapshots",
+    "status": "geo-blocked",
+    "tags": [
+      "vinnytsia",
+      "commercial-real-estate",
+      "lease",
+      "municipal"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://opendata.gov.ua",
+        "package_id": "f9362fbe-df48-48bd-acd8-a79272f4f4ad",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      }
+    },
+    "notes": "opendata.gov.ua (Vinnytsia's CKAN portal) times out from outside Ukraine; data.gov.ua only mirrors the metadata. Snapshots are dated (list-2025-08-01.xlsx newest at build), so index -1 takes the latest. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  }
+]

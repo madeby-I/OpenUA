@@ -1,0 +1,4238 @@
+[
+  {
+    "id": "rada-bills-skl9",
+    "name": "Verkhovna Rada — registered bills, IX convocation",
+    "name_uk": "Верховна Рада — нові законопроєкти",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "parliament",
+    "website": "https://data.rada.gov.ua/open/data/zpr",
+    "docs_url": "https://data.rada.gov.ua/ogd/zpr/skl9/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every bill registered in parliament with number, date and initiator — the earliest signal that taxes, licensing or labor rules may change.",
+    "business_value_uk": "Кожен законопроєкт у Раді з номером, датою й ініціатором — перший сигнал змін у податках, ліцензуванні чи трудових правилах.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (rebuilt ~17:00 Kyiv)",
+    "tags": [
+      "parliament",
+      "bills",
+      "legislation",
+      "rada"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.rada.gov.ua/ogd/zpr/skl9/billinfo_list-skl9.json",
+      "key": [
+        "registrationNumber",
+        "registrationConvocation"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "registrationNumber",
+      "registrationDate",
+      "registrationSession",
+      "registrationConvocation",
+      "subject"
+    ],
+    "notes": "billinfo_list-skl9.json (~9 MB) is the current daily set. The richer flat files bills_main-skl9.{csv,json} (with currentPhase_title) stopped updating on 2025-01-03; the full billinfo-skl9.json is 140 MB — both skipped. Older convocations at /ogd/zpr/skl3..skl8/.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Законопроєкт",
+          "en": "Bill"
+        }
+      },
+      "subtitle": {
+        "key": "subject",
+        "label": {
+          "uk": "Ініціатор",
+          "en": "Initiator"
+        }
+      },
+      "date": {
+        "key": "registrationDate",
+        "expr": "TRY_CAST(registrationDate AS TIMESTAMP)",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "registrationNumber",
+          "label": {
+            "uk": "Законопроєкт №",
+            "en": "Bill No."
+          }
+        },
+        {
+          "key": "registrationSession",
+          "expr": "nullif(regexp_extract(registrationSession, '([0-9]+)', 1), '')",
+          "label": {
+            "uk": "Сесія",
+            "en": "Session"
+          }
+        }
+      ],
+      "where": "coalesce(name, '') <> ''",
+      "order_by": "TRY_CAST(registrationDate AS TIMESTAMP) DESC NULLS LAST, TRY_CAST(registrationNumber AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-plenary-votes-skl9",
+    "name": "Verkhovna Rada — roll-call vote results, IX convocation",
+    "name_uk": "Верховна Рада — результати голосувань",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "parliament",
+    "website": "https://data.rada.gov.ua/open/data/ppz-skl9",
+    "docs_url": "https://data.rada.gov.ua/ogd/zal/ppz/skl9/readme.txt",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "For/against/abstain totals and per-faction splits for every plenary vote — the best predictor of whether a business-relevant bill will pass.",
+    "business_value_uk": "Підсумки «за», «проти», «утрималися» та розклад по фракціях для кожного голосування — чи пройде важливий для бізнесу закон.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "after each plenary day",
+    "tags": [
+      "parliament",
+      "votes",
+      "factions",
+      "rada"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.rada.gov.ua/ogd/zal/ppz/skl9/plenary_vote_results-skl9.zip",
+      "delimiter": "\t",
+      "key": [
+        "id_event"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "date_agenda",
+      "id_question",
+      "id_event",
+      "for",
+      "against",
+      "abstain",
+      "not_voting",
+      "total",
+      "presence",
+      "absent",
+      "results",
+      "voting_result"
+    ],
+    "notes": "Zip (3.3 MB) of a 73 MB TSV, newest first. `results` packs faction_id:for:against triples separated by |; faction ids in dict/factions.json. Per-MP roll call (plenary_result_by_name-skl9.csv) is 335 MB and skipped. Joins to the agenda on id_question.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "question",
+        "expr": "coalesce((SELECT a.name_question FROM t_rada_plenary_agenda_skl9 a WHERE a.id_question = TRY_CAST(t_rada_plenary_votes_skl9.id_question AS BIGINT) LIMIT 1), 'Голосування')",
+        "label": {
+          "uk": "Питання",
+          "en": "Question"
+        }
+      },
+      "value": {
+        "key": "for",
+        "expr": "TRY_CAST(\"for\" AS INT)",
+        "label": {
+          "uk": "голосів «за»",
+          "en": "votes in favor"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "date_agenda",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "voting_result",
+        "label": {
+          "uk": "Рішення",
+          "en": "Outcome"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Прийнято",
+            "en": "Adopted"
+          },
+          "0": {
+            "uk": "Не прийнято",
+            "en": "Rejected"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "against",
+          "expr": "TRY_CAST(against AS INT)",
+          "label": {
+            "uk": "Проти",
+            "en": "Against"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "abstain",
+          "expr": "TRY_CAST(abstain AS INT)",
+          "label": {
+            "uk": "Утрималися",
+            "en": "Abstained"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "not_voting",
+          "expr": "TRY_CAST(not_voting AS INT)",
+          "label": {
+            "uk": "Не голосували",
+            "en": "Did not vote"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "order_by": "date_agenda DESC, TRY_CAST(id_event AS BIGINT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-plenary-agenda-skl9",
+    "name": "Verkhovna Rada — plenary agenda questions, IX convocation",
+    "name_uk": "Верховна Рада — порядок денний засідань",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "parliament",
+    "website": "https://data.rada.gov.ua/open/data/ppz-skl9",
+    "docs_url": "https://data.rada.gov.ua/ogd/zal/ppz/skl9/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "What parliament is voting on each plenary day, with the bill number — combine with votes and bills for a full picture of the legislative pipeline.",
+    "business_value_uk": "Що Рада розглядає в кожен пленарний день, із номерами законопроєктів — разом із голосуваннями дає повну картину.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "after each plenary day",
+    "tags": [
+      "parliament",
+      "agenda",
+      "rada"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.rada.gov.ua/ogd/zal/ppz/skl9/plenary_agenda-skl9.json",
+      "key": [
+        "id_question"
+      ]
+    },
+    "sample_fields": [
+      "date_agenda",
+      "id_question",
+      "number_question",
+      "init_question",
+      "name_question"
+    ],
+    "notes": "~6 MB JSON, oldest first. number_question is the bill number (0 for procedural items).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name_question",
+        "label": {
+          "uk": "Питання",
+          "en": "Item"
+        }
+      },
+      "date": {
+        "key": "date_agenda",
+        "label": {
+          "uk": "Засідання",
+          "en": "Sitting"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "init_question",
+        "expr": "nullif(trim(CAST(init_question AS VARCHAR), '\"'), '0')",
+        "label": {
+          "uk": "Ініціатор",
+          "en": "Initiator"
+        },
+        "format": "badge",
+        "map": {
+          "Д": {
+            "uk": "Депутати",
+            "en": "MPs"
+          },
+          "У": {
+            "uk": "Уряд",
+            "en": "Government"
+          },
+          "П": {
+            "uk": "Президент",
+            "en": "President"
+          },
+          "ДП": {
+            "uk": "Депутати і Президент",
+            "en": "MPs and President"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "number_question",
+          "expr": "nullif(trim(CAST(number_question AS VARCHAR), '\"'), '0')",
+          "label": {
+            "uk": "Законопроєкт №",
+            "en": "Bill No."
+          }
+        }
+      ],
+      "where": "coalesce(name_question, '') <> '' AND coalesce(trim(CAST(number_question AS VARCHAR), '\"'), '0') <> '0'",
+      "order_by": "date_agenda DESC, id_question DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-mps-skl9",
+    "name": "Verkhovna Rada — MPs of the IX convocation",
+    "name_uk": "Народні депутати IX скликання",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "parliament",
+    "website": "https://data.rada.gov.ua/open/data/mps-skl9",
+    "docs_url": "https://data.rada.gov.ua/ogd/mps/skl9/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who represents which region and party, with profile links — groundwork for government relations on sector bills.",
+    "business_value_uk": "Хто з депутатів представляє який регіон і партію — основа для GR-роботи щодо галузевих законів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "parliament",
+      "mps",
+      "rada"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.rada.gov.ua/ogd/mps/skl9/mps09-data.json",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "rada_id",
+      "full_name",
+      "party_name",
+      "region_name",
+      "district_num",
+      "date_begin",
+      "convocation",
+      "anketa_url"
+    ],
+    "notes": "Companion files in the same folder: mp-posts.json (committee posts), mp-contacts.csv, mp-assistants.csv, mp-parties.csv.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "full_name",
+        "label": {
+          "uk": "Депутат",
+          "en": "MP"
+        }
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "CASE WHEN district_text LIKE 'Багатомандатний%' THEN 'Список партії «' || upper(left(regexp_extract(district_text, '\"([^\"]+)\"', 1), 1)) || lower(substr(regexp_extract(district_text, '\"([^\"]+)\"', 1), 2)) || '»' ELSE coalesce(nullif(district_text, ''), region_name) END",
+        "label": {
+          "uk": "Округ",
+          "en": "Constituency"
+        }
+      },
+      "date": {
+        "key": "date_begin",
+        "label": {
+          "uk": "Повноваження з",
+          "en": "Since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "active",
+        "expr": "CASE WHEN date_end IS NULL THEN 'active' ELSE 'ended' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Діючий депутат",
+            "en": "Serving"
+          },
+          "ended": {
+            "uk": "Повноваження припинено",
+            "en": "Mandate ended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "party_name",
+          "expr": "nullif(party_name, '')",
+          "label": {
+            "uk": "Партія",
+            "en": "Party"
+          }
+        },
+        {
+          "key": "old_post",
+          "expr": "nullif(old_post, '')",
+          "label": {
+            "uk": "До Ради",
+            "en": "Before parliament"
+          }
+        }
+      ],
+      "link": {
+        "key": "anketa_url",
+        "label": {
+          "uk": "Профіль",
+          "en": "Profile"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(full_name, '') <> ''",
+      "order_by": "date_begin DESC, full_name COLLATE uk ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-primary-acts-registry",
+    "name": "Registry of primary legislative acts of Ukraine (laws and codes with status)",
+    "name_uk": "Закони й кодекси України та їхній статус",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "legislation",
+    "website": "https://data.rada.gov.ua/open/data/perv",
+    "docs_url": "https://data.rada.gov.ua/ogd/zak/perv/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every law and code of Ukraine with its status code, adoption date and official-publication dates — the backbone for 'is this rule still in force?' checks.",
+    "business_value_uk": "Усі закони й кодекси зі статусом, датою ухвалення та офіційного оприлюднення — щоб перевірити, чи норма ще чинна.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "legislation",
+      "laws",
+      "status",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.rada.gov.ua/ogd/zak/perv/cards.json",
+      "key": [
+        "dokid"
+      ]
+    },
+    "sample_fields": [
+      "dokid",
+      "nreg",
+      "nazva",
+      "status",
+      "orgdat",
+      "orgnum",
+      "n_vlas",
+      "publics",
+      "history",
+      "klasy",
+      "typ"
+    ],
+    "notes": "nreg resolves to https://zakon.rada.gov.ua/laws/show/{nreg}. Status codes in /ogd/zak/laws/data/csv/stan.txt. Replaces the full card index doc.txt (52 MB, cp1251, no header row — unusable with the csv recipe as-is).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "nazva",
+        "label": {
+          "uk": "Закон",
+          "en": "Law"
+        }
+      },
+      "date": {
+        "key": "orgdat",
+        "expr": "TRY_STRPTIME(CAST(orgdat AS VARCHAR), '%Y%m%d')",
+        "label": {
+          "uk": "Ухвалено",
+          "en": "Adopted"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "n_vlas",
+          "expr": "nullif(n_vlas, '')",
+          "label": {
+            "uk": "Номер",
+            "en": "Number"
+          }
+        },
+        {
+          "key": "published",
+          "expr": "TRY_STRPTIME(split_part(publics, ':', 1), '%Y%m%d')",
+          "label": {
+            "uk": "Опубліковано",
+            "en": "Published"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "nreg",
+        "expr": "'https://zakon.rada.gov.ua/laws/show/' || nreg",
+        "label": {
+          "uk": "Текст",
+          "en": "Text"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(nazva, '') <> ''",
+      "order_by": "orgdat DESC, dokid DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-legislation-daily-updates",
+    "name": "Laws of Ukraine — change log of amended acts (new editions)",
+    "name_uk": "Зміни до законів — нові редакції",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "legislation",
+    "website": "https://data.rada.gov.ua/open/data/docs",
+    "docs_url": "https://data.rada.gov.ua/ogd/zak/laws/docs/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which acts got a new edition and when — the simplest way to re-fetch only the law texts that actually changed.",
+    "business_value_uk": "Які акти отримали нову редакцію і коли — найпростіший спосіб оновлювати лише ті тексти законів, що змінилися.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several times a day",
+    "tags": [
+      "legislation",
+      "changes",
+      "editions",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.zip",
+      "delimiter": "\t",
+      "encoding": "cp1251",
+      "key": [
+        "modified",
+        "nreg",
+        "ed"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "modified",
+      "nreg",
+      "ed"
+    ],
+    "notes": "Zip (2.5 MB) of a 17.6 MB TSV, newest first; only the newest 50 000 rows are kept per fetch. Edition text: https://zakon.rada.gov.ua/laws/show/{nreg}/ed{ed}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "nazva",
+        "expr": "(SELECT p.nazva FROM t_rada_primary_acts_registry p WHERE p.nreg = t_rada_legislation_daily_updates.nreg LIMIT 1)",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "modified",
+        "label": {
+          "uk": "Змінено",
+          "en": "Changed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "ed_future",
+          "expr": "CASE WHEN CAST(TRY_STRPTIME(CAST(ed AS VARCHAR), '%Y%m%d') AS DATE) > CAST(timezone('Europe/Kyiv', now()) AS DATE) THEN TRY_STRPTIME(CAST(ed AS VARCHAR), '%Y%m%d') END",
+          "label": {
+            "uk": "Набуде чинності",
+            "en": "Takes effect"
+          },
+          "format": "date"
+        },
+        {
+          "key": "ed",
+          "expr": "CASE WHEN CAST(TRY_STRPTIME(CAST(ed AS VARCHAR), '%Y%m%d') AS DATE) <= CAST(timezone('Europe/Kyiv', now()) AS DATE) THEN TRY_STRPTIME(CAST(ed AS VARCHAR), '%Y%m%d') END",
+          "label": {
+            "uk": "Чинна з",
+            "en": "In force since"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "nreg",
+        "expr": "'https://zakon.rada.gov.ua/laws/show/' || nreg || '/ed' || ed",
+        "label": {
+          "uk": "Редакція",
+          "en": "Edition"
+        },
+        "format": "link"
+      },
+      "where": "ed < '21000101' AND ed = (SELECT max(u.ed) FROM t_rada_legislation_daily_updates u WHERE u.nreg = t_rada_legislation_daily_updates.nreg AND u.ed < '21000101') AND nreg IN (SELECT nreg FROM t_rada_primary_acts_registry)",
+      "order_by": "modified DESC, ed DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-legislation-publications",
+    "name": "Laws of Ukraine — official publications log",
+    "name_uk": "Офіційне опублікування законів, постанов і указів",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "legislation",
+    "website": "https://data.rada.gov.ua/open/data/docs",
+    "docs_url": "https://data.rada.gov.ua/ogd/zak/laws/docs/meta.json",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "When and where each act was officially published — the date most laws enter into force.",
+    "business_value_uk": "Коли й де кожен акт офіційно опубліковано — саме з цієї дати більшість законів набирає чинності.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "legislation",
+      "official-publication",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/public.zip",
+      "delimiter": "\t",
+      "encoding": "cp1251",
+      "key": [
+        "nreg",
+        "pubdat",
+        "vydid",
+        "n_pub"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "nreg",
+      "pubdat",
+      "vydid",
+      "n_pub"
+    ],
+    "notes": "vydid = publication outlet id (dictionary vydania.txt in /ogd/zak/laws/data/csv/). Newest first.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "act",
+        "expr": "coalesce((SELECT nullif(trim(p.nazva), '') FROM t_rada_primary_acts_registry p WHERE p.nreg = t_rada_legislation_publications.nreg LIMIT 1), CASE WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-п$') THEN 'Постанова Кабміну № ' || split_part(nreg, '-', 1) WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-р$') THEN 'Розпорядження Кабміну № ' || split_part(nreg, '-', 1) || '-р' WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'Указ Президента № ' || nreg WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}-рп$') THEN 'Розпорядження Президента № ' || nreg END)",
+        "label": {
+          "uk": "Про що",
+          "en": "Subject"
+        }
+      },
+      "subtitle": {
+        "key": "doc",
+        "expr": "CASE WHEN nreg IN (SELECT p.nreg FROM t_rada_primary_acts_registry p WHERE nullif(trim(p.nazva), '') IS NOT NULL) THEN coalesce((SELECT CASE WHEN nullif(trim(p.n_vlas), '') IS NULL THEN 'Закон' ELSE 'Закон № ' || trim(p.n_vlas) END FROM t_rada_primary_acts_registry p WHERE p.nreg = t_rada_legislation_publications.nreg LIMIT 1), CASE WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-п$') THEN 'Постанова Кабміну № ' || split_part(nreg, '-', 1) WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-р$') THEN 'Розпорядження Кабміну № ' || split_part(nreg, '-', 1) || '-р' WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'Указ Президента № ' || nreg WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}-рп$') THEN 'Розпорядження Президента № ' || nreg END) END",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "pubdat",
+        "expr": "TRY_STRPTIME(CAST(pubdat AS VARCHAR), '%Y%m%d')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "nreg",
+        "expr": "'https://zakon.rada.gov.ua/laws/show/' || nreg",
+        "label": {
+          "uk": "Текст",
+          "en": "Text"
+        },
+        "format": "link"
+      },
+      "where": "((CASE WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-п$') THEN 'Постанова Кабміну № ' || split_part(nreg, '-', 1) WHEN regexp_matches(nreg, '^[0-9]+-[0-9]{4}-р$') THEN 'Розпорядження Кабміну № ' || split_part(nreg, '-', 1) || '-р' WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'Указ Президента № ' || nreg WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}-рп$') THEN 'Розпорядження Президента № ' || nreg END) IS NOT NULL OR nreg IN (SELECT p.nreg FROM t_rada_primary_acts_registry p)) AND pubdat || '|' || coalesce(vydid, '') = (SELECT min(x.pubdat || '|' || coalesce(x.vydid, '')) FROM t_rada_legislation_publications x WHERE x.nreg = t_rada_legislation_publications.nreg)",
+      "order_by": "(nreg IN (SELECT p.nreg FROM t_rada_primary_acts_registry p WHERE nullif(trim(p.nazva), '') IS NOT NULL)) DESC, pubdat DESC, nreg DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-open-data-catalogue",
+    "name": "Verkhovna Rada open-data catalog",
+    "name_uk": "Верховна Рада — каталог відкритих даних",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "open-data",
+    "subcategory": "portal",
+    "website": "https://data.rada.gov.ua/open/data/",
+    "docs_url": "https://data.rada.gov.ua/open/data/",
+    "license": "Open government data, CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The list of parliament datasets with their last publication date — so you don't miss new or updated ones.",
+    "business_value_uk": "Перелік наборів даних парламенту з датою останньої публікації — щоб не пропустити нові чи оновлені.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "open-data",
+      "index",
+      "rada"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.rada.gov.ua/ogd/list.json",
+      "records_path": "item",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "guid",
+      "type",
+      "title",
+      "description",
+      "pubDate",
+      "path"
+    ],
+    "notes": "Sub-catalogues at /ogd/{zpr,zal,zak,mps}/list.json and per-folder meta.json list individual files with size and checksum.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Набір даних",
+          "en": "Collection"
+        }
+      },
+      "subtitle": {
+        "key": "description",
+        "label": {
+          "uk": "Опис",
+          "en": "Description"
+        }
+      },
+      "date": {
+        "key": "pubDate",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити",
+          "en": "Open"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "pubDate DESC"
+    }
+  },
+  {
+    "id": "zakon-rada-new-acts",
+    "name": "zakon.rada.gov.ua — new legal acts (last 30 days)",
+    "name_uk": "Законодавство України — нові документи",
+    "publisher": "Apparatus of the Verkhovna Rada of Ukraine",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "legislation",
+    "website": "https://zakon.rada.gov.ua/laws/main/nn",
+    "docs_url": "https://zakon.rada.gov.ua/laws/main/n.xml",
+    "license": "Official texts; site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Newly published acts, issuer and title the day they appear — the alert feed for new regulations.",
+    "business_value_uk": "Щойно опубліковані акти з назвою та органом, що їх видав, — сповіщення про нові правила в день появи.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "legislation",
+      "rss",
+      "new-acts",
+      "zakon"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://zakon.rada.gov.ua/laws/main/n.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "summary",
+      "link",
+      "published_at"
+    ],
+    "notes": "id is the act's nreg (guid). Full text: https://zakon.rada.gov.ua/laws/show/{nreg}/print. Always hit /laws/... paths — the site root answers a JS redirect page. Since December 2026 zakon.rada.gov.ua sits behind an AWS WAF JavaScript challenge (HTTP 202, header x-amzn-waf-action: challenge, empty body; data.rada.gov.ua/laws/... redirects there too), so every fetch from 2026-12-24 came back empty — no plain-HTTP way through. The business 'new rules' page now counts acts from rada-legislation-publications (data.rada.gov.ua open data, not challenged) instead.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "summary",
+        "expr": "coalesce(nullif(trim(summary), ''), title)",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "subtitle": {
+        "key": "title",
+        "label": {
+          "uk": "Хто видав",
+          "en": "Issued by"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст",
+          "en": "Text"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "opensanctions-ua-nsdc",
+    "name": "OpenSanctions — Ukraine NSDC sanctions register (daily CSV)",
+    "name_uk": "Санкції РНБО — особи й компанії",
+    "publisher": "OpenSanctions (mirror of drs.nsdc.gov.ua)",
+    "publisher_uk": "OpenSanctions (за даними РНБО)",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://www.opensanctions.org/datasets/ua_nsdc_sanctions/",
+    "docs_url": "https://www.opensanctions.org/docs/bulk/",
+    "license": "CC BY-NC 4.0 — commercial use needs an OpenSanctions license",
+    "license_uk": "CC BY-NC 4.0 — для бізнесу потрібна ліцензія",
+    "business_value": "All persons, companies and vessels under Ukrainian sanctions with identifiers and decree references — mandatory screening of partners and shareholders.",
+    "business_value_uk": "Усі особи, компанії та судна під українськими санкціями з ідентифікаторами й указами — обов'язкова перевірка партнерів і власників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "every 8 hours",
+    "tags": [
+      "sanctions",
+      "nsdc",
+      "compliance",
+      "screening"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.opensanctions.org/datasets/latest/ua_nsdc_sanctions/targets.simple.csv",
+      "delimiter": ",",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "schema",
+      "name",
+      "aliases",
+      "birth_date",
+      "countries",
+      "addresses",
+      "identifiers",
+      "sanctions",
+      "program_ids",
+      "first_seen",
+      "last_change"
+    ],
+    "notes": "~20 MB, ~22k targets; /datasets/latest/ redirects (307) to the dated artifact. Nested JSON and FtM variants are ~140 MB and skipped.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Назва або ім'я",
+          "en": "Name"
+        }
+      },
+      "subtitle": {
+        "key": "countries",
+        "expr": "CASE WHEN split_part(countries, ';', 1) IN ('ru', 'ua', 'by', 'md', 'ro', 'hu', 'sk', 'pl', 'pa', 'lr', 'ir', 'mh', 'hk', 'cy', 'cn', 'ge', 'mt', 'ae', 'in', 'sg', 'cm', 'de', 'sl', 'bb', 'ga', 'gr', 'km', 'pw', 'tr', 'sc', 'kn', 'az', 'af', 'bs', 'kz', 'kp', 'sy', 'am', 'kg', 'uz', 'tj', 'us', 'gb', 'il', 'eg', 'iq', 'lb', 'so', 'ye', 'pk', 'sa', 'vn', 'ch', 'at', 'nl', 'it', 'fr', 'es', 'cz', 'rs', 'bg', 'lt', 'lv', 'ee', 'fi', 'vg', 'ky', 'bz', 'tz', 'ly', 'sd', 'ml', 'cf', 'cd', 've', 'cu', 'ni', 'mm', 'th', 'my', 'id', 'jo', 'qa', 'kw', 'om', 'tm', 'ag', 'vc', 'ck', 'tg', 'gw', 'gm', 'st', 'vu', 'hn', 'sz', 'dj', 'mn', 'ph', 'kr', 'jp', 'ca', 'au', 'dz', 'tn', 'ma', 'ng', 'ke', 'et', 'er', 'bh', 'ps', 'bd', 'lk', 'np', 'mx', 'br', 'ar', 'bo', 'rw', 'ug', 'bi', 'ss', 'zw', 'ba', 'me', 'mk', 'al', 'si', 'hr', 'be', 'lu', 'ie', 'pt', 'se', 'no', 'dk', 'li', 'mc', 'sm', 'ad', 'is') THEN split_part(countries, ';', 1) END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        },
+        "map": {
+          "ru": {
+            "uk": "Росія",
+            "en": "Russia"
+          },
+          "ua": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "by": {
+            "uk": "Білорусь",
+            "en": "Belarus"
+          },
+          "md": {
+            "uk": "Молдова",
+            "en": "Moldova"
+          },
+          "ro": {
+            "uk": "Румунія",
+            "en": "Romania"
+          },
+          "hu": {
+            "uk": "Угорщина",
+            "en": "Hungary"
+          },
+          "sk": {
+            "uk": "Словаччина",
+            "en": "Slovakia"
+          },
+          "pl": {
+            "uk": "Польща",
+            "en": "Poland"
+          },
+          "pa": {
+            "uk": "Панама",
+            "en": "Panama"
+          },
+          "lr": {
+            "uk": "Ліберія",
+            "en": "Liberia"
+          },
+          "ir": {
+            "uk": "Іран",
+            "en": "Iran"
+          },
+          "mh": {
+            "uk": "Маршаллові Острови",
+            "en": "Marshall Islands"
+          },
+          "hk": {
+            "uk": "Гонконг",
+            "en": "Hong Kong"
+          },
+          "cy": {
+            "uk": "Кіпр",
+            "en": "Cyprus"
+          },
+          "cn": {
+            "uk": "Китай",
+            "en": "China"
+          },
+          "ge": {
+            "uk": "Грузія",
+            "en": "Georgia"
+          },
+          "mt": {
+            "uk": "Мальта",
+            "en": "Malta"
+          },
+          "ae": {
+            "uk": "ОАЕ",
+            "en": "UAE"
+          },
+          "in": {
+            "uk": "Індія",
+            "en": "India"
+          },
+          "sg": {
+            "uk": "Сінгапур",
+            "en": "Singapore"
+          },
+          "cm": {
+            "uk": "Камерун",
+            "en": "Cameroon"
+          },
+          "de": {
+            "uk": "Німеччина",
+            "en": "Germany"
+          },
+          "sl": {
+            "uk": "Сьєрра-Леоне",
+            "en": "Sierra Leone"
+          },
+          "bb": {
+            "uk": "Барбадос",
+            "en": "Barbados"
+          },
+          "ga": {
+            "uk": "Габон",
+            "en": "Gabon"
+          },
+          "gr": {
+            "uk": "Греція",
+            "en": "Greece"
+          },
+          "km": {
+            "uk": "Коморські Острови",
+            "en": "Comoros"
+          },
+          "pw": {
+            "uk": "Палау",
+            "en": "Palau"
+          },
+          "tr": {
+            "uk": "Туреччина",
+            "en": "Türkiye"
+          },
+          "sc": {
+            "uk": "Сейшельські Острови",
+            "en": "Seychelles"
+          },
+          "kn": {
+            "uk": "Сент-Кіттс і Невіс",
+            "en": "Saint Kitts and Nevis"
+          },
+          "az": {
+            "uk": "Азербайджан",
+            "en": "Azerbaijan"
+          },
+          "af": {
+            "uk": "Афганістан",
+            "en": "Afghanistan"
+          },
+          "bs": {
+            "uk": "Багамські Острови",
+            "en": "Bahamas"
+          },
+          "kz": {
+            "uk": "Казахстан",
+            "en": "Kazakhstan"
+          },
+          "kp": {
+            "uk": "КНДР",
+            "en": "North Korea"
+          },
+          "sy": {
+            "uk": "Сирія",
+            "en": "Syria"
+          },
+          "am": {
+            "uk": "Вірменія",
+            "en": "Armenia"
+          },
+          "kg": {
+            "uk": "Киргизстан",
+            "en": "Kyrgyzstan"
+          },
+          "uz": {
+            "uk": "Узбекистан",
+            "en": "Uzbekistan"
+          },
+          "tj": {
+            "uk": "Таджикистан",
+            "en": "Tajikistan"
+          },
+          "us": {
+            "uk": "США",
+            "en": "USA"
+          },
+          "gb": {
+            "uk": "Велика Британія",
+            "en": "United Kingdom"
+          },
+          "il": {
+            "uk": "Ізраїль",
+            "en": "Israel"
+          },
+          "eg": {
+            "uk": "Єгипет",
+            "en": "Egypt"
+          },
+          "iq": {
+            "uk": "Ірак",
+            "en": "Iraq"
+          },
+          "lb": {
+            "uk": "Ліван",
+            "en": "Lebanon"
+          },
+          "so": {
+            "uk": "Сомалі",
+            "en": "Somalia"
+          },
+          "ye": {
+            "uk": "Ємен",
+            "en": "Yemen"
+          },
+          "pk": {
+            "uk": "Пакистан",
+            "en": "Pakistan"
+          },
+          "sa": {
+            "uk": "Саудівська Аравія",
+            "en": "Saudi Arabia"
+          },
+          "vn": {
+            "uk": "В'єтнам",
+            "en": "Vietnam"
+          },
+          "ch": {
+            "uk": "Швейцарія",
+            "en": "Switzerland"
+          },
+          "at": {
+            "uk": "Австрія",
+            "en": "Austria"
+          },
+          "nl": {
+            "uk": "Нідерланди",
+            "en": "Netherlands"
+          },
+          "it": {
+            "uk": "Італія",
+            "en": "Italy"
+          },
+          "fr": {
+            "uk": "Франція",
+            "en": "France"
+          },
+          "es": {
+            "uk": "Іспанія",
+            "en": "Spain"
+          },
+          "cz": {
+            "uk": "Чехія",
+            "en": "Czechia"
+          },
+          "rs": {
+            "uk": "Сербія",
+            "en": "Serbia"
+          },
+          "bg": {
+            "uk": "Болгарія",
+            "en": "Bulgaria"
+          },
+          "lt": {
+            "uk": "Литва",
+            "en": "Lithuania"
+          },
+          "lv": {
+            "uk": "Латвія",
+            "en": "Latvia"
+          },
+          "ee": {
+            "uk": "Естонія",
+            "en": "Estonia"
+          },
+          "fi": {
+            "uk": "Фінляндія",
+            "en": "Finland"
+          },
+          "vg": {
+            "uk": "Британські Віргінські Острови",
+            "en": "British Virgin Islands"
+          },
+          "ky": {
+            "uk": "Кайманові Острови",
+            "en": "Cayman Islands"
+          },
+          "bz": {
+            "uk": "Беліз",
+            "en": "Belize"
+          },
+          "tz": {
+            "uk": "Танзанія",
+            "en": "Tanzania"
+          },
+          "ly": {
+            "uk": "Лівія",
+            "en": "Libya"
+          },
+          "sd": {
+            "uk": "Судан",
+            "en": "Sudan"
+          },
+          "ml": {
+            "uk": "Малі",
+            "en": "Mali"
+          },
+          "cf": {
+            "uk": "ЦАР",
+            "en": "Central African Republic"
+          },
+          "cd": {
+            "uk": "ДР Конго",
+            "en": "DR Congo"
+          },
+          "ve": {
+            "uk": "Венесуела",
+            "en": "Venezuela"
+          },
+          "cu": {
+            "uk": "Куба",
+            "en": "Cuba"
+          },
+          "ni": {
+            "uk": "Нікарагуа",
+            "en": "Nicaragua"
+          },
+          "mm": {
+            "uk": "М'янма",
+            "en": "Myanmar"
+          },
+          "th": {
+            "uk": "Таїланд",
+            "en": "Thailand"
+          },
+          "my": {
+            "uk": "Малайзія",
+            "en": "Malaysia"
+          },
+          "id": {
+            "uk": "Індонезія",
+            "en": "Indonesia"
+          },
+          "jo": {
+            "uk": "Йорданія",
+            "en": "Jordan"
+          },
+          "qa": {
+            "uk": "Катар",
+            "en": "Qatar"
+          },
+          "kw": {
+            "uk": "Кувейт",
+            "en": "Kuwait"
+          },
+          "om": {
+            "uk": "Оман",
+            "en": "Oman"
+          },
+          "tm": {
+            "uk": "Туркменістан",
+            "en": "Turkmenistan"
+          },
+          "ag": {
+            "uk": "Антигуа і Барбуда",
+            "en": "Antigua and Barbuda"
+          },
+          "vc": {
+            "uk": "Сент-Вінсент і Гренадини",
+            "en": "Saint Vincent and the Grenadines"
+          },
+          "ck": {
+            "uk": "Острови Кука",
+            "en": "Cook Islands"
+          },
+          "tg": {
+            "uk": "Того",
+            "en": "Togo"
+          },
+          "gw": {
+            "uk": "Гвінея-Бісау",
+            "en": "Guinea-Bissau"
+          },
+          "gm": {
+            "uk": "Гамбія",
+            "en": "Gambia"
+          },
+          "st": {
+            "uk": "Сан-Томе і Принсіпі",
+            "en": "Sao Tome and Principe"
+          },
+          "vu": {
+            "uk": "Вануату",
+            "en": "Vanuatu"
+          },
+          "hn": {
+            "uk": "Гондурас",
+            "en": "Honduras"
+          },
+          "sz": {
+            "uk": "Есватіні",
+            "en": "Eswatini"
+          },
+          "dj": {
+            "uk": "Джибуті",
+            "en": "Djibouti"
+          },
+          "mn": {
+            "uk": "Монголія",
+            "en": "Mongolia"
+          },
+          "ph": {
+            "uk": "Філіппіни",
+            "en": "Philippines"
+          },
+          "kr": {
+            "uk": "Південна Корея",
+            "en": "South Korea"
+          },
+          "jp": {
+            "uk": "Японія",
+            "en": "Japan"
+          },
+          "ca": {
+            "uk": "Канада",
+            "en": "Canada"
+          },
+          "au": {
+            "uk": "Австралія",
+            "en": "Australia"
+          },
+          "dz": {
+            "uk": "Алжир",
+            "en": "Algeria"
+          },
+          "tn": {
+            "uk": "Туніс",
+            "en": "Tunisia"
+          },
+          "ma": {
+            "uk": "Марокко",
+            "en": "Morocco"
+          },
+          "ng": {
+            "uk": "Нігерія",
+            "en": "Nigeria"
+          },
+          "ke": {
+            "uk": "Кенія",
+            "en": "Kenya"
+          },
+          "et": {
+            "uk": "Ефіопія",
+            "en": "Ethiopia"
+          },
+          "er": {
+            "uk": "Еритрея",
+            "en": "Eritrea"
+          },
+          "bh": {
+            "uk": "Бахрейн",
+            "en": "Bahrain"
+          },
+          "ps": {
+            "uk": "Палестина",
+            "en": "Palestine"
+          },
+          "bd": {
+            "uk": "Бангладеш",
+            "en": "Bangladesh"
+          },
+          "lk": {
+            "uk": "Шрі-Ланка",
+            "en": "Sri Lanka"
+          },
+          "np": {
+            "uk": "Непал",
+            "en": "Nepal"
+          },
+          "mx": {
+            "uk": "Мексика",
+            "en": "Mexico"
+          },
+          "br": {
+            "uk": "Бразилія",
+            "en": "Brazil"
+          },
+          "ar": {
+            "uk": "Аргентина",
+            "en": "Argentina"
+          },
+          "bo": {
+            "uk": "Болівія",
+            "en": "Bolivia"
+          },
+          "rw": {
+            "uk": "Руанда",
+            "en": "Rwanda"
+          },
+          "ug": {
+            "uk": "Уганда",
+            "en": "Uganda"
+          },
+          "bi": {
+            "uk": "Бурунді",
+            "en": "Burundi"
+          },
+          "ss": {
+            "uk": "Південний Судан",
+            "en": "South Sudan"
+          },
+          "zw": {
+            "uk": "Зімбабве",
+            "en": "Zimbabwe"
+          },
+          "ba": {
+            "uk": "Боснія і Герцеговина",
+            "en": "Bosnia and Herzegovina"
+          },
+          "me": {
+            "uk": "Чорногорія",
+            "en": "Montenegro"
+          },
+          "mk": {
+            "uk": "Північна Македонія",
+            "en": "North Macedonia"
+          },
+          "al": {
+            "uk": "Албанія",
+            "en": "Albania"
+          },
+          "si": {
+            "uk": "Словенія",
+            "en": "Slovenia"
+          },
+          "hr": {
+            "uk": "Хорватія",
+            "en": "Croatia"
+          },
+          "be": {
+            "uk": "Бельгія",
+            "en": "Belgium"
+          },
+          "lu": {
+            "uk": "Люксембург",
+            "en": "Luxembourg"
+          },
+          "ie": {
+            "uk": "Ірландія",
+            "en": "Ireland"
+          },
+          "pt": {
+            "uk": "Португалія",
+            "en": "Portugal"
+          },
+          "se": {
+            "uk": "Швеція",
+            "en": "Sweden"
+          },
+          "no": {
+            "uk": "Норвегія",
+            "en": "Norway"
+          },
+          "dk": {
+            "uk": "Данія",
+            "en": "Denmark"
+          },
+          "li": {
+            "uk": "Ліхтенштейн",
+            "en": "Liechtenstein"
+          },
+          "mc": {
+            "uk": "Монако",
+            "en": "Monaco"
+          },
+          "sm": {
+            "uk": "Сан-Марино",
+            "en": "San Marino"
+          },
+          "ad": {
+            "uk": "Андорра",
+            "en": "Andorra"
+          },
+          "is": {
+            "uk": "Ісландія",
+            "en": "Iceland"
+          }
+        }
+      },
+      "date": {
+        "key": "first_seen",
+        "label": {
+          "uk": "У списку з",
+          "en": "Listed since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "schema",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "Person": {
+            "uk": "Особа",
+            "en": "Person"
+          },
+          "Organization": {
+            "uk": "Організація",
+            "en": "Organization"
+          },
+          "Company": {
+            "uk": "Компанія",
+            "en": "Company"
+          },
+          "LegalEntity": {
+            "uk": "Юрособа",
+            "en": "Legal entity"
+          },
+          "Vessel": {
+            "uk": "Судно",
+            "en": "Vessel"
+          },
+          "Airplane": {
+            "uk": "Літак",
+            "en": "Aircraft"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "decree",
+          "expr": "nullif(trim(split_part(trim(list_last(string_split(sanctions, ';'))), ' - ', 1)), '')",
+          "label": {
+            "uk": "Указ №",
+            "en": "Decree No."
+          }
+        },
+        {
+          "key": "state",
+          "expr": "regexp_extract(trim(list_last(string_split(sanctions, ';'))), ' - (active|expired|inactive) - ', 1)",
+          "label": {
+            "uk": "Санкції",
+            "en": "Sanctions"
+          },
+          "map": {
+            "active": {
+              "uk": "діють",
+              "en": "in force"
+            },
+            "expired": {
+              "uk": "закінчились",
+              "en": "expired"
+            },
+            "inactive": {
+              "uk": "не діють",
+              "en": "not in force"
+            }
+          }
+        },
+        {
+          "key": "until",
+          "expr": "TRY_CAST(nullif(regexp_extract(trim(list_last(string_split(sanctions, ';'))), ' - ([0-9]{4}-[0-9]{2}-[0-9]{2})$', 1), '') AS DATE)",
+          "label": {
+            "uk": "Діють до",
+            "en": "Until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "coalesce(name, '') <> ''",
+      "order_by": "first_seen DESC, last_change DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "opensanctions-ua-war-sanctions",
+    "name": "OpenSanctions — NAZK 'War & Sanctions' (candidates, evaders, shadow fleet)",
+    "name_uk": "«Війна і санкції» — хто під санкціями",
+    "publisher": "OpenSanctions (mirror of sanctions.nazk.gov.ua)",
+    "publisher_uk": "OpenSanctions (за даними НАЗК)",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://www.opensanctions.org/datasets/ua_war_sanctions/",
+    "docs_url": "https://www.opensanctions.org/docs/bulk/",
+    "license": "CC BY-NC 4.0 — commercial use needs an OpenSanctions license",
+    "license_uk": "CC BY-NC 4.0 — для бізнесу потрібна ліцензія",
+    "business_value": "Sanction candidates, sanctions-evasion companies and shadow-fleet vessels — screen suppliers of dual-use goods and shipping partners.",
+    "business_value_uk": "Кандидати на санкції, компанії для обходу санкцій і тіньовий флот — перевірте постачальників подвійних товарів і перевізників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "sanctions",
+      "nazk",
+      "shadow-fleet",
+      "screening"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.opensanctions.org/datasets/latest/ua_war_sanctions/targets.simple.csv",
+      "delimiter": ",",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "schema",
+      "name",
+      "aliases",
+      "countries",
+      "identifiers",
+      "program_ids",
+      "first_seen",
+      "last_change"
+    ],
+    "notes": "~3 MB. The original sanctions.nazk.gov.ua does not complete a TLS handshake from non-UA IPs.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Назва або ім'я",
+          "en": "Name"
+        }
+      },
+      "subtitle": {
+        "key": "program_ids",
+        "expr": "CASE WHEN split_part(program_ids, ';', 1) IN ('UA-WS-MARE', 'UA-WS-MILIND', 'UA-WS-KIDNAPPERS', 'UA-WS-STEALERS', 'UA-WS-ATHLETES', 'UA-WS-EXECUTIVES', 'UA-WS-PROPAGANDISTS', 'UA-WS-UAVS', 'UA-WS-SCIENTISTS', 'UA-WS-FINANCES') THEN split_part(program_ids, ';', 1) END",
+        "label": {
+          "uk": "Розділ",
+          "en": "Section"
+        },
+        "map": {
+          "UA-WS-MARE": {
+            "uk": "Морський транспорт і тіньовий флот",
+            "en": "Shipping and shadow fleet"
+          },
+          "UA-WS-MILIND": {
+            "uk": "Військова промисловість",
+            "en": "Military industry"
+          },
+          "UA-WS-KIDNAPPERS": {
+            "uk": "Викрадення українських дітей",
+            "en": "Abduction of Ukrainian children"
+          },
+          "UA-WS-STEALERS": {
+            "uk": "Викрадення культурної спадщини",
+            "en": "Theft of cultural heritage"
+          },
+          "UA-WS-ATHLETES": {
+            "uk": "Спортсмени-пропагандисти",
+            "en": "Propagandist athletes"
+          },
+          "UA-WS-EXECUTIVES": {
+            "uk": "Посадовці",
+            "en": "Officials"
+          },
+          "UA-WS-PROPAGANDISTS": {
+            "uk": "Пропагандисти",
+            "en": "Propagandists"
+          },
+          "UA-WS-UAVS": {
+            "uk": "Виробництво дронів",
+            "en": "Drone production"
+          },
+          "UA-WS-SCIENTISTS": {
+            "uk": "Науковці ВПК",
+            "en": "Defense scientists"
+          },
+          "UA-WS-FINANCES": {
+            "uk": "Фінансовий сектор",
+            "en": "Financial sector"
+          }
+        }
+      },
+      "date": {
+        "key": "first_seen",
+        "label": {
+          "uk": "У списку з",
+          "en": "Listed since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "schema",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "Person": {
+            "uk": "Особа",
+            "en": "Person"
+          },
+          "Organization": {
+            "uk": "Організація",
+            "en": "Organization"
+          },
+          "Company": {
+            "uk": "Компанія",
+            "en": "Company"
+          },
+          "LegalEntity": {
+            "uk": "Юрособа",
+            "en": "Legal entity"
+          },
+          "Vessel": {
+            "uk": "Судно",
+            "en": "Vessel"
+          },
+          "Airplane": {
+            "uk": "Літак",
+            "en": "Aircraft"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "countries",
+          "expr": "CASE WHEN split_part(countries, ';', 1) IN ('ru', 'ua', 'by', 'md', 'ro', 'hu', 'sk', 'pl', 'pa', 'lr', 'ir', 'mh', 'hk', 'cy', 'cn', 'ge', 'mt', 'ae', 'in', 'sg', 'cm', 'de', 'sl', 'bb', 'ga', 'gr', 'km', 'pw', 'tr', 'sc', 'kn', 'az', 'af', 'bs', 'kz', 'kp', 'sy', 'am', 'kg', 'uz', 'tj', 'us', 'gb', 'il', 'eg', 'iq', 'lb', 'so', 'ye', 'pk', 'sa', 'vn', 'ch', 'at', 'nl', 'it', 'fr', 'es', 'cz', 'rs', 'bg', 'lt', 'lv', 'ee', 'fi', 'vg', 'ky', 'bz', 'tz', 'ly', 'sd', 'ml', 'cf', 'cd', 've', 'cu', 'ni', 'mm', 'th', 'my', 'id', 'jo', 'qa', 'kw', 'om', 'tm', 'ag', 'vc', 'ck', 'tg', 'gw', 'gm', 'st', 'vu', 'hn', 'sz', 'dj', 'mn', 'ph', 'kr', 'jp', 'ca', 'au', 'dz', 'tn', 'ma', 'ng', 'ke', 'et', 'er', 'bh', 'ps', 'bd', 'lk', 'np', 'mx', 'br', 'ar', 'bo', 'rw', 'ug', 'bi', 'ss', 'zw', 'ba', 'me', 'mk', 'al', 'si', 'hr', 'be', 'lu', 'ie', 'pt', 'se', 'no', 'dk', 'li', 'mc', 'sm', 'ad', 'is') THEN split_part(countries, ';', 1) END",
+          "label": {
+            "uk": "Країна",
+            "en": "Country"
+          },
+          "map": {
+            "ru": {
+              "uk": "Росія",
+              "en": "Russia"
+            },
+            "ua": {
+              "uk": "Україна",
+              "en": "Ukraine"
+            },
+            "by": {
+              "uk": "Білорусь",
+              "en": "Belarus"
+            },
+            "md": {
+              "uk": "Молдова",
+              "en": "Moldova"
+            },
+            "ro": {
+              "uk": "Румунія",
+              "en": "Romania"
+            },
+            "hu": {
+              "uk": "Угорщина",
+              "en": "Hungary"
+            },
+            "sk": {
+              "uk": "Словаччина",
+              "en": "Slovakia"
+            },
+            "pl": {
+              "uk": "Польща",
+              "en": "Poland"
+            },
+            "pa": {
+              "uk": "Панама",
+              "en": "Panama"
+            },
+            "lr": {
+              "uk": "Ліберія",
+              "en": "Liberia"
+            },
+            "ir": {
+              "uk": "Іран",
+              "en": "Iran"
+            },
+            "mh": {
+              "uk": "Маршаллові Острови",
+              "en": "Marshall Islands"
+            },
+            "hk": {
+              "uk": "Гонконг",
+              "en": "Hong Kong"
+            },
+            "cy": {
+              "uk": "Кіпр",
+              "en": "Cyprus"
+            },
+            "cn": {
+              "uk": "Китай",
+              "en": "China"
+            },
+            "ge": {
+              "uk": "Грузія",
+              "en": "Georgia"
+            },
+            "mt": {
+              "uk": "Мальта",
+              "en": "Malta"
+            },
+            "ae": {
+              "uk": "ОАЕ",
+              "en": "UAE"
+            },
+            "in": {
+              "uk": "Індія",
+              "en": "India"
+            },
+            "sg": {
+              "uk": "Сінгапур",
+              "en": "Singapore"
+            },
+            "cm": {
+              "uk": "Камерун",
+              "en": "Cameroon"
+            },
+            "de": {
+              "uk": "Німеччина",
+              "en": "Germany"
+            },
+            "sl": {
+              "uk": "Сьєрра-Леоне",
+              "en": "Sierra Leone"
+            },
+            "bb": {
+              "uk": "Барбадос",
+              "en": "Barbados"
+            },
+            "ga": {
+              "uk": "Габон",
+              "en": "Gabon"
+            },
+            "gr": {
+              "uk": "Греція",
+              "en": "Greece"
+            },
+            "km": {
+              "uk": "Коморські Острови",
+              "en": "Comoros"
+            },
+            "pw": {
+              "uk": "Палау",
+              "en": "Palau"
+            },
+            "tr": {
+              "uk": "Туреччина",
+              "en": "Türkiye"
+            },
+            "sc": {
+              "uk": "Сейшельські Острови",
+              "en": "Seychelles"
+            },
+            "kn": {
+              "uk": "Сент-Кіттс і Невіс",
+              "en": "Saint Kitts and Nevis"
+            },
+            "az": {
+              "uk": "Азербайджан",
+              "en": "Azerbaijan"
+            },
+            "af": {
+              "uk": "Афганістан",
+              "en": "Afghanistan"
+            },
+            "bs": {
+              "uk": "Багамські Острови",
+              "en": "Bahamas"
+            },
+            "kz": {
+              "uk": "Казахстан",
+              "en": "Kazakhstan"
+            },
+            "kp": {
+              "uk": "КНДР",
+              "en": "North Korea"
+            },
+            "sy": {
+              "uk": "Сирія",
+              "en": "Syria"
+            },
+            "am": {
+              "uk": "Вірменія",
+              "en": "Armenia"
+            },
+            "kg": {
+              "uk": "Киргизстан",
+              "en": "Kyrgyzstan"
+            },
+            "uz": {
+              "uk": "Узбекистан",
+              "en": "Uzbekistan"
+            },
+            "tj": {
+              "uk": "Таджикистан",
+              "en": "Tajikistan"
+            },
+            "us": {
+              "uk": "США",
+              "en": "USA"
+            },
+            "gb": {
+              "uk": "Велика Британія",
+              "en": "United Kingdom"
+            },
+            "il": {
+              "uk": "Ізраїль",
+              "en": "Israel"
+            },
+            "eg": {
+              "uk": "Єгипет",
+              "en": "Egypt"
+            },
+            "iq": {
+              "uk": "Ірак",
+              "en": "Iraq"
+            },
+            "lb": {
+              "uk": "Ліван",
+              "en": "Lebanon"
+            },
+            "so": {
+              "uk": "Сомалі",
+              "en": "Somalia"
+            },
+            "ye": {
+              "uk": "Ємен",
+              "en": "Yemen"
+            },
+            "pk": {
+              "uk": "Пакистан",
+              "en": "Pakistan"
+            },
+            "sa": {
+              "uk": "Саудівська Аравія",
+              "en": "Saudi Arabia"
+            },
+            "vn": {
+              "uk": "В'єтнам",
+              "en": "Vietnam"
+            },
+            "ch": {
+              "uk": "Швейцарія",
+              "en": "Switzerland"
+            },
+            "at": {
+              "uk": "Австрія",
+              "en": "Austria"
+            },
+            "nl": {
+              "uk": "Нідерланди",
+              "en": "Netherlands"
+            },
+            "it": {
+              "uk": "Італія",
+              "en": "Italy"
+            },
+            "fr": {
+              "uk": "Франція",
+              "en": "France"
+            },
+            "es": {
+              "uk": "Іспанія",
+              "en": "Spain"
+            },
+            "cz": {
+              "uk": "Чехія",
+              "en": "Czechia"
+            },
+            "rs": {
+              "uk": "Сербія",
+              "en": "Serbia"
+            },
+            "bg": {
+              "uk": "Болгарія",
+              "en": "Bulgaria"
+            },
+            "lt": {
+              "uk": "Литва",
+              "en": "Lithuania"
+            },
+            "lv": {
+              "uk": "Латвія",
+              "en": "Latvia"
+            },
+            "ee": {
+              "uk": "Естонія",
+              "en": "Estonia"
+            },
+            "fi": {
+              "uk": "Фінляндія",
+              "en": "Finland"
+            },
+            "vg": {
+              "uk": "Британські Віргінські Острови",
+              "en": "British Virgin Islands"
+            },
+            "ky": {
+              "uk": "Кайманові Острови",
+              "en": "Cayman Islands"
+            },
+            "bz": {
+              "uk": "Беліз",
+              "en": "Belize"
+            },
+            "tz": {
+              "uk": "Танзанія",
+              "en": "Tanzania"
+            },
+            "ly": {
+              "uk": "Лівія",
+              "en": "Libya"
+            },
+            "sd": {
+              "uk": "Судан",
+              "en": "Sudan"
+            },
+            "ml": {
+              "uk": "Малі",
+              "en": "Mali"
+            },
+            "cf": {
+              "uk": "ЦАР",
+              "en": "Central African Republic"
+            },
+            "cd": {
+              "uk": "ДР Конго",
+              "en": "DR Congo"
+            },
+            "ve": {
+              "uk": "Венесуела",
+              "en": "Venezuela"
+            },
+            "cu": {
+              "uk": "Куба",
+              "en": "Cuba"
+            },
+            "ni": {
+              "uk": "Нікарагуа",
+              "en": "Nicaragua"
+            },
+            "mm": {
+              "uk": "М'янма",
+              "en": "Myanmar"
+            },
+            "th": {
+              "uk": "Таїланд",
+              "en": "Thailand"
+            },
+            "my": {
+              "uk": "Малайзія",
+              "en": "Malaysia"
+            },
+            "id": {
+              "uk": "Індонезія",
+              "en": "Indonesia"
+            },
+            "jo": {
+              "uk": "Йорданія",
+              "en": "Jordan"
+            },
+            "qa": {
+              "uk": "Катар",
+              "en": "Qatar"
+            },
+            "kw": {
+              "uk": "Кувейт",
+              "en": "Kuwait"
+            },
+            "om": {
+              "uk": "Оман",
+              "en": "Oman"
+            },
+            "tm": {
+              "uk": "Туркменістан",
+              "en": "Turkmenistan"
+            },
+            "ag": {
+              "uk": "Антигуа і Барбуда",
+              "en": "Antigua and Barbuda"
+            },
+            "vc": {
+              "uk": "Сент-Вінсент і Гренадини",
+              "en": "Saint Vincent and the Grenadines"
+            },
+            "ck": {
+              "uk": "Острови Кука",
+              "en": "Cook Islands"
+            },
+            "tg": {
+              "uk": "Того",
+              "en": "Togo"
+            },
+            "gw": {
+              "uk": "Гвінея-Бісау",
+              "en": "Guinea-Bissau"
+            },
+            "gm": {
+              "uk": "Гамбія",
+              "en": "Gambia"
+            },
+            "st": {
+              "uk": "Сан-Томе і Принсіпі",
+              "en": "Sao Tome and Principe"
+            },
+            "vu": {
+              "uk": "Вануату",
+              "en": "Vanuatu"
+            },
+            "hn": {
+              "uk": "Гондурас",
+              "en": "Honduras"
+            },
+            "sz": {
+              "uk": "Есватіні",
+              "en": "Eswatini"
+            },
+            "dj": {
+              "uk": "Джибуті",
+              "en": "Djibouti"
+            },
+            "mn": {
+              "uk": "Монголія",
+              "en": "Mongolia"
+            },
+            "ph": {
+              "uk": "Філіппіни",
+              "en": "Philippines"
+            },
+            "kr": {
+              "uk": "Південна Корея",
+              "en": "South Korea"
+            },
+            "jp": {
+              "uk": "Японія",
+              "en": "Japan"
+            },
+            "ca": {
+              "uk": "Канада",
+              "en": "Canada"
+            },
+            "au": {
+              "uk": "Австралія",
+              "en": "Australia"
+            },
+            "dz": {
+              "uk": "Алжир",
+              "en": "Algeria"
+            },
+            "tn": {
+              "uk": "Туніс",
+              "en": "Tunisia"
+            },
+            "ma": {
+              "uk": "Марокко",
+              "en": "Morocco"
+            },
+            "ng": {
+              "uk": "Нігерія",
+              "en": "Nigeria"
+            },
+            "ke": {
+              "uk": "Кенія",
+              "en": "Kenya"
+            },
+            "et": {
+              "uk": "Ефіопія",
+              "en": "Ethiopia"
+            },
+            "er": {
+              "uk": "Еритрея",
+              "en": "Eritrea"
+            },
+            "bh": {
+              "uk": "Бахрейн",
+              "en": "Bahrain"
+            },
+            "ps": {
+              "uk": "Палестина",
+              "en": "Palestine"
+            },
+            "bd": {
+              "uk": "Бангладеш",
+              "en": "Bangladesh"
+            },
+            "lk": {
+              "uk": "Шрі-Ланка",
+              "en": "Sri Lanka"
+            },
+            "np": {
+              "uk": "Непал",
+              "en": "Nepal"
+            },
+            "mx": {
+              "uk": "Мексика",
+              "en": "Mexico"
+            },
+            "br": {
+              "uk": "Бразилія",
+              "en": "Brazil"
+            },
+            "ar": {
+              "uk": "Аргентина",
+              "en": "Argentina"
+            },
+            "bo": {
+              "uk": "Болівія",
+              "en": "Bolivia"
+            },
+            "rw": {
+              "uk": "Руанда",
+              "en": "Rwanda"
+            },
+            "ug": {
+              "uk": "Уганда",
+              "en": "Uganda"
+            },
+            "bi": {
+              "uk": "Бурунді",
+              "en": "Burundi"
+            },
+            "ss": {
+              "uk": "Південний Судан",
+              "en": "South Sudan"
+            },
+            "zw": {
+              "uk": "Зімбабве",
+              "en": "Zimbabwe"
+            },
+            "ba": {
+              "uk": "Боснія і Герцеговина",
+              "en": "Bosnia and Herzegovina"
+            },
+            "me": {
+              "uk": "Чорногорія",
+              "en": "Montenegro"
+            },
+            "mk": {
+              "uk": "Північна Македонія",
+              "en": "North Macedonia"
+            },
+            "al": {
+              "uk": "Албанія",
+              "en": "Albania"
+            },
+            "si": {
+              "uk": "Словенія",
+              "en": "Slovenia"
+            },
+            "hr": {
+              "uk": "Хорватія",
+              "en": "Croatia"
+            },
+            "be": {
+              "uk": "Бельгія",
+              "en": "Belgium"
+            },
+            "lu": {
+              "uk": "Люксембург",
+              "en": "Luxembourg"
+            },
+            "ie": {
+              "uk": "Ірландія",
+              "en": "Ireland"
+            },
+            "pt": {
+              "uk": "Португалія",
+              "en": "Portugal"
+            },
+            "se": {
+              "uk": "Швеція",
+              "en": "Sweden"
+            },
+            "no": {
+              "uk": "Норвегія",
+              "en": "Norway"
+            },
+            "dk": {
+              "uk": "Данія",
+              "en": "Denmark"
+            },
+            "li": {
+              "uk": "Ліхтенштейн",
+              "en": "Liechtenstein"
+            },
+            "mc": {
+              "uk": "Монако",
+              "en": "Monaco"
+            },
+            "sm": {
+              "uk": "Сан-Марино",
+              "en": "San Marino"
+            },
+            "ad": {
+              "uk": "Андорра",
+              "en": "Andorra"
+            },
+            "is": {
+              "uk": "Ісландія",
+              "en": "Iceland"
+            }
+          }
+        }
+      ],
+      "where": "coalesce(name, '') <> ''",
+      "order_by": "first_seen DESC, last_change DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "opensanctions-ua-sfms-blacklist",
+    "name": "OpenSanctions — SFMS terror-financing blacklist",
+    "name_uk": "Держфінмоніторинг — перелік терористів",
+    "publisher": "OpenSanctions (mirror of fiu.gov.ua)",
+    "publisher_uk": "OpenSanctions (за даними Держфінмоніторингу)",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://www.opensanctions.org/datasets/ua_sfms_blacklist/",
+    "docs_url": "https://www.opensanctions.org/docs/bulk/",
+    "license": "CC BY-NC 4.0 — commercial use needs an OpenSanctions license",
+    "license_uk": "CC BY-NC 4.0 — для бізнесу потрібна ліцензія",
+    "business_value": "Ukraine's mandatory terror-financing prevention list — required screening for banks, payment providers, crypto and real-estate businesses.",
+    "business_value_uk": "Обов'язковий перелік для протидії фінансуванню тероризму — для банків, платіжних сервісів, крипто- й рієлторського бізнесу.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "sanctions",
+      "aml",
+      "terror-financing",
+      "screening"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.opensanctions.org/datasets/latest/ua_sfms_blacklist/targets.simple.csv",
+      "delimiter": ",",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "schema",
+      "name",
+      "aliases",
+      "birth_date",
+      "countries",
+      "identifiers",
+      "program_ids"
+    ],
+    "notes": "~350 KB, ~1 000 targets. fiu.gov.ua itself answers 403 from non-UA IPs.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Назва або ім'я",
+          "en": "Name"
+        }
+      },
+      "subtitle": {
+        "key": "countries",
+        "expr": "CASE WHEN split_part(countries, ';', 1) IN ('ru', 'ua', 'by', 'md', 'ro', 'hu', 'sk', 'pl', 'pa', 'lr', 'ir', 'mh', 'hk', 'cy', 'cn', 'ge', 'mt', 'ae', 'in', 'sg', 'cm', 'de', 'sl', 'bb', 'ga', 'gr', 'km', 'pw', 'tr', 'sc', 'kn', 'az', 'af', 'bs', 'kz', 'kp', 'sy', 'am', 'kg', 'uz', 'tj', 'us', 'gb', 'il', 'eg', 'iq', 'lb', 'so', 'ye', 'pk', 'sa', 'vn', 'ch', 'at', 'nl', 'it', 'fr', 'es', 'cz', 'rs', 'bg', 'lt', 'lv', 'ee', 'fi', 'vg', 'ky', 'bz', 'tz', 'ly', 'sd', 'ml', 'cf', 'cd', 've', 'cu', 'ni', 'mm', 'th', 'my', 'id', 'jo', 'qa', 'kw', 'om', 'tm', 'ag', 'vc', 'ck', 'tg', 'gw', 'gm', 'st', 'vu', 'hn', 'sz', 'dj', 'mn', 'ph', 'kr', 'jp', 'ca', 'au', 'dz', 'tn', 'ma', 'ng', 'ke', 'et', 'er', 'bh', 'ps', 'bd', 'lk', 'np', 'mx', 'br', 'ar', 'bo', 'rw', 'ug', 'bi', 'ss', 'zw', 'ba', 'me', 'mk', 'al', 'si', 'hr', 'be', 'lu', 'ie', 'pt', 'se', 'no', 'dk', 'li', 'mc', 'sm', 'ad', 'is') THEN split_part(countries, ';', 1) END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        },
+        "map": {
+          "ru": {
+            "uk": "Росія",
+            "en": "Russia"
+          },
+          "ua": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "by": {
+            "uk": "Білорусь",
+            "en": "Belarus"
+          },
+          "md": {
+            "uk": "Молдова",
+            "en": "Moldova"
+          },
+          "ro": {
+            "uk": "Румунія",
+            "en": "Romania"
+          },
+          "hu": {
+            "uk": "Угорщина",
+            "en": "Hungary"
+          },
+          "sk": {
+            "uk": "Словаччина",
+            "en": "Slovakia"
+          },
+          "pl": {
+            "uk": "Польща",
+            "en": "Poland"
+          },
+          "pa": {
+            "uk": "Панама",
+            "en": "Panama"
+          },
+          "lr": {
+            "uk": "Ліберія",
+            "en": "Liberia"
+          },
+          "ir": {
+            "uk": "Іран",
+            "en": "Iran"
+          },
+          "mh": {
+            "uk": "Маршаллові Острови",
+            "en": "Marshall Islands"
+          },
+          "hk": {
+            "uk": "Гонконг",
+            "en": "Hong Kong"
+          },
+          "cy": {
+            "uk": "Кіпр",
+            "en": "Cyprus"
+          },
+          "cn": {
+            "uk": "Китай",
+            "en": "China"
+          },
+          "ge": {
+            "uk": "Грузія",
+            "en": "Georgia"
+          },
+          "mt": {
+            "uk": "Мальта",
+            "en": "Malta"
+          },
+          "ae": {
+            "uk": "ОАЕ",
+            "en": "UAE"
+          },
+          "in": {
+            "uk": "Індія",
+            "en": "India"
+          },
+          "sg": {
+            "uk": "Сінгапур",
+            "en": "Singapore"
+          },
+          "cm": {
+            "uk": "Камерун",
+            "en": "Cameroon"
+          },
+          "de": {
+            "uk": "Німеччина",
+            "en": "Germany"
+          },
+          "sl": {
+            "uk": "Сьєрра-Леоне",
+            "en": "Sierra Leone"
+          },
+          "bb": {
+            "uk": "Барбадос",
+            "en": "Barbados"
+          },
+          "ga": {
+            "uk": "Габон",
+            "en": "Gabon"
+          },
+          "gr": {
+            "uk": "Греція",
+            "en": "Greece"
+          },
+          "km": {
+            "uk": "Коморські Острови",
+            "en": "Comoros"
+          },
+          "pw": {
+            "uk": "Палау",
+            "en": "Palau"
+          },
+          "tr": {
+            "uk": "Туреччина",
+            "en": "Türkiye"
+          },
+          "sc": {
+            "uk": "Сейшельські Острови",
+            "en": "Seychelles"
+          },
+          "kn": {
+            "uk": "Сент-Кіттс і Невіс",
+            "en": "Saint Kitts and Nevis"
+          },
+          "az": {
+            "uk": "Азербайджан",
+            "en": "Azerbaijan"
+          },
+          "af": {
+            "uk": "Афганістан",
+            "en": "Afghanistan"
+          },
+          "bs": {
+            "uk": "Багамські Острови",
+            "en": "Bahamas"
+          },
+          "kz": {
+            "uk": "Казахстан",
+            "en": "Kazakhstan"
+          },
+          "kp": {
+            "uk": "КНДР",
+            "en": "North Korea"
+          },
+          "sy": {
+            "uk": "Сирія",
+            "en": "Syria"
+          },
+          "am": {
+            "uk": "Вірменія",
+            "en": "Armenia"
+          },
+          "kg": {
+            "uk": "Киргизстан",
+            "en": "Kyrgyzstan"
+          },
+          "uz": {
+            "uk": "Узбекистан",
+            "en": "Uzbekistan"
+          },
+          "tj": {
+            "uk": "Таджикистан",
+            "en": "Tajikistan"
+          },
+          "us": {
+            "uk": "США",
+            "en": "USA"
+          },
+          "gb": {
+            "uk": "Велика Британія",
+            "en": "United Kingdom"
+          },
+          "il": {
+            "uk": "Ізраїль",
+            "en": "Israel"
+          },
+          "eg": {
+            "uk": "Єгипет",
+            "en": "Egypt"
+          },
+          "iq": {
+            "uk": "Ірак",
+            "en": "Iraq"
+          },
+          "lb": {
+            "uk": "Ліван",
+            "en": "Lebanon"
+          },
+          "so": {
+            "uk": "Сомалі",
+            "en": "Somalia"
+          },
+          "ye": {
+            "uk": "Ємен",
+            "en": "Yemen"
+          },
+          "pk": {
+            "uk": "Пакистан",
+            "en": "Pakistan"
+          },
+          "sa": {
+            "uk": "Саудівська Аравія",
+            "en": "Saudi Arabia"
+          },
+          "vn": {
+            "uk": "В'єтнам",
+            "en": "Vietnam"
+          },
+          "ch": {
+            "uk": "Швейцарія",
+            "en": "Switzerland"
+          },
+          "at": {
+            "uk": "Австрія",
+            "en": "Austria"
+          },
+          "nl": {
+            "uk": "Нідерланди",
+            "en": "Netherlands"
+          },
+          "it": {
+            "uk": "Італія",
+            "en": "Italy"
+          },
+          "fr": {
+            "uk": "Франція",
+            "en": "France"
+          },
+          "es": {
+            "uk": "Іспанія",
+            "en": "Spain"
+          },
+          "cz": {
+            "uk": "Чехія",
+            "en": "Czechia"
+          },
+          "rs": {
+            "uk": "Сербія",
+            "en": "Serbia"
+          },
+          "bg": {
+            "uk": "Болгарія",
+            "en": "Bulgaria"
+          },
+          "lt": {
+            "uk": "Литва",
+            "en": "Lithuania"
+          },
+          "lv": {
+            "uk": "Латвія",
+            "en": "Latvia"
+          },
+          "ee": {
+            "uk": "Естонія",
+            "en": "Estonia"
+          },
+          "fi": {
+            "uk": "Фінляндія",
+            "en": "Finland"
+          },
+          "vg": {
+            "uk": "Британські Віргінські Острови",
+            "en": "British Virgin Islands"
+          },
+          "ky": {
+            "uk": "Кайманові Острови",
+            "en": "Cayman Islands"
+          },
+          "bz": {
+            "uk": "Беліз",
+            "en": "Belize"
+          },
+          "tz": {
+            "uk": "Танзанія",
+            "en": "Tanzania"
+          },
+          "ly": {
+            "uk": "Лівія",
+            "en": "Libya"
+          },
+          "sd": {
+            "uk": "Судан",
+            "en": "Sudan"
+          },
+          "ml": {
+            "uk": "Малі",
+            "en": "Mali"
+          },
+          "cf": {
+            "uk": "ЦАР",
+            "en": "Central African Republic"
+          },
+          "cd": {
+            "uk": "ДР Конго",
+            "en": "DR Congo"
+          },
+          "ve": {
+            "uk": "Венесуела",
+            "en": "Venezuela"
+          },
+          "cu": {
+            "uk": "Куба",
+            "en": "Cuba"
+          },
+          "ni": {
+            "uk": "Нікарагуа",
+            "en": "Nicaragua"
+          },
+          "mm": {
+            "uk": "М'янма",
+            "en": "Myanmar"
+          },
+          "th": {
+            "uk": "Таїланд",
+            "en": "Thailand"
+          },
+          "my": {
+            "uk": "Малайзія",
+            "en": "Malaysia"
+          },
+          "id": {
+            "uk": "Індонезія",
+            "en": "Indonesia"
+          },
+          "jo": {
+            "uk": "Йорданія",
+            "en": "Jordan"
+          },
+          "qa": {
+            "uk": "Катар",
+            "en": "Qatar"
+          },
+          "kw": {
+            "uk": "Кувейт",
+            "en": "Kuwait"
+          },
+          "om": {
+            "uk": "Оман",
+            "en": "Oman"
+          },
+          "tm": {
+            "uk": "Туркменістан",
+            "en": "Turkmenistan"
+          },
+          "ag": {
+            "uk": "Антигуа і Барбуда",
+            "en": "Antigua and Barbuda"
+          },
+          "vc": {
+            "uk": "Сент-Вінсент і Гренадини",
+            "en": "Saint Vincent and the Grenadines"
+          },
+          "ck": {
+            "uk": "Острови Кука",
+            "en": "Cook Islands"
+          },
+          "tg": {
+            "uk": "Того",
+            "en": "Togo"
+          },
+          "gw": {
+            "uk": "Гвінея-Бісау",
+            "en": "Guinea-Bissau"
+          },
+          "gm": {
+            "uk": "Гамбія",
+            "en": "Gambia"
+          },
+          "st": {
+            "uk": "Сан-Томе і Принсіпі",
+            "en": "Sao Tome and Principe"
+          },
+          "vu": {
+            "uk": "Вануату",
+            "en": "Vanuatu"
+          },
+          "hn": {
+            "uk": "Гондурас",
+            "en": "Honduras"
+          },
+          "sz": {
+            "uk": "Есватіні",
+            "en": "Eswatini"
+          },
+          "dj": {
+            "uk": "Джибуті",
+            "en": "Djibouti"
+          },
+          "mn": {
+            "uk": "Монголія",
+            "en": "Mongolia"
+          },
+          "ph": {
+            "uk": "Філіппіни",
+            "en": "Philippines"
+          },
+          "kr": {
+            "uk": "Південна Корея",
+            "en": "South Korea"
+          },
+          "jp": {
+            "uk": "Японія",
+            "en": "Japan"
+          },
+          "ca": {
+            "uk": "Канада",
+            "en": "Canada"
+          },
+          "au": {
+            "uk": "Австралія",
+            "en": "Australia"
+          },
+          "dz": {
+            "uk": "Алжир",
+            "en": "Algeria"
+          },
+          "tn": {
+            "uk": "Туніс",
+            "en": "Tunisia"
+          },
+          "ma": {
+            "uk": "Марокко",
+            "en": "Morocco"
+          },
+          "ng": {
+            "uk": "Нігерія",
+            "en": "Nigeria"
+          },
+          "ke": {
+            "uk": "Кенія",
+            "en": "Kenya"
+          },
+          "et": {
+            "uk": "Ефіопія",
+            "en": "Ethiopia"
+          },
+          "er": {
+            "uk": "Еритрея",
+            "en": "Eritrea"
+          },
+          "bh": {
+            "uk": "Бахрейн",
+            "en": "Bahrain"
+          },
+          "ps": {
+            "uk": "Палестина",
+            "en": "Palestine"
+          },
+          "bd": {
+            "uk": "Бангладеш",
+            "en": "Bangladesh"
+          },
+          "lk": {
+            "uk": "Шрі-Ланка",
+            "en": "Sri Lanka"
+          },
+          "np": {
+            "uk": "Непал",
+            "en": "Nepal"
+          },
+          "mx": {
+            "uk": "Мексика",
+            "en": "Mexico"
+          },
+          "br": {
+            "uk": "Бразилія",
+            "en": "Brazil"
+          },
+          "ar": {
+            "uk": "Аргентина",
+            "en": "Argentina"
+          },
+          "bo": {
+            "uk": "Болівія",
+            "en": "Bolivia"
+          },
+          "rw": {
+            "uk": "Руанда",
+            "en": "Rwanda"
+          },
+          "ug": {
+            "uk": "Уганда",
+            "en": "Uganda"
+          },
+          "bi": {
+            "uk": "Бурунді",
+            "en": "Burundi"
+          },
+          "ss": {
+            "uk": "Південний Судан",
+            "en": "South Sudan"
+          },
+          "zw": {
+            "uk": "Зімбабве",
+            "en": "Zimbabwe"
+          },
+          "ba": {
+            "uk": "Боснія і Герцеговина",
+            "en": "Bosnia and Herzegovina"
+          },
+          "me": {
+            "uk": "Чорногорія",
+            "en": "Montenegro"
+          },
+          "mk": {
+            "uk": "Північна Македонія",
+            "en": "North Macedonia"
+          },
+          "al": {
+            "uk": "Албанія",
+            "en": "Albania"
+          },
+          "si": {
+            "uk": "Словенія",
+            "en": "Slovenia"
+          },
+          "hr": {
+            "uk": "Хорватія",
+            "en": "Croatia"
+          },
+          "be": {
+            "uk": "Бельгія",
+            "en": "Belgium"
+          },
+          "lu": {
+            "uk": "Люксембург",
+            "en": "Luxembourg"
+          },
+          "ie": {
+            "uk": "Ірландія",
+            "en": "Ireland"
+          },
+          "pt": {
+            "uk": "Португалія",
+            "en": "Portugal"
+          },
+          "se": {
+            "uk": "Швеція",
+            "en": "Sweden"
+          },
+          "no": {
+            "uk": "Норвегія",
+            "en": "Norway"
+          },
+          "dk": {
+            "uk": "Данія",
+            "en": "Denmark"
+          },
+          "li": {
+            "uk": "Ліхтенштейн",
+            "en": "Liechtenstein"
+          },
+          "mc": {
+            "uk": "Монако",
+            "en": "Monaco"
+          },
+          "sm": {
+            "uk": "Сан-Марино",
+            "en": "San Marino"
+          },
+          "ad": {
+            "uk": "Андорра",
+            "en": "Andorra"
+          },
+          "is": {
+            "uk": "Ісландія",
+            "en": "Iceland"
+          }
+        }
+      },
+      "date": {
+        "key": "since",
+        "expr": "coalesce(TRY_CAST(trim(split_part(split_part(sanctions, ';', 1), ' - ', 2)) AS TIMESTAMP), first_seen)",
+        "label": {
+          "uk": "У списку з",
+          "en": "Listed since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "basis",
+          "expr": "nullif(trim(split_part(split_part(sanctions, ';', 1), ' - ', 1)), '')",
+          "label": {
+            "uk": "Підстава",
+            "en": "Basis"
+          }
+        }
+      ],
+      "where": "coalesce(name, '') <> ''",
+      "order_by": "coalesce(TRY_CAST(trim(split_part(split_part(sanctions, ';', 1), ' - ', 2)) AS TIMESTAMP), first_seen) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "gur-war-sanctions-ships",
+    "name": "GUR 'War & Sanctions' — shadow-fleet vessels (latest additions)",
+    "name_uk": "ГУР — судна тіньового флоту РФ",
+    "publisher": "Defense Intelligence of Ukraine (GUR)",
+    "publisher_uk": "Головне управління розвідки Міноборони України",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://war-sanctions.gur.gov.ua/",
+    "docs_url": "https://war-sanctions.gur.gov.ua/en/transport/ships",
+    "license": "Public information; site terms",
+    "license_uk": "Публічна інформація",
+    "business_value": "Vessel names, IMO numbers, flags and the reason each ship is listed — check charter, insurance and shipping partners for sanctions exposure.",
+    "business_value_uk": "Назви суден, IMO, прапори й причина внесення до списку — перевірте фрахт, страхування та судноплавних партнерів на санкції.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly additions",
+    "tags": [
+      "sanctions",
+      "shipping",
+      "shadow-fleet",
+      "imo"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://war-sanctions.gur.gov.ua/en/transport/ships",
+      "params": {
+        "page": "1",
+        "per-page": "12"
+      },
+      "selectors": {
+        "rows": "a.component-link.item-cell",
+        "fields": {
+          "vessel_name": ".item-line:nth-child(1) .col-8",
+          "imo": ".item-line:nth-child(2) .col-8",
+          "flag": ".item-line:nth-child(3) .col-8 .ml-2",
+          "vessel_type": ".item-line:nth-child(4) .col-8",
+          "category": ".item-line:nth-child(5) .col-8 > div:nth-child(1)",
+          "subcategory": ".item-line:nth-child(5) .col-8 > div:nth-child(2) span",
+          "description": ".long-text-multiline",
+          "url": {
+            "attr": "href"
+          },
+          "photo": {
+            "css": "img.photo",
+            "attr": "src"
+          }
+        }
+      },
+      "key": [
+        "imo"
+      ]
+    },
+    "sample_fields": [
+      "vessel_name",
+      "imo",
+      "flag",
+      "vessel_type",
+      "category",
+      "subcategory",
+      "description",
+      "url"
+    ],
+    "notes": "No API or export; the list is paginated at a fixed 12 per page (~120 pages), newest first. Each daily fetch takes page 1 and the lake accumulates new vessels by IMO. Aggregate data only, no live positions.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "vessel_name",
+        "label": {
+          "uk": "Судно",
+          "en": "Vessel"
+        }
+      },
+      "subtitle": {
+        "key": "subcategory",
+        "label": {
+          "uk": "Причина",
+          "en": "Reason"
+        },
+        "map": {
+          "Transporting russian crude oil / petroleum products": {
+            "uk": "Перевезення російської нафти й нафтопродуктів",
+            "en": "Carrying Russian crude oil / oil products"
+          },
+          "Theft of other Ukrainian products": {
+            "uk": "Вивезення іншої української продукції",
+            "en": "Theft of other Ukrainian goods"
+          },
+          "Theft of Ukrainian grain": {
+            "uk": "Вивезення українського зерна",
+            "en": "Theft of Ukrainian grain"
+          },
+          "Transporting russian LNG": {
+            "uk": "Перевезення російського СПГ",
+            "en": "Carrying Russian LNG"
+          },
+          "Transporting russian LPG": {
+            "uk": "Перевезення російського зрідженого газу",
+            "en": "Carrying Russian LPG"
+          },
+          "Transportation of military cargo": {
+            "uk": "Перевезення військових вантажів",
+            "en": "Carrying military cargo"
+          }
+        }
+      },
+      "badge": {
+        "key": "vessel_type",
+        "label": {
+          "uk": "Тип судна",
+          "en": "Vessel type"
+        },
+        "format": "badge",
+        "map": {
+          "Crude Oil Tanker": {
+            "uk": "Нафтовий танкер",
+            "en": "Crude oil tanker"
+          },
+          "Oil Products Tanker": {
+            "uk": "Танкер для нафтопродуктів",
+            "en": "Oil products tanker"
+          },
+          "Chemical/Oil Products Tanker": {
+            "uk": "Танкер для хімії й нафтопродуктів",
+            "en": "Chemical/oil products tanker"
+          },
+          "Chemical Tanker": {
+            "uk": "Хімічний танкер",
+            "en": "Chemical tanker"
+          },
+          "LPG Tanker": {
+            "uk": "Газовоз",
+            "en": "LPG tanker"
+          },
+          "LNG Tanker": {
+            "uk": "Газовоз СПГ",
+            "en": "LNG tanker"
+          },
+          "General cargo ship": {
+            "uk": "Суховантаж",
+            "en": "General cargo ship"
+          },
+          "General Cargo Ship": {
+            "uk": "Суховантаж",
+            "en": "General cargo ship"
+          },
+          "Bulk Carrier": {
+            "uk": "Балкер",
+            "en": "Bulk carrier"
+          },
+          "Container Ship": {
+            "uk": "Контейнеровоз",
+            "en": "Container ship"
+          },
+          "Ro-Ro Cargo": {
+            "uk": "Ро-ро судно",
+            "en": "Ro-ro ship"
+          },
+          "Tug": {
+            "uk": "Буксир",
+            "en": "Tug"
+          },
+          "Passenger Ship": {
+            "uk": "Пасажирське судно",
+            "en": "Passenger ship"
+          },
+          "Refrigerated Cargo Ship": {
+            "uk": "Рефрижератор",
+            "en": "Reefer"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "flag",
+          "label": {
+            "uk": "Прапор",
+            "en": "Flag"
+          },
+          "map": {
+            "russian federation": {
+              "uk": "Росія",
+              "en": "Russia"
+            },
+            "Russia": {
+              "uk": "Росія",
+              "en": "Russia"
+            },
+            "Sierra Leone": {
+              "uk": "Сьєрра-Леоне",
+              "en": "Sierra Leone"
+            },
+            "Tanzania": {
+              "uk": "Танзанія",
+              "en": "Tanzania"
+            },
+            "Saint Kitts and Nevis": {
+              "uk": "Сент-Кіттс і Невіс",
+              "en": "Saint Kitts and Nevis"
+            },
+            "Palau": {
+              "uk": "Палау",
+              "en": "Palau"
+            },
+            "Barbados": {
+              "uk": "Барбадос",
+              "en": "Barbados"
+            },
+            "Hong Kong": {
+              "uk": "Гонконг",
+              "en": "Hong Kong"
+            },
+            "Sao Tome and Principe": {
+              "uk": "Сан-Томе і Принсіпі",
+              "en": "Sao Tome and Principe"
+            },
+            "Panama": {
+              "uk": "Панама",
+              "en": "Panama"
+            },
+            "Liberia": {
+              "uk": "Ліберія",
+              "en": "Liberia"
+            },
+            "Marshall Islands": {
+              "uk": "Маршаллові Острови",
+              "en": "Marshall Islands"
+            },
+            "Malta": {
+              "uk": "Мальта",
+              "en": "Malta"
+            },
+            "Cameroon": {
+              "uk": "Камерун",
+              "en": "Cameroon"
+            },
+            "Comoros": {
+              "uk": "Коморські Острови",
+              "en": "Comoros"
+            },
+            "Gabon": {
+              "uk": "Габон",
+              "en": "Gabon"
+            },
+            "Cook Islands": {
+              "uk": "Острови Кука",
+              "en": "Cook Islands"
+            },
+            "Togo": {
+              "uk": "Того",
+              "en": "Togo"
+            },
+            "Guinea-Bissau": {
+              "uk": "Гвінея-Бісау",
+              "en": "Guinea-Bissau"
+            },
+            "Mongolia": {
+              "uk": "Монголія",
+              "en": "Mongolia"
+            },
+            "Belize": {
+              "uk": "Беліз",
+              "en": "Belize"
+            },
+            "Eswatini": {
+              "uk": "Есватіні",
+              "en": "Eswatini"
+            },
+            "Djibouti": {
+              "uk": "Джибуті",
+              "en": "Djibouti"
+            },
+            "Antigua and Barbuda": {
+              "uk": "Антигуа і Барбуда",
+              "en": "Antigua and Barbuda"
+            },
+            "Vanuatu": {
+              "uk": "Вануату",
+              "en": "Vanuatu"
+            },
+            "Honduras": {
+              "uk": "Гондурас",
+              "en": "Honduras"
+            },
+            "Iran": {
+              "uk": "Іран",
+              "en": "Iran"
+            },
+            "Cyprus": {
+              "uk": "Кіпр",
+              "en": "Cyprus"
+            },
+            "Turkey": {
+              "uk": "Туреччина",
+              "en": "Türkiye"
+            },
+            "Türkiye": {
+              "uk": "Туреччина",
+              "en": "Türkiye"
+            },
+            "Moldova": {
+              "uk": "Молдова",
+              "en": "Moldova"
+            },
+            "Gambia": {
+              "uk": "Гамбія",
+              "en": "Gambia"
+            },
+            "Curacao": {
+              "uk": "Кюрасао",
+              "en": "Curaçao"
+            },
+            "Guyana": {
+              "uk": "Гаяна",
+              "en": "Guyana"
+            },
+            "Saint Vincent and the Grenadines": {
+              "uk": "Сент-Вінсент і Гренадини",
+              "en": "Saint Vincent and the Grenadines"
+            },
+            "Unknown": {
+              "uk": "невідомо",
+              "en": "unknown"
+            },
+            "Bahamas": {
+              "uk": "Багамські Острови",
+              "en": "Bahamas"
+            },
+            "Syria": {
+              "uk": "Сирія",
+              "en": "Syria"
+            },
+            "North Korea": {
+              "uk": "КНДР",
+              "en": "North Korea"
+            },
+            "India": {
+              "uk": "Індія",
+              "en": "India"
+            },
+            "United Arab Emirates": {
+              "uk": "ОАЕ",
+              "en": "UAE"
+            },
+            "China": {
+              "uk": "Китай",
+              "en": "China"
+            },
+            "Singapore": {
+              "uk": "Сінгапур",
+              "en": "Singapore"
+            },
+            "Greece": {
+              "uk": "Греція",
+              "en": "Greece"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Картка на порталі",
+          "en": "Portal page"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(vessel_name, '') <> ''",
+      "order_by": "TRY_CAST(regexp_extract(url, '([0-9]+)$', 1) AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "unba-lawyers-registry",
+    "name": "Unified Register of Advocates of Ukraine (ERAU)",
+    "name_uk": "Єдиний реєстр адвокатів України",
+    "publisher": "Ukrainian National Bar Association",
+    "publisher_uk": "Національна асоціація адвокатів України",
+    "category": "legal",
+    "subcategory": "legal-professionals",
+    "website": "https://erau.unba.org.ua/",
+    "docs_url": "https://erau.unba.org.ua/",
+    "license": "Public register (Law on the Bar and Practice of Law)",
+    "license_uk": "Публічний реєстр",
+    "business_value": "Verify that a lawyer holds a valid certificate and which bar council issued it before signing a retainer or power of attorney.",
+    "business_value_uk": "Чи має адвокат чинне свідоцтво і яка рада його видала — перевірте до договору про правову допомогу чи довіреності.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (full register re-pulled weekly)",
+    "tags": [
+      "lawyers",
+      "advocates",
+      "register",
+      "verification"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://erau.unba.org.ua/search",
+      "records_path": "items",
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 10000,
+        "max_pages": 10
+      },
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "surname",
+      "firstname",
+      "middlename",
+      "racalc",
+      "certnum",
+      "certat",
+      "certcalc"
+    ],
+    "notes": "Undocumented JSON behind the search form; ~74k advocates, 10 000 per page. The global 50 000-record cap (OPENUA_MAX_RECORDS) stops after 5 pages, so raise it to pull the whole register in one go; ~6 MB per page, hence weekly. Filters: surname, firstname, middlename, certnum, raid.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "concat_ws(' ', surname, firstname, middlename)",
+        "label": {
+          "uk": "Адвокат",
+          "en": "Lawyer"
+        }
+      },
+      "subtitle": {
+        "key": "racalc",
+        "expr": "nullif(racalc, '')",
+        "label": {
+          "uk": "Рада адвокатів",
+          "en": "Bar council"
+        }
+      },
+      "date": {
+        "key": "certat",
+        "label": {
+          "uk": "Свідоцтво видано",
+          "en": "Certificate issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "certcalc",
+          "expr": "nullif(nullif(certcalc, ''), racalc)",
+          "label": {
+            "uk": "Свідоцтво видала",
+            "en": "Certificate issued by"
+          }
+        }
+      ],
+      "where": "coalesce(surname, '') <> ''",
+      "order_by": "certat DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ccu-rss",
+    "name": "Constitutional Court of Ukraine — news and decisions",
+    "name_uk": "Конституційний Суд — новини",
+    "publisher": "Constitutional Court of Ukraine",
+    "publisher_uk": "Конституційний Суд України",
+    "category": "legal",
+    "subcategory": "courts",
+    "website": "https://ccu.gov.ua/",
+    "docs_url": "https://ccu.gov.ua/rss.xml",
+    "license": "Site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Constitutional Court rulings can void tax or regulatory provisions overnight — the feed to catch invalidated norms.",
+    "business_value_uk": "Рішення, що за одну ніч можуть скасувати податкову чи регуляторну норму, — щоб вчасно дізнатися про втрату її чинності.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "courts",
+      "constitutional",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ccu.gov.ua/rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "hcj-rss",
+    "name": "High Council of Justice — news (sessions, disciplinary decisions, appointments)",
+    "name_uk": "Вища рада правосуддя — новини",
+    "publisher": "High Council of Justice",
+    "publisher_uk": "Вища рада правосуддя",
+    "category": "legal",
+    "subcategory": "courts",
+    "website": "https://hcj.gov.ua/",
+    "docs_url": "https://hcj.gov.ua/rss.xml",
+    "license": "Site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Judge appointments, dismissals and disciplinary outcomes — context for assessing the court you litigate in.",
+    "business_value_uk": "Призначення, звільнення й дисциплінарні рішення щодо суддів — контекст для оцінки суду, де ви судитеся.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "courts",
+      "judges",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://hcj.gov.ua/rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kmu-rss",
+    "name": "Cabinet of Ministers of Ukraine — news",
+    "name_uk": "Уряд — новини",
+    "publisher": "Secretariat of the Cabinet of Ministers of Ukraine",
+    "publisher_uk": "Секретаріат Кабінету Міністрів України",
+    "category": "government",
+    "subcategory": "news",
+    "website": "https://www.kmu.gov.ua/",
+    "docs_url": "https://www.kmu.gov.ua/api/rss",
+    "license": "Site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Government resolutions and support programs the day they are adopted — grants, worker mobilization reservation rules, tariff changes.",
+    "business_value_uk": "Постанови уряду й програми підтримки в день ухвалення — гранти, бронювання працівників, зміни тарифів.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "government",
+      "resolutions",
+      "rss",
+      "official"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.kmu.gov.ua/api/rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "/rss without /api does not answer. Only the last ~20 items are served, so the short refresh matters.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Джерело",
+          "en": "Source"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "author",
+        "expr": "CASE WHEN author ILIKE 'Департамент інформації%Секретаріату Кабінету Міністрів%' THEN 'Кабінет Міністрів' ELSE nullif(author, '') END",
+        "label": {
+          "uk": "Відомство",
+          "en": "Agency"
+        }
+      }
+    }
+  },
+  {
+    "id": "mvs-stolen-vehicles",
+    "name": "MVS — vehicles wanted after unlawful seizure (open-data copy)",
+    "name_uk": "МВС — викрадені авто в розшуку",
+    "publisher": "Ministry of Internal Affairs of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство внутрішніх справ України",
+    "category": "vehicles",
+    "subcategory": "police-wanted",
+    "website": "https://wanted.mvs.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/9b0e87e0-eaa3-4f14-9547-03d61b70abb6",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Check a used car's plate, VIN or engine number against the police stolen-vehicle list before buying or leasing.",
+    "business_value_uk": "Перевірте номер, VIN чи номер двигуна вживаного авто за базою викрадених перед купівлею чи лізингом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (roughly monthly dumps)",
+    "tags": [
+      "vehicles",
+      "stolen",
+      "police",
+      "vin"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9b0e87e0-eaa3-4f14-9547-03d61b70abb6",
+        "resource": {
+          "id": "e43a82da-89e1-4bbb-820c-bd04ab7a0c89"
+        }
+      },
+      "key": [
+        "vehiclenumber",
+        "bodynumber",
+        "enginenumber",
+        "illegalseizuredate",
+        "insertdate"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "brandmodel",
+      "cartype",
+      "color",
+      "vehiclenumber",
+      "bodynumber",
+      "chassisnumber",
+      "enginenumber",
+      "illegalseizuredate",
+      "organunit",
+      "insertdate"
+    ],
+    "notes": "carswanted.json is ~33 MB behind Cloudflare; be polite to data.gov.ua. Sister MVS datasets (wanted persons 64 MB, missing persons 80 MB, stolen weapons 556 MB, stolen phones 293 MB) exceed the per-fetch budget. wanted.mvs.gov.ua itself is Cloudflare-blocked from non-UA IPs.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "brandmodel",
+        "expr": "regexp_replace(trim(brandmodel), '\\s+-\\s+', ' ')",
+        "label": {
+          "uk": "Транспорт",
+          "en": "Vehicles"
+        }
+      },
+      "subtitle": {
+        "key": "cartype",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        }
+      },
+      "date": {
+        "key": "insertdate",
+        "label": {
+          "uk": "У розшуку з",
+          "en": "Wanted since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "illegalseizuredate",
+          "label": {
+            "uk": "Викрадено",
+            "en": "Stolen"
+          },
+          "format": "date"
+        },
+        {
+          "key": "color",
+          "expr": "lower(nullif(color, ''))",
+          "label": {
+            "uk": "Колір",
+            "en": "Color"
+          }
+        },
+        {
+          "key": "organunit",
+          "expr": "nullif(organunit, '')",
+          "label": {
+            "uk": "Розшукує",
+            "en": "Wanted by"
+          }
+        }
+      ],
+      "where": "coalesce(brandmodel, '') <> ''",
+      "order_by": "insertdate DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "datagov-judiciary-datasets",
+    "name": "data.gov.ua — State Judicial Administration datasets (discovery)",
+    "name_uk": "data.gov.ua — відкриті дані судів",
+    "publisher": "Ministry of Digital Transformation (data.gov.ua, CKAN)",
+    "publisher_uk": "Міністерство цифрової трансформації (data.gov.ua)",
+    "category": "legal",
+    "subcategory": "courts",
+    "website": "https://data.gov.ua/organization/derzhavna-sudova-administratsiia-ukrayiny",
+    "docs_url": "https://data.gov.ua/pages/api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every judiciary dataset (EDRSR court decision archives, court statistics, debtor lists) with fresh download links — the index for court-risk data.",
+    "business_value_uk": "Усі судові набори — дампи рішень, статистика судів, списки боржників — зі свіжими посиланнями: покажчик даних про судові ризики.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ckan",
+      "courts",
+      "open-data",
+      "index"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/api/3/action/package_search",
+      "params": {
+        "fq": "organization:derzhavna-sudova-administratsiia-ukrayiny",
+        "sort": "metadata_modified desc",
+        "rows": "100"
+      },
+      "records_path": "result.results",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "title",
+      "metadata_modified",
+      "resources",
+      "tags"
+    ],
+    "notes": "data.gov.ua Cloudflare-challenges and 429s after a burst of API calls from one IP — keep to one request per fetch. Annual EDRSR dumps are 250 MB+ each and are indexed here rather than pulled.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Набір даних",
+          "en": "Dataset"
+        }
+      },
+      "subtitle": {
+        "key": "organization.title",
+        "label": {
+          "uk": "Розпорядник",
+          "en": "Publisher"
+        }
+      },
+      "date": {
+        "key": "metadata_modified",
+        "expr": "TRY_CAST(metadata_modified AS TIMESTAMP)",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "update_frequency",
+        "expr": "trim(update_frequency, ' ”\"')",
+        "label": {
+          "uk": "Оновлюється",
+          "en": "Updates"
+        },
+        "format": "badge",
+        "map": {
+          "once a day": {
+            "uk": "Щодня",
+            "en": "Daily"
+          },
+          "once a week": {
+            "uk": "Щотижня",
+            "en": "Weekly"
+          },
+          "once a month": {
+            "uk": "Щомісяця",
+            "en": "Monthly"
+          },
+          "once a quarter": {
+            "uk": "Щокварталу",
+            "en": "Quarterly"
+          },
+          "once a half year": {
+            "uk": "Раз на пів року",
+            "en": "Every six months"
+          },
+          "once a year": {
+            "uk": "Щороку",
+            "en": "Yearly"
+          },
+          "no longer updated": {
+            "uk": "Більше не оновлюється",
+            "en": "No longer updated"
+          },
+          "immediately after making changes": {
+            "uk": "Одразу після змін",
+            "en": "On every change"
+          },
+          "more than once a day": {
+            "uk": "Кілька разів на день",
+            "en": "Several times a day"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "num_resources",
+          "label": {
+            "uk": "Файлів",
+            "en": "Files"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "name",
+        "expr": "'https://data.gov.ua/dataset/' || name",
+        "label": {
+          "uk": "На data.gov.ua",
+          "en": "On data.gov.ua"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> ''",
+      "order_by": "TRY_CAST(metadata_modified AS TIMESTAMP) DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nsdc-sanctions-legal-entities",
+    "name": "NSDC State Register of Sanctions — legal entities (public API)",
+    "name_uk": "Реєстр санкцій РНБО — компанії",
+    "publisher": "Apparatus of the National Security and Defense Council",
+    "publisher_uk": "Апарат РНБО України",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://drs.nsdc.gov.ua/",
+    "docs_url": "https://drs.nsdc.gov.ua/",
+    "license": "Public register; API key issued by the NSDC",
+    "license_uk": "Публічний реєстр, доступ за ключем",
+    "business_value": "The authoritative Ukrainian sanctions list for companies, straight from the register — the primary source behind the OpenSanctions mirror.",
+    "business_value_uk": "Першоджерело санкційного списку компаній прямо з реєстру — саме його потім дзеркалить OpenSanctions.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "sanctions",
+      "nsdc",
+      "companies",
+      "official"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "NSDC_DRS_API_KEY",
+      "header": "x-cota-public-api-key",
+      "signup_url": "https://drs.nsdc.gov.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api-drs.nsdc.gov.ua/v2/subjects",
+      "params": {
+        "subjectType": "legal"
+      },
+      "key": [
+        "sid"
+      ]
+    },
+    "sample_fields": [
+      "sid",
+      "name",
+      "translit",
+      "aliases",
+      "identifiers",
+      "status",
+      "attributes",
+      "citizenships"
+    ],
+    "notes": "api-drs.nsdc.gov.ua answers from any IP but returns 401 'Api Key is not provided!' without the x-cota-public-api-key header (endpoint and header as used by the OpenSanctions crawler). The drs.nsdc.gov.ua web UI is Cloudflare-blocked from non-UA IPs."
+  },
+  {
+    "id": "nsdc-sanctions-individuals",
+    "name": "NSDC State Register of Sanctions — individuals (public API)",
+    "name_uk": "Реєстр санкцій РНБО — фізичні особи",
+    "publisher": "Apparatus of the National Security and Defense Council",
+    "publisher_uk": "Апарат РНБО України",
+    "category": "legal",
+    "subcategory": "sanctions",
+    "website": "https://drs.nsdc.gov.ua/",
+    "docs_url": "https://drs.nsdc.gov.ua/",
+    "license": "Public register; API key issued by the NSDC",
+    "license_uk": "Публічний реєстр, доступ за ключем",
+    "business_value": "Sanctioned persons with identifiers and citizenship — screen directors, beneficial owners and counterparties' signatories.",
+    "business_value_uk": "Особи під санкціями з ідентифікаторами й громадянством — перевіряйте директорів, бенефіціарів і підписантів контрагентів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "sanctions",
+      "nsdc",
+      "persons",
+      "official"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "NSDC_DRS_API_KEY",
+      "header": "x-cota-public-api-key",
+      "signup_url": "https://drs.nsdc.gov.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api-drs.nsdc.gov.ua/v2/subjects",
+      "params": {
+        "subjectType": "individual"
+      },
+      "key": [
+        "sid"
+      ]
+    },
+    "sample_fields": [
+      "sid",
+      "name",
+      "translit",
+      "aliases",
+      "bd",
+      "citizenships",
+      "identifiers",
+      "status"
+    ],
+    "notes": "Same key as nsdc-sanctions-legal-entities."
+  },
+  {
+    "id": "opendatabot-court-cases",
+    "name": "Opendatabot API — court cases (paid aggregator)",
+    "name_uk": "Opendatabot — судові справи",
+    "publisher": "Opendatabot (TOV Opendatabot)",
+    "publisher_uk": "Opendatabot",
+    "category": "legal",
+    "subcategory": "aggregator",
+    "website": "https://opendatabot.ua/",
+    "docs_url": "https://docs.opendatabot.com/",
+    "license": "Commercial terms",
+    "license_uk": "Комерційна ліцензія",
+    "business_value": "Court cases by company code, case number or category from one paid key — the fastest counterparty court check while the raw registries are geo-fenced.",
+    "business_value_uk": "Судові справи за кодом компанії, номером чи категорією через один платний ключ — найшвидша судова перевірка контрагента.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "courts",
+      "aggregator",
+      "counterparty",
+      "paid"
+    ],
+    "auth": {
+      "type": "paid-key",
+      "env": "OPENDATABOT_API_KEY",
+      "param": "apiKey",
+      "signup_url": "https://opendatabot.ua/api"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://opendatabot.com/api/v2/court-cases",
+      "params": {
+        "limit": "100"
+      },
+      "records_path": "data.items",
+      "key": [
+        "number"
+      ]
+    },
+    "sample_fields": [
+      "number",
+      "judgment_code",
+      "category_code",
+      "court",
+      "date",
+      "plaintiff",
+      "defendant"
+    ],
+    "notes": "v2 /court-cases takes optional number, code, defendant_code, plaintiff_code, judgment_code, category_code, limit, from. Same key also covers /full-penalty/{number} (enforcement), /penalties/{code}, /wanted, v3 /court-status and /company-sanctions."
+  },
+  {
+    "id": "asvp-enforcement-proceedings",
+    "name": "ASVP — Automated System of Enforcement Proceedings (debtor search)",
+    "name_uk": "Виконавчі провадження — пошук боржників",
+    "publisher": "Ministry of Justice of Ukraine",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "legal",
+    "subcategory": "enforcement",
+    "website": "https://asvpweb.minjust.gov.ua/",
+    "docs_url": "https://asvpweb.minjust.gov.ua/#/search-debtors",
+    "license": "Public register; MinJust terms",
+    "license_uk": "Публічний реєстр",
+    "business_value": "Open enforcement cases (debt collection, seized accounts and assets) against a counterparty by name or EDRPOU — the fastest 'will they pay?' check.",
+    "business_value_uk": "Чи є проти контрагента відкриті виконавчі провадження, арешти рахунків і майна — швидка відповідь на питання «чи заплатить?».",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "enforcement",
+      "debtors",
+      "minjust"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://asvpweb.minjust.gov.ua/api/",
+      "key": [
+        "vp_number"
+      ]
+    },
+    "sample_fields": [
+      "vp_number",
+      "debtor_name",
+      "debtor_code",
+      "creditor",
+      "executor",
+      "department",
+      "status",
+      "open_date"
+    ],
+    "notes": "403 with MinJust's own 'Сервіс недоступний' page for / and /api/ from non-UA IPs (geo-fence, not Cloudflare). The SPA calls a JSON backend under /api; confirm the exact search path and payload from the EU host before enabling. 2026-09-26: set docs-only — /api/ answers 404; the SPA's real search path is still unconfirmed."
+  },
+  {
+    "id": "nazk-declarations-api",
+    "name": "NAZK public e-declarations API",
+    "name_uk": "НАЗК — декларації посадовців",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "anti-corruption",
+    "website": "https://public.nazk.gov.ua/",
+    "docs_url": "https://public-api.nazk.gov.ua/swagger/",
+    "license": "Open data (Law on Prevention of Corruption)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Assets, corporate rights and income of officials and their families — exposes hidden beneficial owners behind counterparties and tender rivals.",
+    "business_value_uk": "Статки, корпоративні права й доходи посадовців та їхніх родин — допомагає знайти прихованих власників контрагентів і конкурентів у тендерах.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "declarations",
+      "officials",
+      "anti-corruption",
+      "nazk"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public-api.nazk.gov.ua/v2/documents/list",
+      "params": {
+        "page": "1"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "user_declarant_id",
+      "declaration_year",
+      "declaration_type",
+      "date",
+      "data.step_1.lastname",
+      "data.step_1.workPlace"
+    ],
+    "notes": "Bare nginx 403 for /, /swagger/ and /v2/documents/list from non-UA IPs. Documented filters: query (name), user_declarant_id, declaration_year, declaration_type, start_date, end_date; detail at /v2/documents/{id}. First full pull from the US development host (2026-09-26) was refused: RecipeError: nazk-declarations-api: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "minjust-bankruptcy-register",
+    "name": "Bankruptcy proceedings register (insolvency practitioners' portal, public part)",
+    "name_uk": "Мін'юст — справи про банкрутство",
+    "publisher": "Ministry of Justice of Ukraine",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "legal",
+    "subcategory": "bankruptcy",
+    "website": "https://kap.minjust.gov.ua/",
+    "docs_url": "https://kap.minjust.gov.ua/",
+    "license": "Public information (Code of Ukraine on Bankruptcy Procedures)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Whether a client or supplier is in bankruptcy proceedings — decisive for credit terms, prepayments and contract enforceability.",
+    "business_value_uk": "Чи не перебуває клієнт або постачальник у процедурі банкрутства — від цього залежать відстрочка, передоплата й сила договору.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "bankruptcy",
+      "insolvency",
+      "minjust"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://kap.minjust.gov.ua/",
+      "selectors": {
+        "rows": "table tr",
+        "skip": 1
+      },
+      "key": [
+        "case_number"
+      ]
+    },
+    "sample_fields": [
+      "debtor_name",
+      "debtor_code",
+      "case_number",
+      "court",
+      "stage",
+      "insolvency_practitioner",
+      "publication_date"
+    ],
+    "notes": "No TLS handshake at all from non-UA IPs (MinJust perimeter). Selectors are a placeholder until the page can be inspected from the EU host; bankruptcy rulings also appear in EDRSR. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectError: [Errno 8] nodename nor servname provided, or not known. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "reyestr-court-gov-ua",
+    "name": "Unified Register of Court Decisions — same-day rulings",
+    "name_uk": "Єдиний реєстр судових рішень",
+    "publisher": "State Judicial Administration of Ukraine",
+    "publisher_uk": "Державна судова адміністрація України",
+    "category": "legal",
+    "subcategory": "courts",
+    "website": "https://reyestr.court.gov.ua/",
+    "docs_url": "https://reyestr.court.gov.ua/",
+    "license": "Public register; site terms",
+    "license_uk": "Публічний реєстр",
+    "business_value": "Latest decisions about a company, contract or judge on the day they are published — the primary source behind every court-risk product.",
+    "business_value_uk": "Нові рішення щодо компанії, договору чи судді в день публікації — першоджерело для будь-якої оцінки судових ризиків.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "courts",
+      "decisions",
+      "edrsr"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "html",
+      "url": "https://reyestr.court.gov.ua/",
+      "method": "POST",
+      "body": {
+        "SearchExpression": "",
+        "Sort": "1"
+      },
+      "selectors": {
+        "rows": "table tr",
+        "skip": 1
+      },
+      "key": [
+        "col_1"
+      ]
+    },
+    "sample_fields": [
+      "decision_id",
+      "case_number",
+      "court",
+      "judge",
+      "form",
+      "date"
+    ],
+    "notes": "Search POSTs to / (fields SearchExpression, CaseNumber, CourtRegion, CourtName, RegDateBegin/End, VRType, CSType, SideStatus, Sort) but the response is a captcha page for non-browser clients; individual /Review/{id} pages are plain HTML. Historic bulk dumps (250 MB+/year) are indexed via datagov-judiciary-datasets."
+  },
+  {
+    "id": "court-gov-ua-hearings-schedule",
+    "name": "court.gov.ua — cases scheduled for hearing (all courts)",
+    "name_uk": "Суди — справи, призначені до розгляду",
+    "publisher": "State Judicial Administration of Ukraine",
+    "publisher_uk": "Державна судова адміністрація України",
+    "category": "legal",
+    "subcategory": "courts",
+    "website": "https://court.gov.ua/fair/",
+    "docs_url": "https://court.gov.ua/rules_fair/",
+    "license": "Public information; site terms",
+    "license_uk": "Публічна інформація",
+    "business_value": "Upcoming hearings by party name — early warning that a supplier, client or tenant is already in court.",
+    "business_value_uk": "Найближчі засідання за іменем сторони — ранній сигнал, що постачальник, клієнт чи орендар уже судиться.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "courts",
+      "hearings",
+      "schedule"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "html",
+      "url": "https://court.gov.ua/fair/",
+      "encoding": "cp1251",
+      "selectors": {
+        "rows": "table tr",
+        "skip": 1
+      },
+      "key": [
+        "col_1"
+      ]
+    },
+    "sample_fields": [
+      "court",
+      "case_number",
+      "hearing_date",
+      "time",
+      "courtroom",
+      "judge",
+      "parties",
+      "subject"
+    ],
+    "notes": "The search form is guarded by Google reCAPTCHA and no open JSON endpoint exists (/api/, /open_data/ are 404). Opendatabot's court endpoints are the practical substitute."
+  }
+]

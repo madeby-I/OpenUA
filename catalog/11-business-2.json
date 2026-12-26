@@ -1,0 +1,1838 @@
+[
+  {
+    "id": "dart-tour-operators-register",
+    "name": "DART — license register of tour operators (full register, 2024 edition)",
+    "name_uk": "ДАРТ — ліцензовані туроператори",
+    "publisher": "State Agency for Tourism Development (DART)",
+    "publisher_uk": "Державне агентство розвитку туризму України",
+    "category": "business",
+    "subcategory": "licences",
+    "website": "https://www.tourism.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/e133fa58-97f6-4cb7-9a4c-b2d7da71d639",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Only licensed tour operators may sell package tours — check travel partners, agents and hospitality counterparties by EDRPOU before signing.",
+    "business_value_uk": "Турпакети можуть продавати лише ліцензовані туроператори — перевірте партнерів і агентів за ЄДРПОУ до підписання.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (data.gov.ua)",
+    "tags": [
+      "tourism",
+      "licences",
+      "register",
+      "dart"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e133fa58-97f6-4cb7-9a4c-b2d7da71d639",
+        "resource": {
+          "name_contains": "2024"
+        }
+      },
+      "encoding": "cp1251",
+      "delimiter": ";",
+      "key": [
+        "idOfEnterpreneur",
+        "numberOfLicense",
+        "orderOfLicenseIssuance"
+      ],
+      "transform": {
+        "drop": [
+          "col_25",
+          "col_26",
+          "col_27"
+        ]
+      }
+    },
+    "sample_fields": [
+      "numberOfLicense",
+      "orderOfLicenseIssuance",
+      "kindOfEconomicActivity",
+      "idOfEnterpreneur",
+      "licensee",
+      "chairPerson",
+      "bankName",
+      "amountOfFinancialSecurityEuro",
+      "region",
+      "licenseSuspended",
+      "cancellationOfLicense"
+    ],
+    "notes": "cp1251, ';'-separated, 2,864 rows (2 exact duplicate rows upstream; one EDRPOU appears under two licensees with different orders, hence orderOfLicenseIssuance in the key). The 2024 file is the last full register; newer licences are published as small yearly increments (see dart-tour-operators-new-licences).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "licensee",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"licensee\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(array_to_string(list_transform(string_split(lower(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"region\", '\\s*/\\s*', ', ', 'g'), '^Я\\s+', ''), '(?i)(^|[\\s,])(м|с|смт)\\.\\s*', '\\1\\2. ', 'g'), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' '), 'М. ', 'м. '), 'С. ', 'с. '), ' Обл.', ' обл.'), ' Область', ' область'), ' Район', ' район'), 'Смт. ', 'смт '), 'Смт ', 'смт '), ' Р-н', ' р-н')"
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "upper(left(coalesce(NULLIF(regexp_extract(\"kindOfEconomicActivity\", '\\(([^)]*)\\)', 1), ''), regexp_replace(\"kindOfEconomicActivity\", '\\s+', ' ', 'g')), 1)) || substr(coalesce(NULLIF(regexp_extract(\"kindOfEconomicActivity\", '\\(([^)]*)\\)', 1), ''), regexp_replace(\"kindOfEconomicActivity\", '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Туризм",
+            "en": "Tourism"
+          }
+        },
+        {
+          "key": "guarantee",
+          "expr": "TRY_CAST(replace(regexp_replace(\"amountOfFinancialSecurityEuro\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Фінгарантія",
+            "en": "Financial guarantee"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        },
+        {
+          "key": "warrantyDuration",
+          "expr": "TRY_STRPTIME(\"warrantyDuration\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Гарантія до",
+            "en": "Guarantee until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"licensee\" IS NOT NULL",
+      "order_by": "TRY_CAST(split_part(\"licenseCaseNumber\", '/', 2) AS INTEGER) DESC NULLS LAST, TRY_CAST(split_part(\"licenseCaseNumber\", '/', 1) AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "dart-tour-operators-new-licences",
+    "name": "DART — newly issued tour operator licenses (latest additions)",
+    "name_uk": "ДАРТ — нові ліцензії туроператорів",
+    "publisher": "State Agency for Tourism Development (DART)",
+    "publisher_uk": "Державне агентство розвитку туризму України",
+    "category": "business",
+    "subcategory": "licences",
+    "website": "https://www.tourism.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/e133fa58-97f6-4cb7-9a4c-b2d7da71d639",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The newest licensed tour operators — new players you can approach or check before the full register is updated.",
+    "business_value_uk": "Щойно ліцензовані туроператори — нові гравці, яких можна залучити чи перевірити ще до оновлення повного реєстру.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (data.gov.ua)",
+    "tags": [
+      "tourism",
+      "licences",
+      "register",
+      "dart"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e133fa58-97f6-4cb7-9a4c-b2d7da71d639",
+        "resource": {
+          "format": "csv",
+          "index": -1
+        }
+      },
+      "encoding": "cp1251",
+      "delimiter": ";",
+      "key": [
+        "idOfEnterpreneur",
+        "orderOfLicenseIssuance"
+      ]
+    },
+    "sample_fields": [
+      "orderOfLicenseIssuance",
+      "decisionToIssueLicense",
+      "kindOfEconomicActivity",
+      "idOfEnterpreneur",
+      "licensee",
+      "chairPerson",
+      "bankName",
+      "amountOfFinancialSecurityEuro",
+      "warrantyDuration",
+      "region"
+    ],
+    "notes": "Picks the last CSV resource of the dataset (touroperator-register-MM-YYYY.csv); a few dozen rows, numberOfLicense is null in the increments.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "licensee",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"licensee\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(array_to_string(list_transform(string_split(lower(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"region\", '\\s*/\\s*', ', ', 'g'), '^Я\\s+', ''), '(?i)(^|[\\s,])(м|с|смт)\\.\\s*', '\\1\\2. ', 'g'), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' '), 'М. ', 'м. '), 'С. ', 'с. '), ' Обл.', ' обл.'), ' Область', ' область'), ' Район', ' район'), 'Смт. ', 'смт '), 'Смт ', 'смт '), ' Р-н', ' р-н')"
+      },
+      "date": {
+        "key": "issued",
+        "expr": "TRY_STRPTIME(regexp_extract(\"orderOfLicenseIssuance\", '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y')",
+        "label": {
+          "uk": "Ліцензія від",
+          "en": "Licensed on"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "upper(left(coalesce(NULLIF(regexp_extract(\"kindOfEconomicActivity\", '\\(([^)]*)\\)', 1), ''), regexp_replace(\"kindOfEconomicActivity\", '\\s+', ' ', 'g')), 1)) || substr(coalesce(NULLIF(regexp_extract(\"kindOfEconomicActivity\", '\\(([^)]*)\\)', 1), ''), regexp_replace(\"kindOfEconomicActivity\", '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Туризм",
+            "en": "Tourism"
+          }
+        },
+        {
+          "key": "guarantee",
+          "expr": "TRY_CAST(replace(regexp_replace(\"amountOfFinancialSecurityEuro\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Фінгарантія",
+            "en": "Financial guarantee"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        },
+        {
+          "key": "warrantyDuration",
+          "expr": "TRY_STRPTIME(\"warrantyDuration\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Гарантія до",
+            "en": "Guarantee until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"licensee\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(regexp_extract(\"orderOfLicenseIssuance\", '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "minekonomiky-licensees",
+    "name": "Ministry of Economy — registers of licensees (foreign trade in controlled goods, employment abroad)",
+    "name_uk": "Мінекономіки — ліцензіати: ЗЕД і працевлаштування за кордоном",
+    "publisher": "Ministry of Economy of Ukraine",
+    "publisher_uk": "Міністерство економіки України",
+    "category": "trade",
+    "subcategory": "licences",
+    "website": "https://me.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/8ef68b9a-777f-47ba-9bd9-66623003537a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Licensed exporters/importers of controlled goods and licensed labor intermediaries — partner checks for cross-border trade and recruitment.",
+    "business_value_uk": "Ліцензовані експортери, імпортери контрольованих товарів і посередники з працевлаштування за кордоном — перевірка партнерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "trade",
+      "export",
+      "import",
+      "licences",
+      "labor"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/8ef68b9a-777f-47ba-9bd9-66623003537a/resource/f21ce974-001f-46cc-a16e-1b8fc316aed7/download/reiestri-litsenziativ-iakim-minekonomiki-vidano-litsenziyi-za-2025-rik.xls",
+      "header_row": 0
+    },
+    "sample_fields": [
+      "EDRPOU",
+      "NAME",
+      "LICENCE_TYPE",
+      "LICENCE_NUMBER",
+      "DATE",
+      "STATUS"
+    ],
+    "notes": "The 2025 file (uploaded 2026-08-13) is a legacy binary .xls (BIFF, cp1251) despite the XLSX label; openpyxl cannot read it and the venv has no xlrd. Older XLSX resources are from 2021. Enable once the file is converted or an xls reader is added."
+  },
+  {
+    "id": "minjust-notaries-register",
+    "name": "Unified register of notaries (Minjust)",
+    "name_uk": "Мін'юст — реєстр нотаріусів",
+    "publisher": "Ministry of Justice of Ukraine",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "legal",
+    "subcategory": "professional-registers",
+    "website": "https://ern.minjust.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/85a68e3e-8cb0-41b8-a764-58d005063b52",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Verify that a notary holds a valid certificate before a share purchase, property deal or power of attorney.",
+    "business_value_uk": "Переконайтеся, що нотаріус має чинне свідоцтво, перед купівлею частки, угодою з нерухомістю чи довіреністю.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "notaries",
+      "legal",
+      "register",
+      "minjust"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "xml",
+      "url": "https://data.gov.ua/dataset/85a68e3e-8cb0-41b8-a764-58d005063b52/resource/65e9ad78-0e65-4672-ba42-f7613e0fa493/download/17-ex_xml_wern.zip",
+      "records_path": "DATA.RECORD",
+      "key": [
+        "LICENSE",
+        "FIO"
+      ]
+    },
+    "sample_fields": [
+      "REGION",
+      "NAME_OBJ",
+      "CONTACTS",
+      "FIO",
+      "LICENSE",
+      "INFO"
+    ],
+    "notes": "412 KB zip holding one 2.7 MB XML (<DATA><RECORD>…). The xml recipe does not unzip and the ckan recipe would parse the XML as CSV, so this stays docs-only until zip support lands in the xml kind. Records are individuals (notaries) — personal data, publish as-is from the official register only."
+  },
+  {
+    "id": "unba-lawyers-register",
+    "name": "Unified register of attorneys of Ukraine (UNBA, JSON dump)",
+    "name_uk": "НААУ — реєстр адвокатів України",
+    "publisher": "Ukrainian National Bar Association",
+    "publisher_uk": "Національна асоціація адвокатів України",
+    "category": "legal",
+    "subcategory": "professional-registers",
+    "website": "https://erau.unba.org.ua/",
+    "docs_url": "https://data.gov.ua/dataset/e1af20b8-c80b-4f2c-bf82-566567ef936e",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Check outside lawyers: certificate number, issuing bar council, status and work address of every attorney.",
+    "business_value_uk": "Перевірка зовнішнього юриста: номер свідоцтва, рада адвокатів, статус і робоча адреса кожного адвоката.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "lawyers",
+      "legal",
+      "register",
+      "unba"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/e1af20b8-c80b-4f2c-bf82-566567ef936e/resource/94f6f8b4-8800-4220-8b6d-8769bae283bb/download/register-2026-07-06.json",
+      "records_path": "",
+      "key": [
+        "ID"
+      ]
+    },
+    "sample_fields": [
+      "ID",
+      "familyName",
+      "name",
+      "additionalName",
+      "raName",
+      "certificateNum",
+      "certificateDate",
+      "authorityName",
+      "status",
+      "workAddress"
+    ],
+    "notes": "Single 234 MB JSON array (content-length 234441400), above the ~150 MB bandwidth cap and the HTTP client's 200 MB limit. Dated file name changes each quarter — resolve via package_show. Field structure documented in structure.csv (resource df4a8322)."
+  },
+  {
+    "id": "nbu-bank-directory",
+    "name": "NBU — directory of banks (all statuses, including those in liquidation)",
+    "name_uk": "НБУ — усі банки, зокрема ліквідовані",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "Open data (bank.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every bank that ever held a license, with its current status (operating / in liquidation), MFO, EDRPOU and address — for checking a counterparty's bank.",
+    "business_value_uk": "Усі банки, що колись мали ліцензію, з поточним станом, МФО, ЄДРПОУ та адресою — перевірка банку контрагента.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "banks",
+      "mfo",
+      "nbu",
+      "directory"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_BankInfo/get_data_branch",
+      "params": {
+        "typ": "0",
+        "json": ""
+      },
+      "records_path": "",
+      "key": [
+        "MFO"
+      ]
+    },
+    "sample_fields": [
+      "MFO",
+      "GLMFO",
+      "KOD_EDRPOU",
+      "SHORTNAME",
+      "FULLNAME",
+      "NAME_E",
+      "N_STAN",
+      "D_STAN",
+      "D_OPEN",
+      "D_CLOSE",
+      "N_OBL",
+      "ADRESS",
+      "TELEFON"
+    ],
+    "notes": "~111 rows: 59 operating + 52 in liquidation. Replaces the documented statdirectory/banks endpoint, which returns 404 'Помилка ідентифікатора'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "SHORTNAME",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"SHORTNAME\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "NP"
+      },
+      "badge": {
+        "key": "N_STAN",
+        "format": "badge",
+        "map": {
+          "Нормальний": {
+            "uk": "Працює",
+            "en": "Operating"
+          },
+          "Ліквідація": {
+            "uk": "Ліквідується",
+            "en": "In liquidation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "D_STAN",
+          "expr": "TRY_STRPTIME(\"D_STAN\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Статус з",
+            "en": "Status since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "D_OPEN",
+          "expr": "TRY_STRPTIME(\"D_OPEN\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Відкрито",
+            "en": "Opened"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"SHORTNAME\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(D_STAN, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nbu-banks-licensed",
+    "name": "NBU — operating banks with license details",
+    "name_uk": "НБУ — діючі банки та їхні ліцензії",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "Open data (bank.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "The ~60 banks currently licensed, with license number and date, group (state/foreign/private), website and head-office address.",
+    "business_value_uk": "Близько 60 чинних банків із номером і датою ліцензії, групою (державні, іноземні, приватні), сайтом та адресою.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "banks",
+      "licences",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_BankInfo/get_data_branch_glbank",
+      "params": {
+        "json": ""
+      },
+      "records_path": "",
+      "key": [
+        "GLMFO"
+      ]
+    },
+    "sample_fields": [
+      "GLMFO",
+      "KOD_EDRPOU",
+      "SHORTNAME",
+      "FULLNAME",
+      "NAME_E",
+      "NUM_LIC",
+      "DT_LIC",
+      "GR_SP",
+      "N_STAN",
+      "WEBSITE",
+      "ADRESS",
+      "TELEFON"
+    ],
+    "notes": "Foreign bank representative offices are at NBU_BankInfo/foreing_office?json (10 rows) if ever needed.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "SHORTNAME",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"SHORTNAME\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "NP"
+      },
+      "badge": {
+        "key": "GR_SP",
+        "expr": "CASE WHEN \"GR_SP\" = 'SV' THEN 'SV' END",
+        "format": "badge",
+        "map": {
+          "SV": {
+            "uk": "Системно важливий",
+            "en": "Systemically important"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "D_OPEN",
+          "expr": "TRY_STRPTIME(\"D_OPEN\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Працює з",
+            "en": "Operating since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "DT_GRAND_LIC",
+          "expr": "TRY_STRPTIME(\"DT_GRAND_LIC\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Ліцензія з",
+            "en": "Licensed since"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "WEBSITE",
+        "expr": "CASE WHEN \"WEBSITE\" ILIKE 'http%' THEN \"WEBSITE\" WHEN \"WEBSITE\" LIKE '%.%' THEN 'https://' || \"WEBSITE\" END",
+        "format": "link"
+      },
+      "where": "\"SHORTNAME\" IS NOT NULL",
+      "order_by": "(\"GR_SP\" = 'SV') DESC, TRY_STRPTIME(D_OPEN, '%d.%m.%Y') ASC"
+    }
+  },
+  {
+    "id": "nbu-mfo-register",
+    "name": "NBU — register of payment-system participants (MFO codes)",
+    "name_uk": "НБУ — банки в платіжній системі (коди МФО)",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "Open data (bank.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Maps MFO codes to bank names for every participant in the NBU settlement system, including NBU units — identify a bank from any IBAN or payment order.",
+    "business_value_uk": "Відповідність кодів МФО назвам банків для всіх учасників СЕП — визначте банк за будь-яким IBAN чи платіжкою.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "mfo",
+      "iban",
+      "banks",
+      "payments",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_BankInfo/rcukru",
+      "params": {
+        "json": ""
+      },
+      "records_path": "",
+      "key": [
+        "MFO"
+      ]
+    },
+    "sample_fields": [
+      "MFO",
+      "GLMFO",
+      "NB",
+      "FULLNAME",
+      "SHORTNAME",
+      "KB",
+      "PRKB",
+      "NP",
+      "ADRESS",
+      "D_OPEN",
+      "IDNBU"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "SHORTNAME",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(coalesce(\"SHORTNAME\", \"NB\") AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "NP"
+      },
+      "badge": {
+        "key": "REESTR",
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Банк",
+            "en": "Bank"
+          },
+          "0": {
+            "uk": "Небанківський учасник",
+            "en": "Non-bank participant"
+          },
+          "Л": {
+            "uk": "Ліквідується",
+            "en": "In liquidation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "D_OPEN",
+          "expr": "TRY_STRPTIME(\"D_OPEN\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Учасник з",
+            "en": "Participant since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "ADRESS",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        }
+      ],
+      "where": "coalesce(\"SHORTNAME\", \"NB\") IS NOT NULL",
+      "order_by": "TRY_STRPTIME(D_OPEN, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nbu-bank-managers",
+    "name": "NBU — register of bank managers and board members",
+    "name_uk": "НБУ — керівники банків",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Instr_API_bank-managers.pdf",
+    "license": "Open data (bank.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Who runs each bank (CEO, board, supervisory board, chief accountant) with appointment and dismissal dates — checks on your bank and on people who moved between banks.",
+    "business_value_uk": "Хто керує кожним банком — правління, наглядова рада, головбух — з датами призначень: перевірка банку й кадрових переходів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (regenerated from the NBU API)",
+    "tags": [
+      "banks",
+      "management",
+      "kyc",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/files/from_api/bank_managers.json",
+      "records_path": "",
+      "key": [
+        "PERSON_ID",
+        "MFO",
+        "COD_DOLGN",
+        "DATE_ENTRY_OFFICE"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "PERSON_ID",
+      "LAST_NAME",
+      "FIRST_NAME",
+      "FATHER_NAME",
+      "SHORTNAME",
+      "MFO",
+      "NAME_STATE",
+      "NAME_DOLGN",
+      "DOLGN_GROUP_NAME",
+      "DATE_ENTRY_OFFICE",
+      "DATE_UVOL"
+    ],
+    "notes": "~24 MB, ~15k rows including historical (dismissed) managers and liquidated banks. Personal data of bank officials published by the regulator.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "person",
+        "expr": "array_to_string(list_transform(string_split(lower(trim(regexp_replace(concat_ws(' ', \"LAST_NAME\", \"FIRST_NAME\", \"FATHER_NAME\"), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')"
+      },
+      "subtitle": {
+        "key": "SHORTNAME",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"SHORTNAME\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN \"DATE_UVOL\" IS NULL THEN 'current' ELSE 'former' END",
+        "format": "badge",
+        "map": {
+          "current": {
+            "uk": "На посаді",
+            "en": "In office"
+          },
+          "former": {
+            "uk": "Звільнено",
+            "en": "Left"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "NAME_DOLGN",
+          "expr": "trim(regexp_replace(\"NAME_DOLGN\", '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Посада",
+            "en": "Position"
+          }
+        },
+        {
+          "key": "DATE_ENTRY_OFFICE",
+          "label": {
+            "uk": "На посаді з",
+            "en": "In office since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "DATE_UVOL",
+          "label": {
+            "uk": "Звільнено",
+            "en": "Left"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"LAST_NAME\" IS NOT NULL AND \"DATE_ENTRY_OFFICE\" <= now()",
+      "order_by": "\"DATE_ENTRY_OFFICE\" DESC"
+    }
+  },
+  {
+    "id": "nbu-banking-sector-income-expenses",
+    "name": "NBU — income and expenses of the banking sector (monthly, since 2009)",
+    "name_uk": "НБУ — доходи й витрати банків щомісяця",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "Open data (bank.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Interest, fee and trading income against provisions and costs for the whole sector — how profitable lending is right now and where bank fees are heading.",
+    "business_value_uk": "Процентні, комісійні й торгові доходи банків проти резервів і витрат — наскільки вигідне кредитування і куди йдуть комісії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "banks",
+      "profitability",
+      "fees",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/banksincexp",
+      "params": {
+        "period": "m",
+        "json": ""
+      },
+      "records_path": "",
+      "key": [
+        "dt",
+        "id_api",
+        "tzep"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txt",
+      "txten",
+      "leveli",
+      "parent",
+      "freq",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full monthly history (~700 KB). Values are UAH millions, cumulative within the year. Sector balance-sheet indicators (basindbank) and per-bank reports (banksfinrep) are catalogued in the macro bucket as nbu-banking-system-indicators / nbu-bank-financial-reports.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "txt",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        },
+        "map": {
+          "Чистий прибуток (збиток)": {
+            "uk": "Чистий прибуток (збиток)",
+            "en": "Net profit (loss)"
+          },
+          "Доходи, усього": {
+            "uk": "Доходи, усього",
+            "en": "Total income"
+          },
+          "Витрати, усього": {
+            "uk": "Витрати, усього",
+            "en": "Total expenses"
+          },
+          "Процентні доходи": {
+            "uk": "Процентні доходи",
+            "en": "Interest income"
+          },
+          "Процентні витрати": {
+            "uk": "Процентні витрати",
+            "en": "Interest expenses"
+          },
+          "Загальні адміністративні витрати": {
+            "uk": "Загальні адміністративні витрати",
+            "en": "General administrative expenses"
+          },
+          "Комісійні доходи": {
+            "uk": "Комісійні доходи",
+            "en": "Fee income"
+          },
+          "Податок на прибуток": {
+            "uk": "Податок на прибуток",
+            "en": "Income tax"
+          },
+          "Комісійні витрати": {
+            "uk": "Комісійні витрати",
+            "en": "Fee expenses"
+          },
+          "Результат від переоцінки та від операцій купівлі-продажу": {
+            "uk": "Результат від переоцінки та від операцій купівлі-продажу",
+            "en": "Revaluation and trading result"
+          },
+          "Інші операційні витрати": {
+            "uk": "Інші операційні витрати",
+            "en": "Other operating expenses"
+          },
+          "Відрахування в резерви": {
+            "uk": "Відрахування в резерви",
+            "en": "Provisions"
+          },
+          "Інші витрати": {
+            "uk": "Інші витрати",
+            "en": "Other expenses"
+          },
+          "Інші операційні доходи": {
+            "uk": "Інші операційні доходи",
+            "en": "Other operating income"
+          },
+          "Повернення списаних активів": {
+            "uk": "Повернення списаних активів",
+            "en": "Recovered written-off assets"
+          },
+          "Інші доходи": {
+            "uk": "Інші доходи",
+            "en": "Other income"
+          }
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "З початку року",
+          "en": "Year to date"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1,
+        "expr": "\"value\" / 1000"
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(\"dt\", '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "((SELECT p.\"value\" FROM t_nbu_banking_sector_income_expenses p WHERE p.\"id_api\" = t_nbu_banking_sector_income_expenses.\"id_api\" AND p.\"dt\" = strftime(strptime(t_nbu_banking_sector_income_expenses.\"dt\", '%Y%m%d') - INTERVAL 1 YEAR, '%Y%m%d') LIMIT 1)) / 1000",
+          "label": {
+            "uk": "Рік тому",
+            "en": "A year ago"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "yoy",
+          "expr": "round((\"value\" / NULLIF((SELECT p.\"value\" FROM t_nbu_banking_sector_income_expenses p WHERE p.\"id_api\" = t_nbu_banking_sector_income_expenses.\"id_api\" AND p.\"dt\" = strftime(strptime(t_nbu_banking_sector_income_expenses.\"dt\", '%Y%m%d') - INTERVAL 1 YEAR, '%Y%m%d') LIMIT 1), 0) - 1) * 100, 1)",
+          "label": {
+            "uk": "Зміна за рік",
+            "en": "Year-on-year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "\"dt\" = (SELECT max(\"dt\") FROM t_nbu_banking_sector_income_expenses)",
+      "order_by": "\"leveli\" ASC, \"value\" DESC",
+      "limit": 16
+    }
+  },
+  {
+    "id": "gleif-lei-ukraine",
+    "name": "GLEIF — LEI records of Ukrainian legal entities",
+    "name_uk": "GLEIF — українські компанії з кодом LEI",
+    "publisher": "Global Legal Entity Identifier Foundation",
+    "publisher_uk": "GLEIF",
+    "category": "business",
+    "subcategory": "company-registry",
+    "website": "https://www.gleif.org/",
+    "docs_url": "https://www.gleif.org/en/lei-data/gleif-api",
+    "license": "CC0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Maps Ukrainian banks, funds and issuers to the global LEI used in EU/US finance and sanctions screening — the identifier a foreign counterparty will ask for.",
+    "business_value_uk": "Глобальні коди LEI українських банків, фондів і емітентів — ідентифікатор, який попросить іноземний партнер.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily golden copy",
+    "tags": [
+      "lei",
+      "gleif",
+      "kyc",
+      "sanctions",
+      "identifiers"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.gleif.org/api/v1/lei-records",
+      "params": {
+        "filter[entity.legalAddress.country]": "UA",
+        "page[size]": "200"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page[number]",
+        "start": 1,
+        "max_pages": 5
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "attributes.lei",
+      "attributes.entity.legalName.name",
+      "attributes.entity.legalAddress.city",
+      "attributes.entity.status",
+      "attributes.registration.registrationStatus",
+      "attributes.registration.nextRenewalDate",
+      "attributes.bic"
+    ],
+    "notes": "~305 entities over 2 pages of 200.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "legalName",
+        "expr": "regexp_replace(regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"attributes\".\"entity\".\"legalName\".\"name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g'), 'закритий недиверсифікований венчурний корпоративний ?інвестиційний фонд', 'ЗНВКІФ', 'gi')"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "list_transform([regexp_replace(trim(regexp_replace(\"attributes\".\"entity\".\"legalAddress\".\"city\", '\\s+', ' ', 'g')), '(?i)^(м\\.|місто)\\s*', '')], lambda c: coalesce(CASE WHEN regexp_matches(lower(c), '^(kyiv|kiev|kiew|kiyv|київ)+(,.*)?$') THEN 'Київ' END, MAP {'lviv': 'Львів', 'dnipro': 'Дніпро', 'kharkiv': 'Харків', 'zaporizhia': 'Запоріжжя', 'lutsk': 'Луцьк', 'zhytomyr': 'Житомир', 'poltava': 'Полтава', 'kramatorsk': 'Краматорськ', 'chornomorsk': 'Чорноморськ', 'pervomaisk': 'Первомайськ', 'vyshneve': 'Вишневе', 'odesa': 'Одеса'}[lower(c)], array_to_string(list_transform(string_split(lower(trim(regexp_replace(c, '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')))[1]"
+      },
+      "date": {
+        "key": "attributes.registration.initialRegistrationDate",
+        "label": {
+          "uk": "LEI отримано",
+          "en": "LEI issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "attributes.registration.status",
+        "format": "badge",
+        "map": {
+          "ISSUED": {
+            "uk": "LEI чинний",
+            "en": "Active LEI"
+          },
+          "LAPSED": {
+            "uk": "LEI прострочено",
+            "en": "Lapsed"
+          },
+          "RETIRED": {
+            "uk": "Анульовано",
+            "en": "Retired"
+          },
+          "DUPLICATE": {
+            "uk": "Дублікат",
+            "en": "Duplicate"
+          },
+          "PENDING_TRANSFER": {
+            "uk": "Перехід",
+            "en": "Transfer"
+          },
+          "PENDING_ARCHIVAL": {
+            "uk": "Архівується",
+            "en": "Archiving"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "attributes.registration.nextRenewalDate",
+          "label": {
+            "uk": "Продовжити до",
+            "en": "Renew by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "attributes.entity.creationDate",
+          "label": {
+            "uk": "Засновано",
+            "en": "Founded"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "lei",
+        "expr": "'https://search.gleif.org/#/record/' || \"attributes\".\"lei\"",
+        "format": "link"
+      },
+      "where": "\"attributes\".\"entity\".\"legalName\".\"name\" IS NOT NULL",
+      "order_by": "\"attributes\".\"registration\".\"initialRegistrationDate\" DESC"
+    }
+  },
+  {
+    "id": "opencorporates-ua-companies",
+    "name": "OpenCorporates — Ukrainian companies (jurisdiction ua)",
+    "name_uk": "OpenCorporates — компанії України",
+    "publisher": "OpenCorporates",
+    "publisher_uk": "OpenCorporates",
+    "category": "business",
+    "subcategory": "company-registry",
+    "website": "https://opencorporates.com/companies/ua",
+    "docs_url": "https://api.opencorporates.com/documentation/API-Reference",
+    "license": "ODbL (share-alike)",
+    "license_uk": "Відкриті дані (ODbL)",
+    "business_value": "Ukrainian company records normalized to English, with cross-border officer and ownership links — what foreign partners and investors see when they look you up.",
+    "business_value_uk": "Записи українських компаній англійською зі зв'язками власників за кордоном — так вас бачать іноземні партнери й інвестори.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly mirror of the EDR dump",
+    "tags": [
+      "companies",
+      "edr",
+      "opencorporates",
+      "kyc"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "OPENCORPORATES_API_TOKEN",
+      "param": "api_token",
+      "signup_url": "https://opencorporates.com/api_accounts/new"
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.opencorporates.com/v0.4/companies/search",
+      "params": {
+        "jurisdiction_code": "ua",
+        "order": "incorporation_date",
+        "per_page": "100"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 5
+      },
+      "records_path": "results.companies",
+      "key": [
+        "company.company_number"
+      ]
+    },
+    "sample_fields": [
+      "company.name",
+      "company.company_number",
+      "company.jurisdiction_code",
+      "company.incorporation_date",
+      "company.current_status",
+      "company.registered_address_in_full"
+    ],
+    "notes": "401 without a token (verified). Free tokens are rate-limited; if the search endpoint insists on a q term, add params.q."
+  },
+  {
+    "id": "court-decisions-register-2022",
+    "name": "Unified State Register of Court Decisions — 2022 bulk dump (daily refresh)",
+    "name_uk": "Судові рішення за 2022 рік",
+    "publisher": "State Judicial Administration of Ukraine",
+    "publisher_uk": "Державна судова адміністрація України",
+    "category": "legal",
+    "subcategory": "litigation",
+    "website": "https://reyestr.court.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/42c195b3-b915-4000-934a-7741825d1812",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every lawsuit involving a counterparty in 2022 across all courts — for checks before a deal and for debt collection.",
+    "business_value_uk": "Усі судові справи контрагента за 2022 рік у всіх судах — для перевірки перед угодою та стягнення боргів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "courts",
+      "litigation",
+      "register",
+      "bulk"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "42c195b3-b915-4000-934a-7741825d1812",
+        "resource": {
+          "format": "zip"
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "doc_id",
+      "court_code",
+      "judgment_code",
+      "justice_kind",
+      "category_code",
+      "cause_num",
+      "adjudication_date",
+      "receipt_date",
+      "judge",
+      "doc_url"
+    ],
+    "notes": "edrsr_data_2022.zip is 249 MB (CSV inside), above the bandwidth cap and the 200 MB HTTP limit; one dataset per year (2021: bcffb3ae…). readme_2022.pdf documents the columns. The web search UI at reyestr.court.gov.ua is HTML-only."
+  },
+  {
+    "id": "smida-disclosure-feed",
+    "name": "SMIDA — live feed of issuer disclosures (NSSMC)",
+    "name_uk": "SMIDA — свіжі звіти компаній фондового ринку",
+    "publisher": "NSSMC / SI ARIFRU (SMIDA)",
+    "publisher_uk": "НКЦПФР і ДУ «АРІФРУ» (SMIDA)",
+    "category": "finance",
+    "subcategory": "securities",
+    "website": "https://smida.gov.ua/",
+    "docs_url": "https://smida.gov.ua/db/feed",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every regulatory filing by a joint-stock company or bank the minute it appears — material information, annual reports, ownership changes — with the XML file link.",
+    "business_value_uk": "Кожен звіт АТ чи банку щойно він з'явився — особлива інформація, річні звіти, зміни власників.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "securities",
+      "issuers",
+      "disclosure",
+      "smida",
+      "nssmc"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://smida.gov.ua/db/feed",
+      "selectors": {
+        "rows": "section.smida-search-results table tbody tr",
+        "fields": {
+          "published": "td:nth-child(1)",
+          "edrpou": "td:nth-child(2)",
+          "issuer": "td:nth-child(3)",
+          "info_type": "td:nth-child(4)",
+          "report_path": {
+            "css": "td:nth-child(5) a",
+            "attr": "href"
+          },
+          "view_path": {
+            "css": "td:nth-child(6) a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "edrpou",
+        "published",
+        "info_type",
+        "report_path"
+      ]
+    },
+    "sample_fields": [
+      "published",
+      "edrpou",
+      "issuer",
+      "info_type",
+      "report_path"
+    ],
+    "notes": "20 newest filings per page (the html kind has no pagination); report_path is relative to https://smida.gov.ua and is part of the key because one issuer can post two filings of the same type in the same second (verified 2026-09-25). The site was redesigned by 2026-12 (table lost its xsTableReport class; the date cell now has a <br> between date and time, so published comes as dd.mm.yyyyHH:MM:SS — the display parses both forms; re-verified 2026-12-24). Per-issuer financials live behind the /db/emitent search UI with no JSON endpoint.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "issuer",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"issuer\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "info_type",
+        "expr": "CASE WHEN \"info_type\" ILIKE '%особлива%' THEN 'Важлива подія в компанії' WHEN \"info_type\" ILIKE '%суттєві події%' THEN 'Важлива подія в компанії' WHEN \"info_type\" ILIKE '%ЗБД РЦП%' THEN 'Підсумки торгів біржі за день' WHEN \"info_type\" ILIKE 'річна інформація рейтинг%' THEN 'Річний звіт рейтингового агентства' WHEN \"info_type\" ILIKE '%рейтинг%' THEN 'Кредитний рейтинг' WHEN \"info_type\" ILIKE '%підсумки випуску%' THEN 'Підсумки випуску цінних паперів' WHEN \"info_type\" ILIKE '%наглядової ради%' THEN 'Рішення наглядової ради інвестфонду' WHEN \"info_type\" ILIKE '%чистих активів%' THEN 'Звіт інвестфонду' WHEN \"info_type\" ILIKE 'річна інформація%' THEN 'Річний звіт' WHEN \"info_type\" ILIKE '%проміжна інформація%' THEN 'Квартальний звіт' WHEN \"info_type\" ILIKE '%загальних зборів%' THEN 'Збори акціонерів' WHEN \"info_type\" ILIKE '%пенсійних фондів%' THEN 'Звіт пенсійного фонду' ELSE trim(regexp_replace(\"info_type\", '\\s+', ' ', 'g')) END"
+      },
+      "date": {
+        "key": "published",
+        "expr": "CAST(timezone('UTC', timezone('Europe/Kyiv', coalesce(TRY_STRPTIME(\"published\", '%d.%m.%Y %H:%M:%S'), TRY_STRPTIME(\"published\", '%d.%m.%Y%H:%M:%S')))) AS TIMESTAMP)",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "datetime"
+      },
+      "where": "\"issuer\" IS NOT NULL",
+      "order_by": "CAST(timezone('UTC', timezone('Europe/Kyiv', coalesce(TRY_STRPTIME(\"published\", '%d.%m.%Y %H:%M:%S'), TRY_STRPTIME(\"published\", '%d.%m.%Y%H:%M:%S')))) AS TIMESTAMP) DESC",
+      "link": {
+        "key": "report",
+        "expr": "CASE WHEN json_extract_string(to_json(t_smida_disclosure_feed), '$.view_path') LIKE '/%' THEN 'https://smida.gov.ua' || json_extract_string(to_json(t_smida_disclosure_feed), '$.view_path') WHEN \"report_path\" ILIKE '%.pdf' THEN 'https://smida.gov.ua' || \"report_path\" END",
+        "format": "link"
+      }
+    }
+  },
+  {
+    "id": "nazk-corrupt-offenders-register",
+    "name": "NAZK — register of persons who committed corruption offenses (snapshot)",
+    "name_uk": "НАЗК — реєстр корупціонерів",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "integrity-screening",
+    "website": "https://corruptinfo.nazk.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/560e5f5d-0b8b-491e-a0b1-72eb08602edc",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Screen directors, founders and officials of a counterparty for corruption convictions before contracting or hiring.",
+    "business_value_uk": "Перевірте директорів, засновників і посадовців контрагента на корупційні правопорушення до угоди чи найму.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular snapshot on data.gov.ua (2023-09, 2024-03, 2024-11); live API streams continuously",
+    "tags": [
+      "corruption",
+      "compliance",
+      "screening",
+      "nazk"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/560e5f5d-0b8b-491e-a0b1-72eb08602edc/resource/b09c40e0-8cab-468f-ae99-fe7b8eda3463/download/corruptinfo-nazk-gov-ua-ep-1-0-corrupt-getalldata.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "entityType.code",
+          "entityType.name",
+          "punishmentType.code",
+          "punishmentType.name",
+          "indLastNameOnOffenseMoment",
+          "indFirstNameOnOffenseMoment",
+          "indPatronymicOnOffenseMoment",
+          "offenseId",
+          "offenseName",
+          "codexArticles",
+          "courtId",
+          "courtName",
+          "courtCaseNumber",
+          "sentenceDate",
+          "sentenceNumber",
+          "decreeDate",
+          "decreeNumber",
+          "punishment",
+          "punishmentStart"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "entityType.name",
+      "indLastNameOnOffenseMoment",
+      "indFirstNameOnOffenseMoment",
+      "offenseName",
+      "codexArticles",
+      "courtName",
+      "courtCaseNumber",
+      "sentenceDate",
+      "punishmentType.name",
+      "punishment",
+      "punishmentStart"
+    ],
+    "notes": "85 MB snapshot dated 2024-11-05 (the newest on data.gov.ua). The official live API https://corruptinfo.nazk.gov.ua/ep/1.0/corrupt/getAllData streams the whole register in one response and did not complete within 90 s from a US host — retry it from the EU scheduler with a long timeout. The transform flattens the two enum objects and pins a fixed column list (decreeDate/decreeNumber exist only on ~2.5k of ~50k rows), so every record has the same schema.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "person",
+        "expr": "concat_ws(' ', \"indLastNameOnOffenseMoment\", \"indFirstNameOnOffenseMoment\", \"indPatronymicOnOffenseMoment\")"
+      },
+      "subtitle": {
+        "key": "courtName"
+      },
+      "meta": [
+        {
+          "key": "offense",
+          "expr": "coalesce(\"codexArticles\"[1].\"codexArticleName\", CASE WHEN length(\"offenseName\") > 110 THEN rtrim(left(\"offenseName\", 109), ' ,;:-') || '…' ELSE \"offenseName\" END)",
+          "label": {
+            "uk": "Порушення",
+            "en": "Offense"
+          }
+        },
+        {
+          "key": "sentenceDate",
+          "label": {
+            "uk": "Рішення суду",
+            "en": "Court decision"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"indLastNameOnOffenseMoment\" IS NOT NULL AND \"sentenceDate\" <= current_date",
+      "order_by": "\"sentenceDate\" DESC"
+    }
+  },
+  {
+    "id": "minjust-debtors-register",
+    "name": "Unified Register of Debtors (enforcement proceedings, Minjust) — full dump",
+    "name_uk": "Мін'юст — Єдиний реєстр боржників",
+    "publisher": "Ministry of Justice of Ukraine",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "legal",
+    "subcategory": "enforcement",
+    "website": "https://erb.minjust.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/783b9b50-faba-4cc9-a393-60485e395b1d",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Is the counterparty (or its director) a debtor under active enforcement — the single strongest non-payment predictor.",
+    "business_value_uk": "Чи є контрагент або його директор боржником у виконавчому провадженні — найсильніша ознака, що вам не заплатять.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "immediately after changes (dump re-uploaded daily)",
+    "tags": [
+      "debtors",
+      "enforcement",
+      "minjust",
+      "credit-risk"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "783b9b50-faba-4cc9-a393-60485e395b1d",
+        "resource": {
+          "index": 0
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "DEBTOR_NAME",
+      "DEBTOR_CODE",
+      "PUBLISHER",
+      "EMP_FULL_FIO",
+      "EMP_ORG",
+      "ORG_PHONE_NUM",
+      "VP_ORDERNUM",
+      "VD_CAT",
+      "VP_BEGINDATE"
+    ],
+    "notes": "29-ex_csv_erb.zip is 740 MB (resource mod 2026-09-25), far above the bandwidth cap. erb.minjust.gov.ua and asvpweb.minjust.gov.ua are 403 from a US IP. Individuals in this register are personal data — store company records only or apply legitimate-interest controls."
+  },
+  {
+    "id": "apob-audit-firms-register",
+    "name": "APOB — register of audit firms (subjects of audit activity)",
+    "name_uk": "ОСНАД — аудиторські фірми",
+    "publisher": "Audit Public Oversight Body (APOB)",
+    "publisher_uk": "Орган суспільного нагляду за аудиторською діяльністю",
+    "category": "business",
+    "subcategory": "professional-registers",
+    "website": "https://www.apob.org.ua/",
+    "docs_url": "https://data.gov.ua/dataset/e655b5f7-2c65-459b-97cb-f74ca1a3ac14",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Only registered audit firms may sign statutory audits — check the auditor of an investee company, partner or acquisition target, including its founders.",
+    "business_value_uk": "Обов'язковий аудит підписують лише зареєстровані фірми — перевірте аудитора партнера чи об'єкта купівлі та його засновників.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "audit",
+      "register",
+      "apob",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e655b5f7-2c65-459b-97cb-f74ca1a3ac14",
+        "resource": {
+          "name_contains": "subjects"
+        }
+      },
+      "records_path": "data",
+      "key": [
+        "num"
+      ]
+    },
+    "sample_fields": [
+      "num",
+      "type",
+      "name",
+      "id",
+      "inclusionDate",
+      "mandatoryDate",
+      "publicInterestDate",
+      "telephone",
+      "email",
+      "url",
+      "address",
+      "individualFounders"
+    ],
+    "notes": "Dated file name subjects_YYYY-MM-DD.json (~1.7 MB), resolved through package_show each run; `id` is the EDRPOU.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "address.postName"
+      },
+      "value": {
+        "key": "auditorsTotal",
+        "expr": "TRY_CAST(\"auditorsTotal\" AS INTEGER)",
+        "label": {
+          "uk": "аудиторів",
+          "en": "auditors"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "inclusionDate",
+          "expr": "TRY_STRPTIME(\"inclusionDate\", '%d.%m.%Y')",
+          "label": {
+            "uk": "У реєстрі з",
+            "en": "Registered since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "insurance.amount",
+          "label": {
+            "uk": "Страхування відповідальності",
+            "en": "Liability insurance"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN \"url\" ILIKE 'http%' THEN trim(\"url\") WHEN \"url\" LIKE '%.%' AND \"url\" NOT LIKE '% %' THEN 'https://' || trim(\"url\") END",
+        "format": "link"
+      },
+      "where": "\"name\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"auditorsTotal\" AS INTEGER) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "apob-auditors-register",
+    "name": "APOB — register of individual auditors",
+    "name_uk": "ОСНАД — аудитори",
+    "publisher": "Audit Public Oversight Body (APOB)",
+    "publisher_uk": "Орган суспільного нагляду за аудиторською діяльністю",
+    "category": "business",
+    "subcategory": "professional-registers",
+    "website": "https://www.apob.org.ua/",
+    "docs_url": "https://data.gov.ua/dataset/e655b5f7-2c65-459b-97cb-f74ca1a3ac14",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every certified auditor with registration number and status — confirm the person signing your audit opinion is entitled to do so.",
+    "business_value_uk": "Кожен сертифікований аудитор із номером і статусом — переконайтеся, що автор висновку має на це право.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "audit",
+      "register",
+      "apob",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e655b5f7-2c65-459b-97cb-f74ca1a3ac14",
+        "resource": {
+          "name_contains": "auditors_"
+        }
+      },
+      "records_path": "data",
+      "key": [
+        "regNum"
+      ]
+    },
+    "sample_fields": [
+      "regNum",
+      "secondName",
+      "firstName",
+      "patronymic",
+      "certificateNum",
+      "inclusionDate",
+      "suspensionDate",
+      "membership",
+      "country"
+    ],
+    "notes": "Dated file name auditors_YYYY-MM-DD.json (~2 MB), resolved through package_show each run.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "person",
+        "expr": "array_to_string(list_transform(string_split(lower(trim(regexp_replace(concat_ws(' ', \"secondName\", \"firstName\", \"patronymic\"), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')"
+      },
+      "subtitle": {
+        "key": "membership",
+        "expr": "CASE WHEN length(trim(\"membership\")) > 120 THEN rtrim(left(trim(\"membership\"), 119), ' ,;:-') || '…' ELSE trim(\"membership\") END"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN NULLIF(trim(\"suspensionDate\"), '') IS NOT NULL THEN 'suspended' ELSE 'active' END",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Практикує",
+            "en": "Practicing"
+          },
+          "suspended": {
+            "uk": "Призупинено",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "inclusionDate",
+          "expr": "TRY_STRPTIME(\"inclusionDate\", '%d.%m.%Y')",
+          "label": {
+            "uk": "У реєстрі з",
+            "en": "Registered since"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"secondName\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(inclusionDate, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "ukrstat-enterprise-financial-statements",
+    "name": "Ukrstat — quarterly financial statements of enterprises (Form 1 balance sheets, XML)",
+    "name_uk": "Держстат — квартальна фінзвітність підприємств",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "business",
+    "subcategory": "financial-statements",
+    "website": "https://stat.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/36bbcbd0-ef7c-462f-85a2-c5fcab6a240a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Balance sheets and income statements filed by enterprises — size a market, benchmark margins and sanity-check a competitor's claims.",
+    "business_value_uk": "Баланси й звіти про фінрезультати підприємств — оцініть ринок, порівняйте маржу і перевірте заяви конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "financial-statements",
+      "ukrstat",
+      "benchmarks"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "36bbcbd0-ef7c-462f-85a2-c5fcab6a240a",
+        "resource": {
+          "name_contains": "Forma_I_"
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "period",
+      "edrpou",
+      "kved",
+      "region",
+      "revenue",
+      "net_profit",
+      "assets",
+      "equity"
+    ],
+    "notes": "Resources are XML inside zip, 34 MB (Form 1) to 470 MB, last uploaded 2023-12 for 9M-2023; the ckan recipe would unzip and mis-parse XML as CSV. Annual twin: package 6456ef0c-985c-4bb7-bf9d-16831161b416 (2022, 90–900 MB). Needs an xml-in-zip reader and a size budget."
+  },
+  {
+    "id": "dps-large-taxpayers-register",
+    "name": "State Tax Service — register of large taxpayers",
+    "name_uk": "ДПС — великі платники податків",
+    "publisher": "State Tax Service of Ukraine",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://tax.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/36cabc4a-f172-450d-a906-64cf28cdb34b",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The ~1,500 companies served by the Large Taxpayers Office — the enterprise segment list for B2B sales targeting.",
+    "business_value_uk": "Близько 1500 найбільших компаній країни — готовий список корпоративного сегмента для B2B-продажів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "taxpayers",
+      "enterprise",
+      "dps",
+      "b2b"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "36cabc4a-f172-450d-a906-64cf28cdb34b",
+        "resource": {
+          "name_contains": "2022"
+        }
+      },
+      "delimiter": ";"
+    },
+    "sample_fields": [
+      "Код за ЄДРПОУ платника податків",
+      "Найменування платника податків"
+    ],
+    "notes": "The newest machine-readable file on data.gov.ua is the 2022 register (uploaded 2021-12, ~72 KB, UTF-8); dataset metadata was touched 2025-11 without a new file. EDRPOU codes are stored without leading zeros — left-pad to 8 digits before joining.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"Найменування платника податків\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "where": "\"Найменування платника податків\" IS NOT NULL",
+      "order_by": "regexp_replace(\"Найменування платника податків\", '^[^\\p{L}\\d]+', '') COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "nbu-financial-institutions-register",
+    "name": "NBU — State Register of Financial Institutions (non-bank: finance companies, insurers, credit unions, pawnshops, lessors)",
+    "name_uk": "НБУ — небанківські фінансові установи",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-bank-financial-institutions",
+    "website": "https://kis.bank.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/9761494f-166d-4ff6-8f68-786f28daf430",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Whether a lender, insurer, leasing or payment company is actually registered with the NBU — vetting of fintech and insurer partners.",
+    "business_value_uk": "Чи справді кредитор, страховик, лізингова чи платіжна компанія зареєстровані НБУ — перевірка фінтех-партнерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (file dated 'станом на' inside)",
+    "tags": [
+      "fintech",
+      "insurers",
+      "credit-unions",
+      "nbu",
+      "register"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/N_bank/r_drfu/ree_fu.xlsx",
+      "sheet": "ree_fu",
+      "header_row": 2,
+      "key": [
+        "Код за ЄДРПОУ",
+        "Найменування реєстру"
+      ]
+    },
+    "sample_fields": [
+      "№ з/п",
+      "Найменування реєстру",
+      "Тип надавача фінансових послуг",
+      "Повне найменування",
+      "Код за ЄДРПОУ",
+      "Повна адреса",
+      "ПІБ керівника"
+    ],
+    "notes": "~600 rows; the workbook's first two rows are a title ('Станом на DD.MM.YYYY'), header is row 3. Sheet 'lic' holds the licences (see nbu-financial-institutions-licences).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"Повне найменування\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "type",
+        "expr": "trim(\"Тип надавача фінансових послуг\")"
+      },
+      "meta": [
+        {
+          "key": "region",
+          "expr": "replace(array_to_string(list_transform(string_split(lower(trim(regexp_replace(regexp_extract(\"Повна адреса\", '^\\d{5}\\s+([^,]+)', 1), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' '), ' Область', ' область')",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "head",
+          "expr": "array_to_string(list_transform(string_split(lower(trim(regexp_replace(\"ПІБ керівника\", '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        },
+        {
+          "key": "since",
+          "expr": "\"Дата внесення до відповідного реєстру\"",
+          "label": {
+            "uk": "У реєстрі з",
+            "en": "Registered since"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"Повне найменування\" IS NOT NULL",
+      "order_by": "\"Дата внесення до відповідного реєстру\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nbu-financial-institutions-licences",
+    "name": "NBU — licenses of non-bank financial institutions (by service / insurance class)",
+    "name_uk": "НБУ — ліцензії небанківських фінустанов",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-bank-financial-institutions",
+    "website": "https://kis.bank.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/9761494f-166d-4ff6-8f68-786f28daf430",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Exactly which services (factoring, lending, payments, each insurance class) a non-bank institution is licensed for, and whether the license is active.",
+    "business_value_uk": "На які саме послуги — факторинг, кредити, платежі, класи страхування — має ліцензію небанківська установа і чи вона чинна.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "fintech",
+      "insurers",
+      "licences",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/N_bank/r_drfu/ree_fu.xlsx",
+      "sheet": "lic",
+      "header_row": 2,
+      "transform": {
+        "rename": {
+          "Дата видачі ліцензії\n(за наявності)": "Дата видачі ліцензії"
+        }
+      },
+      "key": [
+        "Код за ЄДРПОУ",
+        "Назва ліцензії",
+        "Назва послуги/клас страхування/ризик страхування",
+        "Тип страхування"
+      ]
+    },
+    "sample_fields": [
+      "Тип надавача фінансових послуг",
+      "Повне найменування",
+      "Код за ЄДРПОУ",
+      "Статус ліцензії",
+      "Назва ліцензії",
+      "Назва послуги/клас страхування/ризик страхування",
+      "Тип страхування",
+      "Дата видачі ліцензії",
+      "Строк дії ліцензії"
+    ],
+    "notes": "~1.7k rows, one per institution × licensed service.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"Повне найменування\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "service",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(\"Назва послуги/клас страхування/ризик страхування\", '\\s+', ' ', 'g'), '(?i)^(клас \\d+)\\s*;\\s*', '\\1: '))], lambda s: replace(upper(left(s, 1)) || lower(substr(CASE WHEN length(s) > 120 THEN rtrim(left(s, 119), ' ,;:-') || '…' ELSE s END, 2)), ' україни', ' України'))[1]"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "trim(\"Статус ліцензії\")",
+        "format": "badge",
+        "map": {
+          "Діюча": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "Діюча (поновлення дії)": {
+            "uk": "Діє (поновлено)",
+            "en": "Active (renewed)"
+          },
+          "Зупинення дії": {
+            "uk": "Зупинено",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "licence",
+          "expr": "upper(left(trim(regexp_replace(\"Назва ліцензії\", '^ЛІЦЕНЗІЯ НА\\s+', '')), 1)) || lower(substr(trim(regexp_replace(\"Назва ліцензії\", '^ЛІЦЕНЗІЯ НА\\s+', '')), 2))",
+          "label": {
+            "uk": "Ліцензія",
+            "en": "License"
+          }
+        },
+        {
+          "key": "issued",
+          "expr": "TRY_CAST(\"Дата видачі ліцензії\" AS TIMESTAMP)",
+          "label": {
+            "uk": "Видано",
+            "en": "Issued"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"Повне найменування\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"Дата видачі ліцензії\" AS TIMESTAMP) DESC NULLS LAST"
+    }
+  }
+]

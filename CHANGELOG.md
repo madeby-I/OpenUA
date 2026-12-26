@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project uses [Semantic Versioning](https://semver.org/).
+
+## 1.0.0 (2026-12-26)
+
+The first version.
+
+- A catalog of public Ukrainian data sources, an engine that pulls them into one DuckDB file, and pages, a portal,
+  a REST API, an MCP server and a copilot on top. Data is shown in Ukrainian and English.
+- The live site is open to everyone at https://openua.pages.dev.
+- Checks as often as every 15 minutes (`OPENUA_CHECK_SECONDS`) that download only what changed. The rounds keep to the
+  clock: a countdown on the pages ends when the new data arrives, and every number says when it was last checked.
+- One data policy on every read surface: sources switched off for personal data, robots.txt or wartime safety,
+  personal fields blanked, licence classes.
+- One-line install (`install.sh`): the package carries the catalog, the pages, the portal and the sample, so no
+  clone is needed.
+- `openua connect` adds the MCP server to Claude Code, Codex, Claude Desktop, Cursor and VS Code, and takes it out.
+- `openua mcp` works without a running server: it reads the bundled sample until one answers.
+- For assistants: `docs/AI_SETUP.md`, `AGENTS.md`, a Claude Code plugin with a skill, and a "Copy for your AI"
+  button in the portal.
+- The copilot works with a visitor's own key for Claude, OpenAI, Gemini or OpenRouter. The key stays in their browser
+  and the questions go straight to that service. An answer links only to addresses from the data and to OpenUA's own
+  pages.
+- Saved chats with the copilot, kept only in the visitor's browser, with a full window, search, rename and delete,
+  and a temporary chat that is not kept. A Stop button ends an answer that is being written.
+- `openua demo` and a bundled, dated sample of <!--fact:demo_sources-->122<!--/fact--> openly licensed
+  sources (`demo/`, built by `scripts/build_demo.py`), so a fresh clone runs without keys or pulls.
+  The demo blanks contact details and leaves out rows that name sole traders.
+- A page with one button that copies the setup for an AI (`docs/index.html`).
+- Moving pictures in the README, drawn from the repository's own data (`scripts/readme_art.py`) or recorded from
+  the portal (`scripts/record_tour.mjs`).
+- Every push is tested on Python 3.12 to 3.14, and the one-line install on a clean Linux machine (weekly on macOS).
+  `uv.lock` pins the exact versions the tests use.
+- `make setup`, `make demo`, `make test`, `make lint`, `make coverage`, `make check-public`, `make docs`.
+- `scripts/check_public.py`: scans the tree and the git history for secrets and private strings.
+- `scripts/facts.py`: every number the docs state is computed from the repository and checked by a test.
+- `scripts/check_pages.py`: how many pages of a running install show data.
+- Documentation: architecture, self-hosting, API, MCP, adding a source, design; community files (licence,
+  contributing, security, code of conduct, citation).

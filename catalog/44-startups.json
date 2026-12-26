@@ -1,0 +1,2557 @@
+[
+  {
+    "id": "brave1-news",
+    "name": "Brave1 — defense-tech cluster news",
+    "name_uk": "Brave1 — новини оборонних технологій",
+    "publisher": "Brave1 (Innovation Development Fund; Ministry of Digital Transformation / Ministry of Defence of Ukraine)",
+    "publisher_uk": "Brave1",
+    "category": "startups",
+    "subcategory": "defence-tech",
+    "website": "https://brave1.gov.ua/news",
+    "docs_url": "https://brave1.gov.ua/news",
+    "license": "Public information (brave1.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official Brave1 announcements — new grant rounds, codification programs, investor calls and challenges that defense-tech founders can apply to.",
+    "business_value_uk": "Нові грантові раунди, кодифікація, виклики й зустрічі з інвесторами — куди можуть подаватися засновники оборонних технологічних компаній.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "defence-tech",
+      "brave1",
+      "grants",
+      "news",
+      "milTech"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://web-api.brave1.gov.ua/news/list",
+      "params": {
+        "lang": "uk",
+        "pageSize": "50"
+      },
+      "records_path": "data",
+      "key": [
+        "slug"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 10
+      },
+      "max_records": 500
+    },
+    "sample_fields": [
+      "slug",
+      "publishedAt",
+      "translationList",
+      "tagList"
+    ],
+    "notes": "Undocumented JSON API behind the Angular site (web-api.brave1.gov.ua, NestJS). lang=uk|en is required; translationList then holds only that language (title, description, thumbnailImgUrl, readTimeS); tagList carries both languages. Article URL = https://brave1.gov.ua/news/{slug}. meta.total=23 on 2026-09-26 (the relaunched site only carries recent posts). Sibling endpoints: /news-tag/list, /international-project/list, /projects/list (empty as of 2026-09-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim([x.title for x in translationList if x.lang = 'uk'][1])",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "badge": {
+        "key": "tag",
+        "expr": "[x.title for x in tagList[1].translationList if x.lang = 'uk'][1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        }
+      },
+      "date": {
+        "key": "publishedAt",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "read",
+          "expr": "round([x.readTimeS for x in translationList if x.lang = 'uk'][1] / 60.0 + 0.49)",
+          "label": {
+            "uk": "Час читання",
+            "en": "Read time"
+          },
+          "format": "number",
+          "unit": "хв",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://brave1.gov.ua/news/' || slug",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim([x.title for x in translationList if x.lang = 'uk'][1]), '') <> ''",
+      "order_by": "publishedAt DESC"
+    }
+  },
+  {
+    "id": "ain-ua-investments-rss",
+    "name": "AIN.UA — investment deals feed",
+    "name_uk": "AIN.UA — інвестиції",
+    "publisher": "AIN.UA",
+    "publisher_uk": "AIN.UA",
+    "category": "startups",
+    "subcategory": "news",
+    "website": "https://ain.ua/tech/investments/",
+    "docs_url": "https://ain.ua/tech/investments/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Every funding round, fund launch and M&A deal involving Ukrainian startups as AIN reports it — deal flow and comparable valuations.",
+    "business_value_uk": "Кожен раунд, запуск фонду й M&A-угода за участю українських стартапів — потік угод і порівнянні оцінки компаній.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime (several items a day)",
+    "tags": [
+      "ain",
+      "news",
+      "investments",
+      "venture",
+      "deals",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ain.ua/tech/investments/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "author"
+    ],
+    "notes": "Section feed (50 latest items); the site-wide feed is ain-ua-news-rss. Needs the trailing slash (without it the server answers with an HTML meta-refresh page).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  },
+  {
+    "id": "ain-ua-startups-rss",
+    "name": "AIN.UA — startups feed",
+    "name_uk": "AIN.UA — стартапи",
+    "publisher": "AIN.UA",
+    "publisher_uk": "AIN.UA",
+    "category": "startups",
+    "subcategory": "news",
+    "website": "https://ain.ua/tech/startups/",
+    "docs_url": "https://ain.ua/tech/startups/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Ukrainian startup launches, accelerator cohorts, pivots and shutdowns — who is building what, for partnerships and hiring.",
+    "business_value_uk": "Запуски, когорти акселераторів, півоти й закриття — хто що будує, щоб знаходити партнерів і людей у команду.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime (several items a day)",
+    "tags": [
+      "ain",
+      "news",
+      "startups",
+      "ecosystem",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ain.ua/tech/startups/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "author"
+    ],
+    "notes": "Section feed (50 latest items); the site-wide feed is ain-ua-news-rss. Needs the trailing slash (without it the server answers with an HTML meta-refresh page).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  },
+  {
+    "id": "ain-ua-defense-tech-rss",
+    "name": "AIN.UA — Defense Tech feed",
+    "name_uk": "AIN.UA — оборонні технології",
+    "publisher": "AIN.UA",
+    "publisher_uk": "AIN.UA",
+    "category": "startups",
+    "subcategory": "news",
+    "website": "https://ain.ua/defense-tech/",
+    "docs_url": "https://ain.ua/defense-tech/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Defense-tech companies, state procurement of drones and electronic warfare systems, military innovation programs — where the fastest-growing Ukrainian hardware market is moving.",
+    "business_value_uk": "Оборонні компанії, держзакупівлі дронів і РЕБ, програми військових інновацій — куди рухається найшвидший ринок українського заліза.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime (several items a day)",
+    "tags": [
+      "ain",
+      "news",
+      "defence-tech",
+      "drones",
+      "milTech",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ain.ua/defense-tech/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "author"
+    ],
+    "notes": "Section feed (50 latest items); the site-wide feed is ain-ua-news-rss. Needs the trailing slash (without it the server answers with an HTML meta-refresh page).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  },
+  {
+    "id": "uvca-news-sitemap",
+    "name": "UVCA — news and monthly investment digests (sitemap)",
+    "name_uk": "UVCA — новини та щомісячні інвестиційні дайджести",
+    "publisher": "Ukrainian Venture Capital and Private Equity Association (UVCA)",
+    "publisher_uk": "Українська асоціація венчурного капіталу та прямих інвестицій (UVCA)",
+    "category": "startups",
+    "subcategory": "venture-capital",
+    "website": "https://www.uvca.eu/news",
+    "docs_url": "https://www.uvca.eu/sitemap.xml",
+    "license": "Public web content (links only)",
+    "license_uk": "Умови використання сайту (лише посилання)",
+    "business_value": "Index of UVCA news incl. the monthly 'Investment Digest' of Ukrainian VC/PE deals — a pointer to every deal round-up and ecosystem report as soon as it is posted.",
+    "business_value_uk": "Покажчик новин і щомісячних дайджестів угод венчурного та PE-ринку — кожен огляд угод і звіт про екосистему одразу після виходу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "a few posts a month",
+    "tags": [
+      "venture",
+      "private-equity",
+      "uvca",
+      "deals",
+      "digest"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://www.uvca.eu/dynamic-news_p_0a8f765e_ef7b_4408_b497_d3c5d2cd3008_0_5000-sitemap.xml",
+      "records_path": "urlset.url",
+      "key": [
+        "loc"
+      ]
+    },
+    "sample_fields": [
+      "loc",
+      "lastmod"
+    ],
+    "notes": "Wix site with no RSS; the CMS sitemap is the only machine-readable index (URL + lastmod). The slug carries the title (e.g. /news/august-2026-investment-digest). The collection id in the file name is stable; if it 404s, re-read https://www.uvca.eu/sitemap.xml. A sibling sitemap lists /projects pages (UVCA reports/events).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([array_to_string(list_transform(string_split(replace(trim(replace(replace(url_decode(regexp_extract(loc, '/news/([^/?#]+)', 1)), chr(8203), ''), '-', ' ')), '–', ' – '), ' '), lambda w: coalesce(list_filter(['UVCA', 'KPMG', 'VC', 'AI', 'ESG', 'DFI', 'EU', 'IT', 'Ukraine', 'Ukraine’s', 'Ukrainian', 'Lviv', 'Kyiv', 'Chernivtsi', 'Europe', 'UADEVC', 'USA', 'USAID', 'IFC', 'UK', 'EBAN', 'IPEM', 'CEE', 'PE', 'M&A', 'URC', 'CES', 'SuperReturn', 'GITEX', 'Brave1', 'Berlin', 'London', 'Paris', 'Cannes', 'Stanford', 'Asia', 'Las', 'Vegas', 'Canada', 'Polish', 'German', 'Swiss', 'Baltic', 'DACH'], lambda x: regexp_replace(lower(x), '[&’]', '', 'g') = lower(w))[1], w)), ' ')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Матеріал",
+          "en": "Story"
+        }
+      },
+      "date": {
+        "key": "lastmod",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "loc",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "loc LIKE '%/news/%' AND coalesce(TRY_CAST(regexp_extract(loc, '(?:^|[^0-9])(20[12][0-9])(?:[^0-9]|$)', 1) AS INT), 9999) >= year(lastmod) - 1",
+      "order_by": "lastmod DESC"
+    }
+  },
+  {
+    "id": "nipo-invention-patents-registered-recent",
+    "name": "UANIPIO SIS — invention patents granted since 1 Aug 2026",
+    "name_uk": "УКРНОІВІ — нові патенти на винаходи",
+    "publisher": "Ukrainian National Office for Intellectual Property and Innovations (UANIPIO)",
+    "publisher_uk": "Український національний офіс інтелектуальної власності та інновацій",
+    "category": "startups",
+    "subcategory": "patents",
+    "website": "https://sis.nipo.gov.ua/",
+    "docs_url": "https://sis.nipo.gov.ua/uk/services/api-description/",
+    "license": "Open data (CC BY per the data.gov.ua listing)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Freshly granted Ukrainian invention patents with owners (incl. EDRPOU for local firms), IPC classes and abstracts — checks that a technology is free to use, competitor R&D tracking and licensing leads.",
+    "business_value_uk": "Щойно видані патенти з власниками, класами МПК і рефератами — перевірка свободи дій, стеження за R&D конкурентів і пошук ліцензій.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly bulletin, API updated daily",
+    "tags": [
+      "patents",
+      "ip",
+      "innovation",
+      "ipc",
+      "uanipio"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sis.nipo.gov.ua/api/v1/open-data/",
+      "params": {
+        "obj_type": "1",
+        "obj_state": "2",
+        "reg_date_from": "01.08.2026"
+      },
+      "records_path": "results",
+      "key": [
+        "app_number"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "next",
+        "max_pages": 50
+      },
+      "max_records": 500,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "obj_type_id",
+          "app_number",
+          "app_date",
+          "registration_number",
+          "registration_date",
+          "last_update",
+          "data.I_54",
+          "data.I_12",
+          "data.I_13",
+          "data.IPC",
+          "data.I_71",
+          "data.I_72",
+          "data.I_73",
+          "data.I_74",
+          "data.I_30",
+          "data.I_45.D",
+          "data.AB",
+          "data.registration_status_color",
+          "files"
+        ],
+        "rename": {
+          "data.I_54": "title",
+          "data.I_12": "document_type",
+          "data.I_13": "kind_code",
+          "data.IPC": "ipc",
+          "data.I_71": "applicants",
+          "data.I_72": "inventors",
+          "data.I_73": "owners",
+          "data.I_74": "attorney",
+          "data.I_30": "priority",
+          "data.I_45.D": "publication_dates",
+          "data.AB": "abstract",
+          "data.registration_status_color": "status_color"
+        }
+      }
+    },
+    "sample_fields": [
+      "app_number",
+      "registration_number",
+      "registration_date",
+      "title",
+      "ipc",
+      "owners",
+      "inventors",
+      "kind_code",
+      "abstract"
+    ],
+    "notes": "Same API as nipo-trademark-* (obj_type 1 inventions / 2 utility models; obj_state 2 = registered). Page size is fixed at 10 and there is no ordering, so the window is pinned with reg_date_from (dd.mm.yyyy) — bump it every couple of months. Results come OLDEST first, so a full window silently drops the newest grants; 159 rows on 2026-09-26 against a 500-row cap (~80 a month). Paginated via the DRF 'next' link (page=N past the end answers 404, so page-number paging must not be used). The server is slow (10–60 s per page). Pending applications (obj_state 1) are not useful for patents: unpublished applications expose only the stage list. Owners/applicants (I_73/I_71) carry EDRPOU for Ukrainian legal entities; files = PDF paths under https://sis.nipo.gov.ua. Description/claims (DE/CL) and payment/doc histories are dropped by the transform to keep pages small.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([array_to_string(list_transform(string_split(trim(regexp_replace([x.\"I_54.U\" for x in title if x.\"I_54.U\" IS NOT NULL][1], '\\s+', ' ', 'g')), '«'), lambda p, i: CASE WHEN i = 1 THEN translate(p, 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE split_part(p, '»', 1) || CASE WHEN p LIKE '%»%' THEN '»' || translate(substr(p, length(split_part(p, '»', 1)) + 2), 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE '' END END), '«')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Назва",
+          "en": "Title"
+        }
+      },
+      "subtitle": {
+        "key": "owner",
+        "expr": "coalesce([o.\"I_73.N\" for o in owners if coalesce(o.\"I_73.L\", 'UA') = 'UA'][1], [a.\"I_71.N.U\" for a in applicants if a.\"I_71.N.U\" IS NOT NULL][1])",
+        "label": {
+          "uk": "Власник",
+          "en": "Owner"
+        }
+      },
+      "date": {
+        "key": "registration_date",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "country",
+          "expr": "CASE WHEN coalesce([o.\"I_73.C\" for o in owners][1], [a.\"I_71.C.U\" for a in applicants if a.\"I_71.C.U\" IS NOT NULL][1]) IS NOT NULL THEN CASE coalesce([o.\"I_73.C\" for o in owners][1], [a.\"I_71.C.U\" for a in applicants if a.\"I_71.C.U\" IS NOT NULL][1]) WHEN 'UA' THEN 'Україна' WHEN 'US' THEN 'США' WHEN 'CH' THEN 'Швейцарія' WHEN 'LU' THEN 'Люксембург' WHEN 'DE' THEN 'Німеччина' WHEN 'JP' THEN 'Японія' WHEN 'KR' THEN 'Південна Корея' WHEN 'FR' THEN 'Франція' WHEN 'GB' THEN 'Велика Британія' WHEN 'IN' THEN 'Індія' WHEN 'IT' THEN 'Італія' WHEN 'CA' THEN 'Канада' WHEN 'HU' THEN 'Угорщина' WHEN 'NL' THEN 'Нідерланди' WHEN 'CN' THEN 'Китай' WHEN 'PL' THEN 'Польща' WHEN 'AT' THEN 'Австрія' WHEN 'SE' THEN 'Швеція' WHEN 'DK' THEN 'Данія' WHEN 'BE' THEN 'Бельгія' WHEN 'IL' THEN 'Ізраїль' WHEN 'ES' THEN 'Іспанія' WHEN 'RO' THEN 'Румунія' WHEN 'CY' THEN 'Кіпр' WHEN 'FI' THEN 'Фінляндія' WHEN 'IE' THEN 'Ірландія' WHEN 'TR' THEN 'Туреччина' WHEN 'CZ' THEN 'Чехія' ELSE 'Інша країна' END END",
+          "label": {
+            "uk": "Країна власника",
+            "en": "Owner country"
+          }
+        },
+        {
+          "key": "app_date",
+          "label": {
+            "uk": "Заявку подано",
+            "en": "Filed"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "pdf",
+        "expr": "'https://sis.nipo.gov.ua' || coalesce([f for f in files if f LIKE '%published_description.pdf'][1], [f for f in files if f LIKE '%_UA.pdf'][1])",
+        "label": {
+          "uk": "Опис винаходу",
+          "en": "Patent description"
+        },
+        "format": "link"
+      },
+      "where": "len(title) > 0",
+      "order_by": "registration_date DESC NULLS LAST, registration_number DESC"
+    }
+  },
+  {
+    "id": "nipo-utility-model-patents-registered-recent",
+    "name": "UANIPIO SIS — utility model patents granted since 1 Aug 2026",
+    "name_uk": "УКРНОІВІ — нові патенти на корисні моделі",
+    "publisher": "Ukrainian National Office for Intellectual Property and Innovations (UANIPIO)",
+    "publisher_uk": "Український національний офіс інтелектуальної власності та інновацій",
+    "category": "startups",
+    "subcategory": "patents",
+    "website": "https://sis.nipo.gov.ua/",
+    "docs_url": "https://sis.nipo.gov.ua/uk/services/api-description/",
+    "license": "Open data (CC BY per the data.gov.ua listing)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Utility models are the fast, cheap patent most Ukrainian universities and hardware/defense startups file — see who is protecting which technology right now.",
+    "business_value_uk": "Швидкий і дешевий патент, який найчастіше подають університети, hardware- й оборонні стартапи, — хто яку технологію захищає просто зараз.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly bulletin, API updated daily",
+    "tags": [
+      "patents",
+      "ip",
+      "innovation",
+      "ipc",
+      "uanipio"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sis.nipo.gov.ua/api/v1/open-data/",
+      "params": {
+        "obj_type": "2",
+        "obj_state": "2",
+        "reg_date_from": "01.09.2026"
+      },
+      "records_path": "results",
+      "key": [
+        "app_number"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "next",
+        "max_pages": 100
+      },
+      "max_records": 1000,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "obj_type_id",
+          "app_number",
+          "app_date",
+          "registration_number",
+          "registration_date",
+          "last_update",
+          "data.I_54",
+          "data.I_12",
+          "data.I_13",
+          "data.IPC",
+          "data.I_71",
+          "data.I_72",
+          "data.I_73",
+          "data.I_74",
+          "data.I_30",
+          "data.I_45.D",
+          "data.AB",
+          "data.registration_status_color",
+          "files"
+        ],
+        "rename": {
+          "data.I_54": "title",
+          "data.I_12": "document_type",
+          "data.I_13": "kind_code",
+          "data.IPC": "ipc",
+          "data.I_71": "applicants",
+          "data.I_72": "inventors",
+          "data.I_73": "owners",
+          "data.I_74": "attorney",
+          "data.I_30": "priority",
+          "data.I_45.D": "publication_dates",
+          "data.AB": "abstract",
+          "data.registration_status_color": "status_color"
+        }
+      }
+    },
+    "sample_fields": [
+      "app_number",
+      "registration_number",
+      "registration_date",
+      "title",
+      "ipc",
+      "owners",
+      "inventors",
+      "kind_code",
+      "abstract"
+    ],
+    "notes": "Same API as nipo-trademark-* (obj_type 1 inventions / 2 utility models; obj_state 2 = registered). Page size is fixed at 10 and there is no ordering, so the window is pinned with reg_date_from (dd.mm.yyyy) — bump it every couple of months. Results come OLDEST first, so once the window holds more than max_pages*10 rows the newest registrations are cut off: at reg_date_from=01.08.2026 it already held 588 of a 600 cap on 2026-09-26, so the window was moved to 01.09.2026 (281 rows) and the cap raised to 100 pages; ~280 registrations a month, so bump again by early December (the lake keeps rows it has already seen). Paginated via the DRF 'next' link (page=N past the end answers 404, so page-number paging must not be used). The server is slow (10–60 s per page). Pending applications (obj_state 1) are not useful for patents: unpublished applications expose only the stage list. Owners/applicants (I_73/I_71) carry EDRPOU for Ukrainian legal entities; files = PDF paths under https://sis.nipo.gov.ua. Description/claims (DE/CL) and payment/doc histories are dropped by the transform to keep pages small.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([array_to_string(list_transform(string_split(trim(regexp_replace([x.\"I_54.U\" for x in title if x.\"I_54.U\" IS NOT NULL][1], '\\s+', ' ', 'g')), '«'), lambda p, i: CASE WHEN i = 1 THEN translate(p, 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE split_part(p, '»', 1) || CASE WHEN p LIKE '%»%' THEN '»' || translate(substr(p, length(split_part(p, '»', 1)) + 2), 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE '' END END), '«')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Назва",
+          "en": "Title"
+        }
+      },
+      "subtitle": {
+        "key": "owner",
+        "expr": "coalesce([o.\"I_73.N\" for o in owners if coalesce(o.\"I_73.L\", 'UA') = 'UA'][1], [a.\"I_71.N.U\" for a in applicants if a.\"I_71.N.U\" IS NOT NULL][1])",
+        "label": {
+          "uk": "Власник",
+          "en": "Owner"
+        }
+      },
+      "date": {
+        "key": "registration_date",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "country",
+          "expr": "CASE WHEN coalesce([o.\"I_73.C\" for o in owners][1], [a.\"I_71.C.U\" for a in applicants if a.\"I_71.C.U\" IS NOT NULL][1]) IS NOT NULL THEN CASE coalesce([o.\"I_73.C\" for o in owners][1], [a.\"I_71.C.U\" for a in applicants if a.\"I_71.C.U\" IS NOT NULL][1]) WHEN 'UA' THEN 'Україна' WHEN 'US' THEN 'США' WHEN 'CH' THEN 'Швейцарія' WHEN 'LU' THEN 'Люксембург' WHEN 'DE' THEN 'Німеччина' WHEN 'JP' THEN 'Японія' WHEN 'KR' THEN 'Південна Корея' WHEN 'FR' THEN 'Франція' WHEN 'GB' THEN 'Велика Британія' WHEN 'IN' THEN 'Індія' WHEN 'IT' THEN 'Італія' WHEN 'CA' THEN 'Канада' WHEN 'HU' THEN 'Угорщина' WHEN 'NL' THEN 'Нідерланди' WHEN 'CN' THEN 'Китай' WHEN 'PL' THEN 'Польща' WHEN 'AT' THEN 'Австрія' WHEN 'SE' THEN 'Швеція' WHEN 'DK' THEN 'Данія' WHEN 'BE' THEN 'Бельгія' WHEN 'IL' THEN 'Ізраїль' WHEN 'ES' THEN 'Іспанія' WHEN 'RO' THEN 'Румунія' WHEN 'CY' THEN 'Кіпр' WHEN 'FI' THEN 'Фінляндія' WHEN 'IE' THEN 'Ірландія' WHEN 'TR' THEN 'Туреччина' WHEN 'CZ' THEN 'Чехія' ELSE 'Інша країна' END END",
+          "label": {
+            "uk": "Країна власника",
+            "en": "Owner country"
+          }
+        },
+        {
+          "key": "app_date",
+          "label": {
+            "uk": "Заявку подано",
+            "en": "Filed"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "pdf",
+        "expr": "'https://sis.nipo.gov.ua' || coalesce([f for f in files if f LIKE '%published_description.pdf'][1], [f for f in files if f LIKE '%_UA.pdf'][1])",
+        "label": {
+          "uk": "Опис корисної моделі",
+          "en": "Utility model description"
+        },
+        "format": "link"
+      },
+      "where": "len(title) > 0",
+      "order_by": "registration_date DESC NULLS LAST, registration_number DESC"
+    }
+  },
+  {
+    "id": "github-innovation-graph-developers",
+    "name": "GitHub Innovation Graph — developers by country",
+    "name_uk": "GitHub — кількість розробників за країнами",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Quarterly count of GitHub developers in Ukraine vs every other country since 2020 — the size and trend of the local developer talent pool.",
+    "business_value_uk": "Щоквартальна кількість розробників в Україні проти інших економік з 2020 року — розмір і динаміка локального ринку талантів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "benchmark"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/github/innovationgraph/main/data/developers.csv",
+      "delimiter": ",",
+      "key": [
+        "iso2_code",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "developers",
+      "iso2_code",
+      "year",
+      "quarter"
+    ],
+    "notes": "Global benchmark file (all economies, 2020 Q1 onward, ~5k rows); filter iso2_code = 'UA' and compare with PL, RO, etc. EU also appears as an aggregate row. Values under GitHub's privacy threshold are omitted. Ukraine-only per-economy files: github-innovation-graph-ukraine-*.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "iso2_code",
+        "expr": "CASE iso2_code WHEN 'US' THEN 'США' WHEN 'EU' THEN 'Євросоюз' WHEN 'IN' THEN 'Індія' WHEN 'GB' THEN 'Велика Британія' WHEN 'DE' THEN 'Німеччина' WHEN 'FR' THEN 'Франція' WHEN 'PL' THEN 'Польща' WHEN 'UA' THEN 'Україна' WHEN 'RO' THEN 'Румунія' WHEN 'CZ' THEN 'Чехія' WHEN 'LT' THEN 'Литва' WHEN 'MD' THEN 'Молдова' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "developers",
+        "expr": "TRY_CAST(developers AS DOUBLE)",
+        "label": {
+          "uk": "Розробників",
+          "en": "Developers"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(developers AS DOUBLE) / (SELECT TRY_CAST(p.developers AS DOUBLE) FROM t_github_innovation_graph_developers p WHERE p.iso2_code = t_github_innovation_graph_developers.iso2_code AND p.quarter = t_github_innovation_graph_developers.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_developers.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "rank",
+          "expr": "CASE WHEN iso2_code <> 'EU' THEN (SELECT count(*) + 1 FROM t_github_innovation_graph_developers p WHERE p.year = t_github_innovation_graph_developers.year AND p.quarter = t_github_innovation_graph_developers.quarter AND p.iso2_code <> 'EU' AND TRY_CAST(p.developers AS DOUBLE) > TRY_CAST(t_github_innovation_graph_developers.developers AS DOUBLE)) END",
+          "label": {
+            "uk": "Місце у світі",
+            "en": "World rank"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "iso2_code IN ('US', 'EU', 'IN', 'GB', 'DE', 'FR', 'PL', 'UA', 'RO', 'CZ', 'LT', 'MD') AND year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_developers p)",
+      "order_by": "TRY_CAST(developers AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "github-innovation-graph-organizations",
+    "name": "GitHub Innovation Graph — organizations by country",
+    "name_uk": "GitHub — кількість організацій за країнами",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Quarterly count of GitHub organizations (companies, projects) based in Ukraine vs peers — a rough indicator of how many software teams exist and are forming.",
+    "business_value_uk": "Скільки організацій на GitHub базуються в Україні порівняно з сусідами — наближена оцінка кількості команд, що вже є і з'являються.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "benchmark"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/github/innovationgraph/main/data/organizations.csv",
+      "delimiter": ",",
+      "key": [
+        "iso2_code",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "organizations",
+      "iso2_code",
+      "year",
+      "quarter"
+    ],
+    "notes": "Global benchmark file (all economies, 2020 Q1 onward, ~5k rows); filter iso2_code = 'UA' and compare with PL, RO, etc. EU also appears as an aggregate row. Values under GitHub's privacy threshold are omitted. Ukraine-only per-economy files: github-innovation-graph-ukraine-*.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "iso2_code",
+        "expr": "CASE iso2_code WHEN 'US' THEN 'США' WHEN 'EU' THEN 'Євросоюз' WHEN 'IN' THEN 'Індія' WHEN 'GB' THEN 'Велика Британія' WHEN 'DE' THEN 'Німеччина' WHEN 'FR' THEN 'Франція' WHEN 'PL' THEN 'Польща' WHEN 'UA' THEN 'Україна' WHEN 'RO' THEN 'Румунія' WHEN 'CZ' THEN 'Чехія' WHEN 'LT' THEN 'Литва' WHEN 'MD' THEN 'Молдова' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "organizations",
+        "expr": "TRY_CAST(organizations AS DOUBLE)",
+        "label": {
+          "uk": "Організацій",
+          "en": "Organizations"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(organizations AS DOUBLE) / (SELECT TRY_CAST(p.organizations AS DOUBLE) FROM t_github_innovation_graph_organizations p WHERE p.iso2_code = t_github_innovation_graph_organizations.iso2_code AND p.quarter = t_github_innovation_graph_organizations.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_organizations.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "rank",
+          "expr": "CASE WHEN iso2_code <> 'EU' THEN (SELECT count(*) + 1 FROM t_github_innovation_graph_organizations p WHERE p.year = t_github_innovation_graph_organizations.year AND p.quarter = t_github_innovation_graph_organizations.quarter AND p.iso2_code <> 'EU' AND TRY_CAST(p.organizations AS DOUBLE) > TRY_CAST(t_github_innovation_graph_organizations.organizations AS DOUBLE)) END",
+          "label": {
+            "uk": "Місце у світі",
+            "en": "World rank"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "iso2_code IN ('US', 'EU', 'IN', 'GB', 'DE', 'FR', 'PL', 'UA', 'RO', 'CZ', 'LT', 'MD') AND year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_organizations p)",
+      "order_by": "TRY_CAST(organizations AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "github-innovation-graph-repositories",
+    "name": "GitHub Innovation Graph — repositories by country",
+    "name_uk": "GitHub — кількість кодових проєктів за країнами",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Quarterly count of repositories created from Ukraine vs peers — software output trend for ecosystem reports and investor decks.",
+    "business_value_uk": "Щоквартальна кількість нових репозиторіїв з України порівняно з іншими країнами — динаміка IT-виробництва для звітів та інвестпрезентацій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "benchmark"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/github/innovationgraph/main/data/repositories.csv",
+      "delimiter": ",",
+      "key": [
+        "iso2_code",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "repositories",
+      "iso2_code",
+      "year",
+      "quarter"
+    ],
+    "notes": "Global benchmark file (all economies, 2020 Q1 onward, ~5k rows); filter iso2_code = 'UA' and compare with PL, RO, etc. EU also appears as an aggregate row. Values under GitHub's privacy threshold are omitted. Ukraine-only per-economy files: github-innovation-graph-ukraine-*.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "iso2_code",
+        "expr": "CASE iso2_code WHEN 'US' THEN 'США' WHEN 'EU' THEN 'Євросоюз' WHEN 'IN' THEN 'Індія' WHEN 'GB' THEN 'Велика Британія' WHEN 'DE' THEN 'Німеччина' WHEN 'FR' THEN 'Франція' WHEN 'PL' THEN 'Польща' WHEN 'UA' THEN 'Україна' WHEN 'RO' THEN 'Румунія' WHEN 'CZ' THEN 'Чехія' WHEN 'LT' THEN 'Литва' WHEN 'MD' THEN 'Молдова' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "repositories",
+        "expr": "TRY_CAST(repositories AS DOUBLE)",
+        "label": {
+          "uk": "Репозиторіїв",
+          "en": "Repositories"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(repositories AS DOUBLE) / (SELECT TRY_CAST(p.repositories AS DOUBLE) FROM t_github_innovation_graph_repositories p WHERE p.iso2_code = t_github_innovation_graph_repositories.iso2_code AND p.quarter = t_github_innovation_graph_repositories.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_repositories.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "rank",
+          "expr": "CASE WHEN iso2_code <> 'EU' THEN (SELECT count(*) + 1 FROM t_github_innovation_graph_repositories p WHERE p.year = t_github_innovation_graph_repositories.year AND p.quarter = t_github_innovation_graph_repositories.quarter AND p.iso2_code <> 'EU' AND TRY_CAST(p.repositories AS DOUBLE) > TRY_CAST(t_github_innovation_graph_repositories.repositories AS DOUBLE)) END",
+          "label": {
+            "uk": "Місце у світі",
+            "en": "World rank"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "iso2_code IN ('US', 'EU', 'IN', 'GB', 'DE', 'FR', 'PL', 'UA', 'RO', 'CZ', 'LT', 'MD') AND year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_repositories p)",
+      "order_by": "TRY_CAST(repositories AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "github-innovation-graph-git-pushes",
+    "name": "GitHub Innovation Graph — git pushes by country",
+    "name_uk": "GitHub — активність розробників за країнами",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Quarterly git push volume by country — how actively Ukrainian developers ship code compared with Poland, Romania and the rest.",
+    "business_value_uk": "Обсяг git push по кварталах — наскільки активно українські розробники випускають код порівняно з Польщею, Румунією та іншими.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "benchmark"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/github/innovationgraph/main/data/git_pushes.csv",
+      "delimiter": ",",
+      "key": [
+        "iso2_code",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "git_pushes",
+      "iso2_code",
+      "year",
+      "quarter"
+    ],
+    "notes": "Global benchmark file (all economies, 2020 Q1 onward, ~5k rows); filter iso2_code = 'UA' and compare with PL, RO, etc. EU also appears as an aggregate row. Values under GitHub's privacy threshold are omitted. Ukraine-only per-economy files: github-innovation-graph-ukraine-*.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "iso2_code",
+        "expr": "CASE iso2_code WHEN 'US' THEN 'США' WHEN 'EU' THEN 'Євросоюз' WHEN 'IN' THEN 'Індія' WHEN 'GB' THEN 'Велика Британія' WHEN 'DE' THEN 'Німеччина' WHEN 'FR' THEN 'Франція' WHEN 'PL' THEN 'Польща' WHEN 'UA' THEN 'Україна' WHEN 'RO' THEN 'Румунія' WHEN 'CZ' THEN 'Чехія' WHEN 'LT' THEN 'Литва' WHEN 'MD' THEN 'Молдова' END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "git_pushes",
+        "expr": "TRY_CAST(git_pushes AS DOUBLE)",
+        "label": {
+          "uk": "Оновлень коду за квартал",
+          "en": "Code pushes per quarter"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(git_pushes AS DOUBLE) / (SELECT TRY_CAST(p.git_pushes AS DOUBLE) FROM t_github_innovation_graph_git_pushes p WHERE p.iso2_code = t_github_innovation_graph_git_pushes.iso2_code AND p.quarter = t_github_innovation_graph_git_pushes.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_git_pushes.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "rank",
+          "expr": "CASE WHEN iso2_code <> 'EU' THEN (SELECT count(*) + 1 FROM t_github_innovation_graph_git_pushes p WHERE p.year = t_github_innovation_graph_git_pushes.year AND p.quarter = t_github_innovation_graph_git_pushes.quarter AND p.iso2_code <> 'EU' AND TRY_CAST(p.git_pushes AS DOUBLE) > TRY_CAST(t_github_innovation_graph_git_pushes.git_pushes AS DOUBLE)) END",
+          "label": {
+            "uk": "Місце у світі",
+            "en": "World rank"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "iso2_code IN ('US', 'EU', 'IN', 'GB', 'DE', 'FR', 'PL', 'UA', 'RO', 'CZ', 'LT', 'MD') AND year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_git_pushes p)",
+      "order_by": "TRY_CAST(git_pushes AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "cordis-eu-research-projects-ukraine",
+    "name": "CORDIS — Horizon Europe and Horizon 2020 projects with Ukrainian participants",
+    "name_uk": "CORDIS — наукові гранти ЄС з українськими учасниками",
+    "publisher": "European Commission (CORDIS)",
+    "publisher_uk": "Європейська комісія",
+    "category": "startups",
+    "subcategory": "eu-rd-grants",
+    "website": "https://cordis.europa.eu/",
+    "docs_url": "https://cordis.europa.eu/about/services",
+    "license": "CC BY 4.0 (EU reuse policy)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every EU-funded R&D and innovation grant (Horizon Europe, Horizon 2020, incl. EIC) with a Ukrainian partner: budget, EU contribution, consortium and call — find consortia to join and see which Ukrainian organizations already win EU money.",
+    "business_value_uk": "Кожен грант ЄС на R&D та інновації з українським партнером: бюджет, внесок ЄС, консорціум — знайдіть, куди долучитися, і хто вже виграє.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (new grant agreements and updates)",
+    "tags": [
+      "horizon-europe",
+      "eu",
+      "grants",
+      "rd",
+      "consortia"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://cordis.europa.eu/search/en",
+      "params": {
+        "q": "contenttype='project' AND (frameworkProgramme='HORIZON' OR frameworkProgramme='H2020') AND relatedRegion/region/euCode='UA'",
+        "format": "json",
+        "num": "50",
+        "srt": "/project/contentUpdateDate:decreasing"
+      },
+      "records_path": "content.hits",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "p",
+        "start": 1,
+        "max_pages": 20
+      },
+      "max_records": 1000,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "source.id",
+          "source.acronym",
+          "source.title",
+          "source.teaser",
+          "source.status",
+          "source.startDate",
+          "source.endDate",
+          "source.ecSignatureDate",
+          "source.totalCost",
+          "source.ecMaxContribution",
+          "source.keywords",
+          "source.identifiers.grantDoi",
+          "source.contentUpdateDate",
+          "source.relations.associations"
+        ],
+        "rename": {
+          "source.id": "id",
+          "source.acronym": "acronym",
+          "source.title": "title",
+          "source.teaser": "teaser",
+          "source.status": "status",
+          "source.startDate": "start_date",
+          "source.endDate": "end_date",
+          "source.ecSignatureDate": "signature_date",
+          "source.totalCost": "total_cost_eur",
+          "source.ecMaxContribution": "eu_contribution_eur",
+          "source.keywords": "keywords",
+          "source.identifiers.grantDoi": "grant_doi",
+          "source.contentUpdateDate": "updated_at",
+          "source.relations.associations": "associations"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "acronym",
+      "title",
+      "status",
+      "start_date",
+      "eu_contribution_eur",
+      "associations"
+    ],
+    "notes": "CORDIS search API (format=json; num = page size, p = page number; sorted by last update, newest first). 601 projects matched on 2026-09-26 (368 Horizon Europe + 233 Horizon 2020). relatedRegion euCode UA matches a Ukrainian participant or a Ukraine-located partner. organizations/calls/programmes are nested lists (name, country, role, EC contribution per participant). Grant page: https://cordis.europa.eu/project/id/{id}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(list_transform([trim(title)], lambda s: CASE WHEN length(regexp_replace(s, '[^a-z]', '', 'g')) * 8 < length(regexp_replace(s, '[^A-Z]', '', 'g')) THEN upper(left(s, 1)) || lower(substr(s, 2)) ELSE s END)[1], '\\beurope\\b', 'Europe', 'g'), '\\beuropean\\b', 'European', 'g'), '\\bukraine\\b', 'Ukraine', 'g'), '\\bukrainian\\b', 'Ukrainian', 'g'), '\\beu\\b', 'EU', 'g'), '\\bai\\b', 'AI', 'g')",
+        "label": {
+          "uk": "Проєкт",
+          "en": "Project"
+        }
+      },
+      "subtitle": {
+        "key": "ua_orgs",
+        "expr": "nullif(array_to_string(list_distinct([o.legalName for o in [o for o in associations if o.contenttype = 'organization' AND o.address.country = 'UA']])[1:3], '; '), '')",
+        "label": {
+          "uk": "Українські учасники",
+          "en": "Ukrainian participants"
+        }
+      },
+      "value": {
+        "key": "eu_contribution_eur",
+        "expr": "TRY_CAST(eu_contribution_eur AS DOUBLE)",
+        "label": {
+          "uk": "Внесок ЄС",
+          "en": "EU contribution"
+        },
+        "format": "money",
+        "unit": "€",
+        "digits": 0
+      },
+      "date": {
+        "key": "signature_date",
+        "label": {
+          "uk": "Грант підписано",
+          "en": "Grant signed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "SIGNED": {
+            "uk": "Триває",
+            "en": "Ongoing"
+          },
+          "CLOSED": {
+            "uk": "Завершено",
+            "en": "Completed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "ua_eur",
+          "expr": "nullif(list_sum([TRY_CAST(o.attributes.ecContribution AS DOUBLE) for o in [o for o in associations if o.contenttype = 'organization' AND o.address.country = 'UA']]), 0)",
+          "label": {
+            "uk": "Для українських учасників",
+            "en": "For Ukrainian participants"
+          },
+          "format": "money",
+          "unit": "€",
+          "digits": 0
+        },
+        {
+          "key": "end_date",
+          "label": {
+            "uk": "Завершення",
+            "en": "Ends"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://cordis.europa.eu/project/id/' || id",
+        "label": {
+          "uk": "Сторінка проєкту",
+          "en": "Project page"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "signature_date DESC NULLS LAST, updated_at DESC"
+    }
+  },
+  {
+    "id": "mineconomy-industrial-parks-register",
+    "name": "Register of industrial parks of Ukraine",
+    "name_uk": "Мінекономіки — індустріальні парки",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "business",
+    "subcategory": "investment",
+    "website": "https://data.gov.ua/dataset/69d235d7-cbbb-4650-964b-df3c68ddc478",
+    "docs_url": "https://data.gov.ua/dataset/69d235d7-cbbb-4650-964b-df3c68ddc478",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "All registered industrial parks (location, area, term, inclusion/exclusion) — sites that give manufacturers and defense producers tax/customs incentives and compensated connection to utilities.",
+    "business_value_uk": "Усі зареєстровані індустріальні парки з розташуванням, площею й строком — майданчики з податковими й митними пільгами для виробників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last file 01.05.2025)",
+    "tags": [
+      "industrial-parks",
+      "investment",
+      "manufacturing",
+      "incentives"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "69d235d7-cbbb-4650-964b-df3c68ddc478",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "sheet": 0,
+      "header_row": 2,
+      "key": [
+        "reg_number"
+      ],
+      "transform": {
+        "keep": [
+          "Реєстраційний номер \n(у порядку черговості включення до Реєстру)",
+          "Назва індустріального (промислового) парку",
+          "Місцезнаходження",
+          "Дата включення до\nРеєстру",
+          "Дата виключення з\nРеєстру",
+          "Строк, на який створено (роки)",
+          "Загальна площа\n(га)",
+          "Примітки (витяги з Реєстру до 07.10.2021, рішення Уряду з 2022 року)"
+        ],
+        "rename": {
+          "Реєстраційний номер \n(у порядку черговості включення до Реєстру)": "reg_number",
+          "Назва індустріального (промислового) парку": "park_name",
+          "Місцезнаходження": "location",
+          "Дата включення до\nРеєстру": "included_at",
+          "Дата виключення з\nРеєстру": "excluded_by",
+          "Строк, на який створено (роки)": "term_years",
+          "Загальна площа\n(га)": "area_ha",
+          "Примітки (витяги з Реєстру до 07.10.2021, рішення Уряду з 2022 року)": "register_extract"
+        }
+      }
+    },
+    "sample_fields": [
+      "reg_number",
+      "park_name",
+      "location",
+      "included_at",
+      "excluded_by",
+      "term_years",
+      "area_ha"
+    ],
+    "notes": "Workbook: sheet 0 = the register (one row per park, 111 parks incl. excluded ones on 2026-09-26, header on row 3); the other sheets are per-park report histories. Excluded parks keep their row with the exclusion decision in excluded_by. The newest xlsx resource is picked (index -1; the 2022 file is also in the dataset). Area cells can carry remarks (e.g. '27,14 дані не актуальні'), so area_ha is text. Last upstream file: 01.05.2025.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "park_name",
+        "expr": "trim(regexp_replace(park_name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Індустріальний парк",
+          "en": "Industrial park"
+        }
+      },
+      "subtitle": {
+        "key": "location",
+        "expr": "trim(regexp_replace(location, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Де",
+          "en": "Location"
+        }
+      },
+      "value": {
+        "key": "area_ha",
+        "expr": "TRY_CAST(replace(regexp_extract(CAST(area_ha AS VARCHAR), '[0-9]+([.,][0-9]+)?'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "га",
+        "digits": 1
+      },
+      "date": {
+        "key": "included_at",
+        "label": {
+          "uk": "У реєстрі з",
+          "en": "Registered since"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN coalesce(trim(excluded_by), '-') IN ('-', '') THEN 'active' ELSE 'excluded' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "excluded": {
+            "uk": "Виключено з реєстру",
+            "en": "Removed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "term_years",
+          "label": {
+            "uk": "Строк створення",
+            "en": "Term"
+          },
+          "format": "number",
+          "unit": "років",
+          "digits": 0
+        }
+      ],
+      "where": "coalesce(trim(park_name), '') <> ''",
+      "order_by": "included_at DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nipo-industrial-designs-registered-recent",
+    "name": "UANIPIO SIS — industrial design patents granted since 1 Aug 2026",
+    "name_uk": "УКРНОІВІ — нові патенти на промислові зразки",
+    "publisher": "Ukrainian National Office for Intellectual Property and Innovations (UANIPIO)",
+    "publisher_uk": "Український національний офіс інтелектуальної власності та інновацій",
+    "category": "startups",
+    "subcategory": "patents",
+    "website": "https://sis.nipo.gov.ua/",
+    "docs_url": "https://sis.nipo.gov.ua/uk/services/api-description/",
+    "license": "Open data (CC BY per the data.gov.ua listing)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Newly protected product designs (packaging, devices, furniture) with holders and Locarno classes — check that a product's look is free to use before launch and see which competitors are protecting new products.",
+    "business_value_uk": "Нові захищені дизайни упаковки, пристроїв і меблів з власниками й класами Локарно — перевірте вигляд продукту до запуску й стежте за ринком.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly bulletin, API updated daily",
+    "tags": [
+      "industrial-designs",
+      "ip",
+      "patents",
+      "locarno",
+      "uanipio"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sis.nipo.gov.ua/api/v1/open-data/",
+      "params": {
+        "obj_type": "6",
+        "obj_state": "2",
+        "reg_date_from": "01.08.2026"
+      },
+      "records_path": "results",
+      "key": [
+        "app_number"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "next",
+        "max_pages": 60
+      },
+      "max_records": 600,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "obj_type_id",
+          "app_number",
+          "app_date",
+          "registration_number",
+          "registration_date",
+          "last_update",
+          "data.DesignTitle",
+          "data.application_status",
+          "data.registration_status_color",
+          "data.ExpiryDate",
+          "data.RecordEffectiveDate",
+          "data.IndicationProductDetails",
+          "data.HolderDetails.Holder",
+          "data.ApplicantDetails.Applicant",
+          "data.DesignerDetails.Designer",
+          "data.RecordPublicationDetails",
+          "data.TotalSpecimen",
+          "data.DesignSpecimenDetails"
+        ],
+        "rename": {
+          "data.DesignTitle": "title",
+          "data.application_status": "application_status",
+          "data.registration_status_color": "status_color",
+          "data.ExpiryDate": "expiry_date",
+          "data.RecordEffectiveDate": "effective_date",
+          "data.IndicationProductDetails": "locarno_classes",
+          "data.HolderDetails.Holder": "holders",
+          "data.ApplicantDetails.Applicant": "applicants",
+          "data.DesignerDetails.Designer": "designers",
+          "data.RecordPublicationDetails": "publication",
+          "data.TotalSpecimen": "specimen_count",
+          "data.DesignSpecimenDetails": "specimens"
+        }
+      }
+    },
+    "sample_fields": [
+      "app_number",
+      "registration_number",
+      "registration_date",
+      "title",
+      "locarno_classes",
+      "holders",
+      "expiry_date"
+    ],
+    "notes": "Same SIS open-data API as nipo-trademark-* (obj_type 6 = industrial designs, obj_state 2 = registered; ~100 registrations a month). Page size fixed at 10 upstream, no ordering, 1 request/s limit, so the window is pinned with reg_date_from (dd.mm.yyyy) — bump it every couple of months. Results come OLDEST first, so a full window silently drops the newest designs; 196 rows on 2026-09-26 against a 600-row cap. Paged via the DRF 'next' link. Holder/applicant blocks carry EDRPOU for Ukrainian legal entities; specimen image paths are relative to https://sis.nipo.gov.ua. data_docs/data_payments/stages are dropped.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([array_to_string(list_transform(string_split(trim(regexp_replace(regexp_replace(title, '(^|;\\s*)\\d+\\.(-\\d+\\.)?\\s*', '\\1', 'g'), '\\s+', ' ', 'g')), '«'), lambda p, i: CASE WHEN i = 1 THEN translate(p, 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE split_part(p, '»', 1) || CASE WHEN p LIKE '%»%' THEN '»' || translate(substr(p, length(split_part(p, '»', 1)) + 2), 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя') ELSE '' END END), '«')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Виріб",
+          "en": "Design"
+        }
+      },
+      "subtitle": {
+        "key": "holder",
+        "expr": "[h.HolderAddressBook.FormattedNameAddress.\"Name\".FreeFormatName.FreeFormatNameDetails.FreeFormatNameLine for h in holders][1]",
+        "label": {
+          "uk": "Власник",
+          "en": "Owner"
+        }
+      },
+      "date": {
+        "key": "registration_date",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "category",
+          "expr": "list_transform([replace(replace(replace(locarno_classes[1].PublicationIdentifier, 'Ó', 'О'), 'ó', 'о'), chr(769), '')], lambda s: upper(left(s, 1)) || translate(substr(s, 2), 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ', 'абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'))[1]",
+          "label": {
+            "uk": "Категорія",
+            "en": "Category"
+          }
+        },
+        {
+          "key": "expiry_date",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "country",
+          "expr": "CASE WHEN [h.HolderAddressBook.FormattedNameAddress.Address.AddressCountryCode for h in holders][1] IS NOT NULL THEN CASE [h.HolderAddressBook.FormattedNameAddress.Address.AddressCountryCode for h in holders][1] WHEN 'UA' THEN 'Україна' WHEN 'US' THEN 'США' WHEN 'CH' THEN 'Швейцарія' WHEN 'LU' THEN 'Люксембург' WHEN 'DE' THEN 'Німеччина' WHEN 'JP' THEN 'Японія' WHEN 'KR' THEN 'Південна Корея' WHEN 'FR' THEN 'Франція' WHEN 'GB' THEN 'Велика Британія' WHEN 'IN' THEN 'Індія' WHEN 'IT' THEN 'Італія' WHEN 'CA' THEN 'Канада' WHEN 'HU' THEN 'Угорщина' WHEN 'NL' THEN 'Нідерланди' WHEN 'CN' THEN 'Китай' WHEN 'PL' THEN 'Польща' WHEN 'AT' THEN 'Австрія' WHEN 'SE' THEN 'Швеція' WHEN 'DK' THEN 'Данія' WHEN 'BE' THEN 'Бельгія' WHEN 'IL' THEN 'Ізраїль' WHEN 'ES' THEN 'Іспанія' WHEN 'RO' THEN 'Румунія' WHEN 'CY' THEN 'Кіпр' WHEN 'FI' THEN 'Фінляндія' WHEN 'IE' THEN 'Ірландія' WHEN 'TR' THEN 'Туреччина' WHEN 'CZ' THEN 'Чехія' ELSE 'Інша країна' END END",
+          "label": {
+            "uk": "Країна власника",
+            "en": "Owner country"
+          }
+        }
+      ],
+      "link": {
+        "key": "img",
+        "expr": "'https://sis.nipo.gov.ua' || specimens[1].DesignSpecimen[1].SpecimenFilename",
+        "label": {
+          "uk": "Зображення",
+          "en": "Image"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "registration_date DESC NULLS LAST, registration_number DESC"
+    }
+  },
+  {
+    "id": "github-innovation-graph-ukraine-languages",
+    "name": "GitHub Innovation Graph — programming languages used in Ukraine",
+    "name_uk": "GitHub — мови програмування в Україні",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Which languages Ukrainian developers actually push code in each quarter (with rank) — size the hiring pool for a stack and spot rising technologies.",
+    "business_value_uk": "Якими мовами українські розробники реально пишуть код щокварталу — оцініть пул найму під свій стек і помітьте технології, що ростуть.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "open-source",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://innovationgraph.github.com/csv/per_economy/languages/UA_languages.csv",
+      "delimiter": ",",
+      "key": [
+        "language",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "num_pushers",
+      "language",
+      "language_type",
+      "year",
+      "quarter",
+      "per_economy_rank"
+    ],
+    "notes": "Per-economy file published by GitHub for the Innovation Graph site (same data as the global CSVs in github/innovationgraph, pre-filtered to Ukraine). Quarterly since 2020 Q1; values below GitHub's privacy threshold are omitted. Global benchmark files: github-innovation-graph-developers/-organizations/-repositories/-git-pushes.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "language",
+        "expr": "language",
+        "label": {
+          "uk": "Мова програмування",
+          "en": "Language"
+        }
+      },
+      "value": {
+        "key": "num_pushers",
+        "expr": "TRY_CAST(num_pushers AS DOUBLE)",
+        "label": {
+          "uk": "Розробників в Україні",
+          "en": "Developers in Ukraine"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(num_pushers AS DOUBLE) / (SELECT TRY_CAST(p.num_pushers AS DOUBLE) FROM t_github_innovation_graph_ukraine_languages p WHERE p.language = t_github_innovation_graph_ukraine_languages.language AND p.quarter = t_github_innovation_graph_ukraine_languages.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_ukraine_languages.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_ukraine_languages p)",
+      "order_by": "TRY_CAST(num_pushers AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "github-innovation-graph-ukraine-topics",
+    "name": "GitHub Innovation Graph — repository topics in Ukraine",
+    "name_uk": "GitHub — популярні теми ІТ-проєктів в Україні",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Top repository topics (react, python, ai, blockchain…) worked on by Ukrainian developers per quarter — where local tech talent and product focus are shifting.",
+    "business_value_uk": "Топові теми репозиторіїв (react, python, ai, blockchain…) щокварталу — куди зміщуються таланти й продуктовий фокус українських розробників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "open-source",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://innovationgraph.github.com/csv/per_economy/topics/UA_topics.csv",
+      "delimiter": ",",
+      "key": [
+        "topic",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "num_pushers",
+      "topic",
+      "year",
+      "quarter",
+      "per_economy_rank"
+    ],
+    "notes": "Per-economy file published by GitHub for the Innovation Graph site (same data as the global CSVs in github/innovationgraph, pre-filtered to Ukraine). Quarterly since 2020 Q1; values below GitHub's privacy threshold are omitted. Global benchmark files: github-innovation-graph-developers/-organizations/-repositories/-git-pushes.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "topic",
+        "expr": "coalesce(CASE topic WHEN 'website' THEN 'Сайти' WHEN 'automation' THEN 'Автоматизація' WHEN 'telegram-bot' THEN 'Telegram-боти' WHEN 'golang' THEN 'Go' WHEN 'machine-learning' THEN 'Машинне навчання' END, list_filter(['Python', 'Python 3', 'Linux', 'Java', 'REST API', 'Next.js', 'TypeScript', 'MongoDB', 'LLM', 'JavaScript', 'JS', 'Vite', 'React.js', 'React', 'PostgreSQL', 'ШІ (AI)', 'CLI', 'Node.js', 'Angular', 'SCSS', 'HTML5', 'HTML', 'CSS', 'Redux Toolkit', 'Redux', 'Docker', 'Android', 'iOS', 'React Router', 'Rust', 'PHP', 'Sass', 'Axios', 'Tailwind CSS', 'Styled Components', 'API', 'Express', 'Kotlin', 'Swift', 'Flutter', 'Vue.js', 'Django', 'FastAPI', 'Kubernetes', 'GitHub Actions'], lambda x: lower(regexp_replace(x, '[^A-Za-z0-9]', '', 'g')) = replace(topic, '-', ''))[1], list_transform([replace(topic, '-', ' ')], lambda s: upper(left(s, 1)) || substr(s, 2))[1])",
+        "label": {
+          "uk": "Тема",
+          "en": "Topic"
+        }
+      },
+      "value": {
+        "key": "num_pushers",
+        "expr": "TRY_CAST(num_pushers AS DOUBLE)",
+        "label": {
+          "uk": "Розробників в Україні",
+          "en": "Developers in Ukraine"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round((TRY_CAST(num_pushers AS DOUBLE) / (SELECT TRY_CAST(p.num_pushers AS DOUBLE) FROM t_github_innovation_graph_ukraine_topics p WHERE p.topic = t_github_innovation_graph_ukraine_topics.topic AND p.quarter = t_github_innovation_graph_ukraine_topics.quarter AND p.year = CAST(TRY_CAST(t_github_innovation_graph_ukraine_topics.year AS INT) - 1 AS VARCHAR)) - 1) * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_ukraine_topics p) AND topic NOT IN ('config', 'github-config', 'dotfiles', 'hacktoberfest', 'bsa20', 'bsa21', 'binary-studio-academy', 'gh-pages', 'github-pages', 'homepage', 'personal', 'resume')",
+      "order_by": "TRY_CAST(num_pushers AS DOUBLE) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "github-innovation-graph-ukraine-collaborators",
+    "name": "GitHub Innovation Graph — Ukraine's cross-border developer collaboration",
+    "name_uk": "GitHub — з якими країнами працюють розробники України",
+    "publisher": "GitHub",
+    "publisher_uk": "GitHub",
+    "category": "startups",
+    "subcategory": "developer-ecosystem",
+    "website": "https://innovationgraph.github.com/economies/ua",
+    "docs_url": "https://github.com/github/innovationgraph/blob/main/docs/datasheet.md",
+    "license": "CC0-1.0",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Which countries Ukrainian developers co-build code with (and how much), quarter by quarter — evidence of export markets and partner ecosystems for IT outsourcing and startups.",
+    "business_value_uk": "З якими країнами й наскільки активно українці спільно пишуть код — експортні ринки й партнерські екосистеми для аутсорсу та стартапів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "github",
+      "developers",
+      "it",
+      "open-source",
+      "ukraine"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://innovationgraph.github.com/csv/per_economy/economy_collaborators/per_economy_without_combining_eu/UA_economy_collaborators_without_combining_eu.csv",
+      "delimiter": ",",
+      "key": [
+        "source",
+        "destination",
+        "year",
+        "quarter"
+      ]
+    },
+    "sample_fields": [
+      "weight",
+      "source",
+      "destination",
+      "year",
+      "quarter"
+    ],
+    "notes": "Per-economy file published by GitHub for the Innovation Graph site (same data as the global CSVs in github/innovationgraph, pre-filtered to Ukraine). Quarterly since 2020 Q1; values below GitHub's privacy threshold are omitted. Global benchmark files: github-innovation-graph-developers/-organizations/-repositories/-git-pushes. Collaboration weight = share of cross-economy git pushes on shared repositories; rows cover UA as source and as destination; EU members are listed individually.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "partner",
+        "expr": "CASE CASE WHEN source = 'UA' THEN destination ELSE source END WHEN 'US' THEN 'США' WHEN 'PL' THEN 'Польща' WHEN 'DE' THEN 'Німеччина' WHEN 'IN' THEN 'Індія' WHEN 'CZ' THEN 'Чехія' WHEN 'RU' THEN 'Росія' WHEN 'ES' THEN 'Іспанія' WHEN 'GB' THEN 'Велика Британія' WHEN 'IL' THEN 'Ізраїль' WHEN 'NL' THEN 'Нідерланди' WHEN 'FR' THEN 'Франція' WHEN 'PT' THEN 'Португалія' WHEN 'BG' THEN 'Болгарія' WHEN 'CA' THEN 'Канада' WHEN 'RO' THEN 'Румунія' WHEN 'AU' THEN 'Австралія' WHEN 'SE' THEN 'Швеція' WHEN 'IE' THEN 'Ірландія' WHEN 'BR' THEN 'Бразилія' WHEN 'CH' THEN 'Швейцарія' WHEN 'SK' THEN 'Словаччина' WHEN 'TR' THEN 'Туреччина' WHEN 'BE' THEN 'Бельгія' WHEN 'AT' THEN 'Австрія' WHEN 'HU' THEN 'Угорщина' WHEN 'IT' THEN 'Італія' WHEN 'EE' THEN 'Естонія' WHEN 'LT' THEN 'Литва' WHEN 'MD' THEN 'Молдова' END",
+        "label": {
+          "uk": "Країна-партнер",
+          "en": "Partner economy"
+        }
+      },
+      "value": {
+        "key": "weight",
+        "expr": "TRY_CAST(weight AS DOUBLE) + coalesce((SELECT TRY_CAST(p.weight AS DOUBLE) FROM t_github_innovation_graph_ukraine_collaborators p WHERE p.source = t_github_innovation_graph_ukraine_collaborators.destination AND p.destination = t_github_innovation_graph_ukraine_collaborators.source AND p.year = t_github_innovation_graph_ukraine_collaborators.year AND p.quarter = t_github_innovation_graph_ukraine_collaborators.quarter AND t_github_innovation_graph_ukraine_collaborators.source = 'UA'), 0)",
+        "label": {
+          "uk": "Індекс спільної роботи",
+          "en": "Collaboration weight"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(quarter AS INT)] || ' кв. ' || year",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "where": "(source = 'UA' OR NOT EXISTS (SELECT 1 FROM t_github_innovation_graph_ukraine_collaborators p WHERE p.source = 'UA' AND p.destination = t_github_innovation_graph_ukraine_collaborators.source AND p.year = t_github_innovation_graph_ukraine_collaborators.year AND p.quarter = t_github_innovation_graph_ukraine_collaborators.quarter)) AND CASE WHEN source = 'UA' THEN destination ELSE source END IN ('US', 'PL', 'DE', 'IN', 'CZ', 'RU', 'ES', 'GB', 'IL', 'NL', 'FR', 'PT', 'BG', 'CA', 'RO', 'AU', 'SE', 'IE', 'BR', 'CH', 'SK', 'TR', 'BE', 'AT', 'HU', 'IT', 'EE', 'LT', 'MD') AND year || quarter = (SELECT max(p.year || p.quarter) FROM t_github_innovation_graph_ukraine_collaborators p)",
+      "order_by": "\"value\" DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "vctr-media-startups-posts",
+    "name": "Vector (vctr.media) — startups section posts",
+    "name_uk": "Vector — стартапи",
+    "publisher": "Vector media",
+    "publisher_uk": "Vector",
+    "category": "startups",
+    "subcategory": "news",
+    "website": "https://vctr.media/ua/category/startups/",
+    "docs_url": "https://developer.wordpress.org/rest-api/reference/posts/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Ukrainian startup profiles, founder interviews and funding stories from a media outlet dedicated to the local tech/startup scene — early signal of new teams and deals.",
+    "business_value_uk": "Профілі стартапів, інтерв'ю із засновниками й історії залучення інвестицій — ранній сигнал про нові команди та угоди.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily (1–3 items a day)",
+    "tags": [
+      "vector",
+      "news",
+      "startups",
+      "venture",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://vctr.media/wp-json/wp/v2/posts",
+      "params": {
+        "categories": "8626",
+        "_fields": "id,date_gmt,modified_gmt,link,title,excerpt,categories,tags",
+        "orderby": "date",
+        "order": "desc"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "per_page",
+        "limit": 100,
+        "max_pages": 3
+      },
+      "max_records": 300,
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt_html",
+          "date_gmt": "published_at_utc",
+          "modified_gmt": "modified_at_utc"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "published_at_utc",
+      "title",
+      "link",
+      "excerpt_html",
+      "categories",
+      "tags"
+    ],
+    "notes": "WordPress REST API (category id 8626; the public RSS feeds of vctr.media are broken — only the newest of 10 items has a title/link, the rest are empty). Newest first; offset pagination (per_page max 100). Titles/excerpts are HTML-escaped (&#8217; etc.). Tag/category ids resolve via /wp-json/wp/v2/tags|categories?include=…",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt_html, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      },
+      "date": {
+        "key": "published_at_utc",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at_utc DESC"
+    }
+  },
+  {
+    "id": "vctr-media-defense-posts",
+    "name": "Vector (vctr.media) — defense-tech section posts",
+    "name_uk": "Vector — оборонні технології",
+    "publisher": "Vector media",
+    "publisher_uk": "Vector",
+    "category": "startups",
+    "subcategory": "defence-tech",
+    "website": "https://vctr.media/ua/category/defense/",
+    "docs_url": "https://developer.wordpress.org/rest-api/reference/posts/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Stories about Ukrainian defense-tech companies, their products, grants and investors — who is building drones, electronic warfare systems and military software and how they raise money.",
+    "business_value_uk": "Історії українських оборонних компаній: продукти, гранти, інвестори — хто робить дрони, РЕБ і військовий софт і як залучає гроші.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "vector",
+      "news",
+      "defence-tech",
+      "milTech",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://vctr.media/wp-json/wp/v2/posts",
+      "params": {
+        "categories": "43523",
+        "_fields": "id,date_gmt,modified_gmt,link,title,excerpt,categories,tags",
+        "orderby": "date",
+        "order": "desc"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "per_page",
+        "limit": 100,
+        "max_pages": 2
+      },
+      "max_records": 200,
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "title.rendered": "title",
+          "excerpt.rendered": "excerpt_html",
+          "date_gmt": "published_at_utc",
+          "modified_gmt": "modified_at_utc"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "published_at_utc",
+      "title",
+      "link",
+      "excerpt_html",
+      "categories",
+      "tags"
+    ],
+    "notes": "WordPress REST API (category id 43523; the public RSS feeds of vctr.media are broken — only the newest of 10 items has a title/link, the rest are empty). Newest first; offset pagination (per_page max 100). Titles/excerpts are HTML-escaped (&#8217; etc.). Tag/category ids resolve via /wp-json/wp/v2/tags|categories?include=…",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "excerpt",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(excerpt_html, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      },
+      "date": {
+        "key": "published_at_utc",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at_utc DESC"
+    }
+  },
+  {
+    "id": "defense-express-news-rss",
+    "name": "Defense Express — defense industry news feed",
+    "name_uk": "Defense Express — новини оборонної промисловості",
+    "publisher": "Defense Express",
+    "publisher_uk": "Defense Express",
+    "category": "startups",
+    "subcategory": "defence-industry",
+    "website": "https://defence-ua.com/",
+    "docs_url": "https://defence-ua.com/rss/feed.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "Ukraine's specialist defense-industry outlet — arms contracts, foreign deliveries, new weapons programs and domestic producers; market intelligence for defense-tech suppliers and investors.",
+    "business_value_uk": "Оборонні контракти, поставки зброї, нові програми й вітчизняні виробники — ринкова розвідка для defence-tech і інвесторів.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime (10+ items a day)",
+    "tags": [
+      "defence-industry",
+      "news",
+      "defence-tech",
+      "procurement",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://defence-ua.com/rss/feed.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Site feed carries only the 10 newest items, so poll every 30 min to keep full history. Analysis/news only — no live positions.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  },
+  {
+    "id": "techukraine-news-rss",
+    "name": "Tech Ukraine — ecosystem news feed (EN)",
+    "name_uk": "Tech Ukraine — новини українського ІТ (англ.)",
+    "publisher": "Tech Ukraine",
+    "publisher_uk": "Tech Ukraine",
+    "category": "startups",
+    "subcategory": "news",
+    "website": "https://techukraine.org/",
+    "docs_url": "https://techukraine.org/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "English-language digest of Ukrainian tech: grant programs (USF, Brave1), defense-tech alliances and startup wins — the stories foreign investors and partners read.",
+    "business_value_uk": "Гранти USF і Brave1, оборонні альянси та успіхи стартапів — саме те, що читають іноземні інвестори й партнери.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "techukraine",
+      "news",
+      "startups",
+      "defence-tech",
+      "english",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://techukraine.org/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "author"
+    ],
+    "notes": "WordPress feed, 10 latest items.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  },
+  {
+    "id": "usf-telegram-posts",
+    "name": "Ukrainian Startup Fund — Telegram posts",
+    "name_uk": "Український фонд стартапів — новини",
+    "publisher": "Ukrainian Startup Fund (USF)",
+    "publisher_uk": "Український фонд стартапів",
+    "category": "startups",
+    "subcategory": "grants",
+    "website": "https://usf.com.ua/",
+    "docs_url": "https://t.me/s/usfofficial",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал",
+    "business_value": "USF's official channel — new grant programs, application deadlines, pitch days and grantee announcements from Ukraine's state startup grant fund.",
+    "business_value_uk": "Нові грантові програми, дедлайни подачі, пітч-дні й переможці — щоб не проґавити державне фінансування для стартапу.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "telegram",
+      "usf",
+      "grants",
+      "startups",
+      "state-support"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/usfofficial",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates by post id. usf.com.ua renders its news list via an OctoberCMS AJAX handler (no feed, /feed/ returns the home page), so the channel is the machine-readable route. Photo-only posts can have empty text.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '([а-яіїєґ])([A-Z])', '\\1 \\2', 'g'), '([A-Z]{2})([а-яіїєґ])', '\\1 \\2', 'g'), '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])(\\p{Lu}(?:\\p{Ll}|\\s)|«)', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1. \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1. \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '([а-яіїєґ])([A-Z])', '\\1 \\2', 'g'), '([A-Z]{2})([а-яіїєґ])', '\\1 \\2', 'g'), '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])(\\p{Lu}(?:\\p{Ll}|\\s)|«)', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1. \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1. \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "uvca-events-sitemap",
+    "name": "UVCA — investor and startup events (sitemap)",
+    "name_uk": "UVCA — події для інвесторів і стартапів",
+    "publisher": "Ukrainian Venture Capital and Private Equity Association (UVCA)",
+    "publisher_uk": "Українська асоціація венчурного капіталу та прямих інвестицій (UVCA)",
+    "category": "startups",
+    "subcategory": "venture-capital",
+    "website": "https://www.uvca.eu/events",
+    "docs_url": "https://www.uvca.eu/sitemap.xml",
+    "license": "Public web content (links only)",
+    "license_uk": "Умови використання сайту (лише посилання)",
+    "business_value": "Index of UVCA pitch days, investment forums and VC programs (listed by event name) — where Ukrainian founders can meet investors.",
+    "business_value_uk": "Пітч-дні, інвестфоруми й венчурні програми — де українському засновнику шукати зустрічі з інвесторами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "a few events a month",
+    "tags": [
+      "venture",
+      "uvca",
+      "events",
+      "pitch",
+      "investors"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://www.uvca.eu/dynamic-events_p_3da9d4d4_7d40_4181_940a_e9a27f417f40_0_5000-sitemap.xml",
+      "records_path": "urlset.url",
+      "key": [
+        "loc"
+      ]
+    },
+    "sample_fields": [
+      "loc",
+      "lastmod"
+    ],
+    "notes": "Wix CMS sitemap (no RSS/API): URL + lastmod per event page. If the collection file name changes, re-read https://www.uvca.eu/sitemap.xml (sitemapindex). Sibling: uvca-news-sitemap.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([array_to_string(list_transform(string_split(replace(trim(replace(replace(url_decode(regexp_extract(loc, '/events/([^/?#]+)', 1)), chr(8203), ''), '-', ' ')), '–', ' – '), ' '), lambda w: coalesce(list_filter(['UVCA', 'KPMG', 'VC', 'AI', 'ESG', 'DFI', 'EU', 'IT', 'Ukraine', 'Ukraine’s', 'Ukrainian', 'Lviv', 'Kyiv', 'Chernivtsi', 'Europe', 'UADEVC', 'USA', 'USAID', 'IFC', 'UK', 'EBAN', 'IPEM', 'CEE', 'PE', 'M&A', 'URC', 'CES', 'SuperReturn', 'GITEX', 'Brave1', 'Berlin', 'London', 'Paris', 'Cannes', 'Stanford', 'Asia', 'Las', 'Vegas', 'Canada', 'Polish', 'German', 'Swiss', 'Baltic', 'DACH'], lambda x: regexp_replace(lower(x), '[&’]', '', 'g') = lower(w))[1], w)), ' ')], lambda s: upper(left(s, 1)) || substr(s, 2))[1]",
+        "label": {
+          "uk": "Подія",
+          "en": "Event"
+        }
+      },
+      "date": {
+        "key": "lastmod",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "loc",
+        "label": {
+          "uk": "Детальніше",
+          "en": "Details"
+        },
+        "format": "link"
+      },
+      "where": "loc LIKE '%/events/%' AND coalesce(TRY_CAST(regexp_extract(loc, '(?:^|[^0-9])(20[12][0-9])(?:[^0-9]|$)', 1) AS INT), 9999) >= year(lastmod) - 1",
+      "order_by": "lastmod DESC"
+    }
+  },
+  {
+    "id": "brave1-international-grant-programmes",
+    "name": "Brave1 — international grant programs",
+    "name_uk": "Brave1 — міжнародні грантові програми",
+    "publisher": "Brave1 (Innovation Development Fund)",
+    "publisher_uk": "Brave1",
+    "category": "startups",
+    "subcategory": "defence-tech",
+    "website": "https://brave1.gov.ua/international-projects",
+    "docs_url": "https://brave1.gov.ua/international-projects",
+    "license": "Public information (brave1.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Foreign-funded Brave1 grant programs (e.g. Brave Norway) open to Ukrainian and international defense-tech companies — amount, deadline and description as published.",
+    "business_value_uk": "Гранти іноземних донорів (як-от Brave Norway) для оборонних компаній: сума, дедлайн і умови — чи варто подаватися.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "irregular",
+    "tags": [
+      "brave1",
+      "grants",
+      "defence-tech",
+      "international"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://web-api.brave1.gov.ua/international-project/list",
+      "records_path": "data",
+      "key": [
+        "slug"
+      ]
+    },
+    "sample_fields": [
+      "slug",
+      "amount",
+      "deadline",
+      "publishedAt",
+      "type",
+      "translationList"
+    ],
+    "notes": "Undocumented JSON API behind brave1.gov.ua (NestJS). Unlike /news/list this endpoint rejects a lang param (400); translationList carries uk+en. Detail: /international-project/item/{slug}. Only 1 programme listed on 2026-09-26 (Brave Norway); /projects/list is empty.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim([x.title for x in translationList if x.lang = 'uk'][1])",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "date": {
+        "key": "publishedAt",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "url",
+        "expr": "'https://brave1.gov.ua/international-projects/' || slug",
+        "label": {
+          "uk": "Детальніше",
+          "en": "Details"
+        },
+        "format": "link"
+      },
+      "order_by": "publishedAt DESC"
+    }
+  },
+  {
+    "id": "brave1-grant-technology-priorities",
+    "name": "Brave1 — grant program technology priorities",
+    "name_uk": "Brave1 — технологічні пріоритети грантових програм",
+    "publisher": "Brave1 (Innovation Development Fund)",
+    "publisher_uk": "Brave1",
+    "category": "startups",
+    "subcategory": "defence-tech",
+    "website": "https://grants.brave1.tech/",
+    "docs_url": "https://grants.brave1.tech/",
+    "license": "Public information (grants.brave1.tech)",
+    "license_uk": "Публічна інформація",
+    "business_value": "The technology areas Brave1 currently funds (grants of UAH 0.5–8 million per stage) with the published description of each — tells a defense-tech founder whether a product qualifies before applying.",
+    "business_value_uk": "Напрями, які зараз фінансує Brave1 (0,5–8 млн грн на етап), — зрозумієте, чи підходить продукт, ще до подачі заявки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "when a grant round changes",
+    "tags": [
+      "brave1",
+      "grants",
+      "defence-tech",
+      "priorities"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://grants.brave1.tech/",
+      "selectors": {
+        "rows": ".tp-item",
+        "fields": {
+          "area": ".prioritie_text_title",
+          "description": ".tp-rich_block"
+        }
+      }
+    },
+    "sample_fields": [
+      "area",
+      "description"
+    ],
+    "notes": "Webflow landing page (no API). Two priority lists are rendered (the main Brave1 grant programme and a second, EU-funded programme), each twice (desktop/mobile), so rows are de-duplicated by record hash (~21 unique). Description text is the accordion body with paragraph breaks collapsed. Only the public call text is kept — no product specifications.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "area",
+        "expr": "list_transform([trim(area)], lambda s: CASE WHEN s = upper(s) AND length(s) > 6 AND s LIKE '% %' THEN upper(left(s, 1)) || lower(substr(s, 2)) ELSE s END)[1]",
+        "label": {
+          "uk": "Напрям",
+          "en": "Area"
+        }
+      },
+      "subtitle": {
+        "key": "desc",
+        "expr": "list_transform([regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(description, '^\\s*\\d+\\.\\d+\\.?\\s*', ''), '([а-яіїєґa-z0-9)])([А-ЯІЇЄҐ][а-яіїєґ])', '\\1. \\2', 'g'), '(\\p{Lu}{2})(\\p{Lu}\\p{Ll}{2})', '\\1. \\2', 'g'), '([.;:])(\\p{Lu})', '\\1 \\2', 'g'), '\\s*\\d+\\.\\d+\\.?\\s+', '; ', 'g')], lambda s: CASE WHEN length(s) <= 220 THEN s ELSE regexp_extract(s, '^(.{110,210})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Що фінансують",
+          "en": "What is funded"
+        }
+      },
+      "meta": [
+        {
+          "key": "items",
+          "expr": "nullif(len(regexp_extract_all(description, '\\d+\\.\\d+\\.?\\s?\\p{Lu}')), 0)",
+          "label": {
+            "uk": "Піднапрямів",
+            "en": "Sub-areas"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "coalesce(trim(area), '') <> '' AND rowid = (SELECT min(p.rowid) FROM t_brave1_grant_technology_priorities p WHERE p.area = t_brave1_grant_technology_priorities.area AND left(p.description, 30) = left(t_brave1_grant_technology_priorities.description, 30))",
+      "order_by": "rowid ASC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "lviv-it-cluster-news-rss",
+    "name": "Lviv IT Cluster — news feed",
+    "name_uk": "Львівський ІТ Кластер — новини",
+    "publisher": "Lviv IT Cluster",
+    "publisher_uk": "Львівський ІТ Кластер",
+    "category": "startups",
+    "subcategory": "it-industry",
+    "website": "https://itcluster.lviv.ua/",
+    "docs_url": "https://itcluster.lviv.ua/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (лише заголовки й посилання)",
+    "business_value": "News from Ukraine's largest regional IT association (publisher of the annual IT Research Ukraine): EU funding calls such as EIC Accelerator, IT education demand, member companies' launches and relocations.",
+    "business_value_uk": "Конкурси фінансування ЄС на кшталт EIC Accelerator, попит на ІТ-освіту, запуски й релокації компаній найбільшого ІТ-кластера.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "it-cluster",
+      "lviv",
+      "it-industry",
+      "news",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://itcluster.lviv.ua/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary",
+      "author"
+    ],
+    "notes": "WordPress feed (~14 latest items); the WP REST API needs auth (401), so the feed is the machine route.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12,
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', ' ', 'g'), '&#8217;', '’'), '&#8216;', '‘'), '&#8211;', '–'), '&#8212;', '—'), '&#171;', '«'), '&#187;', '»'), '&#8230;', '…'), '&#8220;', '“'), '&#8221;', '”'), '&#039;', ''''), '&#39;', ''''), '&quot;', '\"'), '&amp;', '&'), '&nbsp;', ' '), '&#160;', ' '), '&#?[a-z0-9]+;', '', 'gi'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) <= 180 THEN s ELSE regexp_extract(s, '^(.{90,170})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      }
+    }
+  }
+]

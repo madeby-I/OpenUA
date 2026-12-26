@@ -1,0 +1,48 @@
+// OpenUA online copy: copy this file to wrangler.jsonc (git-ignored) and fill in the database id below.
+// A read-only copy of the portal + copilot (private unless PUBLIC_DEMO is "1") that follows the engine (live.js).
+// Secrets (set with `npx wrangler secret put`, never in this file): ANTHROPIC_API_KEY, OPENUA_ACCESS_KEY,
+// OPENUA_PUSH_KEY (the engine's push key; without it /ingest/live does not exist).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openua",  // the Worker's name: <name>.<your-subdomain>.workers.dev
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The gate runs before any file is served, including index.html.
+    "run_worker_first": true
+  },
+  // PUBLIC_DEMO: "1" opens the portal to anybody (README "Go public"); "0" keeps it private (links only).
+  // Guest copilot limits (owner and testers are not affected): questions per guest and for all guests
+  // per Kyiv day, and a stop once the guests' logged cost for the day passes COPILOT_SITE_DAILY_USD.
+  "vars": {
+    "OPENUA_MODEL": "claude-opus-5-5",
+    "PUBLIC_DEMO": "0",
+    // Optional: the address guests are sent to, e.g. https://<name>.pages.dev (README "A shorter address").
+    "PUBLIC_URL": "",
+    // Optional: where the code lives, linked from the About page (else the engine's OPENUA_REPO_URL).
+    "REPO_URL": "",
+    "COPILOT_GUEST_DAILY": "5",
+    "COPILOT_SITE_DAILY": "60",
+    "COPILOT_SITE_DAILY_USD": "3"
+  },
+  // Per visitor: copilot questions per minute (the API key costs money) and analytics batches per minute.
+  // PUSH_LIMITER: engine pushes per minute per address (a first push after a restart is ~30 requests).
+  "ratelimits": [
+    { "name": "COPILOT_LIMITER", "namespace_id": "4801", "simple": { "limit": 20, "period": 60 } },
+    { "name": "INGEST_LIMITER", "namespace_id": "4802", "simple": { "limit": 20, "period": 60 } },
+    { "name": "OPEN_LIMITER", "namespace_id": "4803", "simple": { "limit": 10, "period": 60 } },
+    { "name": "PUSH_LIMITER", "namespace_id": "4804", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // The rate limiter namespace ids are your own choice: any number unique in your account.
+  // Daily clean-up: analytics older than 180 days are deleted (analytics.js purgeOld).
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Beta analytics and the live pages (schema.sql, contract ANALYTICS.md). Region: Western Europe.
+  "d1_databases": [{ "binding": "DB", "database_name": "openua-analytics", "database_id": "<your D1 database id: npx wrangler d1 create openua-analytics>" }],
+  // Keep console logs, but no per-request logs: those record URLs, and /open/<key> carries the key.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

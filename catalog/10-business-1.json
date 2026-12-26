@@ -1,0 +1,1649 @@
+[
+  {
+    "id": "edr-minjust-weekly-dump",
+    "name": "EDR — full register of companies and sole proprietors (weekly, Ministry of Justice)",
+    "name_uk": "ЄДР — повний реєстр компаній і ФОП (щотижня)",
+    "publisher": "Ministry of Justice of Ukraine via data.gov.ua",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "business",
+    "subcategory": "company-registry",
+    "website": "https://data.gov.ua/dataset/03cc1239-3988-4451-aa0d-aadb77448714",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=03cc1239-3988-4451-aa0d-aadb77448714",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Name, EDRPOU, status, KVED, director, founders and beneficiaries of every Ukrainian company — the key for linking all other data.",
+    "business_value_uk": "Назва, ЄДРПОУ, статус, КВЕД, керівник, засновники й бенефіціари кожної компанії — ключ для зведення всіх інших даних.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (UO.zip ~319 MB, FOP.zip ~453 MB, FSU.zip 161 KB; XML inside ZIP)",
+    "tags": [
+      "edr",
+      "edrpou",
+      "companies",
+      "registry",
+      "minjust"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "xml",
+      "url": "https://data.gov.ua/dataset/03cc1239-3988-4451-aa0d-aadb77448714/resource/d40cc921-39bb-44fd-be06-dc02589f45c6/download/uo.zip",
+      "records_path": "DATA.SUBJECT",
+      "key": [
+        "EDRPOU"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "NAME",
+      "SHORT_NAME",
+      "EDRPOU",
+      "ADDRESS",
+      "BOSS",
+      "KVED",
+      "STAN",
+      "FOUNDERS",
+      "BENEFICIARIES",
+      "CAPITAL"
+    ],
+    "notes": "Not ingestible with the built-in recipes yet: the archive is 319 MB zipped / ~2 GB XML unpacked (over the 150 MB budget) and the xml recipe does not open ZIPs. Needs a streaming custom connector (openua.connectors) that unzips and iterates <SUBJECT> elements. FOP.zip resource c262938f-cce7-4489-a805-2fd7c5a44e0b holds sole proprietors (personal data — purpose limitation), FSU.zip 2b7eeee3-6c29-4ba8-8c35-1618974830eb public formations; schema in uo_schema.zip 131e73ef-eeff-4374-aa23-0c7e10d6509c. Verified 2026-09-25: all three resources return HTTP 200."
+  },
+  {
+    "id": "datagov-dps-datasets",
+    "name": "data.gov.ua — datasets published by the State Tax Service",
+    "name_uk": "Відкриті дані податкової на data.gov.ua",
+    "publisher": "Ministry of Digital Transformation (data.gov.ua, CKAN)",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "open-data",
+    "subcategory": "portal",
+    "website": "https://data.gov.ua/organization/tax",
+    "docs_url": "https://docs.ckan.org/en/2.9/api/",
+    "license": "CC BY 4.0 (per dataset)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Live index of every DPS dataset (tax debt, VAT, single tax, receipts) with file links and last-updated dates — shows when a tax register file was refreshed, with no need to look up file names by hand.",
+    "business_value_uk": "Усі набори податкової з датами оновлення — видно, коли оновився реєстр боргів чи ПДВ, без ручного пошуку файлів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "hourly (portal metadata)",
+    "tags": [
+      "ckan",
+      "open-data",
+      "dps",
+      "tax",
+      "index"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/api/3/action/package_search",
+      "params": {
+        "fq": "organization:tax",
+        "sort": "metadata_modified desc",
+        "rows": "100"
+      },
+      "records_path": "result.results",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "title",
+      "update_frequency",
+      "metadata_modified",
+      "resources",
+      "organization.title"
+    ],
+    "notes": "Organisation-scoped variant of the core datagov-datasets-latest entry (56 DPS datasets on 2026-09-25). data.gov.ua Cloudflare rate-limits at ~40 API calls per 10 min — keep other CKAN pulls spaced.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "notes",
+        "expr": "CASE WHEN length(trim(regexp_replace(\"notes\", '\\s+', ' ', 'g'))) > 140 THEN rtrim(left(trim(regexp_replace(\"notes\", '\\s+', ' ', 'g')), 139), ' ,;:-') || '…' ELSE trim(regexp_replace(\"notes\", '\\s+', ' ', 'g')) END"
+      },
+      "date": {
+        "key": "metadata_modified",
+        "expr": "TRY_CAST(\"metadata_modified\" AS TIMESTAMP)",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "update_frequency",
+          "label": {
+            "uk": "Оновлюється",
+            "en": "Updates"
+          },
+          "map": {
+            "more than once a day": {
+              "uk": "кілька разів на день",
+              "en": "several times a day"
+            },
+            "once a day": {
+              "uk": "щодня",
+              "en": "daily"
+            },
+            "once a week": {
+              "uk": "щотижня",
+              "en": "weekly"
+            },
+            "once a month": {
+              "uk": "щомісяця",
+              "en": "monthly"
+            },
+            "once a quarter": {
+              "uk": "щокварталу",
+              "en": "quarterly"
+            },
+            "once a half year": {
+              "uk": "раз на пів року",
+              "en": "twice a year"
+            },
+            "once a year": {
+              "uk": "щороку",
+              "en": "yearly"
+            },
+            "no longer updated": {
+              "uk": "більше не оновлюється",
+              "en": "no longer updated"
+            },
+            "immediately after making changes": {
+              "uk": "одразу після змін",
+              "en": "right after changes"
+            }
+          }
+        },
+        {
+          "key": "num_resources",
+          "label": {
+            "uk": "Файлів",
+            "en": "Files"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "name",
+        "expr": "'https://data.gov.ua/dataset/' || \"name\"",
+        "format": "link"
+      },
+      "where": "\"title\" IS NOT NULL AND coalesce(\"private\", false) = false",
+      "order_by": "TRY_CAST(\"metadata_modified\" AS TIMESTAMP) DESC"
+    }
+  },
+  {
+    "id": "dps-vat-payers-2022",
+    "name": "Register of VAT payers — last public full copy (2022-02-23)",
+    "name_uk": "Платники ПДВ — архів реєстру 2022 року",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://data.gov.ua/dataset/45f28855-5d6c-4ec6-8e5c-fb40115f9ec8",
+    "docs_url": "https://cabinet.tax.gov.ua/registers/pdv",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every VAT-registered company with its VAT number and registration date as of February 2022, the start of the full-scale invasion — check a counterparty's VAT status before signing.",
+    "business_value_uk": "Усі платники ПДВ з номером і датою реєстрації станом на лютий 2022 — перевірте статус контрагента до підписання.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "static since 2022-02-23 (DPS stopped publishing full registers; live per-company status only in cabinet.tax.gov.ua)",
+    "tags": [
+      "vat",
+      "pdv",
+      "tax",
+      "registry",
+      "counterparty-check"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/45f28855-5d6c-4ec6-8e5c-fb40115f9ec8/resource/29c0911e-4cba-49f8-98a2-cf0e6d326367/download/pdv_actual_2022-02-23.csv",
+      "delimiter": ";",
+      "key": [
+        "kod_pdv"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "name",
+      "kod_pdv",
+      "dat_reestr",
+      "dat_term"
+    ],
+    "notes": "36 MB CSV, ';'-delimited, ~300k rows; the default 50k-record cap loads the first 50k — raise OPENUA_MAX_RECORDS and max_records to load the full file. 'null' strings mean empty. Names end with a stray '\"\"' (source quoting), same as the cancelled file; kod_pdv is clean. Verified 2026-09-25: 50,000 records, typed columns dat_reestr/dat_term/kod_pdv/name.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(list_reduce([trim(regexp_replace(replace(CAST(\"name\" AS VARCHAR), '\"', ''), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '^(ТОВ|ТДВ|ПрАТ|ПАТ|АТ|КНП|КП|ДП|ПП|ФГ|ПФ|ГО|ДУ) (.+)$', '\\1 «\\2»')"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN TRY_STRPTIME(dat_term, '%d.%m.%Y') IS NULL THEN 'active' ELSE 'cancelled' END",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Платник ПДВ",
+            "en": "VAT payer"
+          },
+          "cancelled": {
+            "uk": "Реєстрацію анульовано",
+            "en": "Registration canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "dat_reestr",
+          "expr": "TRY_STRPTIME(\"dat_reestr\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Платник ПДВ з",
+            "en": "VAT payer since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "dat_term",
+          "expr": "TRY_STRPTIME(\"dat_term\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Анульовано",
+            "en": "Canceled"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"name\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(dat_reestr, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dps-vat-cancelled-2022",
+    "name": "Canceled VAT registrations — last public copy (2022-02-23)",
+    "name_uk": "Анульовані платники ПДВ — архів 2022 року",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://data.gov.ua/dataset/1e05687a-b1f8-49d1-bbab-52274b917ee1",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=1e05687a-b1f8-49d1-bbab-52274b917ee1",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Red flag list: a supplier whose VAT registration was canceled (and why) cannot issue valid tax invoices — protects the buyer's VAT credit.",
+    "business_value_uk": "Червоний прапорець: постачальник з анульованим ПДВ не може видати податкову накладну — бережіть свій податковий кредит.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "static since 2022-02-23",
+    "tags": [
+      "vat",
+      "pdv",
+      "tax",
+      "cancellation",
+      "counterparty-check"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/1e05687a-b1f8-49d1-bbab-52274b917ee1/resource/9cb842d8-b451-4402-a8f6-26b9faa1554f/download/pdv_anul_2022-02-23.csv",
+      "delimiter": ";",
+      "key": [
+        "kod_pdv",
+        "dat_anul"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "name",
+      "kod_pdv",
+      "dat_reestr",
+      "dat_anul",
+      "name_anul",
+      "name_oper",
+      "kved"
+    ],
+    "notes": "42 MB CSV, ';'-delimited; 50k-record cap by default (raise OPENUA_MAX_RECORDS for the full file). Live cancellation reasons: cabinet.tax.gov.ua/registers/pdv or YouScore /v1/vatCanceled/{code}. Names that begin with a quote character are mangled by the source's own quoting (e.g. 'ГОТО\"\"'); kod_pdv is unaffected.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(list_reduce([trim(regexp_replace(replace(CAST(\"name\" AS VARCHAR), '\"', ''), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '^(ТОВ|ТДВ|ПрАТ|ПАТ|АТ|КНП|КП|ДП|ПП|ФГ|ПФ|ГО|ДУ) (.+)$', '\\1 «\\2»')"
+      },
+      "subtitle": {
+        "key": "name_oper",
+        "expr": "upper(left(trim(translate(regexp_replace(\"name_oper\", '\\s+', ' ', 'g'), 'iI', 'іІ')), 1)) || lower(substr(trim(translate(regexp_replace(\"name_oper\", '\\s+', ' ', 'g'), 'iI', 'іІ')), 2))"
+      },
+      "meta": [
+        {
+          "key": "name_anul",
+          "expr": "upper(left(trim(translate(\"name_anul\", 'iI', 'іІ')), 1)) || substr(trim(translate(\"name_anul\", 'iI', 'іІ')), 2)",
+          "label": {
+            "uk": "Причина",
+            "en": "Reason"
+          },
+          "map": {
+            "Ненадання декларацій протягом року": {
+              "uk": "Не подавав декларацій протягом року",
+              "en": "No VAT returns for a year"
+            },
+            "Відсутність поставок та ненадання декларацій": {
+              "uk": "Не було поставок і декларацій",
+              "en": "No supplies and no returns"
+            },
+            "Надання декларацій про відсутність поставок": {
+              "uk": "Декларації без поставок",
+              "en": "Returns showed no supplies"
+            },
+            "Ліквідація за власним бажанням": {
+              "uk": "Ліквідація за власним рішенням",
+              "en": "Voluntary liquidation"
+            },
+            "Є платником єд.под. за ставкою без ПДВ": {
+              "uk": "Перейшов на єдиний податок без ПДВ",
+              "en": "Moved to single tax without VAT"
+            },
+            "Обсяги продажу товарів < ніж визначені у Кодексі": {
+              "uk": "Продажі нижчі за поріг Податкового кодексу",
+              "en": "Sales below the Tax Code threshold"
+            },
+            "Плат.єд.под.ІІІ гр.перех.на ставку безПДВ": {
+              "uk": "3 група єдиного податку перейшла на ставку без ПДВ",
+              "en": "Single-tax group 3 moved to the non-VAT rate"
+            },
+            "Ф/о є платником єд.под. за фіксованою ставкою": {
+              "uk": "ФОП на єдиному податку з фіксованою ставкою",
+              "en": "Sole trader on fixed-rate single tax"
+            },
+            "Ф/о-плат.єд.под.ІІІгр.перех.на І, ІІ гр.": {
+              "uk": "ФОП перейшов з 3 до 1–2 групи єдиного податку",
+              "en": "Sole trader moved from single-tax group 3 to 1–2"
+            },
+            "Ф/о-ювелір є платником єд.под. за ставкою без ПДВ": {
+              "uk": "Ювелір на єдиному податку без ПДВ",
+              "en": "Jeweler on single tax without VAT"
+            },
+            "Смерть фіз.особи/ріш.суду про оголошення померлою": {
+              "uk": "Смерть фізичної особи",
+              "en": "Death of the individual"
+            },
+            "Ліквідація банкрута": {
+              "uk": "Ліквідація після банкрутства",
+              "en": "Liquidated after bankruptcy"
+            },
+            "Інші випадки, передбачені законодавством": {
+              "uk": "Інші підстави за законом",
+              "en": "Other legal grounds"
+            },
+            "Ліквідація за рішенням суду": {
+              "uk": "Ліквідація за рішенням суду",
+              "en": "Liquidated by court order"
+            },
+            "Перереєстрація (без зміни місцезнаходження)": {
+              "uk": "Перереєстрація",
+              "en": "Re-registration"
+            },
+            "Податкову реєстрацію анульовано": {
+              "uk": "Податкову реєстрацію скасовано",
+              "en": "Tax registration canceled"
+            },
+            "АНУЛЬОВАНО ЗА САМОСТІЙНИМ РІШЕННЯМ  КОНТРОЛЮЮЧОГО ОРГАНУ": {
+              "uk": "Рішення податкової",
+              "en": "Tax authority decision"
+            }
+          }
+        },
+        {
+          "key": "dat_anul",
+          "expr": "TRY_STRPTIME(\"dat_anul\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Анульовано",
+            "en": "Canceled"
+          },
+          "format": "date"
+        },
+        {
+          "key": "dat_reestr",
+          "expr": "TRY_STRPTIME(\"dat_reestr\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Був платником з",
+            "en": "Was a payer since"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"name\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(dat_anul, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dps-single-tax-payers-2022",
+    "name": "Register of single-tax (simplified system) payers — last public copy (2022-02-23)",
+    "name_uk": "Платники єдиного податку — архів 2022 року",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://data.gov.ua/dataset/559bbd39-e820-41f9-b779-dad7320e2c7b",
+    "docs_url": "https://cabinet.tax.gov.ua/registers/edpod",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "A counterparty's single-tax group, rate and activity code (KVED) — shows whether they can legally sell to you, hire staff or charge VAT.",
+    "business_value_uk": "Група, ставка й КВЕД контрагента-єдинника — чи може він законно вам продавати, наймати людей і нараховувати ПДВ.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "static since 2022-02-23",
+    "tags": [
+      "single-tax",
+      "fop",
+      "simplified-tax",
+      "tax",
+      "registry"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/559bbd39-e820-41f9-b779-dad7320e2c7b/resource/f52ba80c-ef54-46a4-9da1-b75d72244495/download/reestr-platnukiv-edunogo-podatku-2022_02_23.zip",
+      "delimiter": ";",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "name",
+      "tin",
+      "data_n",
+      "stavka",
+      "grup",
+      "vd",
+      "data_k"
+    ],
+    "notes": "30 MB ZIP containing reestr_edpod.csv (186 MB, ~1.5M rows; includes FOP personal names — purpose limitation). One row per payer per registration period (data_n start, data_k end), so a payer has many rows and no field combination is unique — records are keyed by content hash. Default 50k-record cap (first 50k rows ≈ 3.9k payers, file sorted by name); the whole file is decoded in memory, budget ~1 GB RAM if you raise OPENUA_MAX_RECORDS.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "badge": {
+        "key": "grup",
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "1 група",
+            "en": "Group 1"
+          },
+          "2": {
+            "uk": "2 група",
+            "en": "Group 2"
+          },
+          "3": {
+            "uk": "3 група",
+            "en": "Group 3"
+          },
+          "4": {
+            "uk": "4 група",
+            "en": "Group 4"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "stavka",
+          "expr": "\"stavka\" || CASE \"grup\" WHEN '3' THEN ' % доходу' WHEN '2' THEN ' % мінімальної зарплати' WHEN '1' THEN ' % прожиткового мінімуму' ELSE ' %' END",
+          "label": {
+            "uk": "Ставка",
+            "en": "Rate"
+          }
+        },
+        {
+          "key": "data_n",
+          "label": {
+            "uk": "Платник з",
+            "en": "Payer since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "data_k",
+          "expr": "TRY_CAST(\"data_k\" AS DATE)",
+          "label": {
+            "uk": "Вибув",
+            "en": "Left"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"name\" IS NOT NULL AND \"data_n\" <= DATE '2022-12-31'",
+      "order_by": "\"data_n\" DESC"
+    }
+  },
+  {
+    "id": "dps-single-tax-counts-monthly",
+    "name": "Single-tax payers by group — national monthly count",
+    "name_uk": "Платники єдиного податку за групами — щомісяця",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-statistics",
+    "website": "https://data.gov.ua/dataset/4b332939-88b2-4ea5-b47e-19bf88628b29",
+    "docs_url": "https://data.gov.ua/dataset/4b332939-88b2-4ea5-b47e-19bf88628b29/resource/a85dd237-821e-4b2e-a70a-7e2b123a5cd4/download/structure-kilkist-edunogo-podatku.csv",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly number of single-tax payers in each of the four groups (thousands) — the size of the sole proprietor market and whether small-business formation is growing or shrinking.",
+    "business_value_uk": "Скільки ФОП у кожній із чотирьох груп щомісяця — розмір ринку малого бізнесу і чи він зростає.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (file kilk_edpod_na_YYYY-MM-01.csv re-uploaded under the same resource id)",
+    "tags": [
+      "single-tax",
+      "fop",
+      "statistics",
+      "regions",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4b332939-88b2-4ea5-b47e-19bf88628b29",
+        "resource": {
+          "id": "d9c1560a-cfad-480a-a7f3-2c097257d765"
+        }
+      }
+    },
+    "sample_fields": [
+      "grup",
+      "kilk na 2026-09-01"
+    ],
+    "notes": "Tiny file (65 bytes): 4 rows, one per tax group, values in thousands with a decimal comma. The value column header embeds the as-of date (kilk na YYYY-MM-01), so it changes every month — query the raw records table for history. Resolved through CKAN because the file name changes monthly; resource id d9c1560a is stable. Newest file dated 2026-09-01 (uploaded 2026-09-16). Not broken down by region despite the dataset description.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "group",
+        "expr": "CASE \"grup\" WHEN '1' THEN '1 група — торгівля на ринках, побутові послуги' WHEN '2' THEN '2 група — послуги, виробництво, ресторани' WHEN '3' THEN '3 група — будь-яка діяльність' WHEN '4' THEN '4 група — сільгоспвиробники' ELSE \"grup\" || ' група' END",
+        "label": {
+          "uk": "Група",
+          "en": "Group"
+        },
+        "map": {
+          "1 група — торгівля на ринках, побутові послуги": {
+            "uk": "1 група — торгівля на ринках, побутові послуги",
+            "en": "Group 1 — market stalls, household services"
+          },
+          "2 група — послуги, виробництво, ресторани": {
+            "uk": "2 група — послуги, виробництво, ресторани",
+            "en": "Group 2 — services, production, restaurants"
+          },
+          "3 група — будь-яка діяльність": {
+            "uk": "3 група — будь-яка діяльність",
+            "en": "Group 3 — any activity"
+          },
+          "4 група — сільгоспвиробники": {
+            "uk": "4 група — сільгоспвиробники",
+            "en": "Group 4 — farm producers"
+          }
+        }
+      },
+      "value": {
+        "key": "count",
+        "expr": "TRY_CAST(replace(COLUMNS('^kilk'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Платників",
+          "en": "Payers"
+        },
+        "format": "number",
+        "unit": "тис.",
+        "digits": 1
+      },
+      "date": {
+        "key": "as_of",
+        "expr": "(SELECT TRY_STRPTIME(regexp_extract(column_name, '\\d{4}-\\d{2}-\\d{2}'), '%Y-%m-%d') FROM information_schema.columns WHERE table_name = 't_dps_single_tax_counts_monthly' AND column_name LIKE 'kilk%' LIMIT 1)",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "order_by": "\"grup\" ASC"
+    }
+  },
+  {
+    "id": "dps-tax-debtors-2022",
+    "name": "Business entities with tax debt — last public copy (2022-02-23)",
+    "name_uk": "Податкові боржники — архів 2022 року",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://data.gov.ua/dataset/d9803396-e9df-4483-ae8a-835d795ed341",
+    "docs_url": "https://data.gov.ua/dataset/d9803396-e9df-4483-ae8a-835d795ed341/resource/b72f0e18-ab3a-4135-b5bb-5d660e6c2ca4/download/structure-naboru-danux_borg.csv",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "A counterparty with tax debt risks account seizure and failed deliveries; also a lead list for debt-restructuring and legal services.",
+    "business_value_uk": "Податковий борг контрагента — ризик арешту рахунків і зриву поставок, а для юристів — база потенційних клієнтів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "static since 2022-02-23 (dataset claims daily)",
+    "tags": [
+      "tax-debt",
+      "debtors",
+      "tax",
+      "registry",
+      "counterparty-check"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/d9803396-e9df-4483-ae8a-835d795ed341/resource/cd728fad-20d5-49ec-9a89-b10bcb0e9b3c/download/borg_2022-02-23.zip",
+      "delimiter": ";",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "ondate",
+      "tin_s",
+      "name",
+      "chief_name",
+      "sti_name",
+      "shot",
+      "shot_name",
+      "zn_all",
+      "zn_state",
+      "zn_local"
+    ],
+    "notes": "29 MB ZIP containing borg.csv (319 MB unpacked). One row per debtor x budget code (shot) x reporting unit, with repeats, so records are keyed by content hash (first 50k rows ≈ 1.4k debtors). Amounts use a decimal comma. Default 50k-record cap; ~1 GB RAM to decode if raised. JSON twin resource c401627c-782a-4ad1-8ee9-20516486aff6. Live per-company debt: YouScore /v1/taxDebt/{code} or cabinet.tax.gov.ua/registers/debtors.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "shot_name",
+        "expr": "regexp_replace(replace(upper(left(trim(translate(regexp_replace(\"shot_name\", '\\s+', ' ', 'g'), 'iI', 'іІ')), 1)) || lower(substr(trim(translate(regexp_replace(\"shot_name\", '\\s+', ' ', 'g'), 'iI', 'іІ')), 2)), ' україн', ' Україн'), '([^\\s(])\\(', '\\1 (', 'g')"
+      },
+      "value": {
+        "key": "zn_all",
+        "expr": "TRY_CAST(replace(regexp_replace(\"zn_all\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Податковий борг",
+          "en": "Tax debt"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "sti_name",
+          "expr": "regexp_replace(\"sti_name\", '\\s+', ' ', 'g')",
+          "label": {
+            "uk": "Податкова",
+            "en": "Tax office"
+          }
+        },
+        {
+          "key": "chief_name",
+          "expr": "array_to_string(list_transform(string_split(lower(trim(regexp_replace(\"chief_name\", '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Director"
+          }
+        },
+        {
+          "key": "ondate",
+          "label": {
+            "uk": "Станом на",
+            "en": "As of"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "TRY_CAST(replace(regexp_replace(zn_all, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(replace(regexp_replace(zn_all, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "dps-tax-debt-monthly-totals",
+    "name": "Tax debt total and installment plans — national monthly figures",
+    "name_uk": "Податковий борг і розстрочки — щомісяця по Україні",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "macro",
+    "subcategory": "tax-debt",
+    "website": "https://data.gov.ua/dataset/4f36bb81-96ab-4aa7-9502-455290b37ba2",
+    "docs_url": "https://data.gov.ua/dataset/4f36bb81-96ab-4aa7-9502-455290b37ba2/resource/643a4921-e2b9-4b30-befc-3815b7457304/download/borg_rozstrochku_strukture.csv",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "One monthly row: total tax debt of the economy plus the count and sum of installment plans under and over one year — a national gauge of how short of cash businesses are.",
+    "business_value_uk": "Загальний податковий борг економіки та розстрочки щомісяця — макропоказник того, наскільки бізнесу бракує грошей.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (borg_rozstrochku_YYYY-MM-01.csv re-uploaded under the same resource id)",
+    "tags": [
+      "tax-debt",
+      "statistics",
+      "regions",
+      "monthly",
+      "liquidity"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4f36bb81-96ab-4aa7-9502-455290b37ba2",
+        "resource": {
+          "id": "474af559-79fc-497c-a5ca-2221ce33cfb2"
+        }
+      }
+    },
+    "sample_fields": [
+      "Debt_sum",
+      "DebtInstallment_withinYear_sum",
+      "DebtInstallment_withinYear_quantity",
+      "DebtInstallment_overYear_sum",
+      "DebtInstallment_overYear_quantity"
+    ],
+    "notes": "Tiny file (189 bytes): a single national row per month, amounts in thousand UAH with space thousands-separators and a decimal comma; no region split. No key field, so each month lands as a new record in the raw table (history accumulates). Resolved through CKAN (monthly file rename, stable resource id 474af559). Newest file dated 2026-09-01 (uploaded 2026-09-15).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "unnest(['Податковий борг, усього', 'Розстрочки й відстрочки до 1 року', 'Розстрочки й відстрочки понад 1 рік'])",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        },
+        "map": {
+          "Податковий борг, усього": {
+            "uk": "Податковий борг, усього",
+            "en": "Tax debt, total"
+          },
+          "Розстрочки й відстрочки до 1 року": {
+            "uk": "Розстрочки й відстрочки до 1 року",
+            "en": "Installments and deferrals up to 1 year"
+          },
+          "Розстрочки й відстрочки понад 1 рік": {
+            "uk": "Розстрочки й відстрочки понад 1 рік",
+            "en": "Installments and deferrals over 1 year"
+          }
+        }
+      },
+      "value": {
+        "key": "sum",
+        "expr": "unnest([TRY_CAST(replace(regexp_replace(Debt_sum, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) / 1000, TRY_CAST(replace(regexp_replace(DebtInstallment_withinYear_sum, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) / 1000, TRY_CAST(replace(regexp_replace(DebtInstallment_overYear_sum, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) / 1000])",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "qty",
+          "expr": "unnest([TRY_CAST(regexp_replace(\"DebtInstallment_withinYear_quantity\", '[^0-9]', '', 'g') AS INTEGER) + TRY_CAST(regexp_replace(\"DebtInstallment_overYear_quantity\", '[^0-9]', '', 'g') AS INTEGER), TRY_CAST(regexp_replace(\"DebtInstallment_withinYear_quantity\", '[^0-9]', '', 'g') AS INTEGER), TRY_CAST(regexp_replace(\"DebtInstallment_overYear_quantity\", '[^0-9]', '', 'g') AS INTEGER)])",
+          "label": {
+            "uk": "Кількість розстрочок",
+            "en": "Installment plans"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ]
+    }
+  },
+  {
+    "id": "dps-nonprofit-register-2022",
+    "name": "Register of non-profit institutions and organizations — last public copy (2022-02-23)",
+    "name_uk": "Неприбуткові організації — архів реєстру 2022 року",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://data.gov.ua/dataset/f41f0e6d-135a-4ad9-b961-5da30bfc7a19",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=f41f0e6d-135a-4ad9-b961-5da30bfc7a19",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Verify a charity or foundation is a registered non-profit (and its code) before donating or claiming the tax deduction.",
+    "business_value_uk": "Перевірте, чи фонд або благодійна організація справді неприбуткові, перш ніж донатити чи заявляти податкову знижку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "static since 2022-02-23",
+    "tags": [
+      "nonprofit",
+      "charity",
+      "ngo",
+      "tax",
+      "registry"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/f41f0e6d-135a-4ad9-b961-5da30bfc7a19/resource/c534613f-0b53-4340-ba9f-852a8bae6425/download/reestr_nuo_2022-02-23.zip",
+      "delimiter": ";",
+      "key": [
+        "tin",
+        "n_rish"
+      ],
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "tin",
+      "full_name",
+      "d_reg_no_pr",
+      "c_nonpr",
+      "nonpr",
+      "d_nonpr",
+      "d_anul",
+      "d_rish",
+      "n_rish",
+      "t_rish",
+      "c_sti"
+    ],
+    "notes": "12 MB ZIP containing reestr_nuo.csv (78 MB, ~229k rows). max_records is pinned to 20000 on purpose: the lake's stage read_json samples 20,480 rows, infers d_reg_no_pr as DATE, and row 23,739 is the first with an empty string, which aborts the whole ingest ('JSON transform error'); keeping every row inside the sample window sidesteps it. Raise the cap only after the lake passes sample_size=-1 (or auto_detect=false) in the stage step like the typed attempts already do. Verifier re-ran with max_records=50000 on 2026-09-25 in a clean lake: aborts at line 23739 exactly as described, so the 20000 pin is required.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "full_name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"full_name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "nonpr",
+        "expr": "upper(left(trim(translate(rtrim(trim(\"nonpr\"), ';.'), 'iI', 'іІ')), 1)) || lower(substr(trim(translate(rtrim(trim(\"nonpr\"), ';.'), 'iI', 'іІ')), 2))"
+      },
+      "badge": {
+        "key": "t_rish",
+        "expr": "translate(trim(\"t_rish\"), 'iI', 'іІ')",
+        "format": "badge",
+        "map": {
+          "присвоєння ознаки неприбутковості": {
+            "uk": "Присвоєно ознаку",
+            "en": "Status granted"
+          },
+          "включення": {
+            "uk": "Включено",
+            "en": "Included"
+          },
+          "повторне включення": {
+            "uk": "Повторно включено",
+            "en": "Re-included"
+          },
+          "виключення": {
+            "uk": "Виключено",
+            "en": "Excluded"
+          },
+          "зміна ознаки неприбутковості": {
+            "uk": "Змінено ознаку",
+            "en": "Status changed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "d_rish",
+          "label": {
+            "uk": "Рішення від",
+            "en": "Decision of"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"full_name\" IS NOT NULL",
+      "order_by": "\"d_rish\" DESC"
+    }
+  },
+  {
+    "id": "tax-cabinet-live-registers",
+    "name": "Taxpayer Cabinet public registers — live VAT / single-tax / debtor lookups (requires reCAPTCHA)",
+    "name_uk": "Реєстри ДПС: ПДВ, єдиний податок, боржники",
+    "publisher": "State Tax Service of Ukraine (DPS)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "business",
+    "subcategory": "tax-registers",
+    "website": "https://cabinet.tax.gov.ua/registers",
+    "docs_url": "https://cabinet.tax.gov.ua/registers/edpod",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "The only official live source for a company's current VAT, single-tax and tax-debt status since the 2022 file freeze.",
+    "business_value_uk": "Єдине офіційне джерело актуального статусу компанії щодо ПДВ, єдиного податку й боргів після заморожування файлів у 2022.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "vat",
+      "single-tax",
+      "tax-debt",
+      "live",
+      "captcha"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://cabinet.tax.gov.ua/ws/public_api/registers/edpod",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "tin": "",
+        "name": "",
+        "captcha": ""
+      },
+      "key": [
+        "tin"
+      ]
+    },
+    "sample_fields": [
+      "tin",
+      "name",
+      "group",
+      "rate",
+      "dateReg",
+      "stan"
+    ],
+    "notes": "GET/POST without the Angular app's payload return HTTP 400 {\"error\":\"Помилка\"}; the form is protected by Google reCAPTCHA (api.js render=explicit), so no headless-free machine access. Sibling routes /registers/pdv and /registers/debtors behave the same. Use YouScore or Vkursi as licensed live proxies instead of defeating the captcha."
+  },
+  {
+    "id": "youscore-company-card",
+    "name": "YouScore (YouControl) — company profile by EDRPOU",
+    "name_uk": "YouControl — досьє компанії",
+    "publisher": "YouControl",
+    "publisher_uk": "YouControl",
+    "category": "business",
+    "subcategory": "company-intelligence",
+    "website": "https://youscore.com.ua/",
+    "docs_url": "https://api.youscore.com.ua/swagger/index.html",
+    "license": "Commercial (paid API key, per-call billing)",
+    "license_uk": "Платний доступ",
+    "business_value": "Deepest single-vendor counterparty check in Ukraine: registry card, VAT and tax-debt status, financial scoring, court and enforcement history, and a Russian-ties flag — through one API.",
+    "business_value_uk": "Найглибша перевірка контрагента: реєстр, ПДВ, борги, фінскоринг, суди, виконавчі провадження й зв'язки з рф.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "counterparty-check",
+      "kyc",
+      "edrpou",
+      "scoring",
+      "commercial"
+    ],
+    "auth": {
+      "type": "paid-key",
+      "env": "YOUSCORE_API_KEY",
+      "param": "apiKey",
+      "signup_url": "https://youscore.com.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.youscore.com.ua/v1/companyInfo/14360570",
+      "key": [
+        "contractorCode"
+      ]
+    },
+    "sample_fields": [
+      "contractorCode",
+      "name",
+      "status",
+      "registrationDate",
+      "director",
+      "kved",
+      "address",
+      "authorizedCapital",
+      "founders"
+    ],
+    "notes": "Live endpoint verified 2026-09-25: /v1/companyInfo/{code} answers 401 without a key. The URL carries a fixed demo EDRPOU (14360570, PrivatBank) — swap the code, or use expand on any EDRPOU list. Auth also accepted as 'Authorization: Bearer <key>'. 125 paths in the spec (https://api.youscore.com.ua/swagger/v1/swagger.json): /v1/vat/{code}, /v1/vatCanceled/{code}, /v1/singleTax/{code}, /v1/taxDebt/{code}, /v1/financialIndicators/{code}/years/{year}, /v1/financialScoring/{code}, /v1/expressAnalysis/{code}, /v1/court/{code}, /v1/enforcement/{code}, /v1/sanctions, /v1/companies/russian-re-registrations/{code}, /v1/rateLimits (key balance)."
+  },
+  {
+    "id": "clarity-project-company-page",
+    "name": "Clarity Project — company page (financial statements, courts, tenders)",
+    "name_uk": "Clarity Project — фінзвітність, суди й тендери компанії",
+    "publisher": "Clarity Project",
+    "publisher_uk": "Clarity Project",
+    "category": "business",
+    "subcategory": "company-intelligence",
+    "website": "https://clarity-project.info/",
+    "docs_url": "https://clarity-project.info/api",
+    "license": "Site content public; API commercial",
+    "license_uk": "Сайт відкритий, API платний",
+    "business_value": "Free web view of yearly financial statements (F1/F2) for most Ukrainian companies — revenue and profit of competitors and customers.",
+    "business_value_uk": "Безкоштовна річна фінзвітність більшості компаній — виторг і прибуток конкурентів та клієнтів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "financial-statements",
+      "counterparty-check",
+      "edrpou",
+      "scrape"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://clarity-project.info/edr/14360570",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "max_records": 2000
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "status",
+      "kved",
+      "director",
+      "financial_statements",
+      "court_cases",
+      "tenders"
+    ],
+    "notes": "Every path (/, /api, /edr/{code}) answers HTTP 403 with a Cloudflare 'Just a moment' JS challenge from this US host; api.clarity-project.info does not resolve. Re-probe from the EU host; if the challenge persists, only their paid API remains (base path unverified — confirm from /api once reachable). Selector is a best guess over the company page tables. First full pull from the US development host (2026-09-26) was refused: RecipeError: clarity-project-company-page: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "vkursi-monitoring-changes",
+    "name": "Vkursi — daily monitoring feed for watched companies",
+    "name_uk": "Vkursi — щоденний моніторинг контрагентів",
+    "publisher": "Vkursi (TOV Vkursi)",
+    "publisher_uk": "Vkursi",
+    "category": "business",
+    "subcategory": "company-intelligence",
+    "website": "https://vkursi.pro/",
+    "docs_url": "https://vkursi-api.azurewebsites.net/scalar/",
+    "license": "Commercial (subscription; JWT token from /api/1.0/Token/authorize)",
+    "license_uk": "Платна підписка",
+    "business_value": "Event feed of registry, court, enforcement and sanctions changes for the counterparties you put on watch — alerts instead of manual checks.",
+    "business_value_uk": "Сповіщення про зміни в реєстрах, судах, провадженнях і санкціях щодо ваших контрагентів — без ручних перевірок.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "monitoring",
+      "counterparty-check",
+      "courts",
+      "enforcement",
+      "commercial"
+    ],
+    "auth": {
+      "type": "paid-key",
+      "env": "VKURSI_API_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://vkursi.pro/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://vkursi-api.azurewebsites.net/api/1.0/Changes/getchanges",
+      "params": {
+        "clearHtml": "true"
+      },
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "changeType",
+      "changeDate",
+      "description"
+    ],
+    "notes": "Spec verified 2026-09-25 at https://vkursi-api.azurewebsites.net/swagger/v1.0/swagger.json (80 paths, Bearer JWT). getchanges is the only GET list endpoint (params date=dd.MM.yyyy, rid, addDate, clearHtml); everything else is POST per EDRPOU: /Organizations/GetOrgPdv, /Podatkova/singletaxpayers, /Podatkova/nonprofitorganizations, /CourtDecision/getdecisionsbyfilter, /Enforcement/GetEnforcementsWithEcp, /Organizations/GetRussianFoundersAndBeneficiars. Token is obtained by POST /api/1.0/Token/authorize with account credentials — store only the resulting JWT in VKURSI_API_TOKEN. Response field names unverified until a token is available."
+  },
+  {
+    "id": "usr-minjust-edr-search",
+    "name": "Official EDR online search (usr.minjust.gov.ua)",
+    "name_uk": "Мін'юст — безкоштовний пошук у ЄДР",
+    "publisher": "Ministry of Justice of Ukraine / SE NAIS",
+    "publisher_uk": "Міністерство юстиції України, ДП «НАІС»",
+    "category": "business",
+    "subcategory": "company-registry",
+    "website": "https://usr.minjust.gov.ua/",
+    "docs_url": "https://usr.minjust.gov.ua/content/free-search",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Authoritative real-time extract for a single company (statute, beneficiaries, current status) when the weekly data export is out of date.",
+    "business_value_uk": "Офіційний витяг про компанію в реальному часі — статут, бенефіціари, статус, коли тижневе вивантаження вже застаріло.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "edr",
+      "edrpou",
+      "registry",
+      "minjust",
+      "captcha"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "html",
+      "url": "https://usr.minjust.gov.ua/content/free-search",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "max_records": 1000
+    },
+    "sample_fields": [
+      "name",
+      "edrpou",
+      "status",
+      "address",
+      "director",
+      "kved",
+      "founders",
+      "beneficiaries"
+    ],
+    "notes": "curl gets 000 (connection dropped) from this US host — Minjust portals block non-UA traffic since 2022 — and the free search itself sits behind a captcha, so even an EU/UA exit gives no machine endpoint. Use edr-minjust-weekly-dump for bulk and YouScore/Vkursi for live lookups; NAIS sells a paid real-time EDR API."
+  },
+  {
+    "id": "diia-city-residents",
+    "name": "Diia.City residents registry (IT legal regime)",
+    "name_uk": "Резиденти Дія.City",
+    "publisher": "Ministry of Digital Transformation of Ukraine",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "business",
+    "subcategory": "diia-city",
+    "website": "https://city.diia.gov.ua/registry/resident",
+    "docs_url": "https://city.diia.gov.ua/registry/resident",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every Diia.City IT resident with EDRPOU, status and startup flag — a target list for B2B IT services and a check that a vendor really has the tax regime it claims.",
+    "business_value_uk": "Усі IT-резиденти з ЄДРПОУ, статусом і позначкою стартапу — цілі для B2B-продажів і перевірка податкового режиму підрядника.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "it",
+      "diia-city",
+      "startups",
+      "edrpou",
+      "registry"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://city-backend.diia.gov.ua/api/front/registry/resident",
+      "records_path": "data",
+      "key": [
+        "edrpou",
+        "residenceDate"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 320
+      },
+      "max_records": 8000
+    },
+    "sample_fields": [
+      "legalForm",
+      "name",
+      "edrpou",
+      "residenceDate",
+      "residenceStatus",
+      "startupFlag",
+      "incomeEligibility",
+      "decisionLink"
+    ],
+    "notes": "Undocumented JSON API behind the Angular SPA: 20 records per page, meta.total=5637 / 282 pages on 2026-09-25 (max_pages leaves headroom). Keep to ~1 request/s. Key is edrpou+residenceDate: 33 companies appear twice (re-admitted after termination). Verifier 2026-09-25: first fetch stopped at 480 records because one page came back with an empty data[] (no HTTP error, no retry) and the page loop treats an empty page as the end; an immediate re-run returned all 5637. Records merge by key, so a truncated run self-heals on the next scheduled fetch.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(concat_ws(' ', \"legalForm\", \"name\") AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "badge": {
+        "key": "residenceStatus",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Резидент",
+            "en": "Resident"
+          },
+          "inactive": {
+            "uk": "Статус припинено",
+            "en": "Status ended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "residenceDate",
+          "expr": "TRY_STRPTIME(\"residenceDate\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Резидент з",
+            "en": "Resident since"
+          },
+          "format": "date"
+        },
+        {
+          "key": "startup",
+          "expr": "CASE WHEN \"startupFlag\" = 'startup' THEN 'yes' END",
+          "label": {
+            "uk": "Стартап",
+            "en": "Startup"
+          },
+          "map": {
+            "yes": {
+              "uk": "так",
+              "en": "yes"
+            }
+          }
+        }
+      ],
+      "where": "\"name\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(residenceDate, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "diia-city-decisions",
+    "name": "Diia.City residence decisions log (join / terminate / appeal)",
+    "name_uk": "Дія.City — рішення щодо резидентів",
+    "publisher": "Ministry of Digital Transformation of Ukraine",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "business",
+    "subcategory": "diia-city",
+    "website": "https://city.diia.gov.ua/registry/decision",
+    "docs_url": "https://city.diia.gov.ua/registry/decision",
+    "license": "Public information, no explicit license",
+    "license_uk": "Публічна інформація",
+    "business_value": "Log of which IT companies entered or lost the Diia.City regime — a signal of growth or exits in the IT sector.",
+    "business_value_uk": "Які IT-компанії увійшли в спецрежим чи втратили його — сигнал зростання або відтоку в галузі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "it",
+      "diia-city",
+      "decisions",
+      "edrpou",
+      "events"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://city-backend.diia.gov.ua/api/front/registry/decision",
+      "params": {
+        "limit": "1000"
+      },
+      "records_path": "data",
+      "key": [
+        "number",
+        "date",
+        "companyEdrpou"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 30
+      },
+      "max_records": 12000
+    },
+    "sample_fields": [
+      "type",
+      "companyName",
+      "companyEdrpou",
+      "number",
+      "date",
+      "link"
+    ],
+    "notes": "Same envelope (data/links/meta) as the residents route; meta.total=9007 / 451 pages on 2026-09-25. Rows come oldest first, so a run that stops early loses the newest decisions: on 2026-12-24 the 20-per-page run stopped at 3,300 rows (last date 06.05.2025). The API honours limit=1000 (per_page is ignored), so the recipe pulls 10 pages of 1,000 (9,546 rows, newest 24.12.2026, ~20 s); the residents route is much slower with big pages (limit=1000 timed out), so it keeps 20 per page. type values seen: appeal-join-approved (5637), report-terminated (977), appeal-join-terminate (604), appeal-change-approved (602), residence-status-termination (579), appeal-quit-approved (400), appeal-join-rejected (199), complaint-maintain-loss-status-decision, appeal-correction-approved, complaint-cancel-loss-status-decision, residence-cancel-status-termination. Dates are dd.mm.yyyy strings; number is the decision id (ДС1...).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "companyName",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"companyName\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "date": {
+        "key": "date",
+        "expr": "TRY_STRPTIME(\"date\", '%d.%m.%Y')",
+        "label": {
+          "uk": "Рішення від",
+          "en": "Decision of"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "type",
+        "format": "badge",
+        "map": {
+          "appeal-join-approved": {
+            "uk": "Прийнято в резиденти",
+            "en": "Admitted"
+          },
+          "appeal-join-rejected": {
+            "uk": "Відмовлено у вступі",
+            "en": "Rejected"
+          },
+          "appeal-join-terminate": {
+            "uk": "Розгляд заяви припинено",
+            "en": "Application closed"
+          },
+          "appeal-change-approved": {
+            "uk": "Зміни погоджено",
+            "en": "Changes approved"
+          },
+          "appeal-quit-approved": {
+            "uk": "Вийшов за власною заявою",
+            "en": "Left voluntarily"
+          },
+          "report-terminated": {
+            "uk": "Статус припинено за звітом",
+            "en": "Ended after report"
+          },
+          "residence-status-termination": {
+            "uk": "Статус резидента припинено",
+            "en": "Residency ended"
+          },
+          "residence-cancel-status-termination": {
+            "uk": "Припинення статусу скасовано",
+            "en": "Termination reversed"
+          },
+          "complaint-maintain-loss-status-decision": {
+            "uk": "Скаргу відхилено",
+            "en": "Complaint rejected"
+          },
+          "appeal-correction-approved": {
+            "uk": "Виправлення погоджено",
+            "en": "Correction approved"
+          },
+          "complaint-cancel-loss-status-decision": {
+            "uk": "Скаргу задоволено",
+            "en": "Complaint upheld"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "where": "\"companyName\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(date, '%d.%m.%Y') DESC NULLS LAST, TRY_CAST(regexp_extract(\"number\", '\\d+') AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "nipo-trademark-applications-recent",
+    "name": "UANIPIO SIS — trademark applications filed since 1 Sep 2026",
+    "name_uk": "УКРНОІВІ — нові заявки на торговельні марки",
+    "publisher": "Ukrainian National Office for Intellectual Property and Innovations (UANIPIO)",
+    "publisher_uk": "Український національний офіс інтелектуальної власності та інновацій (УКРНОІВІ)",
+    "category": "legal",
+    "subcategory": "intellectual-property",
+    "website": "https://sis.nipo.gov.ua/",
+    "docs_url": "https://sis.nipo.gov.ua/uk/services/api-description/",
+    "license": "Open data (CC BY per the data.gov.ua listing)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Who is filing which brand names in which Nice classes right now — check a name is free before launch and watch competitors' new marks.",
+    "business_value_uk": "Хто зараз подає які назви брендів і в яких класах МКТП — перевірте назву перед запуском і стежте за конкурентами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "trademarks",
+      "ip",
+      "brands",
+      "nice-classes",
+      "applications"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sis.nipo.gov.ua/api/v1/open-data/",
+      "params": {
+        "obj_type": "4",
+        "obj_state": "1",
+        "app_date_from": "01.09.2026"
+      },
+      "records_path": "results",
+      "key": [
+        "app_number"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 150
+      },
+      "max_records": 1500,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "obj_type_id",
+          "obj_state",
+          "app_number",
+          "app_date",
+          "registration_number",
+          "registration_date",
+          "last_update",
+          "data.application_status",
+          "data.registration_status_color",
+          "data.ExpiryDate",
+          "data.CorrespondenceAddress.CorrespondenceAddressBook.Name.FreeFormatNameLine",
+          "data.WordMarkSpecification.MarkSignificantVerbalElement",
+          "data.ApplicantDetails.Applicant",
+          "data.HolderDetails.Holder",
+          "data.GoodsServicesDetails.GoodsServices.ClassDescriptionDetails.ClassDescription",
+          "data.MarkImageDetails.MarkImage.MarkImageFilename"
+        ],
+        "rename": {
+          "data.application_status": "application_status",
+          "data.registration_status_color": "status_color",
+          "data.ExpiryDate": "expiry_date",
+          "data.CorrespondenceAddress.CorrespondenceAddressBook.Name.FreeFormatNameLine": "correspondent_name",
+          "data.WordMarkSpecification.MarkSignificantVerbalElement": "verbal_elements",
+          "data.ApplicantDetails.Applicant": "applicants",
+          "data.HolderDetails.Holder": "holders",
+          "data.GoodsServicesDetails.GoodsServices.ClassDescriptionDetails.ClassDescription": "nice_classes",
+          "data.MarkImageDetails.MarkImage.MarkImageFilename": "mark_image"
+        }
+      }
+    },
+    "sample_fields": [
+      "app_number",
+      "app_date",
+      "last_update",
+      "application_status",
+      "verbal_elements",
+      "applicants",
+      "nice_classes",
+      "mark_image"
+    ],
+    "notes": "The API has a fixed page size of 10, no ordering and no relative dates, so the recipe pins app_date_from (dd.mm.yyyy) — bump it monthly or the fetch stops at max_pages with the oldest part of the window (1,884 applications in the window when re-verified 2026-09-25; the count grows daily). Filters: obj_type 1 inventions / 2 utility models / 3 designs / 4 trademarks, obj_state 1 application / 2 registered, app_date_from/to, reg_date_from/to, last_update_from/to. Single object: /api/v1/open-data/{app_number}/?obj_type=4. Verbose data_docs/data_payments/stages are dropped by the transform. Typed table: verbal_elements, applicants, holders and nice_classes land as STRUCT arrays (query with list functions / unnest); 1500 records = the max_records cap; verified fetch 2026-09-25 returned exactly 1500 with typed columns.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "mark",
+        "expr": "upper(list_reduce(list_transform(\"verbal_elements\", lambda e: e.\"#text\"), lambda a, b: CASE WHEN length(b) > length(a) THEN b ELSE a END))"
+      },
+      "subtitle": {
+        "key": "applicant",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"applicants\"[1].\"ApplicantAddressBook\".\"FormattedNameAddress\".\"Name\".\"FreeFormatName\".\"FreeFormatNameDetails\".\"FreeFormatNameLine\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "date": {
+        "key": "app_date",
+        "label": {
+          "uk": "Подано",
+          "en": "Filed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "goods",
+          "expr": "CASE WHEN length(\"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\") > 90 THEN rtrim(left(\"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\", 89), ' ,;:-') || '…' ELSE \"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\" END",
+          "label": {
+            "uk": "Товари і послуги",
+            "en": "Goods and services"
+          }
+        }
+      ],
+      "where": "\"verbal_elements\" IS NOT NULL AND len(\"verbal_elements\") > 0",
+      "order_by": "\"app_date\" DESC, \"app_number\" DESC"
+    }
+  },
+  {
+    "id": "nipo-trademarks-registered-recent",
+    "name": "UANIPIO SIS — trademarks registered since 1 Sep 2026",
+    "name_uk": "УКРНОІВІ — нові зареєстровані торговельні марки",
+    "publisher": "Ukrainian National Office for Intellectual Property and Innovations (UANIPIO)",
+    "publisher_uk": "Український національний офіс інтелектуальної власності та інновацій (УКРНОІВІ)",
+    "category": "legal",
+    "subcategory": "intellectual-property",
+    "website": "https://sis.nipo.gov.ua/",
+    "docs_url": "https://sis.nipo.gov.ua/uk/services/api-description/",
+    "license": "Open data (CC BY per the data.gov.ua listing)",
+    "license_uk": "Відкриті дані (CC BY)",
+    "business_value": "Newly granted trademark certificates with owners, names and Nice classes — who now owns which brand, and whether your planned name just got taken.",
+    "business_value_uk": "Нові свідоцтва на марки з власниками й класами — хто тепер володіє брендом і чи не зайняли вашу назву.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "trademarks",
+      "ip",
+      "brands",
+      "nice-classes",
+      "registered"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://sis.nipo.gov.ua/api/v1/open-data/",
+      "params": {
+        "obj_type": "4",
+        "obj_state": "2",
+        "reg_date_from": "01.09.2026"
+      },
+      "records_path": "results",
+      "key": [
+        "app_number"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 150
+      },
+      "max_records": 1500,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "obj_type_id",
+          "obj_state",
+          "app_number",
+          "app_date",
+          "registration_number",
+          "registration_date",
+          "last_update",
+          "data.application_status",
+          "data.registration_status_color",
+          "data.ExpiryDate",
+          "data.CorrespondenceAddress.CorrespondenceAddressBook.Name.FreeFormatNameLine",
+          "data.WordMarkSpecification.MarkSignificantVerbalElement",
+          "data.ApplicantDetails.Applicant",
+          "data.HolderDetails.Holder",
+          "data.GoodsServicesDetails.GoodsServices.ClassDescriptionDetails.ClassDescription",
+          "data.MarkImageDetails.MarkImage.MarkImageFilename"
+        ],
+        "rename": {
+          "data.application_status": "application_status",
+          "data.registration_status_color": "status_color",
+          "data.ExpiryDate": "expiry_date",
+          "data.CorrespondenceAddress.CorrespondenceAddressBook.Name.FreeFormatNameLine": "correspondent_name",
+          "data.WordMarkSpecification.MarkSignificantVerbalElement": "verbal_elements",
+          "data.ApplicantDetails.Applicant": "applicants",
+          "data.HolderDetails.Holder": "holders",
+          "data.GoodsServicesDetails.GoodsServices.ClassDescriptionDetails.ClassDescription": "nice_classes",
+          "data.MarkImageDetails.MarkImage.MarkImageFilename": "mark_image"
+        }
+      }
+    },
+    "sample_fields": [
+      "app_number",
+      "registration_number",
+      "registration_date",
+      "expiry_date",
+      "holders",
+      "verbal_elements",
+      "nice_classes"
+    ],
+    "notes": "Pinned reg_date_from (dd.mm.yyyy) — bump monthly; ~1.9k registrations per month (16,876 in 2026 YTD on 2026-09-25). Page size fixed at 10 upstream. Same recipe with obj_type=1/2/3 covers inventions, utility models and industrial designs. Verified 2026-09-25: 1,647 registrations in the window, fetch capped at 1500.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "mark",
+        "expr": "upper(list_reduce(list_transform(\"verbal_elements\", lambda e: e.\"#text\"), lambda a, b: CASE WHEN length(b) > length(a) THEN b ELSE a END))"
+      },
+      "subtitle": {
+        "key": "holder",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"holders\"[1].\"HolderAddressBook\".\"FormattedNameAddress\".\"Name\".\"FreeFormatName\".\"FreeFormatNameDetails\".\"FreeFormatNameLine\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "date": {
+        "key": "registration_date",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "goods",
+          "expr": "CASE WHEN length(\"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\") > 90 THEN rtrim(left(\"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\", 89), ' ,;:-') || '…' ELSE \"nice_classes\"[1].\"ClassificationTermDetails\".\"ClassificationTerm\"[1].\"ClassificationTermText\" END",
+          "label": {
+            "uk": "Товари і послуги",
+            "en": "Goods and services"
+          }
+        },
+        {
+          "key": "expiry_date",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"verbal_elements\" IS NOT NULL AND len(\"verbal_elements\") > 0",
+      "order_by": "\"registration_date\" DESC, \"registration_number\" DESC"
+    }
+  },
+  {
+    "id": "fdmu-state-property-register",
+    "name": "Unified register of state-owned enterprises (FDMU, quarterly)",
+    "name_uk": "ФДМУ — реєстр державних підприємств",
+    "publisher": "State Property Fund of Ukraine (FDMU)",
+    "publisher_uk": "Фонд державного майна України",
+    "category": "government",
+    "subcategory": "state-assets",
+    "website": "https://data.gov.ua/dataset/d21bd318-7c2b-493f-ba5b-c302e42110f8",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=d21bd318-7c2b-493f-ba5b-c302e42110f8",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises are state-owned and which ministry controls them — for tender targeting, privatization tracking and counterparty checks.",
+    "business_value_uk": "Які підприємства державні та яке міністерство ними керує — для тендерів, стеження за приватизацією й перевірки контрагентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (new CSV perelik_sg_DD_MM_YYYY_n.csv appended as the last resource)",
+    "tags": [
+      "state-owned",
+      "soe",
+      "fdmu",
+      "privatisation",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "d21bd318-7c2b-493f-ba5b-c302e42110f8",
+        "resource": {
+          "name_contains": "perelik",
+          "index": -1
+        }
+      },
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "№ з/п",
+      "Повне найменування",
+      "Код суб'єкта управління",
+      "Назва суб'єкта управління"
+    ],
+    "notes": "74 resources appended chronologically (index 0 = 01.10.2015); index -1 relies on Python negative indexing in pick_resource to always take the newest quarter (01.07.2026, uploaded 2026-09-22, 693 KB). If that behaviour changes, pin resource id aa1e39a7-65a2-4037-a85b-bc52b8823ca4 and bump it quarterly.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"Повне найменування\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "where": "\"Повне найменування\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"№ з/п\" AS INTEGER) ASC",
+      "meta": [
+        {
+          "key": "manager",
+          "expr": "CASE WHEN \"Назва суб'єкта управління\" LIKE '%\"%' THEN trim(regexp_replace(\"Назва суб'єкта управління\", '\\s+', ' ', 'g')) ELSE replace(replace(replace(replace(upper(left(trim(regexp_replace(\"Назва суб'єкта управління\", '\\s+', ' ', 'g')), 1)) || lower(substr(trim(regexp_replace(\"Назва суб'єкта управління\", '\\s+', ' ', 'g')), 2)), ' україни', ' України'), 'автономної республіки крим', 'Автономної Республіки Крим'), 'кабінет міністрів', 'Кабінет Міністрів'), 'верховної ради', 'Верховної Ради') END",
+          "label": {
+            "uk": "Управляє",
+            "en": "Managed by"
+          }
+        }
+      ]
+    }
+  }
+]

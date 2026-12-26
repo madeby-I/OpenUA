@@ -1,0 +1,3580 @@
+[
+  {
+    "id": "nbu-uonia-overnight-rate",
+    "name": "NBU — UONIA, Ukrainian overnight interbank index rate (daily)",
+    "name_uk": "НБУ — UONIA, ставка міжбанківських кредитів на ніч",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/markets/uonia",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Data_set_fields_UONIA.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "The overnight UAH interbank rate that floating-rate loans, deposits and derivatives increasingly reference — the cheapest real-time read of hryvnia liquidity.",
+    "business_value_uk": "Ставка овернайт на міжбанку, до якої дедалі частіше прив'язують плаваючі кредити й депозити, — щоденний показник ліквідності гривні.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (business days, published next morning)",
+    "tags": [
+      "uonia",
+      "overnight",
+      "interbank",
+      "benchmark",
+      "interest-rates",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_uonia",
+      "params": {
+        "id_api": "UONIA_UnsecLoansDepo",
+        "json": "",
+        "start": "01.01.2025",
+        "end": "31.12.2030"
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "value",
+      "special"
+    ],
+    "notes": "start/end must be dd.mm.yyyy (yyyymmdd returns HTTP 500); without them only the latest day comes back. A far-future end date keeps the window open. value is a string (percent p.a.). The sister series id_api=REF-SWAP_Swaps (NBU FX-swap reference rate) currently only returns '-'. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "CAST(day(strptime(dt, '%d.%m.%Y')) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(dt, '%d.%m.%Y'))] || ' ' || CAST(year(strptime(dt, '%d.%m.%Y')) AS VARCHAR)",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(value AS DOUBLE)",
+        "label": {
+          "uk": "Ставка UONIA, % річних",
+          "en": "UONIA rate, % p.a."
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "round(TRY_CAST(value AS DOUBLE) - lag(TRY_CAST(value AS DOUBLE)) OVER (ORDER BY strptime(dt, '%d.%m.%Y')), 2)",
+          "label": {
+            "uk": "Зміна за день",
+            "en": "Daily change"
+          },
+          "format": "change",
+          "unit": "п.п.",
+          "digits": 2
+        }
+      ],
+      "where": "TRY_STRPTIME(dt, '%d.%m.%Y') IS NOT NULL AND TRY_CAST(value AS DOUBLE) IS NOT NULL",
+      "order_by": "strptime(dt, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "nbu-cash-fx-market-daily",
+    "name": "NBU — cash and non-cash FX market: weighted-average cash rates and volumes by currency (daily)",
+    "name_uk": "НБУ — середні курси купівлі й продажу валюти в банках",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fx-market",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Data_set_fields_FXmarket.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "What banks actually paid and charged for cash dollars, euros, zlotys and 15 other currencies each day, plus household and corporate FX flows — the real street rate and demand, not the official one.",
+    "business_value_uk": "Реальні курси банків за готівкові долари, євро, злоті й ще 15 валют та потоки населення й бізнесу — ринковий курс і попит, а не офіційний.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily (business days)",
+    "tags": [
+      "fx",
+      "cash-rates",
+      "exchange-rates",
+      "households",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/kursf",
+      "params": {
+        "period": "d",
+        "start": "20260101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "r030"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "r030",
+      "tzep",
+      "value"
+    ],
+    "notes": "~80 rows per business day: AvgKursBuy/AvgKursSel (weighted avg cash buy/sell rate per currency r030), CashVolumBuy/CashVolumSel, plus USD-equivalent totals (r030=000) for household cash/non-cash purchases and sales and interbank volume. Without start the API refuses ('dataset too large'); start=20260101 grows ~20k rows/year — move it forward yearly. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "currency",
+        "expr": "CASE r030 WHEN '840' THEN 'Долар США' WHEN '978' THEN 'Євро' WHEN '985' THEN 'Польський злотий' WHEN '826' THEN 'Британський фунт' WHEN '756' THEN 'Швейцарський франк' WHEN '124' THEN 'Канадський долар' WHEN '203' THEN 'Чеська крона' WHEN '348' THEN 'Угорський форинт' WHEN '752' THEN 'Шведська крона' WHEN '208' THEN 'Данська крона' WHEN '578' THEN 'Норвезька крона' WHEN '392' THEN 'Японська єна' ELSE NULL END",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Банки продають",
+          "en": "Banks sell"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "day",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "buy",
+          "expr": "(SELECT max(p.value) FROM t_nbu_cash_fx_market_daily p WHERE p.dt = t_nbu_cash_fx_market_daily.dt AND p.r030 = t_nbu_cash_fx_market_daily.r030 AND p.id_api = 'AvgKursBuy')",
+          "label": {
+            "uk": "Банки купують",
+            "en": "Banks buy"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "spread",
+          "expr": "value - (SELECT max(p.value) FROM t_nbu_cash_fx_market_daily p WHERE p.dt = t_nbu_cash_fx_market_daily.dt AND p.r030 = t_nbu_cash_fx_market_daily.r030 AND p.id_api = 'AvgKursBuy')",
+          "label": {
+            "uk": "Різниця",
+            "en": "Spread"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        }
+      ],
+      "where": "id_api = 'AvgKursSel' AND r030 IN ('840', '978', '985', '826', '756', '124', '203', '348', '752', '208', '578', '392') AND dt = (SELECT max(dt) FROM t_nbu_cash_fx_market_daily WHERE id_api = 'AvgKursSel' AND r030 = '840')",
+      "order_by": "CASE r030 WHEN '840' THEN 0 WHEN '978' THEN 1 WHEN '985' THEN 2 WHEN '826' THEN 3 WHEN '756' THEN 4 WHEN '124' THEN 5 WHEN '203' THEN 6 WHEN '348' THEN 7 WHEN '752' THEN 8 WHEN '208' THEN 9 WHEN '578' THEN 10 WHEN '392' THEN 11 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-bank-cash-fx-imports-exports",
+    "name": "NBU — foreign cash imported into and exported from Ukraine by banks (monthly)",
+    "name_uk": "НБУ — скільки готівкової валюти банки ввезли й вивезли",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fx-market",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Data_indicators_Cashflow.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "How many physical dollars and euros banks ship into and out of Ukraine each month — a leading signal for cash-FX supply, exchange-office margins and dollarization.",
+    "business_value_uk": "Скільки готівкових доларів і євро банки щомісяця ввозять і вивозять — ранній сигнал пропозиції валюти, маржі обмінників і доларизації.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "fx",
+      "cash",
+      "banknotes",
+      "imports",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/casflow",
+      "params": {
+        "period": "m",
+        "start": "20220101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "r037"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "id_api",
+      "txten",
+      "r037",
+      "value"
+    ],
+    "notes": "USD-equivalent values per month; id_api CashFlow_Imp_M / CashFlow_Exp_M etc., r037 splits by currency group. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH))] || ' ' || CAST(year((strptime(dt, '%Y%m%d') - INTERVAL 1 MONTH)) AS VARCHAR)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "net",
+        "expr": "(SELECT sum(p.value) / 1e6 FROM t_nbu_bank_cash_fx_imports_exports p WHERE p.dt = t_nbu_bank_cash_fx_imports_exports.dt AND p.id_api = 'CashFlow_Net_M')",
+        "label": {
+          "uk": "Чисте ввезення",
+          "en": "Net import"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "imp",
+          "expr": "(SELECT sum(p.value) / 1e6 FROM t_nbu_bank_cash_fx_imports_exports p WHERE p.dt = t_nbu_bank_cash_fx_imports_exports.dt AND p.id_api = 'CashFlow_Imp_M')",
+          "label": {
+            "uk": "Ввезли банки",
+            "en": "Imported"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 1
+        },
+        {
+          "key": "exp",
+          "expr": "(SELECT sum(p.value) / 1e6 FROM t_nbu_bank_cash_fx_imports_exports p WHERE p.dt = t_nbu_bank_cash_fx_imports_exports.dt AND p.id_api = 'CashFlow_Exp_M')",
+          "label": {
+            "uk": "Вивезли банки",
+            "en": "Exported"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 1
+        }
+      ],
+      "where": "id_api = 'CashFlow_Net_M' AND r037 = '2'",
+      "order_by": "dt DESC"
+    }
+  },
+  {
+    "id": "nbu-ovdp-bonds-in-circulation",
+    "name": "NBU depository — government bonds (OVDP) in circulation with coupon schedules",
+    "name_uk": "НБУ — облігації держави (ОВДП) в обігу та виплати",
+    "publisher": "National Bank of Ukraine (depository)",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://bank.gov.ua/ua/markets/ovdp",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Instr_API_depo_securities.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every outstanding OVDP by ISIN — coupon rate, currency, maturity, issue size and the full coupon/redemption calendar — the reference sheet for buying hryvnia or dollar T-bonds.",
+    "business_value_uk": "Кожна ОВДП за ISIN: купон, валюта, погашення, обсяг і повний графік виплат — довідник для купівлі гривневих чи доларових облігацій.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ovdp",
+      "bonds",
+      "isin",
+      "coupons",
+      "treasury",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/depo_securities",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "cpcode"
+      ]
+    },
+    "sample_fields": [
+      "cpcode",
+      "val_code",
+      "cptype",
+      "cpdescr",
+      "nominal",
+      "auk_proc",
+      "razm_date",
+      "pgs_date",
+      "pay_period",
+      "total_bonds",
+      "emit_name",
+      "payments"
+    ],
+    "notes": "~196 bonds; auk_proc is the coupon rate %, pgs_date the maturity, payments a nested list (pay_date, pay_type 1=coupon 2=principal, pay_val per bond). All issued by the Ministry of Finance: 177 UAH, 16 USD, 3 EUR; cptype DCP (187) or OZDP (9), cpdescr gives the maturity class. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "'ОВДП до ' || strftime(pgs_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Випуск",
+          "en": "Bond"
+        }
+      },
+      "subtitle": {
+        "key": "val_code",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        },
+        "map": {
+          "UAH": {
+            "uk": "У гривні",
+            "en": "UAH"
+          },
+          "USD": {
+            "uk": "У доларах",
+            "en": "USD"
+          },
+          "EUR": {
+            "uk": "У євро",
+            "en": "EUR"
+          }
+        }
+      },
+      "value": {
+        "key": "auk_proc",
+        "label": {
+          "uk": "Купон, % річних",
+          "en": "Coupon, % p.a."
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "CASE WHEN cptype = 'OZDP' THEN 'Зовнішня позика' ELSE cpdescr END",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "next_pay",
+          "expr": "list_min(list_filter(list_transform(payments, lambda x: x.pay_date), lambda d: d >= current_date))",
+          "label": {
+            "uk": "Наступна виплата",
+            "en": "Next payment"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "pgs_date >= current_date AND total_bonds > 0",
+      "order_by": "pgs_date ASC"
+    }
+  },
+  {
+    "id": "pfts-ovdp-secondary-quotes",
+    "name": "PFTS Stock Exchange — OVDP secondary-market bid/ask quotes and yields (daily)",
+    "name_uk": "ПФТС — ціни й дохідність ОВДП на біржі",
+    "publisher": "PFTS Stock Exchange",
+    "publisher_uk": "Фондова біржа ПФТС",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://pfts.ua/trade-info/torgi-ovdp",
+    "docs_url": "https://pfts.org.ua/tabdata/bs/eqnn-quotes.html",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі",
+    "business_value": "Where you can actually buy or sell each government bond today — dealer bid/ask prices and yields by ISIN, the benchmark for parking spare UAH/USD cash in OVDP.",
+    "business_value_uk": "Де сьогодні реально купити чи продати кожну облігацію: ціни й дохідність дилерів за ISIN — орієнтир, куди вкласти вільні гривні чи долари.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "intraday (trading days)",
+    "tags": [
+      "ovdp",
+      "bonds",
+      "yields",
+      "quotes",
+      "pfts",
+      "secondary-market"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://webdata.pfts.ua/sitedata/rest/eqnn-quotes/",
+      "records_path": "quotes",
+      "key": [
+        "id",
+        "quoteDate",
+        "quoteTime"
+      ],
+      "transform": {
+        "drop": [
+          "quotedate"
+        ]
+      }
+    },
+    "sample_fields": [
+      "securityID",
+      "quoteDate",
+      "quoteTime",
+      "retareStart",
+      "priceBuy",
+      "profitBuy",
+      "priceSell",
+      "profitSell",
+      "accInt",
+      "faceValue",
+      "currencyID"
+    ],
+    "notes": "Undocumented REST behind the pfts.org.ua/tabdata widgets (same host as pfts-index-latest). ~35 quotes on the latest trading day; securityID is the ISIN tail (207518 = UA4000207518). profitBuy/profitSell are yields % p.a., retareStart the maturity (dd.mm.yyyy), accInt accrued interest. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "'ОВДП до ' || retareStart",
+        "label": {
+          "uk": "Випуск",
+          "en": "Bond"
+        }
+      },
+      "subtitle": {
+        "key": "currencyID",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        },
+        "map": {
+          "UAH": {
+            "uk": "У гривні",
+            "en": "UAH"
+          },
+          "USD": {
+            "uk": "У доларах",
+            "en": "USD"
+          },
+          "EUR": {
+            "uk": "У євро",
+            "en": "EUR"
+          }
+        }
+      },
+      "value": {
+        "key": "profitBuy",
+        "label": {
+          "uk": "Дохідність купівлі",
+          "en": "Bid yield"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "priceBuy",
+          "expr": "priceBuy / nullif(faceValue, 0) * 100",
+          "label": {
+            "uk": "Ціна купівлі, % номіналу",
+            "en": "Bid price, % of par"
+          },
+          "format": "percent",
+          "digits": 2
+        },
+        {
+          "key": "priceSell",
+          "expr": "priceSell / nullif(faceValue, 0) * 100",
+          "label": {
+            "uk": "Ціна продажу, % номіналу",
+            "en": "Ask price, % of par"
+          },
+          "format": "percent",
+          "digits": 2
+        },
+        {
+          "key": "profitSell",
+          "label": {
+            "uk": "Дохідність продажу",
+            "en": "Ask yield"
+          },
+          "format": "percent",
+          "digits": 2
+        }
+      ],
+      "where": "quoteDate = (SELECT max(quoteDate) FROM t_pfts_ovdp_secondary_quotes)",
+      "order_by": "(priceSell IS NULL) ASC, TRY_STRPTIME(retareStart, '%d.%m.%Y') ASC"
+    }
+  },
+  {
+    "id": "pfts-repo-collateral-prices",
+    "name": "PFTS — OVDP repo collateral price corridor (central counterparty repo market)",
+    "name_uk": "ПФТС — ціни ОВДП для угод репо",
+    "publisher": "PFTS Stock Exchange",
+    "publisher_uk": "Фондова біржа ПФТС",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://pfts.ua/trade-info/markets/repo",
+    "docs_url": "https://pfts.org.ua/tabdata/bs/rccp_securities.html",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі",
+    "business_value": "Daily max/min and clearing prices at which each OVDP is accepted as repo collateral — shows how much cash a bond portfolio can raise overnight.",
+    "business_value_uk": "Щоденні межі й клірингові ціни, за якими ОВДП приймають у заставу під репо, — скільки коштів можна залучити під портфель облігацій на ніч.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (trading days)",
+    "tags": [
+      "ovdp",
+      "repo",
+      "collateral",
+      "pfts",
+      "liquidity"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://webdata.pfts.ua/sitedata/rest/rccp/securities/",
+      "key": [
+        "depocode",
+        "trddt"
+      ]
+    },
+    "sample_fields": [
+      "depocode",
+      "trddt",
+      "secTicker",
+      "maxprice",
+      "minprice",
+      "clear_maxprice",
+      "clear_minprice",
+      "executiondt",
+      "facevalue",
+      "currencyId"
+    ],
+    "notes": "Undocumented REST behind pfts.org.ua/tabdata/bs/rccp_securities.html. One row per eligible ISIN for the current trading day; the lake accumulates history. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "'ОВДП до ' || executiondt",
+        "label": {
+          "uk": "Випуск",
+          "en": "Bond"
+        }
+      },
+      "subtitle": {
+        "key": "currencyId",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        },
+        "map": {
+          "UAH": {
+            "uk": "У гривні",
+            "en": "UAH"
+          },
+          "USD": {
+            "uk": "У доларах",
+            "en": "USD"
+          },
+          "EUR": {
+            "uk": "У євро",
+            "en": "EUR"
+          }
+        }
+      },
+      "value": {
+        "key": "clean_pct",
+        "expr": "clear_maxprice / nullif(facevalue, 0) * 100",
+        "label": {
+          "uk": "Ціна застави без купона, % номіналу",
+          "en": "Clean collateral price, % of par"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "dirty_pct",
+          "expr": "maxprice / nullif(facevalue, 0) * 100",
+          "label": {
+            "uk": "З купоном, % номіналу",
+            "en": "With accrued coupon, % of par"
+          },
+          "format": "percent",
+          "digits": 2
+        }
+      ],
+      "where": "TRY_STRPTIME(trddt, '%d.%m.%Y') = (SELECT max(TRY_STRPTIME(trddt, '%d.%m.%Y')) FROM t_pfts_repo_collateral_prices)",
+      "order_by": "TRY_STRPTIME(executiondt, '%d.%m.%Y') ASC"
+    }
+  },
+  {
+    "id": "nbu-ovdp-secondary-market-daily",
+    "name": "NBU — OVDP secondary market: daily deals, volumes, prices and yields by ISIN",
+    "name_uk": "НБУ — торги ОВДП за день: угоди, обсяги, дохідність",
+    "publisher": "National Bank of Ukraine (depository)",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://bank.gov.ua/ua/markets/t-bills",
+    "docs_url": "https://bank.gov.ua/ua/markets/t-bills",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every OVDP that changed hands each day — number of deals, volume, weighted price and yield range — the actual traded yield curve, across all venues, not just exchange quotes.",
+    "business_value_uk": "Угоди, обсяги, середня ціна й дохідність кожного випуску щодня — реальна крива дохідності на всіх майданчиках, а не лише на біржі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (business days)",
+    "tags": [
+      "ovdp",
+      "bonds",
+      "secondary-market",
+      "yields",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/Depositary/vtor_rin.xlsx",
+      "sheet": 0,
+      "header_row": 2,
+      "key": [
+        "trade_date",
+        "isin"
+      ],
+      "transform": {
+        "keep": [
+          "Дата виконання угод",
+          "Міжнародний ідентифікаційний номер ОВДП",
+          "Валюта випуску",
+          "Вид ОВДП",
+          "Дата погашення ОВДП",
+          "Загальна кількість угод, шт.",
+          "Загальний обсяг угод, поставка ЦП проти оплати,  млн.грн.",
+          "Загальний обсяг угод, поставка ЦП без оплати, млн.грн.",
+          "Середньозважена ціна за 1 ОВДП*,\n грн.",
+          "Середньозважена дохідність*,\n % річних",
+          "Мінімальна дохідність*, \n% річних",
+          "Максимальна дохідність*, \n% річних"
+        ],
+        "rename": {
+          "Дата виконання угод": "trade_date",
+          "Міжнародний ідентифікаційний номер ОВДП": "isin",
+          "Валюта випуску": "currency",
+          "Вид ОВДП": "bond_type",
+          "Дата погашення ОВДП": "maturity_date",
+          "Загальна кількість угод, шт.": "deals_count",
+          "Загальний обсяг угод, поставка ЦП проти оплати,  млн.грн.": "volume_dvp_m_uah",
+          "Загальний обсяг угод, поставка ЦП без оплати, млн.грн.": "volume_free_delivery_m_uah",
+          "Середньозважена ціна за 1 ОВДП*,\n грн.": "wavg_price_uah",
+          "Середньозважена дохідність*,\n % річних": "wavg_yield",
+          "Мінімальна дохідність*, \n% річних": "min_yield",
+          "Максимальна дохідність*, \n% річних": "max_yield"
+        }
+      }
+    },
+    "sample_fields": [
+      "trade_date",
+      "isin",
+      "currency",
+      "bond_type",
+      "maturity_date",
+      "deals_count",
+      "volume_dvp_m_uah",
+      "volume_free_delivery_m_uah",
+      "wavg_price_uah",
+      "wavg_yield",
+      "min_yield",
+      "max_yield"
+    ],
+    "notes": "9 MB workbook, one sheet per year (sheet 0 = current year, ~9k rows by September). Yields are fractions (0.1532 = 15.32%), volumes in UAH million, '-' where not applicable. On 1 January the new year's sheet becomes sheet 0. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "'ОВДП до ' || strftime(maturity_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Випуск",
+          "en": "Bond"
+        }
+      },
+      "subtitle": {
+        "key": "currency",
+        "label": {
+          "uk": "Валюта",
+          "en": "Currency"
+        },
+        "map": {
+          "UAH": {
+            "uk": "У гривні",
+            "en": "UAH"
+          },
+          "USD": {
+            "uk": "У доларах",
+            "en": "USD"
+          },
+          "EUR": {
+            "uk": "У євро",
+            "en": "EUR"
+          }
+        }
+      },
+      "value": {
+        "key": "yield",
+        "expr": "TRY_CAST(wavg_yield AS DOUBLE) * 100",
+        "label": {
+          "uk": "Середня дохідність",
+          "en": "Avg yield"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "date": {
+        "key": "trade_date",
+        "label": {
+          "uk": "Дата торгів",
+          "en": "Trade date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "deals_count",
+          "label": {
+            "uk": "Угод",
+            "en": "Deals"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "volume",
+          "expr": "TRY_CAST(volume_dvp_m_uah AS DOUBLE)",
+          "label": {
+            "uk": "Обсяг",
+            "en": "Volume"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "price",
+          "expr": "TRY_CAST(wavg_price_uah AS DOUBLE)",
+          "label": {
+            "uk": "Середня ціна",
+            "en": "Avg price"
+          },
+          "format": "number",
+          "unit": "₴",
+          "digits": 2
+        }
+      ],
+      "where": "trade_date = (SELECT max(trade_date) FROM t_nbu_ovdp_secondary_market_daily) AND deals_count > 0",
+      "order_by": "deals_count DESC"
+    }
+  },
+  {
+    "id": "nbu-ovdp-holders-daily",
+    "name": "NBU — OVDP in circulation by holder type: NBU, banks, firms, insurers, individuals, non-residents (daily)",
+    "name_uk": "НБУ — хто тримає ОВДП: банки, люди, компанії",
+    "publisher": "National Bank of Ukraine (depository)",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://bank.gov.ua/en/markets/t-bills",
+    "docs_url": "https://bank.gov.ua/ua/news/all/natsionalniy-bank-publikuye-rozshireni-dani-pro-rinok-ovdp",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Who holds Ukraine's domestic debt day by day — how fast individuals, firms and non-residents are piling into OVDP shows where the savings market is moving.",
+    "business_value_uk": "Хто щодня тримає внутрішній борг: як швидко фізособи, компанії й нерезиденти заходять в ОВДП — куди рухається ринок заощаджень.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ovdp",
+      "bonds",
+      "holders",
+      "savings",
+      "non-residents",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/Depositary/T-bills_nom_e.xlsx",
+      "sheet": 0,
+      "header_row": 7,
+      "transform": {
+        "keep": [
+          "col_1",
+          "col_2",
+          "col_3",
+          "NBU",
+          "Banks",
+          "Legal entities",
+          "Іnsurance companies*",
+          "Territorial community",
+          "Natural persons",
+          "Non-residents",
+          "Nominal holder"
+        ],
+        "rename": {
+          "col_1": "date",
+          "col_2": "bond_type",
+          "col_3": "total",
+          "NBU": "nbu",
+          "Banks": "banks",
+          "Legal entities": "legal_entities",
+          "Іnsurance companies*": "insurers",
+          "Territorial community": "territorial_communities",
+          "Natural persons": "individuals",
+          "Non-residents": "non_residents",
+          "Nominal holder": "nominal_holder"
+        }
+      }
+    },
+    "sample_fields": [
+      "date",
+      "bond_type",
+      "total",
+      "nbu",
+      "banks",
+      "legal_entities",
+      "insurers",
+      "territorial_communities",
+      "individuals",
+      "non_residents",
+      "nominal_holder"
+    ],
+    "notes": "English edition (Ukrainian: T-bills_nom.xlsx). Sheet 0 = current year. Each day is a block of 6 rows: the 'Total' row carries the date, the 5 following rows (by bond type: domestic bonds, VAT bonds, FX bonds…) have date = null — query WHERE bond_type = 'Total' for a clean daily series. UAH million at nominal value. No stable key (records hashed).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "CAST(day(date) AS VARCHAR) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(date)] || ' ' || CAST(year(date) AS VARCHAR)",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "total / 1000",
+        "label": {
+          "uk": "Усього в обігу",
+          "en": "Total outstanding"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "banks",
+          "expr": "banks / 1000",
+          "label": {
+            "uk": "Банки",
+            "en": "Banks"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "people",
+          "expr": "individuals / 1000",
+          "label": {
+            "uk": "Фізособи",
+            "en": "Individuals"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "firms",
+          "expr": "legal_entities / 1000",
+          "label": {
+            "uk": "Компанії",
+            "en": "Companies"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "bond_type = 'Total' AND date IS NOT NULL",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "nssmc-significant-shareholders",
+    "name": "NSSMC — owners of significant stakes (5%+) in joint-stock companies (quarterly)",
+    "name_uk": "НКЦПФР — власники великих пакетів акцій компаній",
+    "publisher": "National Securities and Stock Market Commission (NSSMC)",
+    "publisher_uk": "Національна комісія з цінних паперів та фондового ринку",
+    "category": "finance",
+    "subcategory": "securities",
+    "website": "https://www.nssmc.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/af945161-1246-4753-b7d4-bdcc4755054b",
+    "license": "Creative Commons Attribution 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who really owns 5%+ of each Ukrainian joint-stock company (by issuer EDRPOU) — KYC on counterparties, M&A targets and competitors.",
+    "business_value_uk": "Хто насправді володіє 5% і більше кожного АТ за кодом ЄДРПОУ — KYC контрагентів, пошук цілей для M&A й аналіз конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (~2 months after quarter end)",
+    "tags": [
+      "shareholders",
+      "ownership",
+      "joint-stock",
+      "kyc",
+      "nssmc",
+      "smida"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "nssmc-001",
+        "resource": {
+          "format": "CSV",
+          "index": -1
+        }
+      }
+    },
+    "sample_fields": [
+      "fid",
+      "z_edre",
+      "z_ename",
+      "z_isin",
+      "z_kedevl",
+      "z_namev1",
+      "z_namev2",
+      "z_namev3",
+      "vlkraina",
+      "z_kisor",
+      "z_nom_v",
+      "z_skach"
+    ],
+    "notes": "One CSV per quarter (2018 Q1 → latest, ~2.5 MB each); index -1 picks the newest (2026 Q2 as of 2026-08-04, ~11.2k rows). fid = reporting date; z_edre / z_ename / z_isin = issuer EDRPOU, name and share ISIN; z_kedevl = owner EDRPOU when the owner is a legal entity, z_namev1..3 = owner name (surname / first / patronymic for individuals, as the regulator publishes them); vlkraina = owner country code. Numbers use decimal commas. No stable key (records hashed). data.gov.ua is behind Cloudflare — weekly refresh is plenty.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "issuer",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(z_ename, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g'))"
+      },
+      "value": {
+        "key": "share",
+        "expr": "TRY_CAST(replace(z_skach, ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Частка власника",
+          "en": "Owner's stake"
+        },
+        "format": "number",
+        "digits": 2,
+        "unit": "%"
+      },
+      "date": {
+        "key": "fid",
+        "label": {
+          "uk": "Звітна дата",
+          "en": "Reporting date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "owner",
+          "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(CASE WHEN z_videp IN ('110', '310') THEN concat_ws(' ', z_namev1, z_namev2, z_namev3) ELSE coalesce(nullif(trim(z_namev2), ''), z_namev1) END, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Власник",
+            "en": "Owner"
+          }
+        },
+        {
+          "key": "stake",
+          "expr": "TRY_CAST(replace(z_kisor, ',', '.') AS DOUBLE) * TRY_CAST(replace(z_nom_v, ',', '.') AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "Номінал пакета",
+            "en": "Stake at par"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "country",
+          "expr": "CASE vlkraina WHEN '804' THEN 'Україна' WHEN '196' THEN 'Кіпр' WHEN '092' THEN 'Британські Віргінські Острови' WHEN '528' THEN 'Нідерланди' WHEN '826' THEN 'Велика Британія' WHEN '084' THEN 'Беліз' WHEN '643' THEN 'Росія' WHEN '659' THEN 'Сент-Кіттс і Невіс' WHEN '040' THEN 'Австрія' WHEN '840' THEN 'США' WHEN '756' THEN 'Швейцарія' WHEN '591' THEN 'Панама' WHEN '276' THEN 'Німеччина' WHEN '616' THEN 'Польща' WHEN '044' THEN 'Багамські Острови' WHEN '690' THEN 'Сейшельські Острови' WHEN '250' THEN 'Франція' WHEN '752' THEN 'Швеція' WHEN '438' THEN 'Ліхтенштейн' WHEN '348' THEN 'Угорщина' WHEN '203' THEN 'Чехія' WHEN '442' THEN 'Люксембург' WHEN '372' THEN 'Ірландія' WHEN '380' THEN 'Італія' WHEN '233' THEN 'Естонія' WHEN '428' THEN 'Латвія' WHEN '440' THEN 'Литва' WHEN '792' THEN 'Туреччина' ELSE NULL END",
+          "label": {
+            "uk": "Країна власника",
+            "en": "Owner's country"
+          }
+        }
+      ],
+      "where": "z_ename IS NOT NULL AND z_videp <> '150' AND TRY_CAST(replace(z_kisor, ',', '.') AS DOUBLE) * TRY_CAST(replace(z_nom_v, ',', '.') AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(replace(z_kisor, ',', '.') AS DOUBLE) * TRY_CAST(replace(z_nom_v, ',', '.') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "smida-nssmc-enforcement-actions",
+    "name": "SMIDA — NSSMC enforcement actions against issuers and market participants",
+    "name_uk": "НКЦПФР — санкції проти компаній на фондовому ринку",
+    "publisher": "NSSMC / SI ARIFRU (SMIDA)",
+    "publisher_uk": "Національна комісія з цінних паперів та фондового ринку",
+    "category": "finance",
+    "subcategory": "securities",
+    "website": "https://smida.gov.ua/db/offence",
+    "docs_url": "https://smida.gov.ua/db/offence",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Fines and sanctions the securities regulator imposes on joint-stock companies, insurers and brokers, by EDRPOU — a red flag check before investing or contracting.",
+    "business_value_uk": "Штрафи й санкції регулятора щодо АТ, страховиків і брокерів — перевірка на червоні прапорці перед інвестицією чи договором.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several times a week",
+    "tags": [
+      "enforcement",
+      "sanctions",
+      "compliance",
+      "nssmc",
+      "smida"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://smida.gov.ua/db/offence",
+      "selectors": {
+        "rows": "table tbody tr",
+        "fields": {
+          "decision_no": "td:nth-child(1)",
+          "edrpou": "td:nth-child(2)",
+          "entity": "td:nth-child(3)",
+          "document_type": "td:nth-child(4)",
+          "offence_date": "td:nth-child(5)",
+          "document_date": "td:nth-child(6)",
+          "document_zip": {
+            "css": "td:nth-child(1) a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "decision_no",
+        "edrpou"
+      ]
+    },
+    "sample_fields": [
+      "decision_no",
+      "edrpou",
+      "entity",
+      "document_type",
+      "offence_date",
+      "document_date",
+      "document_zip"
+    ],
+    "notes": "Newest 20 decisions (first page only; the html kind has no pagination) — the lake accumulates older ones. document_zip is relative to https://smida.gov.ua.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entity",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(entity, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g'))"
+      },
+      "badge": {
+        "key": "doc",
+        "expr": "CASE WHEN document_type ILIKE 'Постанова%' THEN 'sanction' WHEN document_type ILIKE 'Розпорядження%' THEN 'order' END",
+        "label": {
+          "uk": "Рішення",
+          "en": "Decision"
+        },
+        "format": "badge",
+        "map": {
+          "sanction": {
+            "uk": "Санкція",
+            "en": "Sanction"
+          },
+          "order": {
+            "uk": "Вимога усунути порушення",
+            "en": "Order to fix a breach"
+          }
+        }
+      },
+      "date": {
+        "key": "document_date",
+        "label": {
+          "uk": "Рішення від",
+          "en": "Decided on"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "offence_date",
+          "label": {
+            "uk": "Порушення від",
+            "en": "Offense date"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "doc_url",
+        "expr": "CASE WHEN document_zip LIKE '/%' THEN 'https://smida.gov.ua' || document_zip END",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        },
+        "format": "link"
+      },
+      "where": "entity IS NOT NULL",
+      "order_by": "TRY_STRPTIME(document_date, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "smida-stake-acquisition-notices",
+    "name": "SMIDA — notices of intent to acquire significant/controlling stakes and extraordinary meetings",
+    "name_uk": "НКЦПФР — хто купує великі пакети акцій і скликає збори",
+    "publisher": "NSSMC / SI ARIFRU (SMIDA)",
+    "publisher_uk": "Національна комісія з цінних паперів та фондового ринку",
+    "category": "finance",
+    "subcategory": "securities",
+    "website": "https://smida.gov.ua/db/buyer_mess",
+    "docs_url": "https://smida.gov.ua/db/buyer_mess",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Early warning of takeovers, squeeze-outs and control changes at Ukrainian joint-stock companies — who is buying in, and at which issuer.",
+    "business_value_uk": "Ранні сигнали про поглинання, витіснення міноритаріїв і зміну контролю в АТ — хто скуповує акції і якого емітента.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "m-and-a",
+      "takeover",
+      "squeeze-out",
+      "shareholders",
+      "smida"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://smida.gov.ua/db/buyer_mess",
+      "selectors": {
+        "rows": "section.smida-search-results table tbody tr",
+        "fields": {
+          "published": "td:nth-child(1)",
+          "info_type": "td:nth-child(2)",
+          "filer": "td:nth-child(3)",
+          "issuer_edrpou": "td:nth-child(4)",
+          "notice_path": {
+            "css": "a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "notice_path"
+      ]
+    },
+    "sample_fields": [
+      "published",
+      "info_type",
+      "filer",
+      "issuer_edrpou",
+      "notice_path"
+    ],
+    "notes": "Newest 20 notices (first page). notice_path (/db/buyer_mess/<n>) is relative to https://smida.gov.ua. filer can be a private individual buying shares — that is how the regulator publishes it. The site was redesigned by 2026-12: the results table lost its xsTableReport class, rows are now 'section.smida-search-results table tbody tr' (re-verified 2026-12-24, 20 rows).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "company",
+        "expr": "coalesce(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace((SELECT any_value(s.z_ename) FROM t_nssmc_significant_shareholders s WHERE s.z_edre = t_smida_stake_acquisition_notices.issuer_edrpou), '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g')), 'Компанію не названо')",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "CASE WHEN info_type ILIKE '%намір придбання%' THEN 'stake' WHEN info_type ILIKE '%збор%' THEN 'meeting' ELSE 'other' END",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "map": {
+          "stake": {
+            "uk": "Купівля пакета акцій",
+            "en": "Stake purchase"
+          },
+          "meeting": {
+            "uk": "Позачергові збори",
+            "en": "Extraordinary meeting"
+          },
+          "other": {
+            "uk": "Повідомлення",
+            "en": "Notice"
+          }
+        }
+      },
+      "date": {
+        "key": "published",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "buyer",
+          "expr": "CASE WHEN info_type ILIKE '%намір придбання%' THEN CASE WHEN filer = upper(filer) AND NOT regexp_matches(filer, '[\"«»“”]') AND filer NOT ILIKE '%товариств%' THEN array_to_string(list_transform(string_split(lower(trim(filer)), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(filer, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g')) END END",
+          "label": {
+            "uk": "Покупець",
+            "en": "Buyer"
+          }
+        },
+        {
+          "key": "convener",
+          "expr": "CASE WHEN info_type ILIKE '%збор%' THEN CASE WHEN filer = upper(filer) AND NOT regexp_matches(filer, '[\"«»“”]') AND filer NOT ILIKE '%товариств%' THEN array_to_string(list_transform(string_split(lower(trim(filer)), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(filer, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g')) END END",
+          "label": {
+            "uk": "Скликає збори",
+            "en": "Called by"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN notice_path LIKE '/%' THEN 'https://smida.gov.ua' || notice_path END",
+        "label": {
+          "uk": "Повідомлення",
+          "en": "Notice"
+        },
+        "format": "link"
+      },
+      "where": "filer IS NOT NULL",
+      "order_by": "TRY_STRPTIME(published, '%d.%m.%Y %H:%M:%S') DESC"
+    }
+  },
+  {
+    "id": "whitebit-market-tickers",
+    "name": "WhiteBIT — spot prices for all markets, including UAH pairs (best bid/ask, last price, 24h volume)",
+    "name_uk": "WhiteBIT — курси криптовалют до гривні",
+    "publisher": "WhiteBIT",
+    "publisher_uk": "WhiteBIT",
+    "category": "finance",
+    "subcategory": "crypto",
+    "website": "https://whitebit.com/",
+    "docs_url": "https://docs.whitebit.com/public/http-v2/",
+    "license": "Exchange public market data (WhiteBIT terms of use)",
+    "license_uk": "Публічні дані біржі",
+    "business_value": "Live USDT/UAH and BTC/UAH prices from Ukraine's largest crypto exchange — the de facto parallel dollar rate that many importers and freelancers use for settlements.",
+    "business_value_uk": "Живі ціни USDT/UAH і BTC/UAH на найбільшій українській криптобіржі — паралельний курс долара, за яким розраховуються імпортери й фрилансери.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "crypto",
+      "usdt",
+      "uah",
+      "exchange",
+      "tickers",
+      "whitebit"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://whitebit.com/api/v2/public/ticker",
+      "records_path": "result",
+      "key": [
+        "tradingPairs"
+      ]
+    },
+    "sample_fields": [
+      "tradingPairs",
+      "lastPrice",
+      "lowestAsk",
+      "highestBid",
+      "baseVolume24h",
+      "quoteVolume24h",
+      "lastUpdateTimestamp",
+      "tradesEnabled"
+    ],
+    "notes": "~1,200 markets; UAH pairs end in _UAH (USDT_UAH, BTC_UAH, ETH_UAH, SOL_UAH… 16 as of 2026-09-26). Prices are strings. The v4 endpoint /api/v4/public/ticker adds 24h % change but has no bid/ask.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coin",
+        "expr": "CASE replace(tradingPairs, '_UAH', '') WHEN 'USDT' THEN 'Tether (USDT)' WHEN 'BTC' THEN 'Bitcoin (BTC)' WHEN 'ETH' THEN 'Ethereum (ETH)' WHEN 'WBT' THEN 'WhiteBIT Coin (WBT)' WHEN 'LTC' THEN 'Litecoin (LTC)' WHEN 'SOL' THEN 'Solana (SOL)' WHEN 'NEAR' THEN 'NEAR Protocol (NEAR)' WHEN 'XLM' THEN 'Stellar (XLM)' WHEN 'ADA' THEN 'Cardano (ADA)' WHEN 'BCH' THEN 'Bitcoin Cash (BCH)' WHEN 'ETC' THEN 'Ethereum Classic (ETC)' WHEN 'XRP' THEN 'XRP' WHEN 'TRX' THEN 'TRON (TRX)' WHEN 'DOGE' THEN 'Dogecoin (DOGE)' WHEN 'USDC' THEN 'USD Coin (USDC)' WHEN 'TON' THEN 'Toncoin (TON)' ELSE replace(tradingPairs, '_UAH', '') END",
+        "label": {
+          "uk": "Монета",
+          "en": "Coin"
+        }
+      },
+      "value": {
+        "key": "lastPrice",
+        "expr": "TRY_CAST(lastPrice AS DOUBLE)",
+        "label": {
+          "uk": "Остання ціна",
+          "en": "Last price"
+        },
+        "format": "money",
+        "unit": "₴"
+      },
+      "meta": [
+        {
+          "key": "bid",
+          "expr": "TRY_CAST(highestBid AS DOUBLE)",
+          "label": {
+            "uk": "Купують по",
+            "en": "Best bid"
+          },
+          "format": "money",
+          "unit": "₴"
+        },
+        {
+          "key": "ask",
+          "expr": "TRY_CAST(lowestAsk AS DOUBLE)",
+          "label": {
+            "uk": "Продають по",
+            "en": "Best ask"
+          },
+          "format": "money",
+          "unit": "₴"
+        },
+        {
+          "key": "volume",
+          "expr": "TRY_CAST(quoteVolume24h AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "Оборот за добу",
+            "en": "24h turnover"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "ends_with(tradingPairs, '_UAH') AND tradesEnabled AND TRY_CAST(quoteVolume24h AS DOUBLE) > 0 AND TRY_CAST(lastPrice AS DOUBLE) >= 0.1",
+      "order_by": "TRY_CAST(quoteVolume24h AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "coingecko-top-coins-uah",
+    "name": "CoinGecko — top 100 cryptocurrencies priced in hryvnia",
+    "name_uk": "CoinGecko — 100 найбільших криптовалют, ціни в гривні",
+    "publisher": "CoinGecko",
+    "publisher_uk": "CoinGecko",
+    "category": "finance",
+    "subcategory": "crypto",
+    "website": "https://www.coingecko.com/",
+    "docs_url": "https://docs.coingecko.com/v3.0.1/reference/coins-markets",
+    "license": "CoinGecko API terms — free tier, attribution required",
+    "license_uk": "Публічний API",
+    "business_value": "Price, market cap, 24h range and volume of the 100 largest coins in UAH — value crypto holdings or crypto payments in hryvnia without converting exchange rates yourself.",
+    "business_value_uk": "Ціна, капіталізація, денний діапазон і обсяг 100 найбільших монет у гривні — оцінюйте криптоактиви чи криптоплатежі без перерахунку курсів.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime (minutes)",
+    "tags": [
+      "crypto",
+      "uah",
+      "prices",
+      "market-cap",
+      "coingecko"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.coingecko.com/api/v3/coins/markets",
+      "params": {
+        "vs_currency": "uah",
+        "order": "market_cap_desc",
+        "per_page": "100",
+        "page": "1"
+      },
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "image",
+          "roi"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "symbol",
+      "name",
+      "current_price",
+      "market_cap",
+      "market_cap_rank",
+      "total_volume",
+      "high_24h",
+      "low_24h",
+      "price_change_percentage_24h",
+      "last_updated"
+    ],
+    "notes": "Keyless public endpoint (rate limit roughly 5-30 calls/min per IP); a free Demo key (x-cg-demo-api-key header) raises limits if needed. UAH values are converted by CoinGecko from USD at its own rate. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Монета",
+          "en": "Coin"
+        }
+      },
+      "value": {
+        "key": "current_price",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴"
+      },
+      "meta": [
+        {
+          "key": "price_change_percentage_24h",
+          "label": {
+            "uk": "За добу",
+            "en": "24h"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 2
+        },
+        {
+          "key": "cap",
+          "expr": "market_cap / 1e9",
+          "label": {
+            "uk": "Капіталізація",
+            "en": "Market cap"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 0
+        },
+        {
+          "key": "vol",
+          "expr": "total_volume / 1e9",
+          "label": {
+            "uk": "Оборот за добу",
+            "en": "24h volume"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "current_price >= 0.01 AND name IS NOT NULL",
+      "order_by": "market_cap_rank ASC"
+    }
+  },
+  {
+    "id": "binance-p2p-usdt-uah-buy",
+    "name": "Binance P2P — buy USDT with hryvnia: prices (top USDT/UAH offers; what a buyer pays)",
+    "name_uk": "Binance P2P — купити USDT за гривні: ціни",
+    "publisher": "Binance",
+    "publisher_uk": "Binance",
+    "category": "finance",
+    "subcategory": "crypto",
+    "website": "https://p2p.binance.com/en/trade/all-payments/USDT?fiat=UAH",
+    "docs_url": "https://p2p.binance.com/",
+    "license": "Public web data (Binance terms of use)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The price you would pay today to buy dollar stablecoins for hryvnia on Binance P2P, by bank payment method — the informal dollar rate used for cross-border settlements.",
+    "business_value_uk": "Скільки сьогодні коштує купити доларові стейблкоїни за гривню з розбивкою за банками — неформальний курс для міжнародних розрахунків.",
+    "refresh_seconds": 600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "crypto",
+      "usdt",
+      "uah",
+      "p2p",
+      "binance",
+      "parallel-rate"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search",
+      "body": {
+        "asset": "USDT",
+        "fiat": "UAH",
+        "tradeType": "BUY",
+        "page": 1,
+        "rows": 20,
+        "payTypes": [],
+        "publisherType": null
+      },
+      "records_path": "data",
+      "key": [
+        "adv_no"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "adv.advNo",
+          "adv.tradeType",
+          "adv.asset",
+          "adv.fiatUnit",
+          "adv.price",
+          "adv.surplusAmount",
+          "adv.tradableQuantity",
+          "adv.minSingleTransAmount",
+          "adv.maxSingleTransAmount",
+          "adv.tradeMethods",
+          "advertiser.userType",
+          "advertiser.monthOrderCount",
+          "advertiser.monthFinishRate"
+        ],
+        "rename": {
+          "adv.advNo": "adv_no",
+          "adv.tradeType": "trade_type",
+          "adv.asset": "asset",
+          "adv.fiatUnit": "fiat",
+          "adv.price": "price",
+          "adv.surplusAmount": "available_amount",
+          "adv.tradableQuantity": "tradable_quantity",
+          "adv.minSingleTransAmount": "min_order_uah",
+          "adv.maxSingleTransAmount": "max_order_uah",
+          "adv.tradeMethods": "payment_methods",
+          "advertiser.userType": "merchant_type",
+          "advertiser.monthOrderCount": "merchant_month_orders",
+          "advertiser.monthFinishRate": "merchant_month_finish_rate"
+        }
+      }
+    },
+    "sample_fields": [
+      "adv_no",
+      "trade_type",
+      "asset",
+      "fiat",
+      "price",
+      "available_amount",
+      "tradable_quantity",
+      "min_order_uah",
+      "max_order_uah",
+      "payment_methods",
+      "merchant_type",
+      "merchant_month_orders",
+      "merchant_month_finish_rate"
+    ],
+    "notes": "Undocumented public endpoint behind the P2P web page (POST JSON, tradeType=BUY is from the taker's side, so returned ads have the opposite trade_type). Top 20 ads by price; merchant nicknames and IDs are deliberately dropped. payment_methods is a list (payType e.g. Monobank, PrivatBank, PUMBBank). Works from the US and EU. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "pay",
+        "expr": "array_to_string(list_distinct(list_transform(payment_methods, lambda x: CASE regexp_replace(x.tradeMethodName, '\\s*\\(.*\\)$', '') WHEN 'Monobank' THEN 'Монобанк' WHEN 'Privat Bank' THEN 'ПриватБанк' WHEN 'PUMB' THEN 'ПУМБ' WHEN 'A-Bank' THEN 'А-Банк' WHEN 'Bank Vlasnyi Rakhunok' THEN 'Банк Власний Рахунок' WHEN 'Izibank' THEN 'izibank' WHEN 'Raiffeisen Bank Aval' THEN 'Райффайзен Банк' WHEN 'Raiffeisen Bank' THEN 'Райффайзен Банк' WHEN 'OschadBank' THEN 'Ощадбанк' WHEN 'OTP BANK' THEN 'ОТП Банк' WHEN 'Ukrsibbank' THEN 'УкрСиббанк' WHEN 'Bank Pivdenny' THEN 'Банк «Південний»' WHEN 'Sense Bank' THEN 'Сенс Банк' WHEN 'Universal Bank' THEN 'Universal Bank' ELSE regexp_replace(x.tradeMethodName, '\\s*\\(.*\\)$', '') END)), ', ')",
+        "label": {
+          "uk": "Оплата",
+          "en": "Payment"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(price AS DOUBLE)",
+        "label": {
+          "uk": "Ціна за 1 USDT",
+          "en": "Price per USDT"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "limits",
+          "expr": "CASE WHEN TRY_CAST(min_order_uah AS DOUBLE) = TRY_CAST(max_order_uah AS DOUBLE) THEN replace(format('{:,}', CAST(round(TRY_CAST(min_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') ELSE replace(format('{:,}', CAST(round(TRY_CAST(min_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') || '–' || replace(format('{:,}', CAST(round(TRY_CAST(max_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') END || ' ₴'",
+          "label": {
+            "uk": "Сума угоди",
+            "en": "Order size"
+          }
+        },
+        {
+          "key": "merchant_type",
+          "label": {
+            "uk": "Продавець",
+            "en": "Seller"
+          },
+          "map": {
+            "merchant": {
+              "uk": "Мерчант",
+              "en": "Merchant"
+            },
+            "user": {
+              "uk": "Приватна особа",
+              "en": "Individual"
+            }
+          }
+        },
+        {
+          "key": "rate",
+          "expr": "merchant_month_finish_rate * 100",
+          "label": {
+            "uk": "Успішних угод",
+            "en": "Completed orders"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(price AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(price AS DOUBLE) ASC"
+    }
+  },
+  {
+    "id": "binance-p2p-usdt-uah-sell",
+    "name": "Binance P2P — sell USDT for hryvnia: prices (top USDT/UAH offers; what a seller receives)",
+    "name_uk": "Binance P2P — продати USDT за гривні: ціни",
+    "publisher": "Binance",
+    "publisher_uk": "Binance",
+    "category": "finance",
+    "subcategory": "crypto",
+    "website": "https://p2p.binance.com/en/trade/all-payments/USDT?fiat=UAH",
+    "docs_url": "https://p2p.binance.com/",
+    "license": "Public web data (Binance terms of use)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "What you would receive today for selling USDT for hryvnia on Binance P2P — together with the buy side, it gives the live spread of the informal dollar market.",
+    "business_value_uk": "Скільки гривень ви отримаєте сьогодні за продаж USDT — разом зі стороною купівлі дає живий спред неформального валютного ринку.",
+    "refresh_seconds": 600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "crypto",
+      "usdt",
+      "uah",
+      "p2p",
+      "binance",
+      "parallel-rate"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search",
+      "body": {
+        "asset": "USDT",
+        "fiat": "UAH",
+        "tradeType": "SELL",
+        "page": 1,
+        "rows": 20,
+        "payTypes": [],
+        "publisherType": null
+      },
+      "records_path": "data",
+      "key": [
+        "adv_no"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "adv.advNo",
+          "adv.tradeType",
+          "adv.asset",
+          "adv.fiatUnit",
+          "adv.price",
+          "adv.surplusAmount",
+          "adv.tradableQuantity",
+          "adv.minSingleTransAmount",
+          "adv.maxSingleTransAmount",
+          "adv.tradeMethods",
+          "advertiser.userType",
+          "advertiser.monthOrderCount",
+          "advertiser.monthFinishRate"
+        ],
+        "rename": {
+          "adv.advNo": "adv_no",
+          "adv.tradeType": "trade_type",
+          "adv.asset": "asset",
+          "adv.fiatUnit": "fiat",
+          "adv.price": "price",
+          "adv.surplusAmount": "available_amount",
+          "adv.tradableQuantity": "tradable_quantity",
+          "adv.minSingleTransAmount": "min_order_uah",
+          "adv.maxSingleTransAmount": "max_order_uah",
+          "adv.tradeMethods": "payment_methods",
+          "advertiser.userType": "merchant_type",
+          "advertiser.monthOrderCount": "merchant_month_orders",
+          "advertiser.monthFinishRate": "merchant_month_finish_rate"
+        }
+      }
+    },
+    "sample_fields": [
+      "adv_no",
+      "trade_type",
+      "asset",
+      "fiat",
+      "price",
+      "available_amount",
+      "tradable_quantity",
+      "min_order_uah",
+      "max_order_uah",
+      "payment_methods",
+      "merchant_type",
+      "merchant_month_orders",
+      "merchant_month_finish_rate"
+    ],
+    "notes": "Undocumented public endpoint behind the P2P web page (POST JSON, tradeType=SELL is from the taker's side, so returned ads have the opposite trade_type). Top 20 ads by price; merchant nicknames and IDs are deliberately dropped. payment_methods is a list (payType e.g. Monobank, PrivatBank, PUMBBank). Works from the US and EU. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "pay",
+        "expr": "array_to_string(list_distinct(list_transform(payment_methods, lambda x: CASE regexp_replace(x.tradeMethodName, '\\s*\\(.*\\)$', '') WHEN 'Monobank' THEN 'Монобанк' WHEN 'Privat Bank' THEN 'ПриватБанк' WHEN 'PUMB' THEN 'ПУМБ' WHEN 'A-Bank' THEN 'А-Банк' WHEN 'Bank Vlasnyi Rakhunok' THEN 'Банк Власний Рахунок' WHEN 'Izibank' THEN 'izibank' WHEN 'Raiffeisen Bank Aval' THEN 'Райффайзен Банк' WHEN 'Raiffeisen Bank' THEN 'Райффайзен Банк' WHEN 'OschadBank' THEN 'Ощадбанк' WHEN 'OTP BANK' THEN 'ОТП Банк' WHEN 'Ukrsibbank' THEN 'УкрСиббанк' WHEN 'Bank Pivdenny' THEN 'Банк «Південний»' WHEN 'Sense Bank' THEN 'Сенс Банк' WHEN 'Universal Bank' THEN 'Universal Bank' ELSE regexp_replace(x.tradeMethodName, '\\s*\\(.*\\)$', '') END)), ', ')",
+        "label": {
+          "uk": "Оплата",
+          "en": "Payment"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(price AS DOUBLE)",
+        "label": {
+          "uk": "Ціна за 1 USDT",
+          "en": "Price per USDT"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "limits",
+          "expr": "CASE WHEN TRY_CAST(min_order_uah AS DOUBLE) = TRY_CAST(max_order_uah AS DOUBLE) THEN replace(format('{:,}', CAST(round(TRY_CAST(min_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') ELSE replace(format('{:,}', CAST(round(TRY_CAST(min_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') || '–' || replace(format('{:,}', CAST(round(TRY_CAST(max_order_uah AS DOUBLE)) AS BIGINT)), ',', ' ') END || ' ₴'",
+          "label": {
+            "uk": "Сума угоди",
+            "en": "Order size"
+          }
+        },
+        {
+          "key": "merchant_type",
+          "label": {
+            "uk": "Покупець",
+            "en": "Buyer"
+          },
+          "map": {
+            "merchant": {
+              "uk": "Мерчант",
+              "en": "Merchant"
+            },
+            "user": {
+              "uk": "Приватна особа",
+              "en": "Individual"
+            }
+          }
+        },
+        {
+          "key": "rate",
+          "expr": "merchant_month_finish_rate * 100",
+          "label": {
+            "uk": "Успішних угод",
+            "en": "Completed orders"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(price AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(price AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "nbu-foreign-bank-representative-offices",
+    "name": "NBU — representative offices of foreign banks in Ukraine",
+    "name_uk": "НБУ — представництва іноземних банків в Україні",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/ua/supervision/registration",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Instr_API_foreing_office.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which foreign banks keep a representative office in Ukraine, their home countries and addresses — a starting point for trade finance, correspondent banking or export letters of credit.",
+    "business_value_uk": "Іноземні банки з представництвами в Україні, їхні країни й адреси — старт для пошуку торгового фінансування, кореспондентів і акредитивів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "banks",
+      "foreign-banks",
+      "trade-finance",
+      "register",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_BankInfo/foreing_office",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "REG_ID"
+      ]
+    },
+    "sample_fields": [
+      "FULLNAME",
+      "NAME_F",
+      "COUNTRY",
+      "ADDRESS",
+      "REG_ID",
+      "DT_B_REE",
+      "TYPE_N"
+    ],
+    "notes": "Endpoint name is misspelled upstream ('foreing'). 10 offices as of 2026-09-26; DT_B_REE = date entered in the register (dd.mm.yyyy).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "NAME_F",
+        "expr": "trim(NAME_F, '\" ')"
+      },
+      "subtitle": {
+        "key": "COUNTRY",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "date": {
+        "key": "DT_B_REE",
+        "label": {
+          "uk": "У реєстрі з",
+          "en": "Registered since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "ADDRESS",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        }
+      ],
+      "where": "NAME_F IS NOT NULL",
+      "order_by": "TRY_STRPTIME(DT_B_REE, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "nbu-open-banking-providers",
+    "name": "NBU — register of open-banking providers (payment initiation and account information services)",
+    "name_uk": "НБУ — хто надає послуги відкритого банкінгу",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fintech",
+    "website": "https://bank.gov.ua/ua/supervision/payment-services",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Instr_API_PISP_AISP.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which banks and fintechs are licensed for open-banking payment initiation (PISP) and account access (AISP) — the partner list for building pay-by-bank or accounting integrations.",
+    "business_value_uk": "Банки й фінтехи з ліцензією на ініціювання платежів і доступ до рахунків — список партнерів для оплати з рахунку чи інтеграцій з обліком.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change",
+    "tags": [
+      "open-banking",
+      "pisp",
+      "aisp",
+      "fintech",
+      "payments",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/api/Rpi-OpenBanking",
+      "key": [
+        "MemberCode",
+        "PayServiceId"
+      ]
+    },
+    "sample_fields": [
+      "MemberName",
+      "MemberCode",
+      "NbuId",
+      "PayServiceName",
+      "ServiceStatusName",
+      "ServiceAdded",
+      "StatusDateBegin"
+    ],
+    "notes": "One row per provider x service (PayServiceId 10 = payment initiation, 11 = account information). MemberCode is the EDRPOU. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "MemberName",
+        "label": {
+          "uk": "Надавач",
+          "en": "Provider"
+        }
+      },
+      "subtitle": {
+        "key": "service",
+        "expr": "CASE WHEN PayServiceName ILIKE '%ініціювання%' THEN 'Ініціювання платежів' WHEN PayServiceName ILIKE '%відомостей%' THEN 'Дані з рахунків' ELSE PayServiceName END",
+        "label": {
+          "uk": "Послуга",
+          "en": "Service"
+        }
+      },
+      "badge": {
+        "key": "ServiceStatusName",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "Активна": {
+            "uk": "Активна",
+            "en": "Active"
+          }
+        }
+      },
+      "date": {
+        "key": "ServiceAdded",
+        "label": {
+          "uk": "Додано",
+          "en": "Added"
+        },
+        "format": "date"
+      },
+      "where": "MemberName IS NOT NULL",
+      "order_by": "ServiceAdded DESC"
+    }
+  },
+  {
+    "id": "nbu-payment-institution-licences",
+    "name": "NBU payment infrastructure register — licensed payment institutions and non-bank payment service providers",
+    "name_uk": "НБУ — ліцензовані платіжні установи",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fintech",
+    "website": "https://bank.gov.ua/ua/supervision/nonbanks/registers-lists",
+    "docs_url": "https://bank.gov.ua/ua/supervision/payment-services",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every non-bank licensed to transfer money, issue e-money or process card payments, with its services and revocations — check a payment provider or aggregator before connecting it to your checkout.",
+    "business_value_uk": "Небанківські установи з правом переказу коштів, випуску е-грошей чи еквайрингу — перевірте провайдера, перш ніж підключати його до оплати.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change",
+    "tags": [
+      "payments",
+      "psp",
+      "fintech",
+      "licences",
+      "e-money",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/N_bank/217/RPI_lic_fin-payment_services.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "key": [
+        "edrpou",
+        "licence_no"
+      ],
+      "transform": {
+        "keep": [
+          "Небанківська установа",
+          "Код ЄДРПОУ",
+          "Тип учасника РПІ",
+          "Дата видачі\nліцензії",
+          "Номер\nліцензії/\nрішення",
+          "Дата відкликання",
+          "Перелік фінансових платіжних послуг",
+          "Технологічні оператор платіжних послуг (включаючи банк, що надає послуги технологічного оператора), послугами якого користується надавач"
+        ],
+        "rename": {
+          "Небанківська установа": "institution",
+          "Код ЄДРПОУ": "edrpou",
+          "Тип учасника РПІ": "participant_type",
+          "Дата видачі\nліцензії": "licence_date",
+          "Номер\nліцензії/\nрішення": "licence_no",
+          "Дата відкликання": "revoked",
+          "Перелік фінансових платіжних послуг": "payment_services",
+          "Технологічні оператор платіжних послуг (включаючи банк, що надає послуги технологічного оператора), послугами якого користується надавач": "technical_operators"
+        }
+      }
+    },
+    "sample_fields": [
+      "institution",
+      "edrpou",
+      "participant_type",
+      "licence_date",
+      "licence_no",
+      "revoked",
+      "payment_services",
+      "technical_operators"
+    ],
+    "notes": "Sheet 0 = licences (~32 rows, incl. revoked ones: revoked holds the date or a note). Sheet 1 lists finance companies authorised to provide payment services under their existing licence. Verified 2026-09-26.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "institution",
+        "expr": "trim(regexp_replace(institution, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "participant_type",
+        "expr": "upper(left(participant_type, 1)) || substr(participant_type, 2)",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        }
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN revoked IS NULL OR trim(revoked) = '' THEN 'active' WHEN revoked ILIKE '%переоформ%' OR revoked ILIKE '%переормл%' THEN 'reissued' ELSE 'revoked' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "reissued": {
+            "uk": "Переоформлено",
+            "en": "Reissued"
+          },
+          "revoked": {
+            "uk": "Відкликано",
+            "en": "Revoked"
+          }
+        }
+      },
+      "date": {
+        "key": "since",
+        "expr": "coalesce(TRY_STRPTIME(left(licence_date, 10), '%Y-%m-%d'), TRY_STRPTIME(left(licence_date, 10), '%d.%m.%Y'))",
+        "label": {
+          "uk": "Ліцензія від",
+          "en": "Licensed on"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "services",
+          "expr": "regexp_replace(regexp_replace(replace(upper(left(split_part(regexp_replace(payment_services, '^[0-9]+[).]\\s*', ''), chr(10), 1), 1)) || substr(split_part(regexp_replace(payment_services, '^[0-9]+[).]\\s*', ''), chr(10), 1), 2), 'Послуги з переказу коштів без відкриття рахунку', 'Перекази без відкриття рахунку'), '\\s*\\(з [0-9.]+\\)', '', 'g'), '[;,.\\s]+$', '')",
+          "label": {
+            "uk": "Послуги",
+            "en": "Services"
+          }
+        }
+      ],
+      "where": "institution IS NOT NULL",
+      "order_by": "CASE WHEN revoked IS NULL OR trim(revoked) = '' THEN 0 ELSE 1 END ASC, coalesce(TRY_STRPTIME(left(licence_date, 10), '%Y-%m-%d'), TRY_STRPTIME(left(licence_date, 10), '%d.%m.%Y')) DESC"
+    }
+  },
+  {
+    "id": "nbu-payment-commercial-agents",
+    "name": "NBU payment infrastructure register — commercial agents of payment service providers",
+    "name_uk": "НБУ — комерційні агенти платіжних установ",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fintech",
+    "website": "https://bank.gov.ua/ua/supervision/nonbanks/registers-lists",
+    "docs_url": "https://bank.gov.ua/ua/supervision/payment-services/com-agents",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which retailers, kiosks and firms are registered agents accepting payments for which provider — map payment-acceptance networks or verify that a cash-in point is legitimate.",
+    "business_value_uk": "Які магазини, кіоски й фірми приймають платежі як агенти певного провайдера — мапа мережі прийому оплат і перевірка легальності точки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "payments",
+      "agents",
+      "fintech",
+      "register",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/N_bank/168/RPI_commerc-agents.xlsx",
+      "sheet": 0,
+      "header_row": 2,
+      "transform": {
+        "keep": [
+          "Повне найменування заявника",
+          "Код за ЄДРПОУ заявника",
+          "Повне найменування комерційного агента (далі - КА)/ПІБ КА",
+          "Код за ЄДРПОУ КА/ РНОКПП КА",
+          "Адреса місцезнаходження КА/\nмісце реєстрації КА",
+          "Тип учасника\nплатіжного ринку",
+          "Дата внесення\nКА в РПІ",
+          "Дата виключення\nКА з РПІ",
+          "Найменування та дата внесення в РПІ платіжних послуг,\nна надання яких залучений КА"
+        ],
+        "rename": {
+          "Повне найменування заявника": "principal",
+          "Код за ЄДРПОУ заявника": "principal_edrpou",
+          "Повне найменування комерційного агента (далі - КА)/ПІБ КА": "agent",
+          "Код за ЄДРПОУ КА/ РНОКПП КА": "agent_code",
+          "Адреса місцезнаходження КА/\nмісце реєстрації КА": "agent_address",
+          "Тип учасника\nплатіжного ринку": "participant_type",
+          "Дата внесення\nКА в РПІ": "added",
+          "Дата виключення\nКА з РПІ": "removed",
+          "Найменування та дата внесення в РПІ платіжних послуг,\nна надання яких залучений КА": "services"
+        }
+      }
+    },
+    "sample_fields": [
+      "principal",
+      "principal_edrpou",
+      "agent",
+      "agent_code",
+      "agent_address",
+      "participant_type",
+      "added",
+      "removed",
+      "services"
+    ],
+    "notes": "~150 rows; agent_code is an EDRPOU or, for sole proprietors, their tax number as published by the NBU. removed holds the exclusion date. No stable key (an agent can serve several principals) — records hashed.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "agent",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(agent, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Агент",
+          "en": "Agent"
+        }
+      },
+      "subtitle": {
+        "key": "principal",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(principal, '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)публічне акціонерне товариство', 'ПАТ'), '(?i)закрите акціонерне товариство', 'ЗАТ'), '(?i)відкрите акціонерне товариство', 'ВАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)товариство з додатковою відповідальністю', 'ТДВ'), '(?i)повне товариство', 'ПТ'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Агент для",
+          "en": "Agent for"
+        }
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN removed IS NULL THEN 'active' ELSE 'removed' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "removed": {
+            "uk": "Виключено",
+            "en": "Removed"
+          }
+        }
+      },
+      "date": {
+        "key": "added",
+        "label": {
+          "uk": "Додано",
+          "en": "Added"
+        },
+        "format": "date"
+      },
+      "where": "agent IS NOT NULL",
+      "order_by": "added DESC"
+    }
+  },
+  {
+    "id": "nbu-nonbank-currency-exchange-licences",
+    "name": "NBU — non-bank institutions licensed to trade foreign currency (currency exchange licenses)",
+    "name_uk": "НБУ — небанківські обмінники валют з ліцензією",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "fx-market",
+    "website": "https://bank.gov.ua/ua/supervision/licensing-nonbanking/cur-tran",
+    "docs_url": "https://bank.gov.ua/ua/supervision/nonbanks/registers-lists",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "The finance companies legally allowed to run currency-exchange networks — check an exchange-office operator or assess the competition before entering currency exchange retail.",
+    "business_value_uk": "Фінкомпанії, яким дозволено тримати мережі обмінників, — перевірте оператора обмінного пункту чи оцініть конкурентів перед виходом на ринок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "fx",
+      "currency-exchange",
+      "licences",
+      "non-banks",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/nonbank_licensed_valid_val.xlsx",
+      "sheet": 1,
+      "header_row": 2,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "Небанківська установа",
+          "Код за ЄДРПОУ",
+          "Тип установи",
+          "Дата рішення про видачу ліцензії",
+          "Номер рішення про видачу ліцензії",
+          "Початок дії ліцензії",
+          "Строк дії",
+          "Дата переоформлення ліцензії1"
+        ],
+        "rename": {
+          "Небанківська установа": "institution",
+          "Код за ЄДРПОУ": "edrpou",
+          "Тип установи": "institution_type",
+          "Дата рішення про видачу ліцензії": "decision_date",
+          "Номер рішення про видачу ліцензії": "decision",
+          "Початок дії ліцензії": "licence_start",
+          "Строк дії": "validity",
+          "Дата переоформлення ліцензії1": "reissued"
+        }
+      }
+    },
+    "sample_fields": [
+      "institution",
+      "edrpou",
+      "institution_type",
+      "decision_date",
+      "decision",
+      "licence_start",
+      "validity",
+      "reissued"
+    ],
+    "notes": "Sheet 1 = licences to trade currency valuables in cash (exchange offices), ~28 institutions. Sheet 2 holds the other currency-operation licences (mostly insurers settling in FX). All 28 rows carry an EDRPOU (no footnote rows as of 2026-09-26). Verified 2026-09-26.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "institution",
+        "expr": "trim(regexp_replace(institution, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "institution_type",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        }
+      },
+      "date": {
+        "key": "licence_start",
+        "label": {
+          "uk": "Ліцензія з",
+          "en": "Licensed since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "reissued",
+          "label": {
+            "uk": "Переоформлено",
+            "en": "Reissued"
+          },
+          "format": "date"
+        },
+        {
+          "key": "validity",
+          "label": {
+            "uk": "Строк дії",
+            "en": "Valid"
+          },
+          "map": {
+            "Безстроково": {
+              "uk": "Безстроково",
+              "en": "Indefinite"
+            }
+          }
+        }
+      ],
+      "where": "institution IS NOT NULL",
+      "order_by": "licence_start DESC"
+    }
+  },
+  {
+    "id": "nbu-bank-branches-by-region",
+    "name": "NBU — operating bank branches by bank and region",
+    "name_uk": "НБУ — відділення банків по областях",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "How many branches each bank runs in every region — find under-served regions, pick a bank with a presence where you operate, or plan cash-handling and ATM logistics.",
+    "business_value_uk": "Скільки відділень має кожен банк у кожній області — шукайте недообслуговані регіони, обирайте банк поруч і плануйте інкасацію та банкомати.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "banks",
+      "branches",
+      "regions",
+      "network",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Kil_pidr_2026-10-01.xlsx",
+      "sheet": 2,
+      "header_row": 6,
+      "key": [
+        "bank_code"
+      ],
+      "transform": {
+        "keep": [
+          "col_1",
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "Вінницька",
+          "Волинська",
+          "Дніпро-петровська",
+          "Донецька",
+          "Житомир-ська",
+          "Закарпат-ська",
+          "Запорізька",
+          "Івано-Франківська",
+          "Київ",
+          "Київська",
+          "Кіровоград-ська",
+          "Луганська",
+          "Львівська",
+          "Миколаїв-ська",
+          "Одеська",
+          "Полтав-ська",
+          "Рівненська",
+          "Сумська",
+          "Тернопіль-ська",
+          "Харківська",
+          "Херсонська",
+          "Хмельни-цька",
+          "Черкаська",
+          "Чернігів-ська",
+          "Черні-вецька",
+          "АРК",
+          "Севастополь",
+          "col_34",
+          "на території України",
+          "за межами\nУкраїни"
+        ],
+        "rename": {
+          "col_1": "row_no",
+          "col_2": "bank_code",
+          "col_3": "bank_name",
+          "col_4": "nbu_id",
+          "col_5": "bank_group",
+          "col_6": "branches_total",
+          "Вінницька": "vinnytska",
+          "Волинська": "volynska",
+          "Дніпро-петровська": "dnipropetrovska",
+          "Донецька": "donetska",
+          "Житомир-ська": "zhytomyrska",
+          "Закарпат-ська": "zakarpatska",
+          "Запорізька": "zaporizka",
+          "Івано-Франківська": "ivano_frankivska",
+          "Київ": "kyiv_city",
+          "Київська": "kyivska",
+          "Кіровоград-ська": "kirovohradska",
+          "Луганська": "luhanska",
+          "Львівська": "lvivska",
+          "Миколаїв-ська": "mykolaivska",
+          "Одеська": "odeska",
+          "Полтав-ська": "poltavska",
+          "Рівненська": "rivnenska",
+          "Сумська": "sumska",
+          "Тернопіль-ська": "ternopilska",
+          "Харківська": "kharkivska",
+          "Херсонська": "khersonska",
+          "Хмельни-цька": "khmelnytska",
+          "Черкаська": "cherkaska",
+          "Чернігів-ська": "chernihivska",
+          "Черні-вецька": "chernivetska",
+          "АРК": "crimea",
+          "Севастополь": "sevastopol",
+          "col_34": "branches_abroad",
+          "на території України": "rep_offices_ukraine",
+          "за межами\nУкраїни": "rep_offices_abroad"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank_code",
+      "bank_name",
+      "nbu_id",
+      "bank_group",
+      "branches_total",
+      "kyiv_city",
+      "lvivska",
+      "kharkivska"
+    ],
+    "notes": "MAINTENANCE: dated file name (Kil_pidr_YYYY-MM-01.xlsx), quarterly — bump the date, and re-check the oblast headers: the 2026-10-01 file renamed three (Вінницька, Запорізька, Полтав-ська). Sheet 2 = operating branches by oblast as of the file date; sheet 1 = per-bank branch counts 2008→now; sheet 3 = temporarily suspended branches (occupied/frontline areas). A totals row closes the table. ~60 banks.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank_name",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "subtitle": {
+        "key": "bank_group",
+        "label": {
+          "uk": "Група",
+          "en": "Group"
+        },
+        "map": {
+          "Банки з державною часткою": {
+            "uk": "Державні",
+            "en": "State-owned"
+          },
+          "Банки іноземних банківських груп": {
+            "uk": "Іноземні групи",
+            "en": "Foreign groups"
+          },
+          "Банки з приватним капіталом": {
+            "uk": "Приватні",
+            "en": "Private"
+          }
+        }
+      },
+      "value": {
+        "key": "branches_total",
+        "label": {
+          "uk": "Відділень",
+          "en": "Branches"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "kyiv_city",
+          "label": {
+            "uk": "У Києві",
+            "en": "Kyiv city"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "lvivska",
+          "label": {
+            "uk": "Львівщина",
+            "en": "Lviv region"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "dnipropetrovska",
+          "label": {
+            "uk": "Дніпропетровщина",
+            "en": "Dnipropetrovsk region"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "bank_name IS NOT NULL AND branches_total > 0",
+      "order_by": "branches_total DESC"
+    }
+  },
+  {
+    "id": "nbu-bank-prudential-ratios-by-bank",
+    "name": "NBU — prudential ratios of each bank: capital adequacy, liquidity (LCR/NSFR), leverage, concentration",
+    "name_uk": "НБУ — надійність банків: капітал і ліквідність",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly capital adequacy, liquidity and leverage of every bank — judge whether the bank holding your company's cash is comfortably above the required minimums.",
+    "business_value_uk": "Щомісячні капітал, ліквідність і леверидж кожного банку — чи з запасом виконує нормативи банк, де лежать гроші вашої компанії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "banks",
+      "capital-adequacy",
+      "liquidity",
+      "lcr",
+      "nsfr",
+      "counterparty-risk",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Ratios_by_Banks_2026-12-01.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "key": [
+        "bank_code"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "rename": {
+          "2": "bank_code",
+          "3": "bank_name",
+          "4": "systemic",
+          "5": "n1_regulatory_capital_th_uah",
+          "6": "nrk_capital_adequacy",
+          "7": "nk1_tier1_ratio",
+          "8": "nok1_cet1_ratio",
+          "9": "n7_max_single_exposure",
+          "10": "n8_large_exposures",
+          "11": "n9_related_party_exposure",
+          "12": "n11_investment_ratio",
+          "13": "n12_total_investment_ratio",
+          "14": "l13_1_fx_position_long",
+          "15": "l13_2_fx_position_short",
+          "16": "lcr_all_currencies",
+          "17": "lcr_fx",
+          "18": "nsfr",
+          "19": "leverage_ratio"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank_code",
+      "bank_name",
+      "systemic",
+      "n1_regulatory_capital_th_uah",
+      "nrk_capital_adequacy",
+      "nk1_tier1_ratio",
+      "nok1_cet1_ratio",
+      "n7_max_single_exposure",
+      "n8_large_exposures",
+      "n9_related_party_exposure",
+      "n11_investment_ratio",
+      "n12_total_investment_ratio",
+      "l13_1_fx_position_long",
+      "l13_2_fx_position_short",
+      "lcr_all_currencies",
+      "lcr_fx",
+      "nsfr",
+      "leverage_ratio"
+    ],
+    "notes": "MAINTENANCE: dated file name (Ratios_by_Banks_YYYY-MM-01.xlsx), monthly — bump the date. Sheet 0 = latest month (one sheet per month back to 2017). Ratios are percentages except n1 (thousand UAH). Minimums: NRK 10%, NK1 7%, NOK1 5.625%, LCR/NSFR 100%, LR 3%. The sheet carries ~16k phantom empty columns, hence the keep list. 59 banks as of 2026-09-01, followed by ~24 blank/footnote rows that land as all-null records — filter WHERE bank_name IS NOT NULL. bank_code keeps its leading spaces. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank_name",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "value": {
+        "key": "nrk_capital_adequacy",
+        "label": {
+          "uk": "Достатність капіталу",
+          "en": "Capital adequacy"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "lcr_all_currencies",
+          "label": {
+            "uk": "Ліквідність (LCR)",
+            "en": "Liquidity (LCR)"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "nsfr",
+          "label": {
+            "uk": "Стабільне фінансування (NSFR)",
+            "en": "Net stable funding (NSFR)"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "capital",
+          "expr": "n1_regulatory_capital_th_uah / 1e6",
+          "label": {
+            "uk": "Капітал",
+            "en": "Capital"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "bank_name IS NOT NULL AND nrk_capital_adequacy IS NOT NULL",
+      "order_by": "n1_regulatory_capital_th_uah DESC"
+    }
+  },
+  {
+    "id": "nbu-household-deposits-by-bank",
+    "name": "NBU — household deposits by bank: depositors, balances, DGF-insured amount and size brackets",
+    "name_uk": "НБУ — вклади людей у кожному банку",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Each bank's retail deposit base — number of depositors, UAH/FX balances, how much the Deposit Guarantee Fund would cover and how deposits split by size — market share and concentration of household savings.",
+    "business_value_uk": "Вклади населення в кожному банку: вкладники, залишки в гривні й валюті, гарантоване покриття — частка ринку й концентрація заощаджень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "deposits",
+      "households",
+      "banks",
+      "dgf",
+      "market-share",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/FG_2026-11-01.xlsx",
+      "sheet": "01.11.2026",
+      "header_row": 6,
+      "transform": {
+        "keep": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59"
+        ],
+        "rename": {
+          "1": "row_no",
+          "2": "bank",
+          "3": "depositors",
+          "4": "depositors_fx",
+          "5": "deposits_th_uah",
+          "6": "deposits_fx_th_uah",
+          "7": "dgf_insured_amount_th_uah",
+          "8": "all_lt10_count",
+          "9": "all_lt10_sum",
+          "10": "all_10_200k_count",
+          "11": "all_10_200k_sum",
+          "12": "all_200k_600k_count",
+          "13": "all_200k_600k_sum",
+          "14": "all_600k_1m_count",
+          "15": "all_600k_1m_sum",
+          "16": "all_1m_2m_count",
+          "17": "all_1m_2m_sum",
+          "18": "all_2m_4m_count",
+          "19": "all_2m_4m_sum",
+          "20": "all_4m_5m_count",
+          "21": "all_4m_5m_sum",
+          "22": "all_gt5m_count",
+          "23": "all_gt5m_sum",
+          "24": "uah_total_count",
+          "25": "uah_total_sum",
+          "26": "uah_lt10_count",
+          "27": "uah_lt10_sum",
+          "28": "uah_10_200k_count",
+          "29": "uah_10_200k_sum",
+          "30": "uah_200k_600k_count",
+          "31": "uah_200k_600k_sum",
+          "32": "uah_600k_1m_count",
+          "33": "uah_600k_1m_sum",
+          "34": "uah_1m_2m_count",
+          "35": "uah_1m_2m_sum",
+          "36": "uah_2m_4m_count",
+          "37": "uah_2m_4m_sum",
+          "38": "uah_4m_5m_count",
+          "39": "uah_4m_5m_sum",
+          "40": "uah_gt5m_count",
+          "41": "uah_gt5m_sum",
+          "42": "fx_total_count",
+          "43": "fx_total_sum",
+          "44": "fx_lt10_count",
+          "45": "fx_lt10_sum",
+          "46": "fx_10_200k_count",
+          "47": "fx_10_200k_sum",
+          "48": "fx_200k_600k_count",
+          "49": "fx_200k_600k_sum",
+          "50": "fx_600k_1m_count",
+          "51": "fx_600k_1m_sum",
+          "52": "fx_1m_2m_count",
+          "53": "fx_1m_2m_sum",
+          "54": "fx_2m_4m_count",
+          "55": "fx_2m_4m_sum",
+          "56": "fx_4m_5m_count",
+          "57": "fx_4m_5m_sum",
+          "58": "fx_gt5m_count",
+          "59": "fx_gt5m_sum"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank",
+      "depositors",
+      "deposits_th_uah",
+      "deposits_fx_th_uah",
+      "dgf_insured_amount_th_uah",
+      "all_gt5m_count",
+      "all_gt5m_sum"
+    ],
+    "notes": "MAINTENANCE: dated file name AND sheet name — FG_YYYY-MM-01.xlsx with sheet 'DD.MM.YYYY' (one sheet per month since 2019, oldest first, so the latest is the last sheet); bump both monthly. bank holds the NBU bank code followed by the name ('   2 АТ \"Укрексімбанк\"'). Amounts in thousand UAH; bracket columns: all_/uah_/fx_ x lt10 … gt5m x count/sum. No stable key (records hashed). 59 banks followed by ~9 methodology-footnote rows (text in row_no, everything else null) — filter WHERE depositors IS NOT NULL. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank",
+        "expr": "regexp_replace(trim(bank), '^[0-9]+\\s+', '')",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "value": {
+        "key": "deposits",
+        "expr": "deposits_th_uah / 1e6",
+        "label": {
+          "uk": "Вклади людей",
+          "en": "Household deposits"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "depositors",
+          "label": {
+            "uk": "Вкладників",
+            "en": "Depositors"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "fx_share",
+          "expr": "deposits_fx_th_uah / nullif(deposits_th_uah, 0) * 100",
+          "label": {
+            "uk": "Частка у валюті",
+            "en": "Foreign currency share"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "depositors IS NOT NULL AND bank IS NOT NULL AND deposits_th_uah > 0",
+      "order_by": "deposits_th_uah DESC"
+    }
+  },
+  {
+    "id": "nbu-insurers-indicators-by-company",
+    "name": "NBU — key indicators of each insurance company: premiums, claims paid, reserves, capital, profit",
+    "name_uk": "НБУ — премії та виплати кожної страхової компанії",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "insurance",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Premiums written vs. claims actually paid, reserves and profit of every insurer by EDRPOU — pick an insurer that pays out and rank the market by size.",
+    "business_value_uk": "Премії проти реальних виплат, резерви й прибуток кожного страховика — обирайте того, хто справді платить, і ранжуйте ринок за розміром.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (cumulative, ~6 weeks after quarter end)",
+    "tags": [
+      "insurance",
+      "insurers",
+      "premiums",
+      "claims",
+      "counterparty-risk",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Indicators_Insurance_companies_2026-07-01.xlsx",
+      "sheet": 0,
+      "header_row": 5,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30"
+        ],
+        "rename": {
+          "2": "edrpou",
+          "3": "name",
+          "4": "eligible_assets",
+          "5": "paid_up_capital",
+          "6": "registered_capital",
+          "7": "other_liabilities",
+          "8": "tech_reserves_non_life",
+          "9": "tech_reserves_life",
+          "10": "premiums_non_life",
+          "11": "premiums_non_life_from_business",
+          "12": "premiums_non_life_from_individuals",
+          "13": "premiums_non_life_from_reinsurers",
+          "14": "premiums_life",
+          "15": "premiums_life_from_business",
+          "16": "premiums_life_from_individuals",
+          "17": "premiums_life_from_reinsurers",
+          "18": "ceded_premiums_non_life",
+          "19": "ceded_premiums_non_life_to_nonresidents",
+          "20": "ceded_premiums_life",
+          "21": "ceded_premiums_life_to_nonresidents",
+          "22": "claims_paid_non_life",
+          "23": "claims_paid_non_life_to_business",
+          "24": "claims_paid_non_life_to_individuals",
+          "25": "claims_paid_non_life_to_reinsurers",
+          "26": "claims_paid_life",
+          "27": "claims_paid_life_to_business",
+          "28": "claims_paid_life_to_individuals",
+          "29": "claims_paid_life_to_reinsurers",
+          "30": "net_result"
+        }
+      }
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "eligible_assets",
+      "premiums_non_life",
+      "claims_paid_non_life",
+      "tech_reserves_non_life",
+      "net_result"
+    ],
+    "notes": "MAINTENANCE: dated file name (Indicators_Insurance_companies_YYYY-MM-01.xlsx; 2026-07-01 = H1 2026, published 2026-08-12), bump each quarter. ~55 insurers, thousand UAH; balances are end-of-period, flows year-to-date. Other sheets: per-insurer regulatory balance (IRB), P&L by client type (IRPL), policies by line (IR20). Footnote rows at the bottom parse as sparse records. Market aggregates: https://bank.gov.ua/files/stat/Insurance_companies_YYYY-MM-01.xlsx. Filter WHERE name IS NOT NULL. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Страхова компанія",
+          "en": "Insurer"
+        }
+      },
+      "value": {
+        "key": "premiums",
+        "expr": "(coalesce(premiums_non_life, 0) + coalesce(premiums_life, 0)) / 1000",
+        "label": {
+          "uk": "Премії з початку року",
+          "en": "Premiums YTD"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "claims",
+          "expr": "(coalesce(claims_paid_non_life, 0) + coalesce(claims_paid_life, 0)) / 1000",
+          "label": {
+            "uk": "Виплати",
+            "en": "Claims paid"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "ratio",
+          "expr": "(coalesce(claims_paid_non_life, 0) + coalesce(claims_paid_life, 0)) / nullif((coalesce(premiums_non_life, 0) + coalesce(premiums_life, 0)), 0) * 100",
+          "label": {
+            "uk": "Рівень виплат",
+            "en": "Loss ratio"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "net",
+          "expr": "net_result / 1000",
+          "label": {
+            "uk": "Чистий результат",
+            "en": "Net result"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "name IS NOT NULL AND (coalesce(premiums_non_life, 0) + coalesce(premiums_life, 0)) > 0",
+      "order_by": "(coalesce(premiums_non_life, 0) + coalesce(premiums_life, 0)) DESC"
+    }
+  },
+  {
+    "id": "nbu-pawnshops-indicators-by-company",
+    "name": "NBU — key financial indicators of each pawnshop (lombard)",
+    "name_uk": "НБУ — показники кожного ломбарду",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Size, loan book and profit of every licensed pawnshop by EDRPOU — benchmark or vet players in the collateral-lending and second-hand gold market.",
+    "business_value_uk": "Розмір, кредитний портфель і прибуток кожного ліцензованого ломбарду — порівнюйте й перевіряйте гравців ринку застав і вживаного золота.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (cumulative, ~6 weeks after quarter end)",
+    "tags": [
+      "pawnshops",
+      "lombards",
+      "non-banks",
+      "microcredit",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Indicators_Lombards_2026-07-01.xlsx",
+      "sheet": 0,
+      "header_row": 5,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22"
+        ],
+        "rename": {
+          "2": "edrpou",
+          "3": "name",
+          "4": "assets",
+          "5": "cash",
+          "6": "financial_investments",
+          "7": "receivables_financial_services",
+          "8": "equity",
+          "9": "liabilities",
+          "10": "borrowed_funds",
+          "11": "payables_financial_services",
+          "12": "income_financial_services",
+          "13": "income_equity_participation",
+          "14": "other_income",
+          "15": "expenses_financial_services",
+          "16": "staff_costs",
+          "17": "other_expenses",
+          "18": "pretax_profit",
+          "19": "pretax_loss",
+          "20": "income_tax",
+          "21": "net_profit",
+          "22": "net_loss"
+        }
+      }
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "assets",
+      "receivables_financial_services",
+      "equity",
+      "income_financial_services",
+      "net_profit",
+      "net_loss"
+    ],
+    "notes": "MAINTENANCE: dated file name (Indicators_Lombards_YYYY-MM-01.xlsx), bump each quarter. ~90 pawnshops, thousand UAH; same column layout as nbu-finance-companies-indicators. receivables_financial_services ≈ the pledge-loan book. ~88 pawnshops + footnote rows; filter WHERE name IS NOT NULL. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Ломбард",
+          "en": "Pawnshop"
+        }
+      },
+      "value": {
+        "key": "book",
+        "expr": "receivables_financial_services / 1000",
+        "label": {
+          "uk": "Позики під заставу",
+          "en": "Pledge loans"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "income",
+          "expr": "income_financial_services / 1000",
+          "label": {
+            "uk": "Доходи від послуг",
+            "en": "Service income"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "net",
+          "expr": "(coalesce(nullif(net_profit, 0), 0) + coalesce(net_loss, 0)) / 1000",
+          "label": {
+            "uk": "Чистий результат",
+            "en": "Net result"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 2
+        },
+        {
+          "key": "assets",
+          "expr": "assets / 1000",
+          "label": {
+            "uk": "Активи",
+            "en": "Assets"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "name IS NOT NULL AND assets > 0",
+      "order_by": "coalesce(receivables_financial_services, 0) DESC"
+    }
+  },
+  {
+    "id": "nbu-credit-unions-indicators-by-union",
+    "name": "NBU — key indicators of each credit union: assets, member deposits, loans, result",
+    "name_uk": "НБУ — показники кожної кредитної спілки",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-banks",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Metadata_supervision.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Assets, member deposits and loans of every credit union by EDRPOU — the cooperative lenders that still serve farmers and small towns.",
+    "business_value_uk": "Активи, внески членів і кредити кожної спілки — кооперативні кредитори, які досі обслуговують фермерів і малі міста.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "credit-unions",
+      "cooperative-finance",
+      "non-banks",
+      "microcredit",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/stat/Indicators_Credit_unions_2026-07-01.xlsx",
+      "sheet": 0,
+      "header_row": 4,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "rename": {
+          "2": "edrpou",
+          "3": "name",
+          "4": "assets",
+          "5": "capital",
+          "6": "liabilities",
+          "7": "profit_loss",
+          "8": "member_deposits_raised",
+          "9": "loans_issued",
+          "10": "financial_result"
+        }
+      }
+    },
+    "sample_fields": [
+      "edrpou",
+      "name",
+      "assets",
+      "capital",
+      "liabilities",
+      "profit_loss",
+      "member_deposits_raised",
+      "loans_issued",
+      "financial_result"
+    ],
+    "notes": "MAINTENANCE: dated file name (Indicators_Credit_unions_YYYY-MM-01.xlsx), bump each quarter. ~55 unions, thousand UAH. The first record is the blank section-title row. The sheet carries ~16k phantom empty columns, hence the keep list. Filter WHERE name IS NOT NULL. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Кредитна спілка",
+          "en": "Credit union"
+        }
+      },
+      "value": {
+        "key": "loans",
+        "expr": "loans_issued / 1000",
+        "label": {
+          "uk": "Кредити членам",
+          "en": "Loans to members"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "deposits",
+          "expr": "member_deposits_raised / 1000",
+          "label": {
+            "uk": "Внески на депозити",
+            "en": "Member deposits"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "assets",
+          "expr": "assets / 1000",
+          "label": {
+            "uk": "Активи",
+            "en": "Assets"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "result",
+          "expr": "financial_result / 1000",
+          "label": {
+            "uk": "Фінрезультат",
+            "en": "Financial result"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 2
+        }
+      ],
+      "where": "name IS NOT NULL AND assets > 0",
+      "order_by": "assets DESC"
+    }
+  },
+  {
+    "id": "nbu-debt-collection-agencies-register",
+    "name": "NBU — register of debt collection agencies",
+    "name_uk": "НБУ — колекторські компанії в реєстрі",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "non-banks",
+    "website": "https://bank.gov.ua/ua/supervision/nonbanks/registers-lists",
+    "docs_url": "https://bank.gov.ua/ua/supervision/nonbanks/registers-lists",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which collection agencies are legally registered, excluded or temporarily banned — hire a compliant collector for your receivables or check one that is chasing your company.",
+    "business_value_uk": "Які колектори зареєстровані, виключені чи під тимчасовою забороною — наймайте законного для дебіторки або перевірте того, хто тисне на вас.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "debt-collection",
+      "collectors",
+      "receivables",
+      "register",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/files/N_bank/r_KK/Reestr_KK.xlsx",
+      "sheet": 0,
+      "header_row": 5,
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "keep": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18"
+        ],
+        "rename": {
+          "2": "status",
+          "3": "full_name",
+          "4": "short_name",
+          "5": "edrpou",
+          "6": "register_no",
+          "7": "included",
+          "8": "address",
+          "9": "is_nonbank_fin_institution",
+          "11": "phone",
+          "12": "email",
+          "13": "excluded",
+          "14": "exclusion_reason",
+          "15": "temporary_ban",
+          "16": "ban_start",
+          "17": "ban_end",
+          "18": "ban_lifted"
+        }
+      }
+    },
+    "sample_fields": [
+      "status",
+      "full_name",
+      "short_name",
+      "edrpou",
+      "register_no",
+      "included",
+      "address",
+      "is_nonbank_fin_institution",
+      "phone",
+      "email",
+      "excluded",
+      "exclusion_reason",
+      "temporary_ban",
+      "ban_start",
+      "ban_end",
+      "ban_lifted"
+    ],
+    "notes": "82 companies ever registered (71 included, 11 excluded as of 2026-09-26), incl. excluded ones (status + excluded/exclusion_reason). The contact-person name column is deliberately dropped; company phone/e-mail kept as published. edrpou mixes numbers and text in the sheet, so it lands as a JSON column — cast to VARCHAR when joining. Cell B1 of the sheet carries the last-change date. Verified 2026-09-26.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "short_name",
+        "expr": "trim(regexp_replace(short_name, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "Включено в реєстр": {
+            "uk": "У реєстрі",
+            "en": "Registered"
+          },
+          "Виключено з реєстру": {
+            "uk": "Виключено",
+            "en": "Removed"
+          }
+        }
+      },
+      "date": {
+        "key": "included",
+        "label": {
+          "uk": "У реєстрі з",
+          "en": "Registered since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "phone",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "where": "short_name IS NOT NULL",
+      "order_by": "CASE WHEN status = 'Включено в реєстр' THEN 0 ELSE 1 END ASC, included DESC"
+    }
+  },
+  {
+    "id": "dgf-member-banks-register",
+    "name": "Deposit Guarantee Fund — register of member banks (whose deposits are insured)",
+    "name_uk": "Фонд гарантування вкладів — банки, де вклади гарантовані",
+    "publisher": "Deposit Guarantee Fund (ФГВФО)",
+    "publisher_uk": "Фонд гарантування вкладів фізичних осіб",
+    "category": "finance",
+    "subcategory": "deposit-insurance",
+    "website": "https://www.fg.gov.ua/pro-fond/banki-uchasniki-fondu",
+    "docs_url": "https://data.gov.ua/dataset/8c953053-3ec4-44f3-b6ee-7b032e62b5fe",
+    "license": "Public information (fg.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "The banks whose household deposits are state-guaranteed, with DGF registration and certificate dates — check before putting savings or payroll money in a bank.",
+    "business_value_uk": "Банки, вклади населення в яких гарантує держава, з датами реєстрації у Фонді — перевірте, перш ніж класти заощадження чи зарплатні кошти.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change",
+    "tags": [
+      "dgf",
+      "deposit-insurance",
+      "banks",
+      "register"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.fg.gov.ua/pro-fond/banki-uchasniki-fondu",
+      "selectors": {
+        "rows": "table.import-table tr"
+      },
+      "key": [
+        "edrpou"
+      ],
+      "transform": {
+        "rename": {
+          "н/з": "row_no",
+          "Повне найменування банку": "bank_full_name",
+          "Скорочене найменування банку": "bank_short_name",
+          "код ID НБУ": "nbu_id",
+          "Код ЄДРПОУ": "edrpou",
+          "Реєстраційний № учасника Фонду": "dgf_member_no",
+          "Дата реєстрацiї у реєстрі Фонду": "dgf_registered",
+          "Номер Свідоцтва": "certificate_no",
+          "Дата Свідоцтва": "certificate_date",
+          "Інтернет-cторінка учасника Фонду": "website"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank_short_name",
+      "edrpou",
+      "nbu_id",
+      "dgf_member_no",
+      "dgf_registered",
+      "certificate_no",
+      "certificate_date",
+      "website"
+    ],
+    "notes": "HTML table with header row (59 banks as of 2026-09-26). The same register is on data.gov.ua as CSV (package a033fdb1-cfad-4057-88ae-4157eac9a213) but updated less often.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "bank_short_name",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "date": {
+        "key": "dgf_registered",
+        "label": {
+          "uk": "Учасник Фонду з",
+          "en": "Member since"
+        },
+        "format": "date"
+      },
+      "meta": [],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN website ILIKE 'http%' THEN website WHEN trim(coalesce(website, '')) <> '' THEN 'https://' || trim(website) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "bank_short_name IS NOT NULL",
+      "order_by": "TRY_STRPTIME(dgf_registered, '%d.%m.%Y') DESC NULLS LAST, TRY_CAST(row_no AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "dgf-headline-statistics",
+    "name": "Deposit Guarantee Fund — headline statistics (member banks, insured deposits, fund resources, payouts)",
+    "name_uk": "Фонд гарантування вкладів — головні цифри",
+    "publisher": "Deposit Guarantee Fund (ФГВФО)",
+    "publisher_uk": "Фонд гарантування вкладів фізичних осіб",
+    "category": "finance",
+    "subcategory": "deposit-insurance",
+    "website": "https://www.fg.gov.ua/pro-fond/statistika-ta-zviti/statistika",
+    "docs_url": "https://www.fg.gov.ua/pro-fond/statistika-ta-zviti",
+    "license": "Public information (fg.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Total household deposits in insured banks, the Fund's own resources and cumulative payouts to depositors of failed banks — a quick gauge of the safety net behind bank deposits.",
+    "business_value_uk": "Загальна сума вкладів у застрахованих банках, ресурси Фонду й виплати вкладникам банків-банкрутів — швидка оцінка страхової подушки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "dgf",
+      "deposit-insurance",
+      "statistics",
+      "failed-banks"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.fg.gov.ua/pro-fond/statistika-ta-zviti/statistika",
+      "selectors": {
+        "rows": "section.insolvent-bank-statistic-section a.item",
+        "fields": {
+          "value": "div.text p",
+          "indicator": "div.text:last-child",
+          "detail_url": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "detail_url"
+      ]
+    },
+    "sample_fields": [
+      "indicator",
+      "value",
+      "detail_url"
+    ],
+    "notes": "Seven tiles: member banks, deposits in member banks (UAH m), Fund financial resources (UAH m), banks taken over since 2012, total paid to depositors of insolvent banks (UAH m), citizen requests and information requests answered last month. value is text like '1 760 229 млн грн'; the lake keeps the history of each tile.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "indicator",
+        "expr": "CASE WHEN indicator ILIKE 'кількість учасників%' THEN 'Банків — учасників Фонду' WHEN indicator ILIKE 'сума вкладів%' THEN 'Вклади в банках-учасниках' WHEN indicator ILIKE 'фінансові ресурси%' THEN 'Гроші Фонду на виплати' WHEN indicator ILIKE '%перейшли під управління%' THEN 'Банків, які закрив Фонд' WHEN indicator ILIKE 'сума виплачена%' THEN 'Виплачено вкладникам з 2012 року' ELSE upper(left(indicator, 1)) || substr(indicator, 2) END"
+      },
+      "value": {
+        "key": "value",
+        "expr": "CASE WHEN value ILIKE '%млн грн%' THEN replace(replace(format('{:,.1f}', TRY_CAST(replace(regexp_replace(value, '[^0-9,]', '', 'g'), ',', '.') AS DOUBLE) / 1000), ',', ' '), '.', ',') || ' млрд ₴' WHEN indicator ILIKE 'кількість%' AND value NOT ILIKE '%банк%' THEN trim(value) || ' банків' ELSE trim(value) END"
+      },
+      "link": {
+        "key": "detail_url",
+        "label": {
+          "uk": "Докладніше",
+          "en": "Details"
+        },
+        "format": "link"
+      },
+      "where": "indicator NOT ILIKE '%відповідей%'"
+    }
+  }
+]

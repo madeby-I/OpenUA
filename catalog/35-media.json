@@ -1,0 +1,3898 @@
+[
+  {
+    "id": "interfax-ukraine-latest-rss",
+    "name": "Interfax-Ukraine — latest news",
+    "name_uk": "Інтерфакс-Україна — останні новини",
+    "publisher": "Interfax-Ukraine news agency",
+    "publisher_uk": "Інтерфакс-Україна",
+    "category": "media",
+    "subcategory": "news-agency",
+    "website": "https://interfax.com.ua/",
+    "docs_url": "https://interfax.com.ua/news/last.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Wire-service speed on company, court, tender and government news — often the first outlet to carry a corporate statement.",
+    "business_value_uk": "Новини про компанії, суди, тендери й уряд зі швидкістю інформагенції — часто саме тут першою з'являється офіційна заява компанії.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "agency",
+      "wire"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://interfax.com.ua/news/last.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "ua.interfax.com.ua serves the same feed. /news/rss.xml and /rss/ are 404; the working pattern is /news/<section>.rss (last, general, economic).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Події": {
+            "uk": "Події",
+            "en": "Events"
+          },
+          "Спорт": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Медицина": {
+            "uk": "Медицина",
+            "en": "Health"
+          },
+          "Політика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Економіка": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Світ": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "Україна": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "Київ": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "Суспільство": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Культура": {
+            "uk": "Культура",
+            "en": "Culture"
+          },
+          "Технології": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Телеком": {
+            "uk": "Телеком",
+            "en": "Telecom"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "interfax-ukraine-economy-rss",
+    "name": "Interfax-Ukraine — economy news",
+    "name_uk": "Інтерфакс-Україна — новини економіки",
+    "publisher": "Interfax-Ukraine news agency",
+    "publisher_uk": "Інтерфакс-Україна",
+    "category": "media",
+    "subcategory": "economy-news",
+    "website": "https://interfax.com.ua/news/economic.html",
+    "docs_url": "https://interfax.com.ua/news/economic.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Economy-only wire: budget, tariffs, company results, agri and energy deals — the business desk without politics.",
+    "business_value_uk": "Лише економіка: бюджет, тарифи, результати компаній, агро- та енергоугоди — бізнес-стрічка без політики.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "agency",
+      "economy",
+      "business"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://interfax.com.ua/news/economic.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Last 25 items only, so keep the refresh short.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "interfax-ukraine-economy-en-rss",
+    "name": "Interfax-Ukraine — economy news (English)",
+    "name_uk": "Інтерфакс-Україна — економіка англійською",
+    "publisher": "Interfax-Ukraine news agency",
+    "publisher_uk": "Інтерфакс-Україна",
+    "category": "media",
+    "subcategory": "economy-news",
+    "website": "https://en.interfax.com.ua/",
+    "docs_url": "https://en.interfax.com.ua/news/economic.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "English-language Ukrainian business wire — ready to forward to foreign partners, investors and lenders.",
+    "business_value_uk": "Українські бізнес-новини англійською — можна одразу пересилати іноземним партнерам, інвесторам і кредиторам.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "agency",
+      "economy",
+      "english"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://en.interfax.com.ua/news/economic.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "English edition; general feed at https://en.interfax.com.ua/news/last.rss.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nv-ua-news-rss",
+    "name": "NV (Novoye Vremya) — all news",
+    "name_uk": "NV — усі новини",
+    "publisher": "NV media group",
+    "publisher_uk": "NV",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://nv.ua/ukr",
+    "docs_url": "https://nv.ua/ukr/rss/all.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Major national outlet with a strong business/economy desk (NV Business) — markets, companies, rankings.",
+    "business_value_uk": "Велике національне видання з сильною бізнес-редакцією NV Бізнес — ринки, компанії, рейтинги.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national",
+      "business"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://nv.ua/ukr/rss/all.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Ukrainian-language feed (/ukr/). https://nv.ua/rss/all.xml is the Russian-language twin. Section feeds such as /ukr/rss/biz.xml return an empty channel. Site HTML is behind Cloudflare, the feed is not.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "CASE WHEN tags[1] IN ('Україна/Політика', 'Україна/Події', 'Спорт/Футбол', 'Спорт/Бокс', 'Спорт/Інше', 'Техно/Наукпоп', 'Food/Їжа', 'Світ/Країни', 'Світ/Геополітика', 'Соціум', 'Бізнес/Економіка', 'Погляди', 'Life/Знаменитості', 'Київ', 'Бізнес/Фінанси', 'Бізнес/Нерухомість', 'Техно/Гаджети', 'Україна/Війна', 'Блоги.Life', 'Бізнес/Компанії / Ринки', 'Техно/Інновації', 'Авто/Статті') THEN tags[1] END",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Україна/Політика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Україна/Події": {
+            "uk": "Події",
+            "en": "Events"
+          },
+          "Спорт/Футбол": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Спорт/Бокс": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Спорт/Інше": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Техно/Наукпоп": {
+            "uk": "Наука",
+            "en": "Science"
+          },
+          "Food/Їжа": {
+            "uk": "Їжа",
+            "en": "Food"
+          },
+          "Світ/Країни": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "Світ/Геополітика": {
+            "uk": "Геополітика",
+            "en": "Geopolitics"
+          },
+          "Соціум": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Бізнес/Економіка": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Погляди": {
+            "uk": "Думки",
+            "en": "Opinion"
+          },
+          "Life/Знаменитості": {
+            "uk": "Знаменитості",
+            "en": "Celebrities"
+          },
+          "Київ": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "Бізнес/Фінанси": {
+            "uk": "Фінанси",
+            "en": "Finance"
+          },
+          "Бізнес/Нерухомість": {
+            "uk": "Нерухомість",
+            "en": "Real estate"
+          },
+          "Техно/Гаджети": {
+            "uk": "Гаджети",
+            "en": "Gadgets"
+          },
+          "Україна/Війна": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Блоги.Life": {
+            "uk": "Блоги",
+            "en": "Blogs"
+          },
+          "Бізнес/Компанії / Ринки": {
+            "uk": "Ринки",
+            "en": "Markets"
+          },
+          "Техно/Інновації": {
+            "uk": "Інновації",
+            "en": "Innovation"
+          },
+          "Авто/Статті": {
+            "uk": "Авто",
+            "en": "Cars"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "liga-business-news-rss",
+    "name": "LIGA.net — business news",
+    "name_uk": "ЛІГА.Бізнес — новини бізнесу",
+    "publisher": "LIGA.net",
+    "publisher_uk": "ЛІГА.net",
+    "category": "media",
+    "subcategory": "business-news",
+    "website": "https://biz.liga.net/",
+    "docs_url": "https://www.liga.net/ua/rss-page",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Business-only desk: companies, retail, agri, real estate, M&A — the competitor and market-moves feed.",
+    "business_value_uk": "Тільки бізнес: компанії, рітейл, агро, нерухомість, злиття й поглинання — стрічка для стеження за конкурентами та ринком.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "business",
+      "companies"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://biz.liga.net/ua/all/rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "liga-finance-news-rss",
+    "name": "LIGA.net — finance news",
+    "name_uk": "ЛІГА.Фінанси — фінансові новини",
+    "publisher": "LIGA.net",
+    "publisher_uk": "ЛІГА.net",
+    "category": "media",
+    "subcategory": "finance-news",
+    "website": "https://finance.liga.net/",
+    "docs_url": "https://www.liga.net/ua/rss-page",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Banks, taxes, currency and NBU decisions as they break — what changes your cash, credit and tax position.",
+    "business_value_uk": "Банки, податки, валюта й рішення НБУ одразу після оголошення — усе, що змінює ваші гроші, кредити й податки.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "finance",
+      "banks",
+      "taxes"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://finance.liga.net/ua/export/all/rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "censor-net-news-rss",
+    "name": "Censor.NET — news feed",
+    "name_uk": "Цензор.НЕТ — стрічка новин",
+    "publisher": "Censor.NET",
+    "publisher_uk": "Цензор.НЕТ",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://censor.net/",
+    "docs_url": "https://censor.net/includes/news_uk.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "High-volume national feed (~125 items) — the fastest wide net for events that disrupt operations and logistics.",
+    "business_value_uk": "Об'ємна національна стрічка, близько 125 новин, — найширша сітка для подій, що можуть зірвати роботу й логістику.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://censor.net/includes/news_uk.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "/ua/rss and the site HTML are behind Cloudflare (403); the /includes/news_uk.xml export is open.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rbc-ukraine-news-rss",
+    "name": "RBC-Ukraine — news feed",
+    "name_uk": "РБК-Україна — стрічка новин",
+    "publisher": "RBC-Ukraine",
+    "publisher_uk": "РБК-Україна",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://www.rbc.ua/",
+    "docs_url": "https://www.rbc.ua/static/rss/ukrnet.strong.ukr.rss.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "National news with heavy economy, currency and utility-tariff coverage — the stories customers are reading.",
+    "business_value_uk": "Національні новини з акцентом на економіку, курс і комунальні тарифи — те, що зараз читають ваші клієнти.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national",
+      "economy"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.rbc.ua/static/rss/ukrnet.strong.ukr.rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Uses the ~0.9 MB aggregator export (80 items). The full /static/rss/all.ukr.rss.xml is 6.6 MB with 523 items and full text — too heavy for a 15-minute poll. Russian twin: all.rus.rss.xml.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Бізнес": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "Політика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Бокс": {
+            "uk": "Бокс",
+            "en": "Boxing"
+          },
+          "Надзвичайні події": {
+            "uk": "Надзвичайні події",
+            "en": "Emergencies"
+          },
+          "Теніс": {
+            "uk": "Теніс",
+            "en": "Tennis"
+          },
+          "Суспільство": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Енергетика": {
+            "uk": "Енергетика",
+            "en": "Energy"
+          },
+          "У світі": {
+            "uk": "У світі",
+            "en": "World"
+          },
+          "Війна в Україні": {
+            "uk": "Війна в Україні",
+            "en": "War in Ukraine"
+          },
+          "Інсайдер": {
+            "uk": "Інсайдер",
+            "en": "Insider"
+          },
+          "Футбол": {
+            "uk": "Футбол",
+            "en": "Football"
+          },
+          "Освіта": {
+            "uk": "Освіта",
+            "en": "Education"
+          },
+          "Економіка": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Технології": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Гроші": {
+            "uk": "Гроші",
+            "en": "Money"
+          },
+          "Тренди": {
+            "uk": "Тренди",
+            "en": "Trends"
+          },
+          "Інше": {
+            "uk": "Інше",
+            "en": "Other"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "author",
+          "expr": "nullif(trim(regexp_extract(author, '\\(([^)]+)\\)', 1)), '')",
+          "label": {
+            "uk": "Автор",
+            "en": "Author"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "mind-ua-news-rss",
+    "name": "Mind.ua — business news",
+    "name_uk": "Mind.ua — економічні новини",
+    "publisher": "Mind.ua",
+    "publisher_uk": "Mind.ua",
+    "category": "media",
+    "subcategory": "business-news",
+    "website": "https://mind.ua/",
+    "docs_url": "https://mind.ua/feed",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Business-analytics outlet: state companies, energy, infrastructure, privatization and regulatory detail.",
+    "business_value_uk": "Бізнес-аналітика про держкомпанії, енергетику, інфраструктуру, приватизацію та деталі регулювання.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "business",
+      "analytics"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://mind.ua/feed",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Use /feed (UTF-8, 50 items). The //s.mind.ua/rss/ua/all.xml feed is windows-1251 and only 20 items.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "author",
+          "expr": "nullif(trim(author), '')",
+          "label": {
+            "uk": "Автор",
+            "en": "Author"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ain-ua-news-rss",
+    "name": "AIN.UA — tech & startup news",
+    "name_uk": "AIN.UA — новини IT та стартапів",
+    "publisher": "AIN.UA",
+    "publisher_uk": "AIN.UA",
+    "category": "media",
+    "subcategory": "tech-news",
+    "website": "https://ain.ua/",
+    "docs_url": "https://ain.ua/feed/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Ukrainian tech, e-commerce and startup news — funding rounds, layoffs, product launches, marketplaces.",
+    "business_value_uk": "Новини техсектору, e-commerce і стартапів — раунди інвестицій, скорочення, запуски продуктів, маркетплейси.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "tech",
+      "startups",
+      "ecommerce"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ain.ua/feed/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Новини": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "Бізнес": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "Технології": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Спецпроєкти": {
+            "uk": "Спецпроєкти",
+            "en": "Special projects"
+          },
+          "Defense Tech": {
+            "uk": "Defense Tech",
+            "en": "Defense tech"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dev-ua-news-rss",
+    "name": "dev.ua — IT industry news",
+    "name_uk": "dev.ua — новини IT-індустрії",
+    "publisher": "dev.ua",
+    "publisher_uk": "dev.ua",
+    "category": "media",
+    "subcategory": "tech-news",
+    "website": "https://dev.ua/",
+    "docs_url": "https://dev.ua/rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "IT-industry news: Diia City, IT taxes, hiring and layoffs, product companies — for tech employers and founders.",
+    "business_value_uk": "Дія.Сіті, податки в IT, найм і скорочення, продуктові компанії — новини для техроботодавців і засновників.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "tech",
+      "it",
+      "startups"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://dev.ua/rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "/feed is 404; /rss works.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Гаджети": {
+            "uk": "Гаджети",
+            "en": "Gadgets"
+          },
+          "Гаряченьке": {
+            "uk": "Гаряченьке",
+            "en": "Hot news"
+          },
+          "Таке життя": {
+            "uk": "Таке життя",
+            "en": "Life"
+          },
+          "Гроші": {
+            "uk": "Гроші",
+            "en": "Money"
+          },
+          "Роботи": {
+            "uk": "Роботи",
+            "en": "Robots"
+          },
+          "Війна": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Робота": {
+            "uk": "Робота",
+            "en": "Jobs"
+          },
+          "Зброя": {
+            "uk": "Зброя",
+            "en": "Weapons"
+          },
+          "ШІ": {
+            "uk": "ШІ",
+            "en": "AI"
+          },
+          "Новини": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "Бізнес": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "Стартап": {
+            "uk": "Стартапи",
+            "en": "Startups"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "author",
+          "expr": "nullif(trim(author), '')",
+          "label": {
+            "uk": "Автор",
+            "en": "Author"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "babel-ua-news-rss",
+    "name": "Babel — news feed",
+    "name_uk": "Бабель — стрічка новин",
+    "publisher": "Babel.ua",
+    "publisher_uk": "Бабель",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://babel.ua/",
+    "docs_url": "https://babel.ua/rss.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Explanatory national outlet with business and tech sections — context behind the day's economic headlines.",
+    "business_value_uk": "Пояснювальне видання з розділами бізнесу й технологій — контекст за головними економічними новинами дня.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national",
+      "explainers"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://babel.ua/rss.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "/rss and /feed are 404; /rss.xml works (~180 items, ~0.9 MB).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "finance-ua-news-rss",
+    "name": "Finance.ua — financial news",
+    "name_uk": "Finance.ua — фінансові новини",
+    "publisher": "Finance.ua",
+    "publisher_uk": "Finance.ua",
+    "category": "media",
+    "subcategory": "finance-news",
+    "website": "https://news.finance.ua/",
+    "docs_url": "https://news.finance.ua/ua/rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Finance for individuals and small businesses: deposit and loan rates, currency market, bank products, tax changes.",
+    "business_value_uk": "Фінанси для людей і малого бізнесу: ставки депозитів і кредитів, валютний ринок, банківські продукти, зміни в податках.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "finance",
+      "banks",
+      "currency"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://news.finance.ua/ua/rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "lb-ua-news-rss",
+    "name": "LB.ua — news feed",
+    "name_uk": "LB.ua — стрічка новин",
+    "publisher": "LB.ua (Лівий берег)",
+    "publisher_uk": "LB.ua (Лівий берег)",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://lb.ua/",
+    "docs_url": "https://lb.ua/rss/ukr/news.xml",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "National politics and economy outlet — decisions by parliament and the government that later become business rules.",
+    "business_value_uk": "Політика й економіка країни — рішення Ради та уряду, які згодом стають правилами для бізнесу.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national",
+      "politics"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://lb.ua/rss/ukr/news.xml",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Технології": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Право": {
+            "uk": "Право",
+            "en": "Law"
+          },
+          "Економіка": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Політика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Світ": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "Культура": {
+            "uk": "Культура",
+            "en": "Culture"
+          },
+          "Спорт": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Суспільство": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Київ": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "Війна": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Здоров'я": {
+            "uk": "Здоров'я",
+            "en": "Health"
+          },
+          "Бізнес": {
+            "uk": "Бізнес",
+            "en": "Business"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "unian-news-rss",
+    "name": "UNIAN — news feed",
+    "name_uk": "УНІАН — стрічка новин",
+    "publisher": "UNIAN news agency",
+    "publisher_uk": "УНІАН",
+    "category": "media",
+    "subcategory": "news-agency",
+    "website": "https://www.unian.ua/",
+    "docs_url": "https://rss.unian.net/site/news_ukr.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "One of Ukraine's largest news agencies — broad, fast national coverage (up to 100 items per update).",
+    "business_value_uk": "Одна з найбільших інформагенцій країни — широке й швидке висвітлення подій, до 100 новин за раз.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "agency",
+      "national"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://rss.unian.net/site/news_ukr.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Section feeds such as news_eco_ukr.rss are 404; only the main feed answers.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "CASE WHEN tags[1] IN ('Оружие', 'Политика', 'Праздники', 'Новости туризма', 'Футбол', 'Коммуникации', 'Энергетика', 'Война', 'Гаджеты', 'Здоровье', 'Звезды', 'Наука', 'Погода', 'Интересности', 'Лайфхаки', 'Музыка', 'Рецепты', 'Финансы', 'Мир', 'Шоу', 'Транспорт', 'Мода', 'Другое', 'Астрология', 'Украина', 'Разное', 'Экономика', 'Бизнес', 'Недвижимость', 'Технологии', 'Общество', 'Происшествия', 'Спорт', 'Курсы валют', 'Авто', 'Кино', 'Экология') THEN tags[1] END",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Оружие": {
+            "uk": "Зброя",
+            "en": "Weapons"
+          },
+          "Политика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Праздники": {
+            "uk": "Свята",
+            "en": "Holidays"
+          },
+          "Новости туризма": {
+            "uk": "Туризм",
+            "en": "Travel"
+          },
+          "Футбол": {
+            "uk": "Футбол",
+            "en": "Football"
+          },
+          "Коммуникации": {
+            "uk": "Зв'язок",
+            "en": "Telecom"
+          },
+          "Энергетика": {
+            "uk": "Енергетика",
+            "en": "Energy"
+          },
+          "Война": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Гаджеты": {
+            "uk": "Гаджети",
+            "en": "Gadgets"
+          },
+          "Здоровье": {
+            "uk": "Здоров'я",
+            "en": "Health"
+          },
+          "Звезды": {
+            "uk": "Зірки",
+            "en": "Celebrities"
+          },
+          "Наука": {
+            "uk": "Наука",
+            "en": "Science"
+          },
+          "Погода": {
+            "uk": "Погода",
+            "en": "Weather"
+          },
+          "Интересности": {
+            "uk": "Цікаве",
+            "en": "Curiosities"
+          },
+          "Лайфхаки": {
+            "uk": "Лайфхаки",
+            "en": "Life hacks"
+          },
+          "Музыка": {
+            "uk": "Музика",
+            "en": "Music"
+          },
+          "Рецепты": {
+            "uk": "Рецепти",
+            "en": "Recipes"
+          },
+          "Финансы": {
+            "uk": "Фінанси",
+            "en": "Finance"
+          },
+          "Мир": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "Шоу": {
+            "uk": "Шоу",
+            "en": "Show business"
+          },
+          "Транспорт": {
+            "uk": "Транспорт",
+            "en": "Transport"
+          },
+          "Мода": {
+            "uk": "Мода",
+            "en": "Fashion"
+          },
+          "Другое": {
+            "uk": "Інше",
+            "en": "Other"
+          },
+          "Астрология": {
+            "uk": "Астрологія",
+            "en": "Astrology"
+          },
+          "Украина": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "Разное": {
+            "uk": "Різне",
+            "en": "Miscellaneous"
+          },
+          "Экономика": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Бизнес": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "Недвижимость": {
+            "uk": "Нерухомість",
+            "en": "Real estate"
+          },
+          "Технологии": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Общество": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Происшествия": {
+            "uk": "Події",
+            "en": "Incidents"
+          },
+          "Спорт": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Курсы валют": {
+            "uk": "Курси валют",
+            "en": "Exchange rates"
+          },
+          "Авто": {
+            "uk": "Авто",
+            "en": "Cars"
+          },
+          "Кино": {
+            "uk": "Кіно",
+            "en": "Cinema"
+          },
+          "Экология": {
+            "uk": "Екологія",
+            "en": "Environment"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> '' AND coalesce(tags[1], '') NOT IN ('Звезды', 'Астрология', 'Праздники', 'Шоу', 'Мода', 'Рецепты', 'Лайфхаки')",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "zn-ua-news-rss",
+    "name": "ZN.UA (Dzerkalo Tyzhnia) — news feed",
+    "name_uk": "Дзеркало тижня — стрічка новин",
+    "publisher": "Dzerkalo Tyzhnia (ZN.UA)",
+    "publisher_uk": "Дзеркало тижня (ZN.UA)",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://zn.ua/ukr/",
+    "docs_url": "https://zn.ua/ukr/rss/full.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Feed of an analytical weekly — in-depth pieces on the economy, energy and fiscal policy.",
+    "business_value_uk": "Стрічка аналітичного видання — глибокі матеріали про економіку, енергетику та фіскальну політику.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "national",
+      "analytics",
+      "economy"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://zn.ua/ukr/rss/full.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Served with Content-Type text/html but the body is valid RSS 2.0 (25 items).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "tags[1]",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Війна": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Політика": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "Світ": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "Антикорупція": {
+            "uk": "Антикорупція",
+            "en": "Anti-corruption"
+          },
+          "Спорт": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "Україна": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "Європа": {
+            "uk": "Європа",
+            "en": "Europe"
+          },
+          "Економіка": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Суспільство": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "Культура": {
+            "uk": "Культура",
+            "en": "Culture"
+          },
+          "Здоров'я": {
+            "uk": "Здоров'я",
+            "en": "Health"
+          },
+          "Технології": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "Київ": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "Енергетика": {
+            "uk": "Енергетика",
+            "en": "Energy"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kyiv-independent-news-rss",
+    "name": "The Kyiv Independent — news (English)",
+    "name_uk": "The Kyiv Independent — новини англійською",
+    "publisher": "The Kyiv Independent",
+    "publisher_uk": "The Kyiv Independent",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://kyivindependent.com/",
+    "docs_url": "https://kyivindependent.com/news-archive/rss/",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "The English-language Ukrainian outlet foreign partners read — how Ukraine's business climate is portrayed abroad.",
+    "business_value_uk": "Англомовне видання, яке читають іноземні партнери, — як бізнес-клімат України виглядає ззовні.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "english",
+      "national"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://kyivindependent.com/news-archive/rss/",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN coalesce(summary, '') = '' OR starts_with(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), left(trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')), 50)) THEN NULL ELSE trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g')) END",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "CASE WHEN tags[1] IN ('Russia', 'Ukraine', 'Politics', 'United States', 'War', 'Europe', 'Business', 'Economy', 'Opinion', 'Kyiv', 'European Union', 'Explainer') THEN tags[1] END",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "Russia": {
+            "uk": "Росія",
+            "en": "Russia"
+          },
+          "Ukraine": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "Politics": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "United States": {
+            "uk": "США",
+            "en": "United States"
+          },
+          "War": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "Europe": {
+            "uk": "Європа",
+            "en": "Europe"
+          },
+          "Business": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "Economy": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "Opinion": {
+            "uk": "Думки",
+            "en": "Opinion"
+          },
+          "Kyiv": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "European Union": {
+            "uk": "ЄС",
+            "en": "European Union"
+          },
+          "Explainer": {
+            "uk": "Пояснення",
+            "en": "Explainers"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "author",
+          "expr": "nullif(trim(author), '')",
+          "label": {
+            "uk": "Автор",
+            "en": "Author"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> '' AND len(tags) > 0",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "suspilne-news-rss",
+    "name": "Suspilne — news feed",
+    "name_uk": "Суспільне — стрічка новин",
+    "publisher": "Suspilne (UA:PBC public broadcaster)",
+    "publisher_uk": "Суспільне",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://suspilne.media/",
+    "docs_url": "https://suspilne.media/rss/all.rss",
+    "license": "Copyright; headline/summary/link use",
+    "license_uk": "Авторське право (заголовки, анонси й посилання)",
+    "business_value": "Public broadcaster with newsrooms in every region — local disruptions and regional economy news.",
+    "business_value_uk": "Суспільний мовник із редакціями в кожній області — локальні перебої та новини регіональної економіки.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "public-broadcaster",
+      "regional"
+    ],
+    "status": "live",
+    "recipe": {
+      "kind": "rss",
+      "url": "https://suspilne.media/rss/all.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Cloudflare returns 403 'Attention Required' to this US probe for every path, including the feed. Should work from the EU production host; the live fallback is suspilne-news-telegram-posts. First full pull from the US development host (2026-09-26) was refused: RecipeError: suspilne-news-rss: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (200 items); status set to live."
+  },
+  {
+    "id": "forbes-ua-news-sitemap",
+    "name": "Forbes Ukraine — today's articles (news sitemap)",
+    "name_uk": "Forbes Україна — свіжі матеріали",
+    "publisher": "Forbes Ukraine (ТОВ «УЯВИ!»)",
+    "publisher_uk": "Forbes Україна",
+    "category": "media",
+    "subcategory": "business-news",
+    "website": "https://forbes.ua/",
+    "docs_url": "https://forbes.ua/sitemap.xml",
+    "license": "Copyright; headline/link use",
+    "license_uk": "Авторське право (заголовки й посилання)",
+    "business_value": "Forbes Ukraine business stories — rankings, deals, fundraising, company profiles — right after publication.",
+    "business_value_uk": "Рейтинги, угоди, залучення інвестицій і профілі компаній від Forbes одразу після публікації.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "business",
+      "sitemap",
+      "rankings"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://forbes.ua/sitemap-day.xml",
+      "records_path": "urlset.url",
+      "key": [
+        "loc"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "news:news.news:publication.news:name",
+          "news:news.news:publication.news:language"
+        ],
+        "rename": {
+          "news:news.news:title": "title",
+          "news:news.news:publication_date": "published_date"
+        }
+      }
+    },
+    "sample_fields": [
+      "loc",
+      "title",
+      "published_date"
+    ],
+    "notes": "Forbes UA has no RSS (/rss, /feed, /rss.xml all 404). sitemap-day.xml is the Google News sitemap for the current day (~40 items, Ukrainian); the /ru/ twin exists. Hourly polling accumulates the full daily list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "CASE WHEN split_part(loc, '/', 4) IN ('news', 'company', 'columns', 'svit', 'lifestyle', 'leadership', 'money', 'business', 'technology', 'ratings', 'war-in-ua', 'profile', 'innovations') THEN split_part(loc, '/', 4) END",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "news": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "company": {
+            "uk": "Компанії",
+            "en": "Companies"
+          },
+          "columns": {
+            "uk": "Колонки",
+            "en": "Opinion"
+          },
+          "svit": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "lifestyle": {
+            "uk": "Стиль життя",
+            "en": "Lifestyle"
+          },
+          "leadership": {
+            "uk": "Лідерство",
+            "en": "Leadership"
+          },
+          "money": {
+            "uk": "Гроші",
+            "en": "Money"
+          },
+          "business": {
+            "uk": "Бізнес",
+            "en": "Business"
+          },
+          "technology": {
+            "uk": "Технології",
+            "en": "Technology"
+          },
+          "ratings": {
+            "uk": "Рейтинги",
+            "en": "Rankings"
+          },
+          "war-in-ua": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "profile": {
+            "uk": "Профіль",
+            "en": "Profile"
+          },
+          "innovations": {
+            "uk": "Інновації",
+            "en": "Innovation"
+          }
+        }
+      },
+      "link": {
+        "key": "loc",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "published_date DESC, TRY_CAST(regexp_extract(loc, '-(\\d+)$', 1) AS BIGINT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "hromadske-news-sitemap",
+    "name": "Hromadske — latest articles (news sitemap)",
+    "name_uk": "Громадське — останні матеріали",
+    "publisher": "Hromadske",
+    "publisher_uk": "Громадське",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://hromadske.ua/",
+    "docs_url": "https://hromadske.ua/robots.txt",
+    "license": "Copyright; headline/link use",
+    "license_uk": "Авторське право (заголовки й посилання)",
+    "business_value": "Independent national outlet with an economy section — articles are easy to filter by section (ekonomika, europa…).",
+    "business_value_uk": "Незалежне загальнонаціональне видання з економічним розділом — матеріали легко фільтрувати за рубриками.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "sitemap",
+      "national"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://hromadske.ua/sitemap/news.xml",
+      "records_path": "urlset.url",
+      "key": [
+        "loc"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "loc",
+          "lastmod",
+          "news:news.news:title",
+          "news:news.news:publication_date"
+        ],
+        "rename": {
+          "news:news.news:title": "title",
+          "news:news.news:publication_date": "published_at"
+        }
+      }
+    },
+    "sample_fields": [
+      "loc",
+      "title",
+      "published_at",
+      "lastmod"
+    ],
+    "notes": "Hromadske has no RSS (/rss, /feed, /rss.xml 404). The Google News sitemap lists ~140 recent articles; the section is the first path segment of loc.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(replace(replace(replace(replace(replace(regexp_replace(title, '<[^>]+>', '', 'g'), '&amp;', '&'), '&apos;', ''''), '&quot;', '\"'), '&#39;', ''''), '&nbsp;', ' '), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Headline"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "section",
+        "expr": "CASE WHEN split_part(loc, '/', 4) IN ('viyna', 'europa', 'suspilstvo', 'svit', 'heopolityka', 'pivnichna-ameryka', 'ukrayina', 'polityka', 'sport', 'viyskovi', 'kyyiv', 'kryminal', 'personaliyi', 'ekonomika', 'lifestyle', 'nauka-i-tekhnolohiyi', 'energetyka', 'aziia', 'osvita', 'kultura', 'zdorovya', 'rosiia', 'blyzkyi-skhid', 'shi', 'rehiony') THEN split_part(loc, '/', 4) END",
+        "label": {
+          "uk": "Рубрика",
+          "en": "Section"
+        },
+        "map": {
+          "viyna": {
+            "uk": "Війна",
+            "en": "War"
+          },
+          "europa": {
+            "uk": "Європа",
+            "en": "Europe"
+          },
+          "suspilstvo": {
+            "uk": "Суспільство",
+            "en": "Society"
+          },
+          "svit": {
+            "uk": "Світ",
+            "en": "World"
+          },
+          "heopolityka": {
+            "uk": "Геополітика",
+            "en": "Geopolitics"
+          },
+          "pivnichna-ameryka": {
+            "uk": "Північна Америка",
+            "en": "North America"
+          },
+          "ukrayina": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "polityka": {
+            "uk": "Політика",
+            "en": "Politics"
+          },
+          "sport": {
+            "uk": "Спорт",
+            "en": "Sports"
+          },
+          "viyskovi": {
+            "uk": "Військові",
+            "en": "Military"
+          },
+          "kyyiv": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          },
+          "kryminal": {
+            "uk": "Кримінал",
+            "en": "Crime"
+          },
+          "personaliyi": {
+            "uk": "Персоналії",
+            "en": "People"
+          },
+          "ekonomika": {
+            "uk": "Економіка",
+            "en": "Economy"
+          },
+          "lifestyle": {
+            "uk": "Стиль життя",
+            "en": "Lifestyle"
+          },
+          "nauka-i-tekhnolohiyi": {
+            "uk": "Наука і технології",
+            "en": "Science & tech"
+          },
+          "energetyka": {
+            "uk": "Енергетика",
+            "en": "Energy"
+          },
+          "aziia": {
+            "uk": "Азія",
+            "en": "Asia"
+          },
+          "osvita": {
+            "uk": "Освіта",
+            "en": "Education"
+          },
+          "kultura": {
+            "uk": "Культура",
+            "en": "Culture"
+          },
+          "zdorovya": {
+            "uk": "Здоров'я",
+            "en": "Health"
+          },
+          "rosiia": {
+            "uk": "Росія",
+            "en": "Russia"
+          },
+          "blyzkyi-skhid": {
+            "uk": "Близький Схід",
+            "en": "Middle East"
+          },
+          "shi": {
+            "uk": "Штучний інтелект",
+            "en": "AI"
+          },
+          "rehiony": {
+            "uk": "Регіони",
+            "en": "Regions"
+          }
+        }
+      },
+      "link": {
+        "key": "loc",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "coalesce(published_at, lastmod) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "president-ua-news-rss",
+    "name": "President of Ukraine — news",
+    "name_uk": "Президент України — новини",
+    "publisher": "Office of the President of Ukraine",
+    "publisher_uk": "Офіс Президента України",
+    "category": "government",
+    "subcategory": "government-press",
+    "website": "https://www.president.gov.ua/",
+    "docs_url": "https://www.president.gov.ua/en/subscribe",
+    "license": "Government site content",
+    "license_uk": "Матеріали державного сайту",
+    "business_value": "Official statements, sanctions announcements and meetings with investors from the Office of the President.",
+    "business_value_uk": "Офіційні заяви, оголошення про санкції та зустрічі з інвесторами від Офісу Президента.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "news",
+      "rss",
+      "official",
+      "president",
+      "government"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.president.gov.ua/rss/news/all.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Akamai returns 'Access Denied' (403) to this US probe for every path. Other feeds from /subscribe: /rss/news/last.rss, /rss/news/speeches.rss, /en/rss/news/all.rss. Live fallback: zelenskiy-telegram-posts. First full pull from the US development host (2026-09-26) was refused: RecipeError: president-ua-news-rss: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "president-ua-decrees-rss",
+    "name": "President of Ukraine — decrees and documents",
+    "name_uk": "Президент України — укази та документи",
+    "publisher": "Office of the President of Ukraine",
+    "publisher_uk": "Офіс Президента України",
+    "category": "government",
+    "subcategory": "government-press",
+    "website": "https://www.president.gov.ua/documents",
+    "docs_url": "https://www.president.gov.ua/en/subscribe",
+    "license": "Government site content",
+    "license_uk": "Матеріали державного сайту",
+    "business_value": "Presidential decrees on the day they are signed — NSDC sanctions against companies, martial law and mobilization rules.",
+    "business_value_uk": "Укази в день підписання — санкції РНБО проти компаній, правила воєнного стану й мобілізації.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "news",
+      "rss",
+      "official",
+      "president",
+      "decrees",
+      "sanctions"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.president.gov.ua/rss/documents/all.rss",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Geo-blocked from the US (Akamai 403). zakon-rada-new-acts also carries decrees once registered, with a lag. First full pull from the US development host (2026-09-26) was refused: RecipeError: president-ua-decrees-rss: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "me-gov-ua-site-updates",
+    "name": "Ministry of Economy — latest news and documents",
+    "name_uk": "Мінекономіки — новини та документи",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "government",
+    "subcategory": "government-press",
+    "website": "https://me.gov.ua/",
+    "docs_url": "https://me.gov.ua/Search/NewOnSite?lang=uk-UA",
+    "license": "Government site content",
+    "license_uk": "Матеріали державного сайту",
+    "business_value": "Everything new from the ministry in one list — news, draft regulations, grant programs, trade defense and registers (tag tells which).",
+    "business_value_uk": "Усе нове від міністерства в одному списку: новини, проєкти актів, грантові програми, торговельний захист і реєстри.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several items per day",
+    "tags": [
+      "official",
+      "ministry",
+      "economy",
+      "regulation",
+      "news"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://me.gov.ua/Search/NewOnSite",
+      "params": {
+        "lang": "uk-UA",
+        "pageSize": "50",
+        "pagesToShow": "5"
+      },
+      "selectors": {
+        "rows": ".newonsite-container > a",
+        "fields": {
+          "uid": {
+            "css": ".sTags",
+            "attr": "id"
+          },
+          "section": {
+            "css": ".sTags",
+            "attr": "tn"
+          },
+          "title": ".newonsite-item-title",
+          "published": ".newonsite-item-meta",
+          "description": ".newonsite-item-description",
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "section",
+      "title",
+      "published",
+      "link"
+    ],
+    "notes": "The ministry's /rss feed still answers but stopped updating in 2020 — do not use it. section = News | Documents | …; published is 'DD month YYYY | HH:MM' in Ukrainian. link is site-relative.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Title"
+        }
+      },
+      "subtitle": {
+        "key": "description",
+        "expr": "nullif(trim(description), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "In brief"
+        }
+      },
+      "date": {
+        "key": "published_on",
+        "expr": "make_date(TRY_CAST(regexp_extract(published, '(\\d{4})', 1) AS INT), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], regexp_extract(published, '^\\d+ (\\S+)', 1)), TRY_CAST(regexp_extract(published, '^(\\d+)', 1) AS INT))",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "section",
+        "label": {
+          "uk": "Розділ",
+          "en": "Section"
+        },
+        "map": {
+          "News": {
+            "uk": "Новини",
+            "en": "News"
+          },
+          "Documents": {
+            "uk": "Документи",
+            "en": "Documents"
+          },
+          "LegislativeActs": {
+            "uk": "Нормативні акти",
+            "en": "Legal acts"
+          },
+          "Announcements": {
+            "uk": "Оголошення",
+            "en": "Announcements"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "expr": "'https://me.gov.ua' || link",
+        "label": {
+          "uk": "Відкрити",
+          "en": "Open"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "\"date\" DESC, lpad(regexp_extract(published, '(\\d{1,2}:\\d{2})', 1), 5, '0') DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-news-releases",
+    "name": "National Bank of Ukraine — news and press releases",
+    "name_uk": "Національний банк України — новини та повідомлення",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "government",
+    "subcategory": "government-press",
+    "website": "https://bank.gov.ua/ua/news/all",
+    "docs_url": "https://bank.gov.ua/ua/news/all",
+    "license": "NBU site terms (attribution)",
+    "license_uk": "Умови сайту НБУ (з посиланням на джерело)",
+    "business_value": "Key rate decisions, FX restriction changes, bank fines and license revocations — straight from the regulator.",
+    "business_value_uk": "Облікова ставка, валютні обмеження, штрафи й відкликання ліцензій банків — напряму від регулятора.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several per day",
+    "tags": [
+      "official",
+      "central-bank",
+      "press-releases",
+      "fx",
+      "regulation"
+    ],
+    "recipe": {
+      "kind": "html",
+      "method": "POST",
+      "url": "https://bank.gov.ua/ua/component/source/news/all",
+      "body": {
+        "page": "1",
+        "perPage": "50"
+      },
+      "selectors": {
+        "rows": ".collection .collection-item",
+        "fields": {
+          "title": ".content p a",
+          "link": {
+            "css": ".content p a",
+            "attr": "href"
+          },
+          "published": ".mark time",
+          "tag": ".tags .tag a"
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published",
+      "tag"
+    ],
+    "notes": "The news page loads its list by a form POST (page, perPage) to /ua/component/source/news/all; GET returns 404. Swap 'all' for 'press' (Повідомлення) or 'news'. NBU has no RSS. published is 'DD міс. YYYY HH:MM' (abbreviated Ukrainian month); link is site-relative; tag is the first topic tag only.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)",
+        "label": {
+          "uk": "Заголовок",
+          "en": "Title"
+        }
+      },
+      "date": {
+        "key": "published_on",
+        "expr": "make_date(TRY_CAST(regexp_extract(published, '(\\d{4})', 1) AS INT), list_position(['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'], regexp_extract(published, '^\\d+ ([^.\\s]+)', 1)), TRY_CAST(regexp_extract(published, '^(\\d+)', 1) AS INT))",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "tag",
+        "label": {
+          "uk": "Тема",
+          "en": "Topic"
+        },
+        "map": {
+          "небанківські установи": {
+            "uk": "Небанківські установи",
+            "en": "Non-bank institutions"
+          },
+          "монетарна політика": {
+            "uk": "Монетарна політика",
+            "en": "Monetary policy"
+          },
+          "банки": {
+            "uk": "Банки",
+            "en": "Banks"
+          },
+          "фінансова стабільність": {
+            "uk": "Фінансова стабільність",
+            "en": "Financial stability"
+          },
+          "статистика": {
+            "uk": "Статистика",
+            "en": "Statistics"
+          },
+          "фінансові ринки": {
+            "uk": "Фінансові ринки",
+            "en": "Financial markets"
+          },
+          "суди": {
+            "uk": "Суди",
+            "en": "Courts"
+          },
+          "гривня": {
+            "uk": "Гривня",
+            "en": "Hryvnia"
+          },
+          "BankID НБУ": {
+            "uk": "BankID НБУ",
+            "en": "NBU BankID"
+          },
+          "рішення з монетарної політики": {
+            "uk": "Облікова ставка",
+            "en": "Policy rate decision"
+          },
+          "обговорення": {
+            "uk": "Обговорення",
+            "en": "Consultation"
+          },
+          "платіжні системи": {
+            "uk": "Платежі",
+            "en": "Payments"
+          },
+          "валютний ринок": {
+            "uk": "Валютний ринок",
+            "en": "Currency market"
+          },
+          "інфляція": {
+            "uk": "Інфляція",
+            "en": "Inflation"
+          },
+          "нагляд": {
+            "uk": "Нагляд",
+            "en": "Supervision"
+          },
+          "санкції": {
+            "uk": "Санкції",
+            "en": "Sanctions"
+          },
+          "фінмоніторинг": {
+            "uk": "Фінмоніторинг",
+            "en": "Anti-money laundering"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "expr": "'https://bank.gov.ua' || link",
+        "label": {
+          "uk": "Відкрити",
+          "en": "Open"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(trim(title), '') <> ''",
+      "order_by": "\"date\" DESC, lpad(regexp_extract(published, '(\\d{1,2}:\\d{2})', 1), 5, '0') DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "mof-ua-telegram-posts",
+    "name": "Ministry of Finance of Ukraine — Telegram posts",
+    "name_uk": "Міністерство фінансів України — дописи в Telegram",
+    "publisher": "Ministry of Finance of Ukraine",
+    "publisher_uk": "Міністерство фінансів України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/mof_ua",
+    "docs_url": "https://t.me/s/mof_ua",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Budget execution, government bond (OVDP) auctions, tax-change drafts and donor tranches — straight from the Ministry of Finance.",
+    "business_value_uk": "Виконання бюджету, аукціони ОВДП, проєкти податкових змін і транші донорів — з перших вуст Мінфіну.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "ministry",
+      "finance",
+      "budget"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/mof_ua",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). mof.gov.ua is geo-blocked from the US (Akamai 403) and publishes no RSS, so this channel is the live machine-readable path.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "mineconomy-telegram-posts",
+    "name": "Ministry of Economy of Ukraine — Telegram posts",
+    "name_uk": "Міністерство економіки України — дописи в Telegram",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/mineconomdevUA",
+    "docs_url": "https://t.me/s/mineconomdevUA",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Grant programs (eRobota), export support, CBAM, employer rules — announced here first.",
+    "business_value_uk": "Грантові програми «єРобота», підтримка експорту, CBAM і правила для роботодавців — тут їх оголошують першими.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "ministry",
+      "economy",
+      "grants"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/mineconomdevUA",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nbu-telegram-posts",
+    "name": "National Bank of Ukraine — Telegram posts",
+    "name_uk": "Національний банк України — дописи в Telegram",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/NBU_ua",
+    "docs_url": "https://t.me/s/NBU_ua",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Key rate, FX rules and bank supervision news in brief — faster than the NBU website.",
+    "business_value_uk": "Облікова ставка, валютні правила й нагляд за банками коротко — швидше, ніж на сайті НБУ.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "central-bank",
+      "fx"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/NBU_ua",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dps-tax-telegram-posts",
+    "name": "State Tax Service — Telegram posts",
+    "name_uk": "Державна податкова служба — дописи в Telegram",
+    "publisher": "State Tax Service of Ukraine (ДПС)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/tax_gov_ua",
+    "docs_url": "https://t.me/s/tax_gov_ua",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Tax clarifications, reporting deadlines, e-cabinet changes and PRRO (electronic cash register) rules — the channel every sole-proprietor accountant follows.",
+    "business_value_uk": "Роз'яснення, строки звітності, зміни в електронному кабінеті та правила ПРРО — канал, за яким стежить кожен бухгалтер ФОП.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "tax",
+      "fop",
+      "reporting"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/tax_gov_ua",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). tax.gov.ua (news, RSS) is geo-blocked from the US (Akamai 403); this channel is the live path.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "customs-ua-telegram-posts",
+    "name": "State Customs Service — Telegram posts",
+    "name_uk": "Державна митна служба України — дописи в Telegram",
+    "publisher": "State Customs Service of Ukraine",
+    "publisher_uk": "Державна митна служба України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/UkraineCustoms",
+    "docs_url": "https://t.me/s/UkraineCustoms",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Border-crossing rules, customs clearance changes and seizure news — for importers and exporters.",
+    "business_value_uk": "Правила перетину кордону, зміни в розмитненні та новини про вилучення — для імпортерів та експортерів.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "telegram",
+      "official",
+      "customs",
+      "trade"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/UkraineCustoms",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). The channel posts many photo albums, so some rows carry little text. @customs_of_ukraine is an unofficial channel — not this one.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "zelenskiy-telegram-posts",
+    "name": "President Zelenskyy — official Telegram posts",
+    "name_uk": "Володимир Зеленський — дописи в Telegram",
+    "publisher": "Office of the President of Ukraine",
+    "publisher_uk": "Офіс Президента України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/V_Zelenskiy_official",
+    "docs_url": "https://t.me/s/V_Zelenskiy_official",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Sanctions, NSDC decisions and state-policy announcements as the President posts them — live while president.gov.ua is geo-blocked.",
+    "business_value_uk": "Санкції, рішення РНБО й державна політика в момент публікації — живе джерело, поки офіційний сайт Президента недоступний.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "president",
+      "sanctions"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/V_Zelenskiy_official",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). Video posts dominate; published_at is scoped to the date link because videos carry a second <time> for duration.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "rada-telegram-posts",
+    "name": "Verkhovna Rada of Ukraine — Telegram posts",
+    "name_uk": "Верховна Рада України — дописи в Telegram",
+    "publisher": "Verkhovna Rada of Ukraine",
+    "publisher_uk": "Верховна Рада України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/verkhovnaradaukrainy",
+    "docs_url": "https://t.me/s/verkhovnaradaukrainy",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Which laws passed today, in plain language — tax, labor and licensing changes before official publication.",
+    "business_value_uk": "Які закони ухвалили сьогодні, простими словами — зміни в податках, праці й ліцензуванні ще до офіційної публікації.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "parliament",
+      "laws"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/verkhovnaradaukrainy",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "mintsyfra-telegram-posts",
+    "name": "Ministry of Digital Transformation — Telegram posts",
+    "name_uk": "Мінцифри — дописи в Telegram",
+    "publisher": "Ministry of Digital Transformation of Ukraine",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "government",
+    "subcategory": "official-channels",
+    "website": "https://t.me/mintsyfra",
+    "docs_url": "https://t.me/s/mintsyfra",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "New Diia services for business (registrations, licenses, e-residency, Diia City) right after launch.",
+    "business_value_uk": "Нові послуги Дії для бізнесу — реєстрації, ліцензії, е-резидентство, Дія.Сіті — одразу після запуску.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "telegram",
+      "official",
+      "digital",
+      "diia"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/mintsyfra",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "minfin-com-ua-telegram-posts",
+    "name": "Minfin.com.ua — Telegram news",
+    "name_uk": "Мінфін (minfin.com.ua) — новини в Telegram",
+    "publisher": "Minfin.com.ua",
+    "publisher_uk": "Мінфін (minfin.com.ua)",
+    "category": "media",
+    "subcategory": "finance-news",
+    "website": "https://t.me/Minfin_com_ua",
+    "docs_url": "https://t.me/s/Minfin_com_ua",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Exchange rates, deposits, fuel prices and tax news from Ukraine's biggest personal finance portal — no RSS feed is available.",
+    "business_value_uk": "Курси валют, депозити, ціни на пальне й податкові новини від найбільшого в Україні порталу особистих фінансів.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "telegram",
+      "finance",
+      "currency",
+      "media"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/Minfin_com_ua",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). Private media outlet (not the Ministry of Finance). minfin.com.ua/ua/news/rss/ returns an HTML page, not a feed.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "opendatabot-telegram-posts",
+    "name": "Opendatabot (Opendatamedia) — Telegram posts",
+    "name_uk": "Опендатабот — дописи в Telegram",
+    "publisher": "Opendatabot",
+    "publisher_uk": "Опендатабот",
+    "category": "media",
+    "subcategory": "business-analytics",
+    "website": "https://t.me/OpendatabotChannel",
+    "docs_url": "https://t.me/s/OpendatabotChannel",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Analytics from state registers — new sole proprietor and company counts, bankruptcies, industry rankings — computed from state open data.",
+    "business_value_uk": "Аналітика з державних реєстрів — кількість нових ФОП і компаній, банкрутства, рейтинги галузей.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "telegram",
+      "business",
+      "analytics",
+      "open-data",
+      "media"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/OpendatabotChannel",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join). opendatabot.ua analytics pages are behind Cloudflare (403); the channel is the machine-readable route.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "suspilne-news-telegram-posts",
+    "name": "Suspilne News — Telegram posts",
+    "name_uk": "Суспільне Новини — дописи в Telegram",
+    "publisher": "Suspilne (UA:PBC public broadcaster)",
+    "publisher_uk": "Суспільне",
+    "category": "media",
+    "subcategory": "news",
+    "website": "https://t.me/suspilnenews",
+    "docs_url": "https://t.me/s/suspilnenews",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Public broadcaster headlines in real time — a live substitute for its geo-blocked RSS feed.",
+    "business_value_uk": "Головні новини суспільного мовника в реальному часі — оперативна заміна його RSS-стрічки.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "telegram",
+      "public-broadcaster",
+      "media"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/suspilnenews",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public web preview (t.me/s/<channel>) renders the latest ~20 posts; history accumulates in the lake by post id. Album/photo-only posts can have empty text; the text field loses the space where a line break or emoji link sat (selectolax strip join).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN c WHEN regexp_matches(c, '^.{25,160}?[.!?](\\s|$)') THEN regexp_extract(c, '^(.{25,160}?[.!?])(\\s|$)', 1) ELSE regexp_extract(c, '^(.{40,150})\\s', 1) || '…' END)[1]",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        }
+      },
+      "subtitle": {
+        "key": "more",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, '#(\\w+)-', ' \\1-', 'g'), '#[A-Za-z0-9_]+', ' ', 'g'), '[\\p{So}\\p{Sk}\\p{Cf}\\x{FE0F}#]', '', 'g'), '([.!?])([\\p{Lu}«])', '\\1 \\2', 'g'), '([:;,])(\\p{L})', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '([a-zA-Z]{2})([А-ЯІЇЄҐ][а-яіїєґ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'))], lambda c: CASE WHEN length(c) <= 160 THEN NULL ELSE nullif(left(regexp_extract(c, '^.{25,160}?[.!?]\\s+(.*)$', 1), 400), '') END)[1]",
+        "label": {
+          "uk": "Далі",
+          "en": "Next"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "round(CASE WHEN views LIKE '%K' THEN TRY_CAST(replace(views, 'K', '') AS DOUBLE) * 1000 WHEN views LIKE '%M' THEN TRY_CAST(replace(views, 'M', '') AS DOUBLE) * 1000000 ELSE TRY_CAST(views AS DOUBLE) END)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Відкрити в Telegram",
+          "en": "Open in Telegram"
+        },
+        "format": "link"
+      },
+      "where": "length(trim(coalesce(text, ''))) > 3",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  }
+]

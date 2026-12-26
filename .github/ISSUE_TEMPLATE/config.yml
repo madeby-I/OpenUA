@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem, or personal data shown by mistake
+    url: https://github.com/madeby-I/openua/security/advisories/new
+    about: Please report it privately, not in a public issue.

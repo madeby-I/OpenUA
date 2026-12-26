@@ -1,0 +1,2415 @@
+[
+  {
+    "id": "nbu-usd-reference-intraday",
+    "name": "NBU intraday USD reference rate",
+    "name_uk": "НБУ — довідковий курс долара протягом дня",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "currency",
+    "website": "https://bank.gov.ua/ua/markets/exchangerates",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "The reference USD/UAH rate the NBU sets around midday from interbank trades, hours before the official rate — the earliest signal for pricing and hedging.",
+    "business_value_uk": "Довідковий курс долара, який НБУ визначає опівдні за міжбанком, на години раніше за офіційний — перший сигнал для цін і хеджування.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "intraday (business days, ~12:00 Kyiv)",
+    "tags": [
+      "currency",
+      "usd",
+      "uah",
+      "nbu",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/dollar_info",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "r030",
+        "exchangedate"
+      ]
+    },
+    "sample_fields": [
+      "r030",
+      "txt",
+      "rate",
+      "cc",
+      "exchangedate",
+      "special"
+    ],
+    "notes": "One record per business day; history accumulates in the lake via the (r030, exchangedate) key. The official daily rates for every currency are in nbu-exchange-rates (00-core).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "txt",
+        "expr": "trim(replace(txt, '(', ' ('))"
+      },
+      "value": {
+        "key": "rate",
+        "label": {
+          "uk": "Курс",
+          "en": "Rate"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "exchangedate",
+        "expr": "strptime(exchangedate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "_fetched_at",
+          "label": {
+            "uk": "Оновлено",
+            "en": "Updated"
+          },
+          "format": "ago"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nbu-key-policy-rate",
+    "name": "NBU key policy rate and overnight rates (daily)",
+    "name_uk": "НБУ — облікова ставка і ставки овернайт",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/monetary/stages/archive-rish",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "The key rate and the overnight deposit certificate and refinancing rates that drive loans, deposits and government bond (OVDP) yields — daily since 2024.",
+    "business_value_uk": "Облікова ставка й ставки за депозитними сертифікатами та рефінансуванням — від них залежать кредити, депозити й дохідність ОВДП.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (rate decisions every ~6 weeks)",
+    "tags": [
+      "interest-rates",
+      "key-rate",
+      "nbu",
+      "monetary-policy"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/key",
+      "params": {
+        "start": "20240101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "freq",
+      "tzep",
+      "value"
+    ],
+    "notes": "The unfiltered dump (daily series since 1992, ~6.6 MB) takes >45 s to generate and times out; start=20240101 returns in ~12 s. Series: KEY_PolicyRate, KEY_RateOvernightCD, KEY_RateOvernightLoan and friends. Move the start forward once the window exceeds ~40k records (roughly 2030). Verified 2026-09-25: the unfiltered dump (23,810 rows since 1992-06-25, 6.6 MB) still ReadTimeouts through the openua HTTP client, so keep the start filter.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "dt",
+        "expr": "'З ' || day(strptime(dt, '%Y%m%d')) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(dt, '%Y%m%d'))] || ' ' || year(strptime(dt, '%Y%m%d'))",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Облікова ставка",
+          "en": "Key policy rate"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "loans",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_key_policy_rate p WHERE p.id_api = 'KEY_RateOvernightLoans' AND p.dt = t_nbu_key_policy_rate.dt) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Кредити овернайт",
+            "en": "Overnight loans"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "cds",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_key_policy_rate p WHERE p.id_api = 'KEY_RateOvernightCD' AND p.dt = t_nbu_key_policy_rate.dt) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Депозитні сертифікати овернайт",
+            "en": "Overnight deposit certificates"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "id_api = 'KEY_PolicyRate' AND value IS DISTINCT FROM (SELECT p.value FROM t_nbu_key_policy_rate p WHERE p.id_api = 'KEY_PolicyRate' AND p.dt < t_nbu_key_policy_rate.dt ORDER BY p.dt DESC LIMIT 1)",
+      "order_by": "dt DESC"
+    }
+  },
+  {
+    "id": "nbu-interbank-rates-uiir",
+    "name": "NBU — Ukrainian Index of Interbank Rates (UIIR), archive to 2020",
+    "name_uk": "НБУ — ставки міжбанківських кредитів (архів до 2020 року)",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "interest-rates",
+    "website": "https://bank.gov.ua/ua/markets/interbank-rates",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Overnight-to-3-month interbank lending rates by instrument and tenor — the floating benchmark behind corporate loan and overdraft pricing.",
+    "business_value_uk": "Архів ставок міжбанківських кредитів від овернайт до місяця; останні дані — 2020 рік.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (business days)",
+    "tags": [
+      "interest-rates",
+      "interbank",
+      "uiir",
+      "benchmark"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/uiir",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "period",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "period",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history since 2016 (~650 KB). 'period' is the tenor (Overnight, 1Week, 2Weeks, 1Month, 3Months). The ?date=YYYYMMDD filter returns [] for recent dates, so the unfiltered dump is used.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "txt",
+        "expr": "trim(txt)",
+        "label": {
+          "uk": "Операції",
+          "en": "Transactions"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "label": {
+          "uk": "Строк",
+          "en": "Term"
+        },
+        "map": {
+          "Overnight": {
+            "uk": "Овернайт",
+            "en": "Overnight"
+          },
+          "1Week": {
+            "uk": "1 тиждень",
+            "en": "1 week"
+          },
+          "2Weeks": {
+            "uk": "2 тижні",
+            "en": "2 weeks"
+          },
+          "1Month": {
+            "uk": "1 місяць",
+            "en": "1 month"
+          }
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Ставка",
+          "en": "Rate"
+        },
+        "format": "percent",
+        "digits": 2
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "where": "dt = (SELECT max(p.dt) FROM t_nbu_interbank_rates_uiir p WHERE p.id_api = t_nbu_interbank_rates_uiir.id_api AND p.period = t_nbu_interbank_rates_uiir.period)",
+      "order_by": "dt DESC, id_api ASC"
+    }
+  },
+  {
+    "id": "nbu-ovdp-auction-results",
+    "name": "OVDP domestic government bond auctions — latest results",
+    "name_uk": "Аукціони ОВДП — результати останнього розміщення",
+    "publisher": "National Bank of Ukraine / Ministry of Finance",
+    "publisher_uk": "Національний банк України, Міністерство фінансів України",
+    "category": "finance",
+    "subcategory": "government-debt",
+    "website": "https://bank.gov.ua/ua/markets/ovdp",
+    "docs_url": "https://bank.gov.ua/admin_uploads/article/Instr_Domestic_government_bonds_NEW_API.pdf",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Risk-free UAH/USD/EUR yields from the weekly OVDP auctions — the benchmark for placing spare funds and pricing loans.",
+    "business_value_uk": "Безризикова дохідність у гривні, доларі та євро з щотижневих аукціонів ОВДП — орієнтир для вільних коштів і ціни кредитів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "weekly (auctions on Tuesdays)",
+    "tags": [
+      "bonds",
+      "ovdp",
+      "yields",
+      "treasury"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBU_ovdp",
+      "params": {
+        "json": "",
+        "ord": "desc"
+      },
+      "key": [
+        "AuctionDate",
+        "AuctionNum",
+        "StockCode"
+      ]
+    },
+    "sample_fields": [
+      "AuctionDate",
+      "AuctionNum",
+      "ValCode",
+      "StockCode",
+      "RepayDate",
+      "DaysToRepay",
+      "IncomeLevel",
+      "AvgLevel",
+      "VolumeSubmit",
+      "VolumeSold",
+      "BTC"
+    ],
+    "notes": "The endpoint only serves the most recent auction date (2-4 records); history accumulates in the lake through the daily fetch. A specific past auction: &date=DD.MM.YYYY; filter &val_code=UAH|USD|EUR. The old /statdirectory/ovdp path redirects to the PDF. Verified 2026-09-25: start/end params are ignored (always the latest auction date); date=DD.MM.YYYY works as documented (date=YYYYMMDD raises ORA-01861); val_code=USD filters by currency.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "RepayDate",
+        "expr": "'ОВДП з погашенням ' || day(strptime(RepayDate, '%d.%m.%Y')) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(RepayDate, '%d.%m.%Y'))] || ' ' || year(strptime(RepayDate, '%d.%m.%Y'))"
+      },
+      "subtitle": {
+        "key": "ValCode",
+        "map": {
+          "UAH": {
+            "uk": "У гривні",
+            "en": "In hryvnia"
+          },
+          "USD": {
+            "uk": "У доларах США",
+            "en": "In US dollars"
+          },
+          "EUR": {
+            "uk": "У євро",
+            "en": "In euro"
+          }
+        }
+      },
+      "value": {
+        "key": "AvgLevel",
+        "label": {
+          "uk": "середня дохідність",
+          "en": "average yield"
+        },
+        "format": "number",
+        "unit": "%",
+        "digits": 2
+      },
+      "date": {
+        "key": "AuctionDate",
+        "expr": "strptime(AuctionDate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Аукціон",
+          "en": "Auction"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "Attraction",
+          "expr": "Attraction / 1e6",
+          "label": {
+            "uk": "Залучено",
+            "en": "Raised"
+          },
+          "format": "number",
+          "unit": "млн",
+          "digits": 1
+        },
+        {
+          "key": "VolumeSubmit",
+          "expr": "VolumeSubmit / 1e6",
+          "label": {
+            "uk": "Попит",
+            "en": "Demand"
+          },
+          "format": "number",
+          "unit": "млн",
+          "digits": 1
+        },
+        {
+          "key": "DaysToRepay",
+          "label": {
+            "uk": "До погашення",
+            "en": "To maturity"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "strptime(AuctionDate, '%d.%m.%Y') DESC, Attraction DESC"
+    }
+  },
+  {
+    "id": "nbu-monetary-aggregates",
+    "name": "NBU monetary statistics (M0–M3, deposits, credit)",
+    "name_uk": "НБУ — гроші в економіці: готівка, рахунки, депозити",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "monetary-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/sector-financial",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Money supply, deposit and credit stocks by currency, monthly since 2016 — the liquidity and demand signal behind pricing and lending conditions.",
+    "business_value_uk": "Грошова маса, депозити й кредити за валютами щомісяця з 2016 року — видно ліквідність і попит, що визначають ціни та умови кредитів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "money-supply",
+      "deposits",
+      "credit",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/monetary",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "k076",
+        "ind",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "k076",
+      "ind",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history dump (~5 MB, ~15k records). k076 = currency breakdown (Total/UAH/FX), tzep = unit code (UAH mn).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'M0' THEN 'Готівка поза банками (M0)' WHEN 'M1' THEN 'M1: готівка й кошти на поточних рахунках' WHEN 'M2' THEN 'M2: M1 плюс строкові депозити' WHEN 'M3' THEN 'M3: уся грошова маса' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Обсяг",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST(round((value / nullif((SELECT p.value FROM t_nbu_monetary_aggregates p WHERE p.id_api = t_nbu_monetary_aggregates.id_api AND p.k076 = t_nbu_monetary_aggregates.k076 AND p.dt = strftime(strptime(t_nbu_monetary_aggregates.dt, '%Y%m%d') - INTERVAL 12 MONTH, '%Y%m%d')), 0) - 1) * 100, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "k076 = 'Total' AND id_api IN ('M0','M1','M2','M3') AND dt = (SELECT max(p.dt) FROM t_nbu_monetary_aggregates p)",
+      "order_by": "id_api ASC"
+    }
+  },
+  {
+    "id": "nbu-cpi-inflation-yearly",
+    "name": "NBU consumer price indices — yearly, by product group (COICOP) and region",
+    "name_uk": "НБУ — інфляція за роками",
+    "publisher": "National Bank of Ukraine (source: Ukrstat)",
+    "publisher_uk": "Національний банк України (дані Держстату)",
+    "category": "macro",
+    "subcategory": "prices",
+    "website": "https://bank.gov.ua/ua/statistic/macro-indicators",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Annual inflation (CPI) since 2008 by product group and region — the long series for indexation clauses, rent reviews and multi-year budgets.",
+    "business_value_uk": "Річна інфляція з 2008 року за групами товарів і областями — довгий ряд для індексації в договорах, перегляду оренди й бюджетів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (yearly figures roll forward)",
+    "tags": [
+      "cpi",
+      "inflation",
+      "prices",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/inflation",
+      "params": {
+        "period": "y",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "mcrd081",
+        "ku",
+        "mcrk110",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "mcrd081",
+      "ku",
+      "mcrk110",
+      "tzep",
+      "value"
+    ],
+    "notes": "period=y needs no date and returns the full yearly history (~1.7 MB, ~7k records). ku = region code, mcrd081 = COICOP group, tzep = index type (to previous period / December / year average).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "dt",
+        "expr": "(year(strptime(dt, '%Y%m%d')) - 1) || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Грудень до грудня",
+          "en": "December to December"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "avg",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_cpi_inflation_yearly p WHERE p.id_api = t_nbu_cpi_inflation_yearly.id_api AND p.mcrd081 = t_nbu_cpi_inflation_yearly.mcrd081 AND p.dt = t_nbu_cpi_inflation_yearly.dt AND p.mcrk110 = t_nbu_cpi_inflation_yearly.mcrk110 AND p.ku IS NULL AND p.tzep = 'PCCP_') AS VARCHAR), '–')",
+          "label": {
+            "uk": "У середньому за рік",
+            "en": "Annual average"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "ku IS NULL AND mcrd081 = 'Total' AND mcrk110 = 'NULL' AND id_api = 'prices_price_cpi_' AND tzep = 'DTPY_'",
+      "order_by": "dt DESC"
+    }
+  },
+  {
+    "id": "nbu-cpi-inflation-monthly",
+    "name": "NBU consumer price indices — monthly, by product group (COICOP) and region",
+    "name_uk": "НБУ — інфляція за місяцями й групами товарів",
+    "publisher": "National Bank of Ukraine (source: Ukrstat)",
+    "publisher_uk": "Національний банк України (дані Держстату)",
+    "category": "macro",
+    "subcategory": "prices",
+    "website": "https://bank.gov.ua/ua/statistic/macro-indicators",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Month-on-month and year-on-year inflation by product group and region for one month — the number behind price-indexation and wage-review conversations.",
+    "business_value_uk": "Місячна й річна інфляція за групами товарів і областями — аргумент у розмовах про індексацію цін і перегляд зарплат.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (Ukrstat release ~10th)",
+    "tags": [
+      "cpi",
+      "inflation",
+      "prices",
+      "regions",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/inflation",
+      "params": {
+        "period": "m",
+        "start": "20260101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "mcrd081",
+        "ku",
+        "mcrk110",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "mcrd081",
+      "ku",
+      "mcrk110",
+      "tzep",
+      "value"
+    ],
+    "notes": "The API refuses the monthly series without a date bound ('dataset too large'). Re-verified 2026-12-24: start=YYYYMMDD now works and rolls forward on its own (start=20260101 returned every month to the latest, ~778 rows per month), so the old pinned date=202609 was replaced. dt is the first day of the month AFTER the data month. Value -99 means 'not published yet' (seen for core inflation of the newest month) - filter it out. Watch: at ~778 rows/month the 50,000 max_records cap is reached around 2031; move start forward before then.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "group",
+        "expr": "CASE WHEN id_api = 'prices_price_ci_' THEN 'Базова інфляція' ELSE CASE mcrd081 WHEN 'Total' THEN 'Усі товари й послуги' WHEN '01' THEN 'Продукти й безалкогольні напої' WHEN '02' THEN 'Алкоголь і тютюн' WHEN '03' THEN 'Одяг і взуття' WHEN '04' THEN 'Житло й комунальні послуги' WHEN '05' THEN 'Товари для дому' WHEN '06' THEN 'Охорона здоров’я' WHEN '07' THEN 'Транспорт' WHEN '08' THEN 'Зв’язок' WHEN '09' THEN 'Відпочинок і культура' WHEN '10' THEN 'Освіта' WHEN '11' THEN 'Ресторани й готелі' WHEN '12' THEN 'Інші товари й послуги' END END",
+        "label": {
+          "uk": "Група товарів",
+          "en": "Product group"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "За рік",
+          "en": "Year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "down"
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "mom",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_cpi_inflation_monthly p WHERE p.id_api = t_nbu_cpi_inflation_monthly.id_api AND p.mcrd081 = t_nbu_cpi_inflation_monthly.mcrd081 AND p.dt = t_nbu_cpi_inflation_monthly.dt AND p.mcrk110 = t_nbu_cpi_inflation_monthly.mcrk110 AND p.ku IS NULL AND p.tzep = 'PCPM_') AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "ku IS NULL AND mcrk110 = 'NULL' AND tzep = 'PCCM_' AND id_api IN ('prices_price_cpi_','prices_price_ci_') AND dt = (SELECT max(p.dt) FROM t_nbu_cpi_inflation_monthly p WHERE p.tzep = 'PCCM_' AND p.id_api = 'prices_price_cpi_' AND p.ku IS NULL)",
+      "order_by": "CASE WHEN id_api = 'prices_price_ci_' THEN 1 WHEN mcrd081 = 'Total' THEN 0 ELSE 2 END ASC, mcrd081 ASC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "nbu-international-reserves",
+    "name": "NBU official reserve assets",
+    "name_uk": "НБУ — міжнародні резерви України",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/markets/international-reserves-allinfo",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Foreign currency reserves and their components monthly since 2017 — the main gauge of hryvnia stability and the NBU's capacity to hold the rate.",
+    "business_value_uk": "Валютні резерви та їх складові щомісяця з 2017 року — головний індикатор стійкості гривні й здатності НБУ втримати курс.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~7th)",
+    "tags": [
+      "reserves",
+      "fx",
+      "nbu",
+      "external-sector"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/res",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~350 KB). Values in USD mn; components: FX, gold, SDR, IMF reserve position.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'RES_OffReserveAssets' THEN 'Міжнародні резерви — усього' WHEN 'RES_ForCurrencyAssets' THEN 'Резерви в іноземній валюті' WHEN 'RES_Gold' THEN 'Золото' WHEN 'RES_SDRs' THEN 'Спеціальні права запозичення МВФ' WHEN 'RES_IMFResPosition' THEN 'Резервна позиція в МВФ' WHEN 'RES_OthReserveAssets' THEN 'Інші резервні активи' END",
+        "label": {
+          "uk": "Резерви",
+          "en": "Reserves"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Обсяг",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд $",
+        "digits": 2
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "mom",
+          "expr": "coalesce(CAST(round(value - (SELECT p.value FROM t_nbu_international_reserves p WHERE p.id_api = t_nbu_international_reserves.id_api AND p.dt = strftime(strptime(t_nbu_international_reserves.dt, '%Y%m%d') - INTERVAL 1 MONTH, '%Y%m%d'))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "млн $",
+          "digits": 0,
+          "better": "up"
+        }
+      ],
+      "where": "id_api IN ('RES_OffReserveAssets','RES_ForCurrencyAssets','RES_Gold','RES_SDRs','RES_IMFResPosition','RES_OthReserveAssets') AND dt = (SELECT max(p.dt) FROM t_nbu_international_reserves p)",
+      "order_by": "value DESC"
+    }
+  },
+  {
+    "id": "nbu-balance-of-payments",
+    "name": "NBU balance of payments — monthly, from 2026",
+    "name_uk": "НБУ — платіжний баланс щомісяця",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/statistic/sector-external",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Current account, goods and services trade, remittances and financial flows month by month — the demand picture for exporters and a hint of where the exchange rate is heading.",
+    "business_value_uk": "Торгівля, грошові перекази й фінансові потоки щомісяця — картина попиту для експортерів і підказка, куди рухатиметься валюта.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~end of month for the previous month)",
+    "tags": [
+      "balance-of-payments",
+      "trade",
+      "remittances",
+      "external-sector"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/balanceofpayments",
+      "params": {
+        "start": "20260101",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "txt",
+        "t023",
+        "s181",
+        "tzep"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "t023",
+      "s181",
+      "tzep",
+      "value"
+    ],
+    "notes": "The unfiltered monthly dump is refused ('dataset too large'); start=YYYYMMDD with no end rolls forward automatically (~1.8k records/month). Move start forward yearly to stay under the 50k record cap. 'txt' is in the key because a few id_api codes carry two labels.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'Cur_acc' THEN 'Поточний рахунок (сальдо)' WHEN 'G_S' THEN 'Товари й послуги (сальдо)' WHEN 'Pr_income' THEN 'Первинні доходи (сальдо)' WHEN 'Sec_income' THEN 'Гранти, перекази й інші вторинні доходи' WHEN 'Cap_acc' THEN 'Рахунок операцій з капіталом' WHEN 'FDI' THEN 'Прямі інвестиції (чисті)' WHEN 'PI' THEN 'Портфельні інвестиції (чисті)' WHEN 'OI' THEN 'Інші інвестиції (чисті)' WHEN 'Rez_Loans_IMF_L_an' THEN 'Кредити МВФ' WHEN 'NEO' THEN 'Помилки та упущення' WHEN 'Rez_an' THEN 'Зміна резервів' END",
+        "label": {
+          "uk": "Стаття",
+          "en": "Item"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "За місяць",
+          "en": "Monthly"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "ytd",
+          "expr": "coalesce(CAST((SELECT sum(p.value) FROM t_nbu_balance_of_payments p WHERE p.id_api = t_nbu_balance_of_payments.id_api AND p.tzep = t_nbu_balance_of_payments.tzep AND p.t023 = t_nbu_balance_of_payments.t023 AND p.freq = t_nbu_balance_of_payments.freq AND p.dt <= t_nbu_balance_of_payments.dt AND year(strptime(p.dt, '%Y%m%d') - INTERVAL 1 DAY) = year(strptime(t_nbu_balance_of_payments.dt, '%Y%m%d') - INTERVAL 1 DAY)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "З початку року",
+            "en": "Year to date"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 0
+        }
+      ],
+      "where": "tzep = 'D021USD_7' AND freq = 'M' AND t023 IN ('total','#') AND id_api IN ('Cur_acc','G_S','Pr_income','Sec_income','Cap_acc','FDI','PI','OI','Rez_Loans_IMF_L_an','NEO','Rez_an') AND dt = (SELECT max(p.dt) FROM t_nbu_balance_of_payments p WHERE p.freq = 'M')",
+      "order_by": "CASE id_api WHEN 'Cur_acc' THEN 0 WHEN 'G_S' THEN 1 WHEN 'Pr_income' THEN 2 WHEN 'Sec_income' THEN 3 WHEN 'Cap_acc' THEN 4 WHEN 'FDI' THEN 5 WHEN 'PI' THEN 6 WHEN 'OI' THEN 7 WHEN 'Rez_Loans_IMF_L_an' THEN 8 WHEN 'NEO' THEN 9 WHEN 'Rez_an' THEN 10 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-balance-of-payments-yearly",
+    "name": "NBU balance of payments — yearly (archive to 2020)",
+    "name_uk": "НБУ — платіжний баланс за роками (архів до 2020 року)",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/statistic/sector-external",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "The full annual balance of payments since 2011 in USD and EUR — long-term context on trade and capital flows for export strategy.",
+    "business_value_uk": "Повний річний платіжний баланс з 2011 року в доларах і євро — довгостроковий контекст торгівлі й руху капіталу для експортної стратегії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly revisions; new year in Q1",
+    "tags": [
+      "balance-of-payments",
+      "trade",
+      "external-sector",
+      "history"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/balanceofpayments",
+      "params": {
+        "period": "y",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "txt",
+        "t023",
+        "s181",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "t023",
+      "s181",
+      "tzep",
+      "value"
+    ],
+    "notes": "period=y needs no date (~1.5 MB, ~5k records). Companion to nbu-balance-of-payments (monthly).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'Cur_acc' THEN 'Поточний рахунок (сальдо)' WHEN 'G_S' THEN 'Товари й послуги (сальдо)' WHEN 'Pr_income' THEN 'Первинні доходи (сальдо)' WHEN 'Sec_income' THEN 'Гранти, перекази й інші вторинні доходи' WHEN 'Cap_acc' THEN 'Рахунок операцій з капіталом' WHEN 'FDI' THEN 'Прямі інвестиції (чисті)' WHEN 'PI' THEN 'Портфельні інвестиції (чисті)' WHEN 'OI' THEN 'Інші інвестиції (чисті)' WHEN 'Rez_Loans_IMF_L_an' THEN 'Кредити МВФ' WHEN 'NEO' THEN 'Помилки та упущення' WHEN 'Rez_an' THEN 'Зміна резервів' END",
+        "label": {
+          "uk": "Стаття",
+          "en": "Item"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "За рік",
+          "en": "Year"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY)) || ''",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_balance_of_payments_yearly p WHERE p.id_api = t_nbu_balance_of_payments_yearly.id_api AND p.tzep = t_nbu_balance_of_payments_yearly.tzep AND p.t023 = t_nbu_balance_of_payments_yearly.t023 AND p.s181 = t_nbu_balance_of_payments_yearly.s181 AND p.dt = strftime(strptime(t_nbu_balance_of_payments_yearly.dt, '%Y%m%d') - INTERVAL 1 YEAR, '%Y%m%d')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 0
+        }
+      ],
+      "where": "t023 IN ('total','#') AND id_api IN ('Cur_acc','G_S','Pr_income','Sec_income','Cap_acc','FDI','PI','OI','Rez_Loans_IMF_L_an','NEO','Rez_an') AND dt = (SELECT max(p.dt) FROM t_nbu_balance_of_payments_yearly p)",
+      "order_by": "CASE id_api WHEN 'Cur_acc' THEN 0 WHEN 'G_S' THEN 1 WHEN 'Pr_income' THEN 2 WHEN 'Sec_income' THEN 3 WHEN 'Cap_acc' THEN 4 WHEN 'FDI' THEN 5 WHEN 'PI' THEN 6 WHEN 'OI' THEN 7 WHEN 'Rez_Loans_IMF_L_an' THEN 8 WHEN 'NEO' THEN 9 WHEN 'Rez_an' THEN 10 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-gross-external-debt",
+    "name": "NBU gross external debt by sector and maturity",
+    "name_uk": "НБУ — зовнішній борг України за секторами",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/statistic/sector-external",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "External debt by sector (government, central bank, banks, corporates) and maturity, quarterly since 2006 — a gauge of sovereign risk for long contracts and currency scenarios.",
+    "business_value_uk": "Зовнішній борг за секторами й строками щокварталу з 2006 року — оцінка суверенного ризику для довгих контрактів і валютних сценаріїв.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "external-debt",
+      "sovereign-risk",
+      "external-sector"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/grossextdebt",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "s181",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "s181",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~3.8 MB, ~12k records). Short-term debt variant: /statdirectory/shotextdebt?date=YYYYMM&json.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'ED' THEN 'Зовнішній борг — усього' WHEN 'ED_GG' THEN 'Держсектор' WHEN 'ED_OS' THEN 'Компанії (інші сектори)' WHEN 'ED_DI' THEN 'Міжфірмовий борг' WHEN 'ED_DTC' THEN 'Банки' WHEN 'ED_CB' THEN 'Національний банк' WHEN 'ED_MI_ar' THEN 'З них прострочений борг' END",
+        "label": {
+          "uk": "Сектор",
+          "en": "Sector"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Борг",
+          "en": "Debt"
+        },
+        "format": "number",
+        "unit": "млрд $",
+        "digits": 1
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT p.value FROM t_nbu_gross_external_debt p WHERE p.id_api = t_nbu_gross_external_debt.id_api AND p.tzep = t_nbu_gross_external_debt.tzep AND p.s181 = t_nbu_gross_external_debt.s181 AND p.dt = strftime(strptime(t_nbu_gross_external_debt.dt, '%Y%m%d') - INTERVAL 1 YEAR, '%Y%m%d')) / 1000, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Рік тому",
+            "en": "A year ago"
+          },
+          "format": "number",
+          "unit": "млрд $",
+          "digits": 1
+        }
+      ],
+      "where": "tzep = 'T071USD_7' AND s181 = 'total' AND id_api IN ('ED','ED_GG','ED_OS','ED_DI','ED_DTC','ED_CB','ED_MI_ar') AND dt = (SELECT max(p.dt) FROM t_nbu_gross_external_debt p WHERE p.tzep = 'T071USD_7')",
+      "order_by": "CASE id_api WHEN 'ED' THEN 0 WHEN 'ED_GG' THEN 1 WHEN 'ED_OS' THEN 2 WHEN 'ED_DI' THEN 3 WHEN 'ED_DTC' THEN 4 WHEN 'ED_CB' THEN 5 WHEN 'ED_MI_ar' THEN 6 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-fdi-flows",
+    "name": "NBU foreign direct investment — quarterly flows",
+    "name_uk": "НБУ — іноземні інвестиції за кварталами",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/statistic/sector-external",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Quarterly inflows and outflows of foreign direct investment (FDI), by equity and debt instruments, since 2015 — check investor appetite before raising capital.",
+    "business_value_uk": "Приплив і відплив прямих іноземних інвестицій щокварталу з 2015 року — чи є апетит в інвесторів, перш ніж залучати капітал.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "fdi",
+      "investment",
+      "external-sector"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/fdif",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "freq",
+      "value"
+    ],
+    "notes": "Values in USD mn; no unit column (tzep) on this endpoint.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "dt",
+        "expr": "['I','II','III','IV'][quarter((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' квартал ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Надійшло в Україну",
+          "en": "Inflow to Ukraine"
+        },
+        "format": "number",
+        "unit": "млн $",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "debt",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_fdi_flows p WHERE p.dt = t_nbu_fdi_flows.dt AND p.id_api = 'FDIf_debt_instr_in_DP_f') AS VARCHAR), '–')",
+          "label": {
+            "uk": "З них боргові інструменти",
+            "en": "Of which debt instruments"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 0
+        },
+        {
+          "key": "out",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_fdi_flows p WHERE p.dt = t_nbu_fdi_flows.dt AND p.id_api = 'FDIf_out_DP_f') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Вкладено за кордон",
+            "en": "Invested abroad"
+          },
+          "format": "number",
+          "unit": "млн $",
+          "digits": 0
+        }
+      ],
+      "where": "id_api = 'FDIf_in_DP_f'",
+      "order_by": "dt DESC"
+    }
+  },
+  {
+    "id": "nbu-fdi-stocks",
+    "name": "NBU foreign direct investment — accumulated totals",
+    "name_uk": "НБУ — накопичені іноземні інвестиції",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "external-sector",
+    "website": "https://bank.gov.ua/ua/statistic/sector-external",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Accumulated direct investment in and out of Ukraine by instrument, quarterly since 2015 — the companion to the quarterly flow data.",
+    "business_value_uk": "Накопичені обсяги прямих інвестицій в Україну й за кордон за інструментами — доповнення до щоквартальних даних про потоки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "fdi",
+      "investment",
+      "external-sector"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/fdis",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "freq",
+      "value"
+    ],
+    "notes": "Values in USD mn; no unit column (tzep) on this endpoint.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "dt",
+        "expr": "'На ' || day(strptime(dt, '%Y%m%d')) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(strptime(dt, '%Y%m%d'))] || ' ' || year(strptime(dt, '%Y%m%d'))",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Прямі інвестиції в Україну",
+          "en": "Direct investment in Ukraine"
+        },
+        "format": "number",
+        "unit": "млрд $",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "debt",
+          "expr": "coalesce(CAST(round((SELECT p.value FROM t_nbu_fdi_stocks p WHERE p.dt = t_nbu_fdi_stocks.dt AND p.id_api = 'FDIs_debt_instr_in_DP_s') / 1000, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "З них боргові інструменти",
+            "en": "Of which debt instruments"
+          },
+          "format": "number",
+          "unit": "млрд $",
+          "digits": 1
+        }
+      ],
+      "where": "id_api = 'FDIs_in_DP_s'",
+      "order_by": "dt DESC"
+    }
+  },
+  {
+    "id": "nbu-state-budget-indicators",
+    "name": "NBU consolidated and state budget indicators",
+    "name_uk": "НБУ — видатки й дефіцит держбюджету",
+    "publisher": "National Bank of Ukraine (source: State Treasury)",
+    "publisher_uk": "Національний банк України (дані Казначейства)",
+    "category": "macro",
+    "subcategory": "public-finance",
+    "website": "https://bank.gov.ua/ua/statistic/macro-indicators",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Budget revenues, expenditures, deficit and financing monthly and yearly since 2011 — the tax-pressure and public-demand signal in one tidy series.",
+    "business_value_uk": "Доходи, видатки, дефіцит і фінансування бюджету з 2011 року в одному ряді — видно податковий тиск і державний попит.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "public-finance",
+      "taxes",
+      "treasury"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/budget",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "freq",
+        "mcr200p",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "freq",
+      "mcr200p",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~5.3 MB, ~20k records). mcr200p = budget level (CBU consolidated, SBU state, LBU local); freq M/Y both present, hence in the key.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'gf_budgtee_Total' THEN 'Видатки — усього' WHEN 'gf_budgtee_2000' THEN 'Поточні видатки' WHEN 'gf_budgtee_3000' THEN 'Капітальні видатки' WHEN 'gf_budgtfd_total' THEN 'Дефіцит (потреба у фінансуванні)' WHEN 'gf_budgtfd_400000' THEN 'Фінансування за рахунок боргу' WHEN 'gf_budgtfd_500000' THEN 'Надходження від приватизації' WHEN 'gf_budgtl_Total' THEN 'Кредитування з бюджету (сальдо)' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "З початку року",
+          "en": "Year to date"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT p.value FROM t_nbu_state_budget_indicators p WHERE p.id_api = t_nbu_state_budget_indicators.id_api AND p.mcr200p = t_nbu_state_budget_indicators.mcr200p AND p.freq = t_nbu_state_budget_indicators.freq AND p.tzep = t_nbu_state_budget_indicators.tzep AND p.dt = strftime(strptime(t_nbu_state_budget_indicators.dt, '%Y%m%d') - INTERVAL 1 YEAR, '%Y%m%d')) / 1000, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Рік тому",
+            "en": "A year ago"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "mcr200p = 'SBU' AND freq = 'M' AND tzep = 'F_M_VC' AND id_api IN ('gf_budgtee_Total','gf_budgtee_2000','gf_budgtee_3000','gf_budgtfd_total','gf_budgtfd_400000','gf_budgtfd_500000','gf_budgtl_Total') AND dt = (SELECT max(p.dt) FROM t_nbu_state_budget_indicators p WHERE p.mcr200p = 'SBU' AND p.freq = 'M' AND p.id_api = 'gf_budgtee_Total')",
+      "order_by": "CASE id_api WHEN 'gf_budgtee_Total' THEN 0 WHEN 'gf_budgtee_2000' THEN 1 WHEN 'gf_budgtee_3000' THEN 2 WHEN 'gf_budgtfd_total' THEN 3 WHEN 'gf_budgtfd_400000' THEN 4 WHEN 'gf_budgtfd_500000' THEN 5 WHEN 'gf_budgtl_Total' THEN 6 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-economic-activity",
+    "name": "NBU real-sector activity indices (GDP, industry, retail, construction)",
+    "name_uk": "НБУ — ВВП, споживання й інвестиції",
+    "publisher": "National Bank of Ukraine (source: Ukrstat)",
+    "publisher_uk": "Національний банк України (дані Держстату)",
+    "category": "macro",
+    "subcategory": "real-economy",
+    "website": "https://bank.gov.ua/ua/statistic/macro-indicators",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "GDP by expenditure, industrial output, retail turnover and construction indices monthly/quarterly/yearly since 2011 — one feed for sector-demand tracking.",
+    "business_value_uk": "ВВП, промисловість, роздрібна торгівля й будівництво з 2011 року — одне джерело, щоб стежити за попитом у своїй галузі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "gdp",
+      "industry",
+      "retail",
+      "construction",
+      "real-economy"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/economicactivity",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "freq",
+        "mcr210i",
+        "mcrk110",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "freq",
+      "mcr210i",
+      "mcrk110",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~6.3 MB, ~24k records). mcr210i = industry/KVED breakdown, mcrk110 = period-comparison code, tzep = unit or index type.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'ea_gdp_es_gdp_cp' THEN 'ВВП' WHEN 'ea_gdp_es_hh' THEN 'Споживання домогосподарств' WHEN 'ea_gdp_es_gfcf' THEN 'Інвестиції в основний капітал' WHEN 'ea_gdp_es_egs' THEN 'Експорт товарів і послуг' WHEN 'ea_gdp_es_igs' THEN 'Імпорт товарів і послуг' WHEN 'ea_gdp_es_net_exp' THEN 'Чистий експорт' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "CASE WHEN id_api = 'ea_gdp_es_igs' THEN abs(value) ELSE value END / 1000",
+        "label": {
+          "uk": "Обсяг",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][quarter((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' квартал ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "meta": [
+        {
+          "key": "real",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_economic_activity p WHERE p.id_api = t_nbu_economic_activity.id_api AND p.freq = t_nbu_economic_activity.freq AND p.dt = t_nbu_economic_activity.dt AND p.tzep = 'PC_C_3') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Реальна зміна за рік",
+            "en": "Real change vs. prior year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((SELECT abs(p.value) FROM t_nbu_economic_activity p WHERE p.id_api = t_nbu_economic_activity.id_api AND p.freq = t_nbu_economic_activity.freq AND p.dt = t_nbu_economic_activity.dt AND p.tzep = 'PCT_') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка ВВП",
+            "en": "Share of GDP"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "freq = 'Q' AND tzep = 'F_' AND id_api IN ('ea_gdp_es_gdp_cp','ea_gdp_es_hh','ea_gdp_es_gfcf','ea_gdp_es_egs','ea_gdp_es_igs','ea_gdp_es_net_exp') AND dt = (SELECT max(p.dt) FROM t_nbu_economic_activity p WHERE p.id_api = 'ea_gdp_es_gdp_cp' AND p.freq = 'Q')",
+      "order_by": "CASE id_api WHEN 'ea_gdp_es_gdp_cp' THEN 0 WHEN 'ea_gdp_es_hh' THEN 1 WHEN 'ea_gdp_es_gfcf' THEN 2 WHEN 'ea_gdp_es_egs' THEN 3 WHEN 'ea_gdp_es_igs' THEN 4 WHEN 'ea_gdp_es_net_exp' THEN 5 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "nbu-labor-market",
+    "name": "NBU labor market indicators (wages, employment, unemployment)",
+    "name_uk": "НБУ — зарплати й борги з зарплати за галузями",
+    "publisher": "National Bank of Ukraine (source: Ukrstat)",
+    "publisher_uk": "Національний банк України (дані Держстату)",
+    "category": "labor",
+    "subcategory": "labour-statistics",
+    "website": "https://bank.gov.ua/ua/statistic/macro-indicators",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Average wages, employment and ILO unemployment by industry since 2006 — payroll benchmarks and labor-supply context for hiring plans.",
+    "business_value_uk": "Середні зарплати, зайнятість і безробіття за галузями з 2006 року — орієнтир для фонду оплати праці та планів найму.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly/quarterly (labour-force survey suspended since 2022)",
+    "tags": [
+      "wages",
+      "unemployment",
+      "employment",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/labormarket",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "mcr210i",
+        "mcrk110",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "freq",
+      "mcr210i",
+      "mcrk110",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~4.8 MB, ~15k records). The ILO unemployment series stops in 2022 (Ukrstat suspended the survey under martial law); wage series continue.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "mcrk110",
+        "expr": "CASE mcrk110 WHEN 'TOTAL' THEN 'Усі галузі' WHEN 'A' THEN 'Сільське господарство' WHEN 'BCDE' THEN 'Промисловість' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля' WHEN 'H' THEN 'Транспорт і пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'IT і зв’язок' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні послуги' WHEN 'N' THEN 'Адміністративні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров’я' WHEN 'R' THEN 'Мистецтво, спорт, дозвілля' WHEN 'S' THEN 'Інші послуги' END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "arrears",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_labor_market p WHERE p.mcrk110 = t_nbu_labor_market.mcrk110 AND p.dt = t_nbu_labor_market.dt AND p.id_api = 'lmss_borgi_zab_ved_') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Борг із зарплати",
+            "en": "Wage arrears"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "id_api = 'lmss_fund_pay_wage' AND tzep = 'N_ONE' AND mcrk110 IN ('TOTAL','A','BCDE','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND dt = (SELECT max(p.dt) FROM t_nbu_labor_market p WHERE p.id_api = 'lmss_fund_pay_wage')",
+      "order_by": "mcrk110 = 'TOTAL' DESC, value DESC",
+      "limit": 17
+    }
+  },
+  {
+    "id": "nbu-business-outlook-survey",
+    "name": "NBU quarterly business outlook survey",
+    "name_uk": "НБУ — ділові очікування підприємств",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "macro",
+    "subcategory": "business-expectations",
+    "website": "https://bank.gov.ua/ua/statistic/nbustatistic/bussines-expectations",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "What Ukrainian companies expect for prices, wages, the exchange rate, output and hiring, by industry, size and region since 2017 — the forward-looking read on the demand you will meet.",
+    "business_value_uk": "Чого компанії чекають від цін, зарплат, курсу, виробництва й найму — за галузями, розміром і регіонами: погляд на попит наперед.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "survey",
+      "expectations",
+      "business-climate",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/qsurvey",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "kod_esrv",
+        "odku",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "kod_esrv",
+      "odku",
+      "tzep",
+      "value"
+    ],
+    "notes": "Full history (~9.4 MB, ~21k records). kod_esrv = respondent breakdown code (industry / size / region), odku = its label, tzep = balance of answers or share.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'q_survey_BOI_total' THEN 'Індекс ділових очікувань (вище 100 — оптимізм)' WHEN 'q_survey_prices_total' THEN 'Очікувана інфляція на рік, %' WHEN 'q_survey_rate_total' THEN 'Очікуваний курс через рік, ₴ за $' WHEN 'q_survey_fin_stand_cur_total' THEN 'Поточний фінансовий стан' WHEN 'q_survey_sales_total' THEN 'Очікування продажів' WHEN 'q_survey_staff_level_total' THEN 'Очікування щодо кількості працівників' WHEN 'q_survey_sell_prices_total' THEN 'Очікування цін продажу' WHEN 'q_survey_purch_prices_total' THEN 'Очікування цін закупівлі' WHEN 'q_survey_wage_costs_total' THEN 'Очікування витрат на зарплату' WHEN 'q_survey_inv_mach_total' THEN 'Очікування інвестицій в обладнання' WHEN 'q_survey_lending_cond_total' THEN 'Умови банківського кредитування' WHEN 'q_survey_output_total' THEN 'Очікування виробництва в Україні' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][quarter((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))] || ' квартал ' || year((strptime(dt, '%Y%m%d') - INTERVAL 1 DAY))",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST((SELECT p.value FROM t_nbu_business_outlook_survey p WHERE p.id_api = t_nbu_business_outlook_survey.id_api AND p.kod_esrv = t_nbu_business_outlook_survey.kod_esrv AND p.tzep = t_nbu_business_outlook_survey.tzep AND p.dt = strftime(strptime(t_nbu_business_outlook_survey.dt, '%Y%m%d') - INTERVAL 3 MONTH, '%Y%m%d')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Кварталом раніше",
+            "en": "Previous quarter"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "kod_esrv IN ('TOTAL','#') AND id_api IN ('q_survey_BOI_total','q_survey_prices_total','q_survey_rate_total','q_survey_fin_stand_cur_total','q_survey_sales_total','q_survey_staff_level_total','q_survey_sell_prices_total','q_survey_purch_prices_total','q_survey_wage_costs_total','q_survey_inv_mach_total','q_survey_lending_cond_total','q_survey_output_total') AND dt = (SELECT max(p.dt) FROM t_nbu_business_outlook_survey p)",
+      "order_by": "list_position(['BOI_total','prices_total','rate_total','fin_stand_cur_total','sales_total','staff_level_total','sell_prices_total','purch_prices_total','wage_costs_total','inv_mach_total','lending_cond_total','output_total'], replace(id_api, 'q_survey_', '')) ASC"
+    }
+  },
+  {
+    "id": "nbu-bank-financial-reports",
+    "name": "NBU per-bank financial statements (balance sheet and income statement, monthly)",
+    "name_uk": "НБУ — активи, капітал і прибуток кожного банку",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banking",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Every bank's balance sheet and income lines for one month, with bank group — pick a safe bank for payroll and deposits and track counterparty risk.",
+    "business_value_uk": "Баланс і прибутки кожного банку за місяць — оберіть надійний банк для зарплат і депозитів та стежте за ризиком контрагентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~25th for the previous month)",
+    "tags": [
+      "banks",
+      "balance-sheet",
+      "counterparty-risk",
+      "nbu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/banksfinrep",
+      "params": {
+        "date": "20260801",
+        "period": "m",
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "nkb",
+        "r034",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "nkb",
+      "mfo",
+      "fullname",
+      "gr_bank",
+      "r034",
+      "tzep",
+      "value"
+    ],
+    "notes": "MAINTENANCE: the API refuses this series without date=YYYYMM01 ('dataset too large'), so the month is pinned to the latest published (202608 as of 2026-09-25; 202609 returned []). Bump monthly. Quarterly variant: period=q. Sister endpoints: banksincexp, basindbank, fcs/ofcs.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "fullname",
+        "expr": "trim(fullname)",
+        "label": {
+          "uk": "Банк",
+          "en": "Bank"
+        }
+      },
+      "badge": {
+        "key": "gr_bank",
+        "label": {
+          "uk": "Група",
+          "en": "Group"
+        },
+        "map": {
+          "A": {
+            "uk": "Державний",
+            "en": "State-owned"
+          },
+          "B": {
+            "uk": "Іноземна група",
+            "en": "Foreign group"
+          },
+          "E": {
+            "uk": "Приватний",
+            "en": "Private"
+          }
+        }
+      },
+      "value": {
+        "key": "assets",
+        "expr": "(SELECT sum(p.value) FROM t_nbu_bank_financial_reports p WHERE p.nkb = t_nbu_bank_financial_reports.nkb AND p.dt = t_nbu_bank_financial_reports.dt AND p.id_api = 'BS1_AssetsTotal') / 1000",
+        "label": {
+          "uk": "Активи",
+          "en": "Assets"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "capital",
+          "expr": "coalesce(CAST(round((SELECT sum(p.value) FROM t_nbu_bank_financial_reports p WHERE p.nkb = t_nbu_bank_financial_reports.nkb AND p.dt = t_nbu_bank_financial_reports.dt AND p.id_api = 'BS1_CapitalTotal') / 1000, 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Капітал",
+            "en": "Equity"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "profit",
+          "expr": "coalesce(CAST(round((SELECT sum(p.value) FROM t_nbu_bank_financial_reports p WHERE p.nkb = t_nbu_bank_financial_reports.nkb AND p.dt = t_nbu_bank_financial_reports.dt AND p.id_api = 'BS1_ProfitLossAfterTax') / 1000, 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Прибуток з початку року",
+            "en": "Year-to-date profit"
+          },
+          "format": "number",
+          "unit": "млрд ₴",
+          "digits": 2
+        }
+      ],
+      "where": "id_api = 'BS1_AssetsTotal' AND r034 = '1'",
+      "order_by": "(SELECT sum(p.value) FROM t_nbu_bank_financial_reports p WHERE p.nkb = t_nbu_bank_financial_reports.nkb AND p.dt = t_nbu_bank_financial_reports.dt AND p.id_api = 'BS1_AssetsTotal') / 1000 DESC"
+    }
+  },
+  {
+    "id": "nbu-banking-system-indicators",
+    "name": "NBU banking-system main indicators (aggregate, monthly)",
+    "name_uk": "НБУ — банківська система: активи, кредити, вклади",
+    "publisher": "National Bank of Ukraine",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "banking",
+    "website": "https://bank.gov.ua/ua/statistic/supervision-statist",
+    "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+    "license": "NBU open data, attribution",
+    "license_uk": "Відкриті дані (з посиланням на НБУ)",
+    "business_value": "Assets, loans, deposits, capital and net lending to government for the whole banking system, monthly and quarterly since 2016 — the health line for the sector you bank with.",
+    "business_value_uk": "Активи, кредити, депозити й капітал усієї банківської системи з 2016 року — загальний стан сектору, де ви тримаєте гроші.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "banks",
+      "banking-system",
+      "assets",
+      "deposits"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/basindbank",
+      "params": {
+        "json": ""
+      },
+      "key": [
+        "dt",
+        "id_api",
+        "freq",
+        "fullname",
+        "tzep"
+      ]
+    },
+    "sample_fields": [
+      "dt",
+      "txt",
+      "txten",
+      "id_api",
+      "parent",
+      "freq",
+      "fullname",
+      "tzep",
+      "value"
+    ],
+    "notes": "Unfiltered dump returns only the system aggregate (fullname '0 Банки', ~12k records); per-bank rows need date=YYYYMM01&period=m. Both M and Q frequencies present, hence freq in the key.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "id_api",
+        "expr": "CASE id_api WHEN 'BS3_Assets' THEN 'Активи банків' WHEN 'BS3_CorporateLoans' THEN 'Кредити бізнесу' WHEN 'BS3_RetailLoans' THEN 'Кредити населенню' WHEN 'BS3_AmountsDueCorp' THEN 'Кошти бізнесу на рахунках' WHEN 'BS3_AmountsDueIndivid' THEN 'Вклади населення' WHEN 'BS3_IGLB' THEN 'ОВДП у портфелі банків' WHEN 'BS3_Equity' THEN 'Капітал банків' WHEN 'BS3_Cash' THEN 'Готівка в касах банків' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1000",
+        "label": {
+          "uk": "Обсяг",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "dt",
+        "expr": "strptime(dt, '%Y%m%d')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST(round((value / nullif((SELECT p.value FROM t_nbu_banking_system_indicators p WHERE p.id_api = t_nbu_banking_system_indicators.id_api AND p.freq = t_nbu_banking_system_indicators.freq AND p.tzep = t_nbu_banking_system_indicators.tzep AND p.dt = strftime(strptime(t_nbu_banking_system_indicators.dt, '%Y%m%d') - INTERVAL 12 MONTH, '%Y%m%d')), 0) - 1) * 100, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "freq = 'M' AND tzep = 'T070_7' AND id_api IN ('BS3_Assets','BS3_CorporateLoans','BS3_RetailLoans','BS3_AmountsDueCorp','BS3_AmountsDueIndivid','BS3_IGLB','BS3_Equity','BS3_Cash') AND dt = (SELECT max(p.dt) FROM t_nbu_banking_system_indicators p WHERE p.freq = 'M' AND p.id_api = 'BS3_Assets')",
+      "order_by": "CASE id_api WHEN 'BS3_Assets' THEN 0 WHEN 'BS3_CorporateLoans' THEN 1 WHEN 'BS3_RetailLoans' THEN 2 WHEN 'BS3_AmountsDueCorp' THEN 3 WHEN 'BS3_AmountsDueIndivid' THEN 4 WHEN 'BS3_IGLB' THEN 5 WHEN 'BS3_Equity' THEN 6 WHEN 'BS3_Cash' THEN 7 ELSE 99 END ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-catalog",
+    "name": "Ukrstat SDMX 3.0 API — dataflow catalog",
+    "name_uk": "Держстат — перелік статистичних наборів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "open-data",
+    "subcategory": "statistics-index",
+    "website": "https://stat.gov.ua/en/development-api",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every Ukrstat dataflow (retail, industry, trade by partner, business register, prices) with its id and version — the index OpenUA uses to auto-ingest new official statistics.",
+    "business_value_uk": "Перелік усіх наборів Держстату — роздріб, промисловість, торгівля, ціни, — за яким OpenUA автоматично підтягує нову статистику.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "sdmx",
+      "ukrstat",
+      "index",
+      "statistics"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/structure/dataflow/SSSU/*/*",
+      "params": {
+        "detail": "allstubs"
+      },
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "data.dataflows",
+      "key": [
+        "id",
+        "version"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "agencyID",
+      "version",
+      "name",
+      "names.uk",
+      "names.en"
+    ],
+    "notes": "~455 dataflows. Data pattern: .../sdmx/3.0/data/dataflow/SSSU/{DF_ID}/+/*?lastNObservations=N with Accept: application/vnd.sdmx.data+csv for a flat table ('+' = latest version). The legacy ukrstat.gov.ua host is geo/TLS-blocked from the US; stat.gov.ua is not.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "names.uk",
+        "expr": "trim(\"names.uk\")"
+      },
+      "where": "nullif(trim(\"names.uk\"), '') IS NOT NULL AND version = (SELECT p.version FROM t_ukrstat_sdmx_catalog p WHERE p.id = t_ukrstat_sdmx_catalog.id ORDER BY TRY_CAST(string_split(p.version, '.') AS INT[]) DESC LIMIT 1)",
+      "order_by": "trim(\"names.uk\") COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-cpi",
+    "name": "Ukrstat inflation (CPI) — price changes for consumer goods and services (latest month)",
+    "name_uk": "Держстат — інфляція за групами товарів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "prices",
+    "website": "https://stat.gov.ua/uk/datasets/zminy-tsin-taryfiv-na-spozhyvchi-tovary-posluhy",
+    "docs_url": "https://stat.gov.ua/en/development-api/step-by-step-example",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official CPI and average prices by product group and region straight from the statistics office, auto-rolling to the latest month — index contracts, rent and wages.",
+    "business_value_uk": "Офіційна інфляція й середні ціни за групами товарів і регіонами, завжди за останній місяць — для індексації договорів, оренди й зарплат.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~10th)",
+    "tags": [
+      "cpi",
+      "inflation",
+      "prices",
+      "sdmx",
+      "ukrstat"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_CONSUMER_GOODS_SERVICE/+/*",
+      "params": {
+        "lastNObservations": "1"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE_PERIOD",
+        "REGION",
+        "GOODS_SERVICES_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_DS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_TS[uk,en]": "NOTES_TS",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "BASE_PERIOD",
+      "REGION",
+      "GOODS_SERVICES_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "SDMX-CSV 2.0 (~9.7 MB, ~5k rows for lastNObservations=1). Drop the lastNObservations param for full history (much larger). Codes are decoded via the DSD at .../structure/datastructure/SSSU/. Verified 2026-09-25: the CSV connector stores every cell as text, so OBS_VALUE is VARCHAR in the lake — cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "GOODS_SERVICES_TYPE",
+        "expr": "CASE GOODS_SERVICES_TYPE WHEN '0' THEN 'Усі товари й послуги' WHEN '01' THEN 'Продукти й безалкогольні напої' WHEN '02' THEN 'Алкоголь і тютюн' WHEN '03' THEN 'Одяг і взуття' WHEN '04' THEN 'Житло й комунальні послуги' WHEN '05' THEN 'Товари для дому' WHEN '06' THEN 'Охорона здоров’я' WHEN '07' THEN 'Транспорт' WHEN '08' THEN 'Зв’язок' WHEN '09' THEN 'Відпочинок і культура' WHEN '10' THEN 'Освіта' WHEN '11' THEN 'Ресторани й готелі' WHEN '12' THEN 'Інші товари й послуги' END",
+        "label": {
+          "uk": "Група товарів",
+          "en": "Product group"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "За рік",
+          "en": "Year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "down"
+      },
+      "date": {
+        "key": "period",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(strptime(replace(TIME_PERIOD, '-M', '-') || '-01', '%Y-%m-%d'))] || ' ' || year(strptime(replace(TIME_PERIOD, '-M', '-') || '-01', '%Y-%m-%d'))",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "mom",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE) - 100, 1) FROM t_ukrstat_sdmx_cpi p WHERE p.GOODS_SERVICES_TYPE = t_ukrstat_sdmx_cpi.GOODS_SERVICES_TYPE AND p.TIME_PERIOD = t_ukrstat_sdmx_cpi.TIME_PERIOD AND p.REGION = t_ukrstat_sdmx_cpi.REGION AND p.INDICATOR = t_ukrstat_sdmx_cpi.INDICATOR AND p.BASE_PERIOD = 'PREV_MONTH') AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "ytd",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE) - 100, 1) FROM t_ukrstat_sdmx_cpi p WHERE p.GOODS_SERVICES_TYPE = t_ukrstat_sdmx_cpi.GOODS_SERVICES_TYPE AND p.TIME_PERIOD = t_ukrstat_sdmx_cpi.TIME_PERIOD AND p.REGION = t_ukrstat_sdmx_cpi.REGION AND p.INDICATOR = t_ukrstat_sdmx_cpi.INDICATOR AND p.BASE_PERIOD = 'DEC_PREV_YEAR') AS VARCHAR), '–')",
+          "label": {
+            "uk": "З початку року",
+            "en": "Year to date"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        }
+      ],
+      "where": "INDICATOR = 'INDEX_CONSUMPRICE' AND REGION = 'UA00000000000000000' AND BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND FREQ = 'M' AND GOODS_SERVICES_TYPE IN ('0','01','02','03','04','05','06','07','08','09','10','11','12') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_cpi p WHERE p.FREQ = 'M' AND p.INDICATOR = 'INDEX_CONSUMPRICE')",
+      "order_by": "GOODS_SERVICES_TYPE ASC",
+      "limit": 13
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-quarterly-national-accounts",
+    "name": "Ukrstat quarterly national accounts (GDP) — latest observations",
+    "name_uk": "Держстат — ВВП за кварталами",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "national-accounts",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Quarterly and annual GDP by sector (NACE) and by expenditure at current and constant prices — the top-line demand series for any Ukrainian business plan.",
+    "business_value_uk": "ВВП за галузями й компонентами витрат у поточних і постійних цінах — базовий ряд попиту для будь-якого бізнес-плану в Україні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "gdp",
+      "national-accounts",
+      "sdmx",
+      "ukrstat"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_QUARTERLY_NATIONAL_ACCOUNTS/+/*",
+      "params": {
+        "lastNObservations": "1"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "PRICE_TYPE",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_DS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_TS[uk,en]": "NOTES_TS",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "PRICE_TYPE",
+      "NACE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "SDMX-CSV 2.0 (~400 KB for lastNObservations=1). Drop the param for full history. Verified 2026-09-25: the CSV connector stores every cell as text, so OBS_VALUE is VARCHAR in the lake — cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "CASE INDICATOR WHEN 'GROSS_DOM_PRODUCT' THEN 'ВВП' WHEN 'FINAL_CONS_EXP_HOUSE' THEN 'Споживання домогосподарств' WHEN 'FINAL_CONS_EXP_GOVER' THEN 'Споживання держави' WHEN 'GROSS_FIXED_CAP_FORM' THEN 'Інвестиції в основний капітал' WHEN 'EXPORTS_GOODS' THEN 'Експорт товарів і послуг' WHEN 'IMPORTS_GOODS' THEN 'Імпорт товарів і послуг' WHEN 'COMP_EMP' THEN 'Оплата праці найманих працівників' WHEN 'GROSS_SURPLUS_INCOME' THEN 'Валовий прибуток і змішаний дохід' WHEN 'TAXES_PROD' THEN 'Податки на продукти' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1000",
+        "label": {
+          "uk": "У поточних цінах",
+          "en": "Current prices"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "period",
+        "expr": "['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD, 1) AS INT)] || ' квартал ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "real",
+          "expr": "coalesce(CAST((SELECT round(TRY_CAST(p.OBS_VALUE AS DOUBLE) - 100, 1) FROM t_ukrstat_sdmx_quarterly_national_accounts p WHERE p.INDICATOR = t_ukrstat_sdmx_quarterly_national_accounts.INDICATOR AND p.NACE = t_ukrstat_sdmx_quarterly_national_accounts.NACE AND p.TIME_PERIOD = t_ukrstat_sdmx_quarterly_national_accounts.TIME_PERIOD AND p.FREQ = t_ukrstat_sdmx_quarterly_national_accounts.FREQ AND p.PRICE_TYPE = 'IDX_VOLUME_CONST_2021') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Реальна зміна за рік",
+            "en": "Real change vs. prior year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "FREQ = 'Q' AND NACE = '_T' AND PRICE_TYPE = 'CURR_PRICES' AND INDICATOR IN ('GROSS_DOM_PRODUCT','FINAL_CONS_EXP_HOUSE','FINAL_CONS_EXP_GOVER','GROSS_FIXED_CAP_FORM','EXPORTS_GOODS','IMPORTS_GOODS','COMP_EMP','GROSS_SURPLUS_INCOME','TAXES_PROD') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_quarterly_national_accounts p WHERE p.FREQ = 'Q')",
+      "order_by": "list_position(['GROSS_DOM_PRODUCT','FINAL_CONS_EXP_HOUSE','FINAL_CONS_EXP_GOVER','GROSS_FIXED_CAP_FORM','EXPORTS_GOODS','IMPORTS_GOODS','COMP_EMP','GROSS_SURPLUS_INCOME','TAXES_PROD'], INDICATOR) ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-salary-level",
+    "name": "Ukrstat average wages by industry, region, sex and age — latest observations",
+    "name_uk": "Держстат — зарплати за галузями, регіонами й статтю",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://stat.gov.ua/uk/datasets",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Average monthly and hourly wages broken down by economic activity section (KVED), region, sex and age group — benchmark payroll offers and estimate labor cost per hire.",
+    "business_value_uk": "Середня місячна й погодинна зарплата за видами діяльності, областями, статтю та віком — щоб зробити кандидату конкурентну пропозицію.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly/annual",
+    "tags": [
+      "wages",
+      "salary",
+      "labor",
+      "sdmx",
+      "ukrstat"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SALARY_LEVEL_OF_EMPLOYEES/+/*",
+      "params": {
+        "lastNObservations": "1"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "PERIOD_OF_TIME",
+        "SEX",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_DS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_TS[uk,en]": "NOTES_TS",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "PERIOD_OF_TIME",
+      "SEX",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED"
+    ],
+    "notes": "SDMX-CSV 2.0 (~1.8 MB, ~1.6k rows for lastNObservations=1). Companion dataflow DF_SALARY_PAYMENT_STATUS covers wage arrears. Verified 2026-09-25: the CSV connector stores every cell as text, so OBS_VALUE is VARCHAR in the lake — cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "CASE BREAKDOWN WHEN '_T' THEN 'Усі галузі' WHEN 'B-E' THEN 'Промисловість' WHEN 'A' THEN 'Сільське господарство' WHEN 'B' THEN 'Добувна промисловість' WHEN 'C' THEN 'Переробна промисловість' WHEN 'D' THEN 'Енергетика' WHEN 'E' THEN 'Вода й відходи' WHEN 'F' THEN 'Будівництво' WHEN 'G' THEN 'Торгівля' WHEN 'H' THEN 'Транспорт і пошта' WHEN 'I' THEN 'Готелі й ресторани' WHEN 'J' THEN 'IT і зв’язок' WHEN 'K' THEN 'Фінанси й страхування' WHEN 'L' THEN 'Нерухомість' WHEN 'M' THEN 'Професійні послуги' WHEN 'N' THEN 'Адміністративні послуги' WHEN 'O' THEN 'Держуправління й оборона' WHEN 'P' THEN 'Освіта' WHEN 'Q' THEN 'Охорона здоров’я' WHEN 'R' THEN 'Мистецтво, спорт, дозвілля' WHEN 'S' THEN 'Інші послуги' END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Зарплата на місяць",
+          "en": "Monthly pay"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((SELECT p.OBS_VALUE FROM t_ukrstat_sdmx_salary_level p WHERE p.BREAKDOWN = t_ukrstat_sdmx_salary_level.BREAKDOWN AND p.BREAKDOWN_CATEGORY = t_ukrstat_sdmx_salary_level.BREAKDOWN_CATEGORY AND p.PERIOD_OF_TIME = t_ukrstat_sdmx_salary_level.PERIOD_OF_TIME AND p.TIME_PERIOD = t_ukrstat_sdmx_salary_level.TIME_PERIOD AND p.REGION = t_ukrstat_sdmx_salary_level.REGION AND p.SEX = 'FEMALE') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "men",
+          "expr": "coalesce(CAST((SELECT p.OBS_VALUE FROM t_ukrstat_sdmx_salary_level p WHERE p.BREAKDOWN = t_ukrstat_sdmx_salary_level.BREAKDOWN AND p.BREAKDOWN_CATEGORY = t_ukrstat_sdmx_salary_level.BREAKDOWN_CATEGORY AND p.PERIOD_OF_TIME = t_ukrstat_sdmx_salary_level.PERIOD_OF_TIME AND p.TIME_PERIOD = t_ukrstat_sdmx_salary_level.TIME_PERIOD AND p.REGION = t_ukrstat_sdmx_salary_level.REGION AND p.SEX = 'MALE') AS VARCHAR), '–')",
+          "label": {
+            "uk": "Чоловіки",
+            "en": "Men"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "BREAKDOWN_CATEGORY = 'ECONOMIC_ACTIVITY_TYPE' AND PERIOD_OF_TIME = 'MONTH' AND SEX = '_T' AND REGION = 'UA00000000000000000' AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_salary_level p WHERE p.BREAKDOWN_CATEGORY = 'ECONOMIC_ACTIVITY_TYPE')",
+      "order_by": "BREAKDOWN = '_T' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 21
+    }
+  },
+  {
+    "id": "minfin-nbu-rates",
+    "name": "Minfin.com.ua — NBU rates for the current day",
+    "name_uk": "Minfin.com.ua — офіційний курс НБУ на сьогодні",
+    "publisher": "Minfin.com.ua (MULTI.UA LLC, private aggregator)",
+    "publisher_uk": "Minfin.com.ua",
+    "category": "finance",
+    "subcategory": "currency",
+    "website": "https://minfin.com.ua/ua/currency/",
+    "docs_url": "https://minfin.com.ua/ua/developers/api/",
+    "license": "Commercial, per tariff plan",
+    "license_uk": "Платний доступ за тарифом",
+    "business_value": "The NBU rate in Minfin's normalized currency format, so one client handles NBU, interbank and bank rates the same way.",
+    "business_value_uk": "Офіційний курс НБУ у форматі Мінфіну — один обробник для курсів НБУ, міжбанку й банків без зайвих перетворень.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "currency",
+      "nbu",
+      "minfin",
+      "paid"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "paid-key",
+      "env": "MINFIN_API_KEY",
+      "signup_url": "https://minfin.com.ua/ua/developers/api/",
+      "notes": "The key is a path segment, not a header; pick a tariff plan, register, copy the key."
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.minfin.com.ua/nbu/${MINFIN_API_KEY}/",
+      "key": [
+        "currency",
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "currency",
+      "bid",
+      "ask",
+      "date",
+      "source"
+    ],
+    "notes": "A dummy key returns 403, proving the gate. Per-date history: /nbu/{key}/YYYY-MM-DD/. Record shape (and hence key fields) unverified without a key; adjust records_path after the first real pull."
+  },
+  {
+    "id": "minfin-interbank-rates",
+    "name": "Minfin.com.ua — interbank FX rates for the current day",
+    "name_uk": "Minfin.com.ua — міжбанківський курс на сьогодні",
+    "publisher": "Minfin.com.ua (MULTI.UA LLC, private aggregator)",
+    "publisher_uk": "Minfin.com.ua",
+    "category": "finance",
+    "subcategory": "currency",
+    "website": "https://minfin.com.ua/ua/currency/mb/",
+    "docs_url": "https://minfin.com.ua/ua/developers/api/",
+    "license": "Commercial, per tariff plan",
+    "license_uk": "Платний доступ за тарифом",
+    "business_value": "Intraday interbank buy/sell rates for USD and EUR — the wholesale rate importers and exporters actually transact at, ahead of the official rate.",
+    "business_value_uk": "Купівля й продаж долара та євро на міжбанку протягом дня — реальний оптовий курс для імпортерів і експортерів ще до офіційного.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime (trading hours)",
+    "tags": [
+      "currency",
+      "interbank",
+      "minfin",
+      "realtime",
+      "paid"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "paid-key",
+      "env": "MINFIN_API_KEY",
+      "signup_url": "https://minfin.com.ua/ua/developers/api/",
+      "notes": "The key is a path segment, not a header."
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.minfin.com.ua/mb/${MINFIN_API_KEY}/",
+      "key": [
+        "currency",
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "currency",
+      "bid",
+      "ask",
+      "date",
+      "source"
+    ],
+    "notes": "Latest tick per currency: /mb/latest/{key}/?currency=usd. Per-date history: /mb/{key}/YYYY-MM-DD/. Public HTML fallback minfin.com.ua/ua/currency/mb/ scrapes fine (200). Record shape unverified without a key. Documented /mb/ record shape: id, pointDate, date, ask, bid, currency (per quote); the key (currency, date) is unique per quote."
+  },
+  {
+    "id": "minfin-bank-average-rates",
+    "name": "Minfin.com.ua — average commercial-bank and card rates",
+    "name_uk": "Minfin.com.ua — середній курс у банках і для карток",
+    "publisher": "Minfin.com.ua (MULTI.UA LLC, private aggregator)",
+    "publisher_uk": "Minfin.com.ua",
+    "category": "finance",
+    "subcategory": "currency",
+    "website": "https://minfin.com.ua/ua/currency/banks/",
+    "docs_url": "https://minfin.com.ua/ua/developers/api/",
+    "license": "Commercial, per tariff plan",
+    "license_uk": "Платний доступ за тарифом",
+    "business_value": "The average buy/sell rate across Ukrainian banks plus Visa/Mastercard conversion rates — what customers pay at the counter and on cards.",
+    "business_value_uk": "Середній курс купівлі й продажу в банках плюс курси конвертації Visa та Mastercard — скільки насправді платять клієнти в касі й карткою.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "currency",
+      "banks",
+      "cards",
+      "minfin",
+      "paid"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "paid-key",
+      "env": "MINFIN_API_KEY",
+      "signup_url": "https://minfin.com.ua/ua/developers/api/",
+      "notes": "The key is a path segment, not a header."
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.minfin.com.ua/summary/${MINFIN_API_KEY}/",
+      "key": [
+        "currency",
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "currency",
+      "bid",
+      "ask",
+      "date",
+      "source"
+    ],
+    "notes": "Per card type: /card/{key}/{type}/YYYY-MM-DD/; per-bank rates: minfin.com.ua/api/exchrates/{key}/{currency}/. Record shape unverified without a key."
+  }
+]

@@ -1,0 +1,340 @@
+{
+  "id": "prices",
+  "title": {"uk": "Ціни", "en": "Prices"},
+  "summary": {"uk": "Продукти, знижки, пальне й офіційні середні ціни", "en": "Groceries, deals, fuel and official average prices"},
+  "icon": "tag",
+  "also": ["agro-grain-prices", "realestate-housing-prices", "energy-fuel", "economy-inflation"],
+  "order": 20,
+  "categories": ["retail"],
+  "ask": [
+    {"uk": "Скільки зараз коштує базовий кошик продуктів?", "en": "What does a basic grocery basket cost now?"},
+    {"uk": "Де найдешевше заправитись дизелем?", "en": "Where is diesel cheapest?"}
+  ],
+  "views": [
+    {
+      "id": "prices-basket",
+      "title": {"uk": "Кошик продуктів", "en": "Grocery basket"},
+      "summary": {"uk": "Базові продукти в Сільпо проти середніх цін", "en": "Staples at Silpo vs national average prices"},
+      "size": "l",
+      "sources": ["silpo-mcp-staple-basket", "ukrstat-sdmx-cpi", "silpo-mcp-milk", "megamarket-milk-prices"],
+      "headline": {
+        "sql": "WITH s AS ( SELECT _call, brandTitle, price, TRY_CAST(replace(regexp_extract(displayRatio, '^([0-9]+(?:[.,][0-9]+)?)', 1), ',', '.') AS DOUBLE) AS amt, regexp_extract(displayRatio, '([^0-9.,]+)$', 1) AS u FROM t_silpo_mcp_staple_basket WHERE price > 0 ), m(k, name, code, unit, factor, ord) AS (VALUES ('milk', 'Молоко', '01_1_4_1_59', 'кг', 1.0, 1), ('bread', 'Хліб', '01_1_1_2_2', 'кг', 1.0, 2), ('eggs', 'Яйця', '01_1_4_7_73', '10 шт', 10.0, 3), ('buckwheat', 'Гречка', '01_1_1_5_20', 'кг', 1.0, 4), ('sugar', 'Цукор', '01_1_8_1_104', 'кг', 1.0, 5), ('sunflower-oil', 'Олія', '01_1_5_4_78', 'л', 1.0, 6), ('butter', 'Масло вершкове', '01_1_5_1_74', '200 г', 0.2, 7), ('chicken-fillet', 'Куряче філе', '01_1_2_4_33', 'кг', 1.0, 8), ('potatoes', 'Картопля', '01_1_7_7_103', 'кг', 1.0, 9), ('onion', 'Цибуля', '01_1_7_4_96', 'кг', 1.0, 10)), o AS ( SELECT GOODS_SERVICES_TYPE AS code, TRY_CAST(OBS_VALUE AS DOUBLE) AS p FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION = 'UA00000000000000000' ), j AS ( SELECT m.ord, m.k, nullif(trim(s.brandTitle), '') AS brand, m.name || coalesce(' ' || nullif(trim(s.brandTitle), ''), '') || ', ' || m.unit AS product, round(s.price / (s.amt * CASE WHEN s.u IN ('г', 'мл') THEN 0.001 ELSE 1 END) * m.factor, 2) AS silpo, o.p AS official FROM m JOIN s ON s._call = m.k LEFT JOIN o ON o.code = m.code WHERE s.amt > 0 ) SELECT round(sum(silpo), 2) AS total FROM j WHERE official IS NOT NULL", "as_of": "live",
+        "value": {"key": "total", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "10 базових продуктів у Сільпо, Київ", "en": "10 staple foods at Silpo, Kyiv"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Кошик проти середніх цін", "en": "Basket vs average prices"},
+          "note": {
+            "uk": "У Сільпо брендові товари в Києві. Середня ціна: минулий місяць, усі магазини й ринки України, тому вона нижча",
+            "en": "Silpo sells branded goods in Kyiv. The average is last month's, over all shops and markets in Ukraine, so it is lower"
+          },
+          "sql": "WITH s AS ( SELECT _call, brandTitle, price, TRY_CAST(replace(regexp_extract(displayRatio, '^([0-9]+(?:[.,][0-9]+)?)', 1), ',', '.') AS DOUBLE) AS amt, regexp_extract(displayRatio, '([^0-9.,]+)$', 1) AS u FROM t_silpo_mcp_staple_basket WHERE price > 0 ), m(k, name, code, unit, factor, ord) AS (VALUES ('milk', 'Молоко', '01_1_4_1_59', 'кг', 1.0, 1), ('bread', 'Хліб', '01_1_1_2_2', 'кг', 1.0, 2), ('eggs', 'Яйця', '01_1_4_7_73', '10 шт', 10.0, 3), ('buckwheat', 'Гречка', '01_1_1_5_20', 'кг', 1.0, 4), ('sugar', 'Цукор', '01_1_8_1_104', 'кг', 1.0, 5), ('sunflower-oil', 'Олія', '01_1_5_4_78', 'л', 1.0, 6), ('butter', 'Масло вершкове', '01_1_5_1_74', '200 г', 0.2, 7), ('chicken-fillet', 'Куряче філе', '01_1_2_4_33', 'кг', 1.0, 8), ('potatoes', 'Картопля', '01_1_7_7_103', 'кг', 1.0, 9), ('onion', 'Цибуля', '01_1_7_4_96', 'кг', 1.0, 10)), o AS ( SELECT GOODS_SERVICES_TYPE AS code, TRY_CAST(OBS_VALUE AS DOUBLE) AS p FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION = 'UA00000000000000000' ), j AS ( SELECT m.ord, m.k, nullif(trim(s.brandTitle), '') AS brand, m.name || coalesce(' ' || nullif(trim(s.brandTitle), ''), '') || ', ' || m.unit AS product, round(s.price / (s.amt * CASE WHEN s.u IN ('г', 'мл') THEN 0.001 ELSE 1 END) * m.factor, 2) AS silpo, o.p AS official FROM m JOIN s ON s._call = m.k LEFT JOIN o ON o.code = m.code WHERE s.amt > 0 ) SELECT round(sum(official), 2) AS official, round(100 * (sum(silpo) / sum(official) - 1), 1) AS diff, (SELECT substr(max(TIME_PERIOD), 7, 2) FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS') AS month FROM j WHERE official IS NOT NULL", "as_of": "live",
+          "fields": [
+            {"key": "diff", "label": {"uk": "Проти середніх цін", "en": "Vs average prices"}, "format": "change", "unit": "%", "digits": 1, "better": "down"},
+            {"key": "official", "label": {"uk": "За середніми цінами", "en": "At average prices"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Продукт за продуктом", "en": "Item by item"},
+          "note": {
+            "uk": "Ціну упаковки перераховано на кількість біля назви продукту",
+            "en": "Pack prices are recalculated to the amount next to each product"
+          },
+          "sql": "WITH s AS ( SELECT _call, brandTitle, displayRatio, price, TRY_CAST(replace(regexp_extract(displayRatio, '^([0-9]+(?:[.,][0-9]+)?)', 1), ',', '.') AS DOUBLE) AS amt, regexp_extract(displayRatio, '([^0-9.,]+)$', 1) AS u FROM t_silpo_mcp_staple_basket WHERE price > 0 ), m(k, name, code, unit, factor, ord) AS (VALUES ('milk', 'Молоко', '01_1_4_1_59', 'кг', 1.0, 1), ('bread', 'Хліб', '01_1_1_2_2', 'кг', 1.0, 2), ('eggs', 'Яйця', '01_1_4_7_73', '10 шт', 10.0, 3), ('buckwheat', 'Гречка', '01_1_1_5_20', 'кг', 1.0, 4), ('sugar', 'Цукор', '01_1_8_1_104', 'кг', 1.0, 5), ('sunflower-oil', 'Олія', '01_1_5_4_78', 'л', 1.0, 6), ('butter', 'Масло вершкове', '01_1_5_1_74', '200 г', 0.2, 7), ('chicken-fillet', 'Куряче філе', '01_1_2_4_33', 'кг', 1.0, 8), ('potatoes', 'Картопля', '01_1_7_7_103', 'кг', 1.0, 9), ('onion', 'Цибуля', '01_1_7_4_96', 'кг', 1.0, 10)), o AS ( SELECT GOODS_SERVICES_TYPE AS code, TRY_CAST(OBS_VALUE AS DOUBLE) AS p FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION = 'UA00000000000000000' ), j AS ( SELECT m.ord, m.k, s.price AS shelf, regexp_replace(s.displayRatio, '^([0-9.,]+)', '\\1 ') AS pack, nullif(trim(s.brandTitle), '') AS brand, m.name || coalesce(' ' || nullif(trim(s.brandTitle), ''), '') || ', ' || m.unit AS product, round(s.price / (s.amt * CASE WHEN s.u IN ('г', 'мл') THEN 0.001 ELSE 1 END) * m.factor, 2) AS silpo, o.p AS official FROM m JOIN s ON s._call = m.k LEFT JOIN o ON o.code = m.code WHERE s.amt > 0 ) SELECT k AS product, brand, shelf, pack, replace(replace(replace(replace(pack, 'кг', 'kg'), 'мл', 'ml'), 'шт', 'pcs'), ' г', ' g') AS pack__en, silpo, official, round(100 * (silpo / official - 1), 1) AS diff FROM j ORDER BY ord", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "product", "label": {"uk": "Продукт", "en": "Product"}, "map": {"milk": {"uk": "Молоко, кг", "en": "Milk, kg"}, "bread": {"uk": "Хліб, кг", "en": "Bread, kg"}, "eggs": {"uk": "Яйця, 10 шт", "en": "Eggs, 10"}, "buckwheat": {"uk": "Гречка, кг", "en": "Buckwheat, kg"}, "sugar": {"uk": "Цукор, кг", "en": "Sugar, kg"}, "sunflower-oil": {"uk": "Олія, л", "en": "Sunflower oil, liter"}, "butter": {"uk": "Масло вершкове, 200 г", "en": "Butter, 200 g"}, "chicken-fillet": {"uk": "Куряче філе, кг", "en": "Chicken fillet, kg"}, "potatoes": {"uk": "Картопля, кг", "en": "Potatoes, kg"}, "onion": {"uk": "Цибуля, кг", "en": "Onions, kg"}}},
+            {"key": "brand", "label": {"uk": "Марка", "en": "Brand"}},
+            {"key": "pack", "label": {"uk": "Упаковка", "en": "Pack"}},
+            {"key": "shelf", "label": {"uk": "Ціна упаковки", "en": "Pack price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "silpo", "label": {"uk": "У Сільпо", "en": "At Silpo"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "official", "label": {"uk": "Середня в Україні", "en": "Ukraine average"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "diff", "label": {"uk": "Проти середньої", "en": "Vs average"}, "format": "change", "unit": "%", "digits": 0, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Молоко в різних мережах", "en": "Milk across chains"},
+          "note": {"uk": "Те саме молоко в Києві: Сільпо на вул. Басейній, 6, та інтернет-магазин megamarket.ua. Ціна за одну упаковку", "en": "The same milk in Kyiv: Silpo at 6 Baseina St and the online shop megamarket.ua. Price of one pack"},
+          "sql": "WITH k(milk, grams) AS (VALUES ('yahotynske-2.6-870', 870), ('prostonashe-2.5-870', 870), ('ferma-2.5-840', 840), ('molokiia-ultra-2.5-950', 950)), p AS ( SELECT 'silpo' AS chain, _call AS milk, TRY_CAST(regexp_extract(displayRatio, '^([0-9]+) ?г$', 1) AS INTEGER) AS grams, price FROM t_silpo_mcp_milk WHERE stock > 0 UNION ALL SELECT 'megamarket', milk, grams, price FROM t_megamarket_milk_prices ), m AS ( SELECT k.milk, p.chain, p.price, round(p.price / k.grams * 1000, 2) AS per_kg FROM k JOIN p ON p.milk = k.milk AND p.grams = k.grams WHERE p.price > 0 ) SELECT milk, chain, price, per_kg FROM m QUALIFY count(*) OVER (PARTITION BY milk) > 1 ORDER BY min(per_kg) OVER (PARTITION BY milk), milk, per_kg, chain",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "milk", "label": {"uk": "Молоко", "en": "Milk"}, "map": {"yahotynske-2.6-870": {"uk": "Яготинське 2,6 %, 870 г", "en": "Yahotynske 2.6%, 870 g"}, "prostonashe-2.5-870": {"uk": "Простонаше 2,5 %, 870 г", "en": "Prostonashe 2.5%, 870 g"}, "ferma-2.5-840": {"uk": "Ферма 2,5 %, 840 г", "en": "Ferma 2.5%, 840 g"}, "molokiia-ultra-2.5-950": {"uk": "Молокія Ультра 2,5 %, 950 г", "en": "Molokiia Ultra 2.5%, 950 g"}}},
+            {"key": "chain", "label": {"uk": "Мережа", "en": "Chain"}, "map": {"silpo": {"uk": "Сільпо", "en": "Silpo"}, "megamarket": {"uk": "МегаМаркет", "en": "Megamarket"}}},
+            {"key": "price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "per_kg", "label": {"uk": "За кг", "en": "Per kg"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Наскільки Сільпо дорожче за середні ціни по Україні?", "en": "How much pricier is Silpo than the national average?"},
+        {"uk": "Де зараз найдешевше молоко?", "en": "Where is milk cheapest right now?"}
+      ]
+    },
+    {
+      "id": "prices-discounts",
+      "title": {"uk": "Найбільші знижки", "en": "Biggest discounts"},
+      "summary": {"uk": "Акції в Сільпо і Metro прямо зараз", "en": "Deals at Silpo and Metro right now"},
+      "size": "m",
+      "sources": ["silpo-prices-kyiv"],
+      "headline": {
+        "sql": "SELECT round(100.0 * count(*) FILTER (WHERE on_promo) / nullif(count(*), 0), 0) AS share FROM t_silpo_prices_kyiv WHERE price > 0", "as_of": "live",
+        "value": {"key": "share", "format": "percent", "digits": 0},
+        "caption": {"uk": "Частка товарів Сільпо зі знижкою", "en": "Share of Silpo products on sale"}
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {"uk": "Найбільші знижки в Сільпо", "en": "Biggest deals at Silpo"},
+          "note": {
+            "uk": "Вагові товари — ціна за 100 г",
+            "en": "Loose goods are priced per 100 g"
+          },
+          "sql": "SELECT name, category, price, old_price, discount, url FROM ( SELECT CASE WHEN length(t) > 56 THEN regexp_replace(left(t, 54), '\\s+\\S*$', '') || '…' ELSE t END || CASE WHEN unit = 'кг' THEN ', 100 г' WHEN pack IS NULL OR pack IN ('шт', 'пачка') THEN '' ELSE ', ' || regexp_replace(pack, '([0-9])([а-я])', '\\1 \\2') END AS name, category_title AS category, price, old_price, round(discount_pct) AS discount, 'https://silpo.ua/product/' || slug AS url, discount_pct, rating_count, row_number() OVER (PARTITION BY category_title ORDER BY discount_pct DESC, rating_count DESC NULLS LAST) AS rn FROM (SELECT *, trim(regexp_replace(title, '[®™]', '', 'g')) AS t FROM t_silpo_prices_kyiv) WHERE on_promo AND price > 0 AND old_price > price AND discount_pct IS NOT NULL AND slug IS NOT NULL AND category_title NOT IN ('Гігієна та краса', 'Для дому', 'Для тварин', 'Квіти, товари для саду та городу', 'Сигарети, стіки, жуйки', 'БАДи', 'Дитячі товари') ) WHERE rn = 1 ORDER BY discount_pct DESC, rating_count DESC NULLS LAST", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "subtitle": "category",
+            "value": {"key": "price", "format": "money", "unit": "₴", "digits": 2},
+            "meta": [
+              {"key": "old_price", "label": {"uk": "Було", "en": "Was"}, "format": "money", "unit": "₴", "digits": 2},
+              {"key": "discount", "label": {"uk": "Знижка", "en": "Discount"}, "format": "percent", "digits": 0}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де в Сільпо найбільше акцій", "en": "Where Silpo has the most deals"},
+          "sql": "SELECT category_title AS category, round(100.0 * count(*) FILTER (WHERE on_promo) / count(*), 1) AS share FROM t_silpo_prices_kyiv WHERE category_title IS NOT NULL AND price > 0 GROUP BY 1 HAVING count(*) >= 20 ORDER BY 2 DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "category", "label": {"uk": "Категорія", "en": "Category"}},
+            {"key": "share", "label": {"uk": "Зі знижкою", "en": "On sale"}, "format": "percent", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Які продукти в Сільпо зараз зі знижкою понад 40 %?", "en": "Which Silpo foods are more than 40% off now?"},
+        {"uk": "Що вигідно закупити в Metro цього тижня?", "en": "What is worth stocking up on at Metro this week?"}
+      ]
+    },
+    {
+      "id": "prices-fuel",
+      "title": {"uk": "Ціни на пальне", "en": "Fuel prices"},
+      "summary": {"uk": "Бензин, дизель і газ: мережі АЗС та області", "en": "Gasoline, diesel and LPG by station chain and region"},
+      "size": "s",
+      "sources": ["minfin-fuel-prices-average", "minfin-fuel-prices-by-network", "minfin-fuel-prices-by-region"],
+      "headline": {
+        "sql": "SELECT TRY_CAST(replace(nullif(trim(price_uah), ''), ',', '.') AS DOUBLE) AS a95 FROM t_minfin_fuel_prices_average WHERE replace(fuel, chr(173), '') = 'Бензин А-95'", "as_of": "live",
+        "value": {"key": "a95", "format": "money", "unit": "₴", "digits": 2},
+        "caption": {"uk": "Літр А-95, середня ціна по Україні", "en": "A liter of A-95, national average"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Середні ціни по Україні", "en": "National average prices"},
+          "note": {
+            "uk": "За літр",
+            "en": "Per liter"
+          },
+          "sql": "SELECT CASE replace(fuel, chr(173), '') WHEN 'Бензин А-95' THEN 'a95' WHEN 'Бензин А-95 преміум' THEN 'a95p' WHEN 'Бензин А-92' THEN 'a92' WHEN 'Дизельне паливо' THEN 'dp' WHEN 'Газ автомобільний' THEN 'lpg' ELSE replace(fuel, chr(173), '') END AS fuel,TRY_CAST(replace(nullif(trim(price_uah), ''), ',', '.') AS DOUBLE) AS price, TRY_CAST(replace(nullif(trim(change_uah), ''), ',', '.') AS DOUBLE) AS change FROM t_minfin_fuel_prices_average WHERE TRY_CAST(replace(nullif(trim(price_uah), ''), ',', '.') AS DOUBLE) > 0 ORDER BY CASE replace(fuel, chr(173), '') WHEN 'Бензин А-95' THEN 1 WHEN 'Бензин А-95 преміум' THEN 2 WHEN 'Бензин А-92' THEN 3 WHEN 'Дизельне паливо' THEN 4 ELSE 5 END", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "fuel", "label": {"uk": "Пальне", "en": "Fuel"}, "map": {"a95": {"uk": "Бензин А-95", "en": "Petrol A-95"}, "a95p": {"uk": "А-95 преміум", "en": "A-95 premium"}, "a92": {"uk": "Бензин А-92", "en": "Petrol A-92"}, "dp": {"uk": "Дизель", "en": "Diesel"}, "lpg": {"uk": "Автогаз", "en": "Autogas (LPG)"}}},
+            {"key": "price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "change", "label": {"uk": "Зміна", "en": "Change"}, "format": "change", "unit": "₴", "digits": 2, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Найдешевші мережі АЗС", "en": "Cheapest station chains"},
+          "sql": "SELECT network, TRY_CAST(replace(nullif(trim(a95), ''), ',', '.') AS DOUBLE) AS a95, TRY_CAST(replace(nullif(trim(diesel), ''), ',', '.') AS DOUBLE) AS diesel, TRY_CAST(replace(nullif(trim(lpg), ''), ',', '.') AS DOUBLE) AS lpg FROM t_minfin_fuel_prices_by_network WHERE TRY_CAST(replace(nullif(trim(a95), ''), ',', '.') AS DOUBLE) > 0 AND network IS NOT NULL ORDER BY a95, diesel NULLS LAST", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "network", "label": {"uk": "Мережа", "en": "Chain"}},
+            {"key": "a95", "label": {"uk": "А-95", "en": "A-95"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "diesel", "label": {"uk": "Дизель", "en": "Diesel"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "lpg", "label": {"uk": "Автогаз", "en": "LPG"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Де дешевше, а де дорожче", "en": "Cheapest and most expensive regions"},
+          "note": {
+            "uk": "Без Донецької та Луганської областей: дані неповні",
+            "en": "Without Donetsk and Luhansk regions, whose data is incomplete"
+          },
+          "sql": "WITH f AS ( SELECT replace(region, chr(173), '') AS region, TRY_CAST(replace(nullif(trim(a95), ''), ',', '.') AS DOUBLE) AS a95, TRY_CAST(replace(nullif(trim(a95_plus), ''), ',', '.') AS DOUBLE) AS a95p, TRY_CAST(replace(nullif(trim(a92), ''), ',', '.') AS DOUBLE) AS a92, TRY_CAST(replace(nullif(trim(diesel), ''), ',', '.') AS DOUBLE) AS dp, TRY_CAST(replace(nullif(trim(lpg), ''), ',', '.') AS DOUBLE) AS lpg FROM t_minfin_fuel_prices_by_region WHERE region IS NOT NULL AND replace(region, chr(173), '') NOT IN ('Донецька', 'Луганська') ), u AS (UNPIVOT f ON a95, a95p, a92, dp, lpg INTO NAME fuel VALUE price) SELECT fuel, arg_min(region, price) AS cheap, min(price) AS cheap_price, arg_max(region, price) AS dear, max(price) AS dear_price FROM u WHERE price > 0 GROUP BY fuel ORDER BY CASE fuel WHEN 'a95' THEN 1 WHEN 'a95p' THEN 2 WHEN 'a92' THEN 3 WHEN 'dp' THEN 4 ELSE 5 END", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "fuel", "label": {"uk": "Пальне", "en": "Fuel"}, "map": {"a95": {"uk": "Бензин А-95", "en": "Gasoline A-95"}, "a95p": {"uk": "А-95 преміум", "en": "A-95 premium"}, "a92": {"uk": "Бензин А-92", "en": "Gasoline A-92"}, "dp": {"uk": "Дизель", "en": "Diesel"}, "lpg": {"uk": "Автогаз", "en": "Autogas (LPG)"}}},
+            {"key": "cheap", "label": {"uk": "Найдешевше", "en": "Cheapest region"}, "map": {"Івано-Франківська": {"uk": "Івано-Франківська", "en": "Ivano-Frankivsk region"}, "Волинська": {"uk": "Волинська", "en": "Volyn region"}, "Вінницька": {"uk": "Вінницька", "en": "Vinnytsia region"}, "Дніпропетровська": {"uk": "Дніпропетровська", "en": "Dnipropetrovsk region"}, "Донецька": {"uk": "Донецька", "en": "Donetsk region"}, "Житомирська": {"uk": "Житомирська", "en": "Zhytomyr region"}, "Закарпатська": {"uk": "Закарпатська", "en": "Zakarpattia region"}, "Запорізька": {"uk": "Запорізька", "en": "Zaporizhzhia region"}, "Київська": {"uk": "Київська", "en": "Kyiv region"}, "Кіровоградська": {"uk": "Кіровоградська", "en": "Kirovohrad region"}, "Львівська": {"uk": "Львівська", "en": "Lviv region"}, "Миколаївська": {"uk": "Миколаївська", "en": "Mykolaiv region"}, "Одеська": {"uk": "Одеська", "en": "Odesa region"}, "Полтавська": {"uk": "Полтавська", "en": "Poltava region"}, "Рівненська": {"uk": "Рівненська", "en": "Rivne region"}, "Сумська": {"uk": "Сумська", "en": "Sumy region"}, "Тернопільська": {"uk": "Тернопільська", "en": "Ternopil region"}, "Харківська": {"uk": "Харківська", "en": "Kharkiv region"}, "Херсонська": {"uk": "Херсонська", "en": "Kherson region"}, "Хмельницька": {"uk": "Хмельницька", "en": "Khmelnytskyi region"}, "Черкаська": {"uk": "Черкаська", "en": "Cherkasy region"}, "Чернівецька": {"uk": "Чернівецька", "en": "Chernivtsi region"}, "Чернігівська": {"uk": "Чернігівська", "en": "Chernihiv region"}}},
+            {"key": "cheap_price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "dear", "label": {"uk": "Найдорожче", "en": "Most expensive region"}, "map": {"Івано-Франківська": {"uk": "Івано-Франківська", "en": "Ivano-Frankivsk region"}, "Волинська": {"uk": "Волинська", "en": "Volyn region"}, "Вінницька": {"uk": "Вінницька", "en": "Vinnytsia region"}, "Дніпропетровська": {"uk": "Дніпропетровська", "en": "Dnipropetrovsk region"}, "Донецька": {"uk": "Донецька", "en": "Donetsk region"}, "Житомирська": {"uk": "Житомирська", "en": "Zhytomyr region"}, "Закарпатська": {"uk": "Закарпатська", "en": "Zakarpattia region"}, "Запорізька": {"uk": "Запорізька", "en": "Zaporizhzhia region"}, "Київська": {"uk": "Київська", "en": "Kyiv region"}, "Кіровоградська": {"uk": "Кіровоградська", "en": "Kirovohrad region"}, "Львівська": {"uk": "Львівська", "en": "Lviv region"}, "Миколаївська": {"uk": "Миколаївська", "en": "Mykolaiv region"}, "Одеська": {"uk": "Одеська", "en": "Odesa region"}, "Полтавська": {"uk": "Полтавська", "en": "Poltava region"}, "Рівненська": {"uk": "Рівненська", "en": "Rivne region"}, "Сумська": {"uk": "Сумська", "en": "Sumy region"}, "Тернопільська": {"uk": "Тернопільська", "en": "Ternopil region"}, "Харківська": {"uk": "Харківська", "en": "Kharkiv region"}, "Херсонська": {"uk": "Херсонська", "en": "Kherson region"}, "Хмельницька": {"uk": "Хмельницька", "en": "Khmelnytskyi region"}, "Черкаська": {"uk": "Черкаська", "en": "Cherkasy region"}, "Чернівецька": {"uk": "Чернівецька", "en": "Chernivtsi region"}, "Чернігівська": {"uk": "Чернігівська", "en": "Chernihiv region"}}},
+            {"key": "dear_price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Яка мережа АЗС зараз найдешевша для дизеля?", "en": "Which station chain is cheapest for diesel now?"},
+        {"uk": "Скільки коштуватиме заправити 60 літрів А-95?", "en": "How much does it cost to fill a tank with 60 liters of A-95?"}
+      ]
+    },
+    {
+      "id": "prices-official",
+      "title": {"uk": "Офіційні ціни", "en": "Official prices"},
+      "summary": {"uk": "Середні ціни й інфляція за даними Держстату", "en": "Average prices and inflation, State Statistics"},
+      "size": "s",
+      "sources": ["ukrstat-sdmx-cpi"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (SELECT round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1) AS yoy FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'INDEX_CONSUMPRICE' AND BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND GOODS_SERVICES_TYPE = '0' AND REGION = 'UA00000000000000000' AND TIME_PERIOD LIKE '%-M%' ORDER BY TIME_PERIOD DESC)", "as_of": "as_of",
+        "value": {"key": "yoy", "format": "change", "unit": "%", "digits": 1, "better": "down"},
+        "caption": {"uk": "Інфляція за рік, дані Держстату", "en": "Inflation over the year, State Statistics"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Як змінились ціни", "en": "How prices changed"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (WITH c AS ( SELECT GOODS_SERVICES_TYPE AS g, BASE_PERIOD AS b, TRY_CAST(OBS_VALUE AS DOUBLE) - 100 AS v, TIME_PERIOD AS t FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'INDEX_CONSUMPRICE' AND REGION = 'UA00000000000000000' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'INDEX_CONSUMPRICE' AND TIME_PERIOD LIKE '%-M%') ) SELECT substr(max(t), 7, 2) AS month, round(max(v) FILTER (WHERE g = '0' AND b = 'PREV_MONTH'), 1) AS mom, round(max(v) FILTER (WHERE g = '01' AND b = 'CORMONTH_PREV_YEAR'), 1) AS food_yoy FROM c)", "as_of": "as_of",
+          "fields": [
+            {"key": "mom", "label": {"uk": "Усі ціни за місяць", "en": "All prices, month on month"}, "format": "change", "unit": "%", "digits": 1, "better": "down"},
+            {"key": "food_yoy", "label": {"uk": "Продукти за рік", "en": "Food, year on year"}, "format": "change", "unit": "%", "digits": 1, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Середні ціни на продукти", "en": "Average food prices"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (WITH g(code, name, ord) AS (VALUES ('01_1_1_2_2', 'Хліб пшеничний, кг', 1), ('01_1_1_5_20', 'Гречка, кг', 2), ('01_1_2_2_28', 'Свинина, кг', 3), ('01_1_2_4_33', 'Куряче філе, кг', 4), ('01_1_4_1_59', 'Молоко, кг', 5), ('01_1_4_7_73', 'Яйця, 10 шт', 6), ('01_1_5_1_74', 'Масло вершкове, 200 г', 7), ('01_1_5_4_78', 'Олія соняшникова, л', 8), ('01_1_8_1_104', 'Цукор, кг', 9), ('01_1_7_7_103', 'Картопля, кг', 10)), p AS ( SELECT GOODS_SERVICES_TYPE AS code, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE REGION = 'UA00000000000000000') AS ua, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE substr(REGION, 1, 4) = 'UA80') AS kyiv FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' GROUP BY 1 ) SELECT g.code AS name, p.ua, p.kyiv FROM g JOIN p USING (code) WHERE p.ua IS NOT NULL ORDER BY g.ord)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "name", "label": {"uk": "Товар", "en": "Item"}, "map": {"01_1_1_2_2": {"uk": "Хліб пшеничний, кг", "en": "Wheat bread, kg"}, "01_1_1_5_20": {"uk": "Гречка, кг", "en": "Buckwheat, kg"}, "01_1_2_2_28": {"uk": "Свинина, кг", "en": "Pork, kg"}, "01_1_2_4_33": {"uk": "Куряче філе, кг", "en": "Chicken fillet, kg"}, "01_1_4_1_59": {"uk": "Молоко, кг", "en": "Milk, kg"}, "01_1_4_7_73": {"uk": "Яйця, 10 шт", "en": "Eggs, 10"}, "01_1_5_1_74": {"uk": "Масло вершкове, 200 г", "en": "Butter, 200 g"}, "01_1_5_4_78": {"uk": "Олія соняшникова, л", "en": "Sunflower oil, liter"}, "01_1_8_1_104": {"uk": "Цукор, кг", "en": "Sugar, kg"}, "01_1_7_7_103": {"uk": "Картопля, кг", "en": "Potatoes, kg"}}},
+            {"key": "ua", "label": {"uk": "Україна", "en": "Ukraine"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "kyiv", "label": {"uk": "Київ", "en": "Kyiv"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Інші товари й послуги", "en": "Other goods and services"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (WITH g(code, name, ord) AS (VALUES ('04_1_192', 'Оренда 1-кімнатної, місяць', 1), ('07_3_2_281', 'Проїзд у транспорті', 2), ('06_2_2_259', 'Стоматолог, візит', 3), ('10_1_308', 'Дитсадок, день', 4), ('12_5_4_333', 'Автостраховка, поліс', 5), ('02_1_1_125', 'Горілка, 0,5 л', 6), ('02_1_2_1_128', 'Вино столове, 0,75 л', 7), ('02_1_3_131', 'Пиво, 0,5 л', 8), ('02_2_133', 'Сигарети, пачка', 9), ('06_1_1_251', 'Знеболювальне, 10 табл.', 10)), p AS ( SELECT GOODS_SERVICES_TYPE AS code, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE REGION = 'UA00000000000000000') AS ua, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE substr(REGION, 1, 4) = 'UA80') AS kyiv FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' GROUP BY 1 ) SELECT g.code AS name, p.ua, p.kyiv FROM g JOIN p USING (code) WHERE p.ua IS NOT NULL ORDER BY g.ord)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "name", "label": {"uk": "Товар", "en": "Item"}, "map": {"04_1_192": {"uk": "Оренда 1-кімнатної, місяць", "en": "One-room flat rent, month"}, "07_3_2_281": {"uk": "Проїзд у транспорті", "en": "Public transport fare"}, "06_2_2_259": {"uk": "Стоматолог, візит", "en": "Dentist visit"}, "10_1_308": {"uk": "Дитсадок, день", "en": "Kindergarten, day"}, "12_5_4_333": {"uk": "Автостраховка, поліс", "en": "Car insurance policy"}, "02_1_1_125": {"uk": "Горілка, 0,5 л", "en": "Vodka, 0.5 l"}, "02_1_2_1_128": {"uk": "Вино столове, 0,75 л", "en": "Table wine, 0.75 l"}, "02_1_3_131": {"uk": "Пиво, 0,5 л", "en": "Beer, 0.5 l"}, "02_2_133": {"uk": "Сигарети, пачка", "en": "Cigarettes, pack"}, "06_1_1_251": {"uk": "Знеболювальне, 10 табл.", "en": "Painkiller, 10 tablets"}}},
+            {"key": "ua", "label": {"uk": "Україна", "en": "Ukraine"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "kyiv", "label": {"uk": "Київ", "en": "Kyiv"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Що подорожчало", "en": "What got more expensive"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (SELECT GOODS_SERVICES_TYPE AS grp, round(max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'PREV_MONTH') - 100, 1) AS mom, round(max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'CORMONTH_PREV_YEAR') - 100, 1) AS yoy FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'INDEX_CONSUMPRICE' AND REGION = 'UA00000000000000000' AND GOODS_SERVICES_TYPE IN ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12') AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'INDEX_CONSUMPRICE' AND TIME_PERIOD LIKE '%-M%') GROUP BY 1 ORDER BY yoy DESC NULLS LAST)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "grp", "label": {"uk": "Група", "en": "Group"}, "map": {"01": {"uk": "Продукти й безалкогольні напої", "en": "Food and soft drinks"}, "02": {"uk": "Алкоголь і тютюн", "en": "Alcohol and tobacco"}, "03": {"uk": "Одяг і взуття", "en": "Clothing and footwear"}, "04": {"uk": "Житло й комунальні послуги", "en": "Housing and utilities"}, "05": {"uk": "Меблі й товари для дому", "en": "Furniture and household goods"}, "06": {"uk": "Охорона здоров'я", "en": "Health"}, "07": {"uk": "Транспорт", "en": "Transport"}, "08": {"uk": "Зв'язок", "en": "Communication"}, "09": {"uk": "Відпочинок і культура", "en": "Recreation and culture"}, "10": {"uk": "Освіта", "en": "Education"}, "11": {"uk": "Ресторани й готелі", "en": "Restaurants and hotels"}, "12": {"uk": "Інші товари й послуги", "en": "Other goods and services"}}},
+            {"key": "mom", "label": {"uk": "За місяць", "en": "Monthly"}, "format": "change", "unit": "%", "digits": 1, "better": "down"},
+            {"key": "yoy", "label": {"uk": "За рік", "en": "Year"}, "format": "change", "unit": "%", "digits": 1, "better": "down"}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де продукти найдорожчі", "en": "Where food costs most"},
+          "note": {"uk": "Набір із 10 продуктів за середніми цінами в області", "en": "10 staples at the region's average prices"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_cpi) AS as_of FROM (SELECT substr(REGION, 1, 4) AS region, round(sum(TRY_CAST(OBS_VALUE AS DOUBLE)), 2) AS total FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION <> 'UA00000000000000000' AND GOODS_SERVICES_TYPE IN ('01_1_1_2_2', '01_1_1_5_20', '01_1_2_2_28', '01_1_2_4_33', '01_1_4_1_59', '01_1_4_7_73', '01_1_5_1_74', '01_1_5_4_78', '01_1_8_1_104', '01_1_7_7_103') AND substr(REGION, 1, 4) IN ('UA05', 'UA07', 'UA12', 'UA14', 'UA18', 'UA21', 'UA23', 'UA26', 'UA32', 'UA35', 'UA44', 'UA46', 'UA48', 'UA51', 'UA53', 'UA56', 'UA59', 'UA61', 'UA63', 'UA65', 'UA68', 'UA71', 'UA73', 'UA74', 'UA80') GROUP BY 1 HAVING count(TRY_CAST(OBS_VALUE AS DOUBLE)) = 10 ORDER BY total DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}, "map": {"UA05": {"uk": "Вінницька", "en": "Vinnytsia"}, "UA07": {"uk": "Волинська", "en": "Volyn"}, "UA12": {"uk": "Дніпропетровська", "en": "Dnipropetrovsk"}, "UA14": {"uk": "Донецька", "en": "Donetsk"}, "UA18": {"uk": "Житомирська", "en": "Zhytomyr"}, "UA21": {"uk": "Закарпатська", "en": "Zakarpattia"}, "UA23": {"uk": "Запорізька", "en": "Zaporizhzhia"}, "UA26": {"uk": "Івано-Франківська", "en": "Ivano-Frankivsk"}, "UA32": {"uk": "Київська", "en": "Kyiv region"}, "UA35": {"uk": "Кіровоградська", "en": "Kirovohrad"}, "UA44": {"uk": "Луганська", "en": "Luhansk"}, "UA46": {"uk": "Львівська", "en": "Lviv"}, "UA48": {"uk": "Миколаївська", "en": "Mykolaiv"}, "UA51": {"uk": "Одеська", "en": "Odesa"}, "UA53": {"uk": "Полтавська", "en": "Poltava"}, "UA56": {"uk": "Рівненська", "en": "Rivne"}, "UA59": {"uk": "Сумська", "en": "Sumy"}, "UA61": {"uk": "Тернопільська", "en": "Ternopil"}, "UA63": {"uk": "Харківська", "en": "Kharkiv"}, "UA65": {"uk": "Херсонська", "en": "Kherson"}, "UA68": {"uk": "Хмельницька", "en": "Khmelnytskyi"}, "UA71": {"uk": "Черкаська", "en": "Cherkasy"}, "UA73": {"uk": "Чернівецька", "en": "Chernivtsi"}, "UA74": {"uk": "Чернігівська", "en": "Chernihiv"}, "UA80": {"uk": "Київ", "en": "Kyiv city"}}},
+            {"key": "total", "label": {"uk": "Набір", "en": "Basket"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Що найбільше подорожчало за останній рік?", "en": "What has risen in price the most over the past year?"},
+        {
+          "uk": "Наскільки в Києві продукти дорожчі, ніж у середньому по Україні?",
+          "en": "How much pricier is food in Kyiv than the national average?"
+        }
+      ]
+    },
+    {
+      "id": "prices-categories",
+      "title": {"uk": "Найдешевші продукти", "en": "Cheapest staples"},
+      "summary": {"uk": "Найдешевший варіант у Сільпо проти середньої ціни", "en": "Cheapest option at Silpo vs the national average"},
+      "size": "m",
+      "sources": ["silpo-prices-kyiv", "ukrstat-sdmx-cpi"],
+      "headline": {
+        "sql": "WITH p AS ( SELECT title, category_title AS cat, pack, unit, price, TRY_CAST(replace(regexp_extract(pack, '^([0-9]+(?:[.,][0-9]+)?) ?(г|кг|мл|л|шт)(/уп)?$', 1), ',', '.') AS DOUBLE) AS amt, regexp_extract(pack, '^([0-9]+(?:[.,][0-9]+)?) ?(г|кг|мл|л|шт)(/уп)?$', 2) AS u FROM t_silpo_prices_kyiv WHERE price > 0 AND title IS NOT NULL ), q AS ( SELECT *, price / (amt * CASE WHEN u IN ('г', 'мл') THEN 0.001 ELSE 1 END) AS per_base FROM p WHERE amt > 0 ), g AS ( SELECT CASE WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Молоко %' AND u IN ('г', 'кг', 'мл', 'л') AND NOT regexp_matches(lower(title), 'дит|згущ|кокос|сух|рисов|вівсян|мигдал|соєв|безлактоз|шоколад|банан|какао|козяч|полуниц|ваніл|карамел') THEN 1 WHEN cat = 'Хліб та випічка' AND title ILIKE 'Хліб%' AND u IN ('г', 'кг') THEN 2 WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Яйц%' AND title NOT ILIKE '%перепел%' AND u = 'шт' THEN 3 WHEN cat = 'Бакалія і консерви' AND title ILIKE 'Крупа гречан%' AND u IN ('г', 'кг') THEN 4 WHEN cat = 'Бакалія і консерви' AND title ILIKE 'Цукор%' AND NOT regexp_matches(lower(title), 'тростин|ваніл|стік|пресован') AND u IN ('г', 'кг') THEN 5 WHEN title ILIKE 'Олія соняшникова%' AND u IN ('мл', 'л') THEN 6 WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Масло%' AND title ILIKE '%вершков%' AND title NOT ILIKE '%шоколад%' AND u IN ('г', 'кг') THEN 7 WHEN cat = 'М''ясо' AND (title ILIKE 'Філе кур%' OR title ILIKE 'Куряче філе%') AND title NOT ILIKE '%стегн%' AND u IN ('г', 'кг') THEN 8 WHEN cat = 'Фрукти, овочі' AND title ILIKE 'Картопля%' AND title NOT ILIKE '%нарізан%' AND u IN ('г', 'кг') THEN 9 WHEN cat = 'Фрукти, овочі' AND title ILIKE 'Цибуля ріпчаста%' AND u IN ('г', 'кг') THEN 10 END AS k, regexp_replace(regexp_replace(title, '[®™]|,? (упакований|нарізаний|питне|п/е|харчові|столові|охолоджене|малий лоток)', '', 'g'), '\\s+', ' ', 'g') || CASE WHEN unit = 'кг' THEN ', на вагу' ELSE ', ' || regexp_replace(pack, '([0-9])([а-я])', '\\1 \\2') END AS item, per_base FROM q ), m(k, name, per, factor, code) AS (VALUES (1, 'Молоко', 'кг', 1.0, '01_1_4_1_59'), (2, 'Хліб', 'кг', 1.0, '01_1_1_2_3'), (3, 'Яйця', '10 шт', 10.0, '01_1_4_7_73'), (4, 'Гречка', 'кг', 1.0, '01_1_1_5_20'), (5, 'Цукор', 'кг', 1.0, '01_1_8_1_104'), (6, 'Олія соняшникова', 'л', 1.0, '01_1_5_4_78'), (7, 'Масло вершкове', '200 г', 0.2, '01_1_5_1_74'), (8, 'Куряче філе', 'кг', 1.0, '01_1_2_4_33'), (9, 'Картопля', 'кг', 1.0, '01_1_7_7_103'), (10, 'Цибуля', 'кг', 1.0, '01_1_7_4_96') ), c AS ( SELECT k, arg_min(item, per_base) AS item, min(per_base) AS per_base FROM g WHERE k IS NOT NULL GROUP BY k ), o AS ( SELECT GOODS_SERVICES_TYPE AS code, TRY_CAST(OBS_VALUE AS DOUBLE) AS avg_price FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION = 'UA00000000000000000' ) SELECT round(sum(c.per_base * m.factor), 2) AS total FROM m JOIN c USING (k) HAVING count(*) = 10", "as_of": "live",
+        "value": {"key": "total", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Базовий кошик із найдешевших товарів Сільпо", "en": "Staples basket from Silpo's cheapest options"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Найдешевший варіант кожного продукту", "en": "Cheapest option for each staple"},
+          "sql": "WITH p AS ( SELECT title, category_title AS cat, pack, unit, price, TRY_CAST(replace(regexp_extract(pack, '^([0-9]+(?:[.,][0-9]+)?) ?(г|кг|мл|л|шт)(/уп)?$', 1), ',', '.') AS DOUBLE) AS amt, regexp_extract(pack, '^([0-9]+(?:[.,][0-9]+)?) ?(г|кг|мл|л|шт)(/уп)?$', 2) AS u FROM t_silpo_prices_kyiv WHERE price > 0 AND title IS NOT NULL ), q AS ( SELECT *, price / (amt * CASE WHEN u IN ('г', 'мл') THEN 0.001 ELSE 1 END) AS per_base FROM p WHERE amt > 0 ), g AS ( SELECT CASE WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Молоко %' AND u IN ('г', 'кг', 'мл', 'л') AND NOT regexp_matches(lower(title), 'дит|згущ|кокос|сух|рисов|вівсян|мигдал|соєв|безлактоз|шоколад|банан|какао|козяч|полуниц|ваніл|карамел') THEN 1 WHEN cat = 'Хліб та випічка' AND title ILIKE 'Хліб%' AND u IN ('г', 'кг') THEN 2 WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Яйц%' AND title NOT ILIKE '%перепел%' AND u = 'шт' THEN 3 WHEN cat = 'Бакалія і консерви' AND title ILIKE 'Крупа гречан%' AND u IN ('г', 'кг') THEN 4 WHEN cat = 'Бакалія і консерви' AND title ILIKE 'Цукор%' AND NOT regexp_matches(lower(title), 'тростин|ваніл|стік|пресован') AND u IN ('г', 'кг') THEN 5 WHEN title ILIKE 'Олія соняшникова%' AND u IN ('мл', 'л') THEN 6 WHEN cat = 'Молочні продукти та яйця' AND title ILIKE 'Масло%' AND title ILIKE '%вершков%' AND title NOT ILIKE '%шоколад%' AND u IN ('г', 'кг') THEN 7 WHEN cat = 'М''ясо' AND (title ILIKE 'Філе кур%' OR title ILIKE 'Куряче філе%') AND title NOT ILIKE '%стегн%' AND u IN ('г', 'кг') THEN 8 WHEN cat = 'Фрукти, овочі' AND title ILIKE 'Картопля%' AND title NOT ILIKE '%нарізан%' AND u IN ('г', 'кг') THEN 9 WHEN cat = 'Фрукти, овочі' AND title ILIKE 'Цибуля ріпчаста%' AND u IN ('г', 'кг') THEN 10 END AS k, regexp_replace(regexp_replace(title, '[®™]|,? (упакований|нарізаний|питне|п/е|харчові|столові|охолоджене|малий лоток)', '', 'g'), '\\s+', ' ', 'g') || CASE WHEN unit = 'кг' THEN ', на вагу' ELSE ', ' || regexp_replace(pack, '([0-9])([а-я])', '\\1 \\2') END AS item, per_base FROM q ), m(k, name, per, factor, code) AS (VALUES (1, 'Молоко', 'кг', 1.0, '01_1_4_1_59'), (2, 'Хліб', 'кг', 1.0, '01_1_1_2_3'), (3, 'Яйця', '10 шт', 10.0, '01_1_4_7_73'), (4, 'Гречка', 'кг', 1.0, '01_1_1_5_20'), (5, 'Цукор', 'кг', 1.0, '01_1_8_1_104'), (6, 'Олія соняшникова', 'л', 1.0, '01_1_5_4_78'), (7, 'Масло вершкове', '200 г', 0.2, '01_1_5_1_74'), (8, 'Куряче філе', 'кг', 1.0, '01_1_2_4_33'), (9, 'Картопля', 'кг', 1.0, '01_1_7_7_103'), (10, 'Цибуля', 'кг', 1.0, '01_1_7_4_96') ), c AS ( SELECT k, arg_min(item, per_base) AS item, min(per_base) AS per_base FROM g WHERE k IS NOT NULL GROUP BY k ), o AS ( SELECT GOODS_SERVICES_TYPE AS code, TRY_CAST(OBS_VALUE AS DOUBLE) AS avg_price FROM t_ukrstat_sdmx_cpi WHERE INDICATOR = 'AVG_CONS_PRCS' AND REGION = 'UA00000000000000000' ) SELECT CAST(m.k AS VARCHAR) AS product, c.item, round(c.per_base * m.factor, 2) AS cheapest, o.avg_price FROM m JOIN c USING (k) LEFT JOIN o ON o.code = m.code ORDER BY m.k", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "product", "label": {"uk": "Продукт", "en": "Product"}, "map": {"1": {"uk": "Молоко, кг", "en": "Milk, kg"}, "2": {"uk": "Хліб, кг", "en": "Bread, kg"}, "3": {"uk": "Яйця, 10 шт", "en": "Eggs, 10"}, "4": {"uk": "Гречка, кг", "en": "Buckwheat, kg"}, "5": {"uk": "Цукор, кг", "en": "Sugar, kg"}, "6": {"uk": "Олія соняшникова, л", "en": "Sunflower oil, liter"}, "7": {"uk": "Масло вершкове, 200 г", "en": "Butter, 200 g"}, "8": {"uk": "Куряче філе, кг", "en": "Chicken fillet, kg"}, "9": {"uk": "Картопля, кг", "en": "Potatoes, kg"}, "10": {"uk": "Цибуля, кг", "en": "Onions, kg"}}},
+            {"key": "item", "label": {"uk": "Що взяти", "en": "What to buy"}},
+            {"key": "cheapest", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "avg_price", "label": {"uk": "Середня", "en": "Average"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Де в Сільпо найдешевше купити гречку й олію?", "en": "Where are buckwheat and oil cheapest at Silpo?"},
+        {"uk": "На скільки дешевший кошик із найдешевших товарів?", "en": "How much cheaper is a basket of the cheapest options?"}
+      ]
+    },
+    {
+      "id": "prices-fair-stalls",
+      "title": {"uk": "Місце на ярмарку", "en": "Fair stall prices"},
+      "summary": {"uk": "Скільки коштує торгове місце на ярмарку в Києві", "en": "What a trading spot at a Kyiv fair costs"},
+      "size": "m",
+      "sources": ["kyiv-fair-trade-zones-upcoming"],
+      "headline": {
+        "sql": "SELECT min(price) AS from_price FROM t_kyiv_fair_trade_zones_upcoming WHERE price > 0 AND goods_type_kd NOT IN ('Сміттєві баки', 'Біотуалет', 'Намет адміністратора')", "as_of": "live",
+        "value": {"key": "from_price", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Найдешевше місце на ярмарку в Києві", "en": "Cheapest fair spot in Kyiv"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Ціна місця за видом товару", "en": "Spot price by goods type"},
+          "note": {"uk": "Плата за одне торгове місце на ярмарку", "en": "Fee for one trading spot at a fair"},
+          "sql": "WITH g AS ( SELECT CASE WHEN goods_type_kd LIKE '%молоч%' THEN 'молочне' WHEN goods_type_kd LIKE '%риба' THEN 'риба' WHEN goods_type_kd LIKE 'Сухофрукти%' THEN 'горіхи й сухофрукти' WHEN goods_type_kd LIKE 'Овочі%' THEN 'овочі й фрукти' ELSE lower(goods_type_kd) END AS goods, max(price) AS price, count(*) AS spots FROM t_kyiv_fair_trade_zones_upcoming WHERE price > 0 AND goods_type_kd IS NOT NULL AND goods_type_kd NOT IN ('Сміттєві баки', 'Біотуалет', 'Намет адміністратора') GROUP BY 1 ), a AS ( SELECT price, string_agg(goods, ', ' ORDER BY spots DESC) AS goods, sum(spots) AS spots FROM g GROUP BY price ) SELECT price, upper(left(goods, 1)) || substr(goods, 2) AS goods, spots FROM a ORDER BY price", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "price", "label": {"uk": "Ціна місця", "en": "Spot price"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "goods", "label": {"uk": "Товари", "en": "Goods"}},
+            {"key": "spots", "label": {"uk": "Місць", "en": "Spots"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Де і коли ярмарки", "en": "Where and when"},
+          "sql": "WITH f AS ( SELECT address_kd AS address, regexp_replace(organizer, '\"([^\"]*)\"', '«\\1»', 'g') AS organizer, CAST(to_timestamp(date_release / 1000) AT TIME ZONE 'Europe/Kyiv' AS DATE) AS d, count(*) FILTER (WHERE goods_type_kd NOT IN ('Сміттєві баки', 'Біотуалет', 'Намет адміністратора')) AS spots, min(price) FILTER (WHERE price > 0) AS from_price, max(price) AS to_price, any_value(status_text) AS status_text FROM t_kyiv_fair_trade_zones_upcoming WHERE address_kd IS NOT NULL GROUP BY address_kd, organizer, d ) SELECT trim(regexp_replace(address, '\\s*\\(.*\\)\\s*$', '')) AS address, nullif(regexp_extract(address, '\\((.*)\\)\\s*$', 1), '') AS place, strftime(d, '%Y-%m-%d') AS day, spots, from_price, to_price, CASE WHEN status_text = 'Запланований' AND d < CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) THEN 'Проведений' ELSE status_text END AS status FROM f ORDER BY d < CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE), d, spots DESC", "as_of": "live", "stale_by": "day",
+          "limit": 6,
+          "card": {
+            "title": "address",
+            "subtitle": "place",
+            "value": {"key": "from_price", "format": "money", "unit": "₴", "digits": 0},
+            "date": {"key": "day", "label": {"uk": "Дата", "en": "Date"}, "format": "date"},
+            "badge": {"key": "status", "map": {"Запланований": {"uk": "Заплановано", "en": "Scheduled"}, "Проведений": {"uk": "Відбувся", "en": "Held"}, "Скасований": {"uk": "Скасовано", "en": "Canceled"}}},
+            "meta": [
+              {"key": "spots", "label": {"uk": "Місць", "en": "Spots"}, "format": "number", "digits": 0},
+              {"key": "to_price", "label": {"uk": "Найдорожче", "en": "Most expensive"}, "format": "money", "unit": "₴", "digits": 0}
+            ]
+          }
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки коштує місце для продажу овочів на ярмарку в Києві?", "en": "How much is a vegetable stall at a Kyiv fair?"},
+        {"uk": "Де і коли найближчі ярмарки в Києві?", "en": "Where and when are the next fairs in Kyiv?"}
+      ]
+    }
+  ]
+}

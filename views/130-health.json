@@ -1,0 +1,1561 @@
+{
+  "id": "health",
+  "title": {
+    "uk": "Здоровʼя",
+    "en": "Health"
+  },
+  "summary": {
+    "uk": "Гроші НСЗУ, ліки, аптеки й клініки по регіонах",
+    "en": "What the National Health Service pays, medicines, pharmacies and clinics by region"
+  },
+  "icon": "heart",
+  "also": [
+    "regions-displaced",
+    "tenders-by-region-kind"
+  ],
+  "order": 130,
+  "categories": [
+    "health"
+  ],
+  "ask": [
+    {
+      "uk": "Скільки НСЗУ платить приватним клінікам?",
+      "en": "How much does the state pay private clinics?"
+    },
+    {
+      "uk": "Які ліки й медвироби лікарні купують цього тижня?",
+      "en": "What drugs and devices are hospitals buying this week?"
+    }
+  ],
+  "views": [
+    {
+      "id": "health-nszu-money",
+      "title": {
+        "uk": "Гроші НСЗУ",
+        "en": "National Health Service money"
+      },
+      "summary": {
+        "uk": "Скільки держава платить лікарням і за що",
+        "en": "What the state pays clinics, and for what"
+      },
+      "size": "l",
+      "sources": [
+        "nszu-pmg-contracts",
+        "nszu-pmg-contracted-providers",
+        "nszu-pmg-service-packages",
+        "nszu-pmg-provider-payments"
+      ],
+      "headline": {
+        "sql": "SELECT sum(TRY_CAST(c.package_contract_price AS DOUBLE)) AS total FROM t_nszu_pmg_contracts c WHERE (c.contract_end_date IS NULL OR c.contract_end_date >= current_date)",
+        "as_of": "live",
+        "value": {
+          "key": "total",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Сума чинних договорів НСЗУ з медзакладами",
+          "en": "Value of the state's contracts with clinics and hospitals"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Програма медичних гарантій",
+            "en": "Medical guarantees program"
+          },
+          "note": {
+            "uk": "Без ФОП: їх на сайті не показуємо, тому їх тут не враховано",
+            "en": "Without sole traders: the site does not show them, so they are not counted here"
+          },
+          "sql": "WITH c AS (SELECT c.legal_entity_id, TRY_CAST(c.package_contract_price AS DOUBLE) AS price FROM t_nszu_pmg_contracts c WHERE (c.contract_end_date IS NULL OR c.contract_end_date >= current_date)), p AS (SELECT legal_entity_id, property_type FROM t_nszu_pmg_contracted_providers) SELECT count(DISTINCT c.legal_entity_id) AS providers, count(DISTINCT c.legal_entity_id) FILTER (WHERE p.property_type = 'Приватна (без ФОП)') AS private_n, 100.0 * sum(c.price) FILTER (WHERE p.property_type = 'Приватна (без ФОП)') / NULLIF(sum(c.price), 0) AS private_share FROM c LEFT JOIN p USING (legal_entity_id)",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "providers",
+              "label": {
+                "uk": "Закладів із чинним договором",
+                "en": "Providers with a contract in force"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "private_n",
+              "label": {
+                "uk": "З них приватних",
+                "en": "Of them private"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "private_share",
+              "label": {
+                "uk": "Частка приватних у всіх грошах",
+                "en": "Private share of all the money"
+              },
+              "format": "percent",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "На що йдуть гроші",
+            "en": "Where the money goes"
+          },
+          "sql": "SELECT coalesce(p.group_name, 'Інше') AS care, sum(TRY_CAST(c.package_contract_price AS DOUBLE)) AS total FROM t_nszu_pmg_contracts c LEFT JOIN t_nszu_pmg_service_packages p ON p.package_id = c.package_id WHERE (c.contract_end_date IS NULL OR c.contract_end_date >= current_date) GROUP BY 1 HAVING sum(TRY_CAST(c.package_contract_price AS DOUBLE)) > 0 ORDER BY total DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "care",
+              "label": {
+                "uk": "Вид допомоги",
+                "en": "Type of care"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Лікарні з найбільшими договорами",
+            "en": "Hospitals with the largest contracts"
+          },
+          "sql": "WITH x AS (SELECT CASE WHEN c.legal_entity_edrpou IS NULL OR c.legal_entity_edrpou = 'ФОП' THEN CAST(c.legal_entity_id AS VARCHAR) ELSE c.legal_entity_edrpou END AS k, min(c.legal_entity_name) AS nm, min(v.registration_settlement) AS town, sum(TRY_CAST(c.package_contract_price AS DOUBLE)) / 1e9 AS total_bn FROM t_nszu_pmg_contracts c LEFT JOIN t_nszu_pmg_contracted_providers v ON v.legal_entity_id = c.legal_entity_id WHERE (c.contract_end_date IS NULL OR c.contract_end_date >= current_date) AND c.legal_entity_name IS NOT NULL GROUP BY 1) SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(nm, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS provider, array_to_string(list_transform(string_split(lower(trim(town)), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') AS city, total_bn FROM x ORDER BY total_bn DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "provider",
+              "label": {
+                "uk": "Заклад",
+                "en": "Provider"
+              }
+            },
+            {
+              "key": "city",
+              "label": {
+                "uk": "Місто",
+                "en": "City"
+              }
+            },
+            {
+              "key": "total_bn",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "млрд ₴",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Приватні клініки з договором",
+            "en": "Private clinics under contract"
+          },
+          "sql": "WITH x AS (SELECT v.legal_entity_edrpou AS k, min(c.legal_entity_name) AS nm, sum(TRY_CAST(c.package_contract_price AS DOUBLE)) AS total FROM t_nszu_pmg_contracts c JOIN t_nszu_pmg_contracted_providers v ON v.legal_entity_id = c.legal_entity_id WHERE (c.contract_end_date IS NULL OR c.contract_end_date >= current_date) AND v.property_type = 'Приватна (без ФОП)' AND c.legal_entity_name IS NOT NULL AND c.legal_entity_name NOT ILIKE '%УКРАЇНСЬКА ЗАЛІЗНИЦЯ%' GROUP BY 1) SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(nm, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS provider, total FROM x ORDER BY total DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "provider",
+              "label": {
+                "uk": "Клініка",
+                "en": "Clinic"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Останні оплати",
+            "en": "Latest payments"
+          },
+          "note": {
+            "uk": "Дані неповні: лише частина лікарень",
+            "en": "Partial data: only some hospitals are included"
+          },
+          "sql": "SELECT regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(legal_entity_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')), '^\"([^\"]*)\"$', '\\1') AS provider, sum(TRY_CAST(pay_package AS DOUBLE)) / 1e6 AS amount, pay_date AS paid FROM t_nszu_pmg_provider_payments WHERE pay_date IS NOT NULL AND legal_entity_name IS NOT NULL GROUP BY legal_entity_name, pay_date HAVING sum(TRY_CAST(pay_package AS DOUBLE)) > 0 ORDER BY pay_date DESC, amount DESC",
+          "as_of": "paid",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "provider",
+              "label": {
+                "uk": "Заклад",
+                "en": "Provider"
+              }
+            },
+            {
+              "key": "amount",
+              "label": {
+                "uk": "Сума",
+                "en": "Amount"
+              },
+              "format": "money",
+              "unit": "млн ₴",
+              "digits": 1
+            },
+            {
+              "key": "paid",
+              "label": {
+                "uk": "Дата оплати",
+                "en": "Paid on"
+              },
+              "format": "date"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які приватні клініки отримують найбільше грошей від НСЗУ?",
+          "en": "Which private clinics get the most state money?"
+        },
+        {
+          "uk": "Скільки НСЗУ платить за первинну допомогу у Львівській області?",
+          "en": "How much does the state pay for primary care in Lviv region?"
+        }
+      ]
+    },
+    {
+      "id": "health-medical-tenders",
+      "title": {
+        "uk": "Медичні тендери",
+        "en": "Medical tenders"
+      },
+      "summary": {
+        "uk": "Які ліки й обладнання купують лікарні",
+        "en": "What drugs and equipment hospitals buy"
+      },
+      "size": "m",
+      "sources": [
+        "prozorro-portal-medical-tenders"
+      ],
+      "headline": {
+        "sql": "SELECT sum(value_amount) AS total FROM t_prozorro_portal_medical_tenders WHERE status = 'active.tendering' AND (tender_period_end IS NULL OR tender_period_end >= timezone('UTC', now())) AND value_currency = 'UAH'",
+        "as_of": "live",
+        "value": {
+          "key": "total",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Відкриті медичні тендери серед 200 найновіших",
+          "en": "Open medical tenders among the 200 newest"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Свіжі тендери",
+            "en": "Fresh tenders"
+          },
+          "note": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Among the 200 newest notices"
+          },
+          "sql": "SELECT count(*) AS open_n, count(*) FILTER (WHERE tender_period_end < timezone('UTC', now()) + INTERVAL 7 DAY) AS closing, count(DISTINCT buyer_name) AS buyers FROM t_prozorro_portal_medical_tenders WHERE status = 'active.tendering' AND (tender_period_end IS NULL OR tender_period_end >= timezone('UTC', now()))",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "open_n",
+              "label": {
+                "uk": "Приймають пропозиції",
+                "en": "Open for bids"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "closing",
+              "label": {
+                "uk": "Закриваються за тиждень",
+                "en": "Closing within a week"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "buyers",
+              "label": {
+                "uk": "Замовників",
+                "en": "Buyers"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найбільші відкриті тендери",
+            "en": "Biggest open tenders"
+          },
+          "note": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Among the 200 newest notices"
+          },
+          "sql": "SELECT NULLIF(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '(,?\\s*(код|за кодом)\\s*)?(\\(?\\s*(згідно|за)?\\s*(з\\s*)?)?(ДК|CPV)\\s*0?21\\s*[:：-]?\\s*2015\\s*[:：]?\\s*(«[^»]*»|\"[^\"]*\")?\\s*[-–—:]?\\s*(\\(?CPV\\)?)?\\s*[:：]?\\s*([0-9]{8}-[0-9])?\\s*[-–—:]?\\s*\\)?', ' ', 'gi'), '(код\\s*)?[0-9]{8}-[0-9]', ' ', 'gi'), '\\(?\\s*НК\\s*[:：]?\\s*0?24\\s*[:：]?\\s*20[0-9]{2}[^)]*\\)?', ' ', 'gi'), '\\(\\s*CPV\\s*\\)', ' ', 'gi'), '\\(\\s*\\)', ' ', 'g'), '^\\s*МНН\\s*:\\s*(Comb drug\\s*,?\\s*)?', '', 'i'), '\\s+', ' ', 'g'), '^[\\s«»\"“”.,:;–—-]+|[\\s«»\"“”,:;–—-]+$', '', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '(,?\\s*(код|за кодом)\\s*)?(\\(?\\s*(згідно|за)?\\s*(з\\s*)?)?(ДК|CPV)\\s*0?21\\s*[:：-]?\\s*2015\\s*[:：]?\\s*(«[^»]*»|\"[^\"]*\")?\\s*[-–—:]?\\s*(\\(?CPV\\)?)?\\s*[:：]?\\s*([0-9]{8}-[0-9])?\\s*[-–—:]?\\s*\\)?', ' ', 'gi'), '(код\\s*)?[0-9]{8}-[0-9]', ' ', 'gi'), '\\(?\\s*НК\\s*[:：]?\\s*0?24\\s*[:：]?\\s*20[0-9]{2}[^)]*\\)?', ' ', 'gi'), '\\(\\s*CPV\\s*\\)', ' ', 'gi'), '\\(\\s*\\)', ' ', 'g'), '^\\s*МНН\\s*:\\s*(Comb drug\\s*,?\\s*)?', '', 'i'), '\\s+', ' ', 'g'), '^[\\s«»\"“”.,:;–—-]+|[\\s«»\"“”,:;–—-]+$', '', 'g'), 2), '') AS title, trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(buyer_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS buyer, value_amount AS amount, tender_period_end AS deadline, 'https://prozorro.gov.ua/tender/' || tender_id AS url FROM t_prozorro_portal_medical_tenders WHERE status = 'active.tendering' AND (tender_period_end IS NULL OR tender_period_end >= timezone('UTC', now())) AND title IS NOT NULL AND tender_id IS NOT NULL ORDER BY value_amount DESC NULLS LAST",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Пропозиції до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Встигніть подати",
+            "en": "Closing soon"
+          },
+          "note": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Among the 200 newest notices"
+          },
+          "sql": "SELECT NULLIF(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '(,?\\s*(код|за кодом)\\s*)?(\\(?\\s*(згідно|за)?\\s*(з\\s*)?)?(ДК|CPV)\\s*0?21\\s*[:：-]?\\s*2015\\s*[:：]?\\s*(«[^»]*»|\"[^\"]*\")?\\s*[-–—:]?\\s*(\\(?CPV\\)?)?\\s*[:：]?\\s*([0-9]{8}-[0-9])?\\s*[-–—:]?\\s*\\)?', ' ', 'gi'), '(код\\s*)?[0-9]{8}-[0-9]', ' ', 'gi'), '\\(?\\s*НК\\s*[:：]?\\s*0?24\\s*[:：]?\\s*20[0-9]{2}[^)]*\\)?', ' ', 'gi'), '\\(\\s*CPV\\s*\\)', ' ', 'gi'), '\\(\\s*\\)', ' ', 'g'), '^\\s*МНН\\s*:\\s*(Comb drug\\s*,?\\s*)?', '', 'i'), '\\s+', ' ', 'g'), '^[\\s«»\"“”.,:;–—-]+|[\\s«»\"“”,:;–—-]+$', '', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '(,?\\s*(код|за кодом)\\s*)?(\\(?\\s*(згідно|за)?\\s*(з\\s*)?)?(ДК|CPV)\\s*0?21\\s*[:：-]?\\s*2015\\s*[:：]?\\s*(«[^»]*»|\"[^\"]*\")?\\s*[-–—:]?\\s*(\\(?CPV\\)?)?\\s*[:：]?\\s*([0-9]{8}-[0-9])?\\s*[-–—:]?\\s*\\)?', ' ', 'gi'), '(код\\s*)?[0-9]{8}-[0-9]', ' ', 'gi'), '\\(?\\s*НК\\s*[:：]?\\s*0?24\\s*[:：]?\\s*20[0-9]{2}[^)]*\\)?', ' ', 'gi'), '\\(\\s*CPV\\s*\\)', ' ', 'gi'), '\\(\\s*\\)', ' ', 'g'), '^\\s*МНН\\s*:\\s*(Comb drug\\s*,?\\s*)?', '', 'i'), '\\s+', ' ', 'g'), '^[\\s«»\"“”.,:;–—-]+|[\\s«»\"“”,:;–—-]+$', '', 'g'), 2), '') AS title, trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(buyer_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS buyer, value_amount AS amount, tender_period_end AS deadline, 'https://prozorro.gov.ua/tender/' || tender_id AS url FROM t_prozorro_portal_medical_tenders WHERE status = 'active.tendering' AND (tender_period_end IS NULL OR tender_period_end >= timezone('UTC', now())) AND title IS NOT NULL AND tender_id IS NOT NULL AND tender_period_end IS NOT NULL ORDER BY tender_period_end ASC, value_amount DESC NULLS LAST",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Пропозиції до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які лікарні зараз купують ендопротези?",
+          "en": "Which hospitals are buying joint implants now?"
+        },
+        {
+          "uk": "Які тендери на ліки закриваються цього тижня?",
+          "en": "Which drug tenders close this week?"
+        }
+      ]
+    },
+    {
+      "id": "health-pharmacies",
+      "title": {
+        "uk": "Аптеки та мережі",
+        "en": "Pharmacies and chains"
+      },
+      "summary": {
+        "uk": "Скільки аптек у регіонах і чиї вони",
+        "en": "How many pharmacies per region, and whose"
+      },
+      "size": "s",
+      "sources": [
+        "nszu-reimbursement-pharmacies",
+        "dls-online-pharmacies-register",
+        "osm-ukraine-pharmacies"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS n FROM t_nszu_reimbursement_pharmacies",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Аптек відпускають «Доступні ліки»",
+          "en": "Pharmacies dispensing \"Affordable Medicines\""
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "sql": "SELECT (SELECT count(DISTINCT legal_entity_id) FROM t_nszu_reimbursement_pharmacies) AS owners, (SELECT count(*) FROM t_nszu_reimbursement_pharmacies WHERE division_settlement_type = 'село') AS village, (SELECT count(DISTINCT lower(trim(licensee_name))) FROM t_dls_online_pharmacies_register WHERE licensee_name IS NOT NULL) AS online",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "owners",
+              "label": {
+                "uk": "Власників аптек, без ФОП",
+                "en": "Pharmacy owners, not counting sole traders"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "village",
+              "label": {
+                "uk": "Аптек у селах",
+                "en": "Pharmacies in villages"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "online",
+              "label": {
+                "uk": "Компаній з онлайн-продажем",
+                "en": "Companies selling online"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Аптеки за областями",
+            "en": "Pharmacies by region"
+          },
+          "note": {
+            "uk": "Аптеки й аптечні пункти з «Доступними ліками»",
+            "en": "Pharmacies and pharmacy points in the \"Affordable Medicines\" program"
+          },
+          "sql": "SELECT CASE WHEN division_area IS NULL OR trim(division_area) IN ('', 'NULL') THEN NULL WHEN upper(division_area) LIKE '%КИЇВ' AND upper(division_area) LIKE 'М%' THEN 'Київ' ELSE replace(upper(left(division_area, 1)) || lower(substr(division_area, 2)), '-франк', '-Франк') END AS region, count(*) AS n FROM t_nszu_reimbursement_pharmacies WHERE division_area IS NOT NULL AND division_area <> 'NULL' GROUP BY 1 ORDER BY n DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "n",
+              "label": {
+                "uk": "Аптек",
+                "en": "Pharmacies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Найбільші аптечні компанії",
+            "en": "Largest pharmacy operators"
+          },
+          "sql": "SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(legal_entity_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS owner, count(*) AS n FROM t_nszu_reimbursement_pharmacies WHERE legal_entity_name IS NOT NULL AND legal_entity_property_type <> 'ФОП' GROUP BY legal_entity_id, legal_entity_name ORDER BY n DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "owner",
+              "label": {
+                "uk": "Компанія",
+                "en": "Company"
+              }
+            },
+            {
+              "key": "n",
+              "label": {
+                "uk": "Аптек",
+                "en": "Pharmacies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Нові онлайн-аптеки",
+            "en": "New online pharmacies"
+          },
+          "sql": "SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(licensee_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS name, CASE WHEN website IS NULL OR trim(website) = '' THEN NULL ELSE 'https://' || regexp_replace(trim(split_part(trim(website), ' ', 1)), '^(https?)?:?/*', '', 'i') END AS site FROM t_dls_online_pharmacies_register WHERE licensee_name IS NOT NULL ORDER BY TRY_CAST(row_no AS INTEGER) DESC NULLS LAST",
+          "as_of": "live",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Компанія",
+                "en": "Company"
+              }
+            },
+            {
+              "key": "site",
+              "label": {
+                "uk": "Сайт",
+                "en": "Website"
+              },
+              "format": "link"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Скільки аптек з «Доступними ліками» у Вінниці?",
+          "en": "How many pharmacies in the \"Affordable Medicines\" program are in Vinnytsia?"
+        },
+        {
+          "uk": "Яка аптечна мережа найбільша в Одеській області?",
+          "en": "Which pharmacy chain is biggest in Odesa region?"
+        }
+      ]
+    },
+    {
+      "id": "health-clinics",
+      "title": {
+        "uk": "Клініки за областями",
+        "en": "Clinics by region"
+      },
+      "summary": {
+        "uk": "Де скільки медзакладів, лікарів і аптек",
+        "en": "Clinics, doctors and pharmacies by region"
+      },
+      "size": "s",
+      "sources": [
+        "nszu-pmg-contracted-providers",
+        "nszu-pmg-provider-divisions",
+        "nszu-primary-care-doctors",
+        "nszu-reimbursement-pharmacies"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS n FROM t_nszu_pmg_provider_divisions",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Місць прийому пацієнтів за договором з НСЗУ",
+          "en": "Places of care the state pays for"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "note": {
+            "uk": "Увесь перелік НСЗУ, разом із ФОП",
+            "en": "The whole NSZU list, sole traders included"
+          },
+          "sql": "SELECT (SELECT count(*) FROM t_nszu_pmg_contracted_providers) AS providers, (SELECT count(*) FROM t_nszu_pmg_contracted_providers WHERE property_type IN ('Приватна (без ФОП)', 'ФОП')) AS private_n, (SELECT count(*) FROM t_nszu_pmg_provider_divisions WHERE residence_settlement_type = 'село') AS village, (SELECT count(DISTINCT party_temp_id) FROM t_nszu_primary_care_doctors) AS doctors",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "providers",
+              "label": {
+                "uk": "Медзакладів у переліку НСЗУ",
+                "en": "Providers on the NSZU list"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "private_n",
+              "label": {
+                "uk": "З них приватних і ФОП",
+                "en": "Of them private and sole proprietors"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "village",
+              "label": {
+                "uk": "Місць прийому в селах",
+                "en": "Care sites in villages"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "doctors",
+              "label": {
+                "uk": "Лікарів первинної ланки",
+                "en": "Primary care doctors"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Де найбільше медзакладів",
+            "en": "Where most providers are"
+          },
+          "sql": "WITH p AS (SELECT CASE WHEN registration_area IS NULL OR trim(registration_area) IN ('', 'NULL') THEN NULL WHEN upper(registration_area) LIKE '%КИЇВ' AND upper(registration_area) LIKE 'М%' THEN 'Київ' ELSE replace(upper(left(registration_area, 1)) || lower(substr(registration_area, 2)), '-франк', '-Франк') END AS region, count(*) AS providers, count(*) FILTER (WHERE property_type IN ('Приватна (без ФОП)', 'ФОП')) AS private_n FROM t_nszu_pmg_contracted_providers GROUP BY 1), d AS (SELECT CASE WHEN residence_area IS NULL OR trim(residence_area) IN ('', 'NULL') THEN NULL WHEN upper(residence_area) LIKE '%КИЇВ' AND upper(residence_area) LIKE 'М%' THEN 'Київ' ELSE replace(upper(left(residence_area, 1)) || lower(substr(residence_area, 2)), '-франк', '-Франк') END AS region, count(*) AS sites FROM t_nszu_pmg_provider_divisions GROUP BY 1), a AS (SELECT CASE WHEN division_area IS NULL OR trim(division_area) IN ('', 'NULL') THEN NULL WHEN upper(division_area) LIKE '%КИЇВ' AND upper(division_area) LIKE 'М%' THEN 'Київ' ELSE replace(upper(left(division_area, 1)) || lower(substr(division_area, 2)), '-франк', '-Франк') END AS region, count(*) AS pharmacies FROM t_nszu_reimbursement_pharmacies GROUP BY 1) SELECT p.region, p.providers, d.sites, a.pharmacies FROM p LEFT JOIN d USING (region) LEFT JOIN a USING (region) WHERE p.region IS NOT NULL ORDER BY p.providers DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "providers",
+              "label": {
+                "uk": "Медзаклади",
+                "en": "Providers"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "sites",
+              "label": {
+                "uk": "Місця прийому",
+                "en": "Care sites"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "pharmacies",
+              "label": {
+                "uk": "Аптеки",
+                "en": "Pharmacies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше приватних клінік",
+            "en": "Where private clinics are most common"
+          },
+          "note": {
+            "uk": "Приватні заклади й ФОП з договором НСЗУ",
+            "en": "Private providers under state contract"
+          },
+          "sql": "SELECT CASE WHEN registration_area IS NULL OR trim(registration_area) IN ('', 'NULL') THEN NULL WHEN upper(registration_area) LIKE '%КИЇВ' AND upper(registration_area) LIKE 'М%' THEN 'Київ' ELSE replace(upper(left(registration_area, 1)) || lower(substr(registration_area, 2)), '-франк', '-Франк') END AS region, count(*) AS n FROM t_nszu_pmg_contracted_providers WHERE property_type IN ('Приватна (без ФОП)', 'ФОП') AND registration_area IS NOT NULL AND registration_area <> 'NULL' GROUP BY 1 ORDER BY n DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv region"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                },
+                "Київ": {
+                  "uk": "Київ",
+                  "en": "Kyiv city"
+                }
+              }
+            },
+            {
+              "key": "n",
+              "label": {
+                "uk": "Приватних закладів",
+                "en": "Private providers"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Скільки сімейних лікарів працює в Полтавській області?",
+          "en": "How many family doctors work in Poltava region?"
+        },
+        {
+          "uk": "Скільки приватних клінік працює з НСЗУ у Львові?",
+          "en": "How many private clinics in Lviv get state money?"
+        }
+      ]
+    },
+    {
+      "id": "health-affordable-medicines",
+      "title": {
+        "uk": "Доступні ліки",
+        "en": "Affordable Medicines"
+      },
+      "summary": {
+        "uk": "Що держава компенсує аптекам і скільки",
+        "en": "What the state reimburses pharmacies for, and how much"
+      },
+      "size": "m",
+      "sources": [
+        "nszu-pharmacy-reimbursement-payments",
+        "nszu-pmg-service-packages",
+        "moz-reimbursable-medicines-list",
+        "moz-reimbursable-medical-devices-list"
+      ],
+      "headline": {
+        "sql": "SELECT sum(TRY_CAST(pay_package AS DOUBLE)) AS paid, (SELECT strftime(max(make_date(TRY_CAST(period_year AS INTEGER), TRY_CAST(period_month AS INTEGER), 1)), '%Y-%m') FROM t_nszu_pharmacy_reimbursement_payments) AS as_of FROM t_nszu_pharmacy_reimbursement_payments",
+        "as_of": "as_of",
+        "value": {
+          "key": "paid",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Виплачено аптекам з початку року, перші 50 000 рядків файлу",
+          "en": "Paid to pharmacies since January, first 50,000 rows of the file"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "sql": "SELECT (SELECT count(*) FROM t_moz_reimbursable_medical_devices_list WHERE retail_price_per_pack_uah > 0) AS devices, (SELECT count(*) FROM t_moz_reimbursable_medical_devices_list WHERE copay_per_pack_uah = 0) AS free_devices, (SELECT avg(copay_per_pack_uah) FROM t_moz_reimbursable_medical_devices_list WHERE retail_price_per_pack_uah > 0 AND description LIKE '%(50 тест-смужок)%') AS avg_copay",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "devices",
+              "label": {
+                "uk": "Видів тест-смужок",
+                "en": "Test strip products"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "free_devices",
+              "label": {
+                "uk": "З них без доплати",
+                "en": "Of them fully covered"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "avg_copay",
+              "label": {
+                "uk": "Середня доплата за 50 смужок",
+                "en": "Average co-pay per 50 strips"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "За які хвороби платять",
+            "en": "Which conditions the money covers"
+          },
+          "note": {
+            "uk": "З початку року, лише перші 50 000 рядків файлу НСЗУ",
+            "en": "Since January, only the first 50,000 rows of the National Health Service file"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(period_year AS INTEGER), TRY_CAST(period_month AS INTEGER), 1)), '%Y-%m') FROM t_nszu_pharmacy_reimbursement_payments) AS period FROM (SELECT CASE WHEN p.package_name IS NULL THEN 'Інше' WHEN p.package_name ILIKE 'Серцево-судинні%' THEN 'Серцево-судинні хвороби' WHEN p.package_name ILIKE 'Цукровий діабет%' THEN 'Цукровий діабет, таблетки' WHEN p.package_name ILIKE 'Медичні вироби для визначення рівня глюкози%' THEN 'Тест-смужки для глюкометра' WHEN p.package_name ILIKE 'Лікарські засоби для лікування болю%' THEN 'Знеболення і паліативна допомога' WHEN p.package_name ILIKE 'Імуносупресивні%' THEN 'Імуносупресанти' ELSE regexp_replace(p.package_name, '\\s*\\(.*\\)\\s*$', '') END AS pkg, sum(TRY_CAST(r.pay_package AS DOUBLE)) AS total FROM t_nszu_pharmacy_reimbursement_payments r LEFT JOIN t_nszu_pmg_service_packages p ON p.package_id = r.package_id GROUP BY 1 HAVING sum(TRY_CAST(r.pay_package AS DOUBLE)) > 0 ORDER BY total DESC)",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "pkg",
+              "label": {
+                "uk": "Напрям",
+                "en": "Program"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ],
+          "as_of": "period"
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Аптеки, яким Національна служба здоров'я (НСЗУ) заплатила найбільше",
+            "en": "Pharmacies the National Health Service paid the most"
+          },
+          "note": {
+            "uk": "Лише перші 50 000 рядків файлу: компаній далі у файлі тут немає",
+            "en": "Only the first 50,000 rows of the file: companies further down it are missing"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(period_year AS INTEGER), TRY_CAST(period_month AS INTEGER), 1)), '%Y-%m') FROM t_nszu_pharmacy_reimbursement_payments) AS period FROM (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(legal_entity_name, '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g')) AS owner, sum(TRY_CAST(pay_package AS DOUBLE)) AS total FROM t_nszu_pharmacy_reimbursement_payments WHERE legal_entity_name IS NOT NULL AND legal_entity_edrpou <> 'ФОП' GROUP BY legal_entity_name ORDER BY total DESC)",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "owner",
+              "label": {
+                "uk": "Компанія",
+                "en": "Company"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ],
+          "as_of": "period"
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Тест-смужки для глюкометра",
+            "en": "Glucose test strips"
+          },
+          "sql": "SELECT CASE WHEN trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(description, '\\s+', ' ', 'g'), 'тест\\s*-?\\s*смужки', ' ', 'gi'), 'для (систем для )?(контролю|визначення|вимірювання|тестування) (р[іi]вня )?глюкози (в|у) к[рp][оo]в[іi]', ' ', 'gi'), '(для|за допомогою) індивідуального глюкометра', ' ', 'gi'), '\\s(призначені|на глюкозу).*$', '', 'gi'), '\\s*(\\(|;|,|\\.\\s).*$', ''), '(№\\s*[0-9]+|[0-9]+\\s*шт\\.?)', ' ', 'gi'), '\\s+', ' ', 'g'), '^[\\s.,;:-]+|[\\s.,;:-]+$', '', 'g')) = '' THEN NULL ELSE trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(description, '\\s+', ' ', 'g'), 'тест\\s*-?\\s*смужки', ' ', 'gi'), 'для (систем для )?(контролю|визначення|вимірювання|тестування) (р[іi]вня )?глюкози (в|у) к[рp][оo]в[іi]', ' ', 'gi'), '(для|за допомогою) індивідуального глюкометра', ' ', 'gi'), '\\s(призначені|на глюкозу).*$', '', 'gi'), '\\s*(\\(|;|,|\\.\\s).*$', ''), '(№\\s*[0-9]+|[0-9]+\\s*шт\\.?)', ' ', 'gi'), '\\s+', ' ', 'g'), '^[\\s.,;:-]+|[\\s.,;:-]+$', '', 'g')) || coalesce(', ' || NULLIF(regexp_extract(description, '\\(([0-9]+) тест-смужок\\)', 1), '') || ' шт.', '') END AS item, retail_price_per_pack_uah AS retail, reimbursement_per_pack_uah AS state, copay_per_pack_uah AS copay FROM t_moz_reimbursable_medical_devices_list WHERE retail_price_per_pack_uah > 0 AND description IS NOT NULL ORDER BY copay_per_pack_uah ASC, retail_price_per_pack_uah ASC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "item",
+              "label": {
+                "uk": "Марка й упаковка",
+                "en": "Brand and pack"
+              }
+            },
+            {
+              "key": "retail",
+              "label": {
+                "uk": "Ціна",
+                "en": "Price"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            {
+              "key": "state",
+              "label": {
+                "uk": "Платить держава",
+                "en": "State pays"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            {
+              "key": "copay",
+              "label": {
+                "uk": "Доплата пацієнта",
+                "en": "Patient pays"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які ліки від діабету входять у «Доступні ліки»?",
+          "en": "Which diabetes drugs are in Affordable Medicines?"
+        },
+        {
+          "uk": "Які тест-смужки пацієнт отримує безкоштовно?",
+          "en": "Which test strips are free for patients?"
+        }
+      ]
+    },
+    {
+      "id": "health-medicines-list",
+      "title": {
+        "uk": "Ліки, за які платить держава",
+        "en": "Medicines the state pays for"
+      },
+      "summary": {
+        "uk": "Усі ліки й медвироби програми «Доступні ліки», і скільки за медвироби доплачує пацієнт",
+        "en": "Every medicine and device in the Affordable Medicines program, and what a patient pays for devices"
+      },
+      "size": "m",
+      "sources": [
+        "moz-reimbursable-medicines-list",
+        "moz-reimbursable-medical-devices-list"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(_fetched_at)::DATE FROM t_moz_reimbursable_medicines_list) AS as_of FROM (WITH m AS (SELECT rowid AS i, trim(row_no, '\" ') AS row_no, trim(inn, '\" ') AS inn, trim(form, '\" ') AS form, trim(who_ddd, '\" ') AS ddd, trim(atc_code, '\" ') AS atc FROM t_moz_reimbursable_medicines_list), h AS (SELECT i, row_no AS grp FROM m WHERE inn IS NULL AND row_no IS NOT NULL AND NOT regexp_matches(row_no, '^(з/п|[IVXІ]+\\.)')), med AS (SELECT (SELECT grp FROM h WHERE h.i < m.i ORDER BY h.i DESC LIMIT 1) AS grp, inn, form, ddd FROM m WHERE inn IS NOT NULL AND regexp_matches(atc, '^[A-Z][0-9]{2}')) SELECT count(DISTINCT inn) AS n FROM med)",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "label": {
+            "uk": "Ліків у програмі",
+            "en": "Medicines in the program"
+          },
+          "format": "number"
+        },
+        "caption": {
+          "uk": "Діючих речовин, які можна отримати за електронним рецептом безоплатно або з доплатою",
+          "en": "Active substances you can get on an e-prescription free or with a small extra payment"
+        }
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {
+            "uk": "Ліки за хворобами",
+            "en": "Medicines by condition"
+          },
+          "note": {
+            "uk": "Доплати пацієнта за конкретну упаковку на цьому сайті немає. Запитайте в аптеці з позначкою «Доступні ліки»",
+            "en": "This site does not have the extra a patient pays for a given pack. Ask at a pharmacy with the Affordable Medicines sign"
+          },
+          "sql": "SELECT *, (SELECT max(_fetched_at)::DATE FROM t_moz_reimbursable_medicines_list) AS as_of FROM (WITH m AS (SELECT rowid AS i, trim(row_no, '\" ') AS row_no, trim(inn, '\" ') AS inn, trim(form, '\" ') AS form, trim(who_ddd, '\" ') AS ddd, trim(atc_code, '\" ') AS atc FROM t_moz_reimbursable_medicines_list), h AS (SELECT i, row_no AS grp FROM m WHERE inn IS NULL AND row_no IS NOT NULL AND NOT regexp_matches(row_no, '^(з/п|[IVXІ]+\\.)')), med AS (SELECT (SELECT grp FROM h WHERE h.i < m.i ORDER BY h.i DESC LIMIT 1) AS grp, inn, form, ddd FROM m WHERE inn IS NOT NULL AND regexp_matches(atc, '^[A-Z][0-9]{2}')) SELECT grp, regexp_replace(inn, '\\s*\\(.*$', '') AS inn, regexp_extract(inn, '\\(([^)]*)\\)', 1) AS inn__en, form, regexp_replace(ddd, '[\\s.*]+$', '') AS ddd, replace(replace(regexp_replace(ddd, '[\\s.*]+$', ''), ',', '.'), ' уп', ' pack') AS ddd__en FROM med ORDER BY grp, inn)",
+          "as_of": "live",
+          "limit": 200,
+          "fields": [
+            {
+              "key": "grp",
+              "label": {
+                "uk": "Хвороба",
+                "en": "Condition"
+              }
+            },
+            {
+              "key": "inn",
+              "label": {
+                "uk": "Діюча речовина",
+                "en": "Active substance"
+              }
+            },
+            {
+              "key": "form",
+              "label": {
+                "uk": "Форма",
+                "en": "Form"
+              }
+            },
+            {
+              "key": "ddd",
+              "label": {
+                "uk": "Добова доза",
+                "en": "Daily dose"
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Медвироби: скільки доплачує пацієнт",
+            "en": "Devices: what the patient pays"
+          },
+          "note": {
+            "uk": "0 — безкоштовно",
+            "en": "0 means free"
+          },
+          "sql": "SELECT *, (SELECT max(_fetched_at)::DATE FROM t_moz_reimbursable_medical_devices_list) AS as_of FROM (SELECT trim(form) AS kind, left(trim(description), 120) AS item, TRY_CAST(retail_price_per_pack_uah AS DOUBLE) AS retail, TRY_CAST(reimbursement_per_pack_uah AS DOUBLE) AS state, TRY_CAST(copay_per_pack_uah AS DOUBLE) AS copay FROM t_moz_reimbursable_medical_devices_list WHERE TRY_CAST(retail_price_per_pack_uah AS DOUBLE) > 0 ORDER BY kind, copay, item)",
+          "as_of": "live",
+          "limit": 150,
+          "fields": [
+            {
+              "key": "kind",
+              "label": {
+                "uk": "Що",
+                "en": "What"
+              }
+            },
+            {
+              "key": "item",
+              "label": {
+                "uk": "Назва",
+                "en": "Name"
+              }
+            },
+            {
+              "key": "retail",
+              "label": {
+                "uk": "Ціна в аптеці",
+                "en": "Pharmacy price"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "state",
+              "label": {
+                "uk": "Платить держава",
+                "en": "State pays"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "copay",
+              "label": {
+                "uk": "Доплата пацієнта",
+                "en": "Patient pays"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи є інсулін у програмі «Доступні ліки»?",
+          "en": "Is insulin in the Affordable Medicines program?"
+        },
+        {
+          "uk": "Скільки коштують тест-смужки з доплатою?",
+          "en": "How much do test strips cost with the extra payment?"
+        }
+      ]
+    },
+    {
+      "id": "health-drug-registry",
+      "title": {
+        "uk": "Реєстр ліків",
+        "en": "Drug register"
+      },
+      "summary": {
+        "uk": "Що нового зареєстрували і що заборонили",
+        "en": "What was newly registered and what was banned"
+      },
+      "size": "m",
+      "sources": [
+        "moz-drug-registry",
+        "dls-drug-circulation-bans"
+      ],
+      "headline": {
+        "sql": "SELECT count(DISTINCT (\"Торгівельне найменування\", \"Заявник: назва українською\")) AS new30 FROM t_moz_drug_registry WHERE TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') >= current_date - INTERVAL 30 DAY AND \"Дата закінчення\" IS DISTINCT FROM 'необмежений'",
+        "as_of": "live",
+        "value": {
+          "key": "new30",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Нових ліків зареєстровано за 30 днів",
+          "en": "New drugs registered in 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "sql": "SELECT *, (SELECT max(documentDate) FROM t_dls_drug_circulation_bans) AS as_of FROM (SELECT count(*) FILTER (WHERE \"Дострокове припинення\" IS DISTINCT FROM 'Так') AS active, count(DISTINCT (\"Торгівельне найменування\", \"Заявник: назва українською\")) FILTER (WHERE TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') >= date_trunc('year', current_date) AND \"Дата закінчення\" IS DISTINCT FROM 'необмежений') AS new_year, count(*) FILTER (WHERE \"Дострокове припинення\" IS DISTINCT FROM 'Так' AND \"Умови відпуску\" ILIKE 'без рецепта%') AS otc, (SELECT count(*) FROM t_dls_drug_circulation_bans WHERE documentType IN ('постійна заборона', 'тимчасова заборона') AND documentDate >= date_trunc('year', current_date)) AS bans FROM t_moz_drug_registry)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "active",
+              "label": {
+                "uk": "Діючих реєстрацій",
+                "en": "Active registrations"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "otc",
+              "label": {
+                "uk": "З них без рецепта",
+                "en": "Of them over the counter"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "new_year",
+              "label": {
+                "uk": "Нових ліків з початку року",
+                "en": "New drugs this year"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "bans",
+              "label": {
+                "uk": "Заборон обігу цього року",
+                "en": "Sales bans this year"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нові препарати",
+            "en": "New drugs"
+          },
+          "sql": "SELECT name, applicant, registered, rx, grp, form, url FROM (SELECT DISTINCT ON (\"Торгівельне найменування\", \"Заявник: назва українською\") \"Торгівельне найменування\" AS name, trim(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"Заявник: назва українською\", '\\s+', ' ', 'g')), '([^\\s])\"\\s*[^\"\\s][^\"]*\\sРАДИ([\\s,][^\"]*)?\"?$', '\\1\"', 'i'), '^ФІРМА (\".*\") У ФОРМІ ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ$', 'ТОВ \\1', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1КНП ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1КНТ ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО\\s*', '\\1ДНП ', 'i'), '(^|[\"«“])ДЕРЖАВНЕ НЕКОМЕРЦІЙНЕ ТОВАРИСТВО\\s*', '\\1ДНТ ', 'i'), '(^|[\"«“])КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1КП ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТОВ ', 'i'), '(^|[\"«“])ТОВАРИСТВО З ДОДАТКОВОЮ ВІДПОВІДАЛЬНІСТЮ\\s*', '\\1ТДВ ', 'i'), '(^|[\"«“])ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПрАТ ', 'i'), '(^|[\"«“])ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1ПАТ ', 'i'), '(^|[\"«“])АКЦІОНЕРНЕ ТОВАРИСТВО\\s*', '\\1АТ ', 'i'), '(^|[\"«“])ПРИВАТНЕ ПІДПРИЄМСТВО\\s*', '\\1ПП ', 'i'), '(^|[\"«“])ФІЗИЧНА ОСОБА[- ]ПІДПРИЄМЕЦЬ\\s*', '\\1ФОП ', 'i'), '(^|[\"«“])ОБЛАСНЕ КОМУНАЛЬНЕ ПІДПРИЄМСТВО\\s*', '\\1ОКП ', 'i'), '(^|[\"«“])ДЕРЖАВНА УСТАНОВА\\s*', '\\1ДУ ', 'i'), '(^|[\"«“])БЛАГОДІЙНА ОРГАНІЗАЦІЯ\\s*', '\\1БО ', 'i'), '^(КНП|КП|КНТ) [^\"«]*РАДИ ([\"«])', '\\1 \\2', 'i'), '(^|\\s)\"\\s+', '\\1\"', 'g'), '\\s+\"(\\s|$)', '\"\\1', 'g'))) || coalesce(', ' || NULLIF(trim(\"Заявник: країна\"), ''), '') AS applicant, CAST(TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') AS DATE) AS registered, CASE WHEN \"Форма випуску\" ILIKE '%субстанц%' OR \"Фармакотерапевтична група\" ILIKE 'Субстанці%' THEN 'субстанція' WHEN \"Умови відпуску\" ILIKE '%за рецептом%' AND \"Умови відпуску\" ILIKE '%без рецепта%' THEN 'частково' WHEN \"Умови відпуску\" ILIKE 'без рецепта%' THEN 'без рецепта' WHEN \"Умови відпуску\" ILIKE '%стаціонар%' THEN 'стаціонар' WHEN \"Умови відпуску\" ILIKE 'за рецептом%' THEN 'за рецептом' ELSE NULL END AS rx, CASE WHEN \"Фармакотерапевтична група\" ILIKE 'Субстанці%' THEN NULL ELSE coalesce(NULLIF(regexp_extract(NULLIF(trim(regexp_replace(split_part(regexp_replace(\"Фармакотерапевтична група\", '\\s+', ' ', 'g'), '.', 1), '\\s*\\(.*$', '')), ''), '^(.{10,70}?)(,\\s|$)', 1), ''), NULLIF(trim(regexp_replace(split_part(regexp_replace(\"Фармакотерапевтична група\", '\\s+', ' ', 'g'), '.', 1), '\\s*\\(.*$', '')), '')) END AS grp, trim(regexp_replace(regexp_replace(split_part(split_part(\"Форма випуску\", ',', 1), ';', 1), '\\s*\\(субстанція\\).*$', ''), '\\s+', ' ', 'g')) AS form, NULLIF(\"URL інструкції\", '') AS url FROM t_moz_drug_registry WHERE TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') IS NOT NULL AND \"Торгівельне найменування\" IS NOT NULL AND \"Дата закінчення\" IS DISTINCT FROM 'необмежений' AND TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') >= current_date - INTERVAL 180 DAY ORDER BY \"Торгівельне найменування\", \"Заявник: назва українською\", (\"URL інструкції\" IS NULL OR \"URL інструкції\" = ''), TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') DESC) ORDER BY registered DESC, name",
+          "as_of": "registered",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "subtitle": "applicant",
+            "date": {
+              "key": "registered",
+              "format": "date"
+            },
+            "badge": {
+              "key": "rx",
+              "map": {
+                "за рецептом": {
+                  "uk": "За рецептом",
+                  "en": "Prescription"
+                },
+                "без рецепта": {
+                  "uk": "Без рецепта",
+                  "en": "Over the counter"
+                },
+                "частково": {
+                  "uk": "Частково без рецепта",
+                  "en": "Partly over the counter"
+                },
+                "стаціонар": {
+                  "uk": "Лише в лікарні",
+                  "en": "Hospital only"
+                },
+                "субстанція": {
+                  "uk": "Субстанція",
+                  "en": "Active ingredient"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "grp",
+                "label": {
+                  "uk": "Група",
+                  "en": "Class"
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Заборони та їх скасування",
+            "en": "Bans and lifted bans"
+          },
+          "sql": "SELECT upper(left(trim(regexp_replace(medicineName, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(medicineName, '\\s+', ' ', 'g')), 2) AS name, NULLIF(trim(regexp_replace(regexp_replace(coalesce(manufacturerName, ''), '^(з маркуванням( виробника)?|згідно (з )?наданої інформації)\\s*', '', 'i'), '\\s*\\(.*$', '')), '') || coalesce(', ' || NULLIF(NULLIF(trim(country), 'null'), ''), '') AS maker, documentDate AS dated, trim(regexp_replace(documentType, '\\s+', ' ', 'g')) AS kind, NULLIF(NULLIF(trim(regexp_replace(split_part(dosageForm, ',', 1), '\\s+', ' ', 'g')), 'null'), '') AS form FROM t_dls_drug_circulation_bans WHERE medicineName IS NOT NULL AND documentDate IS NOT NULL ORDER BY documentDate DESC",
+          "as_of": "dated",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "subtitle": "maker",
+            "date": {
+              "key": "dated",
+              "format": "date"
+            },
+            "badge": {
+              "key": "kind",
+              "map": {
+                "постійна заборона": {
+                  "uk": "Заборонено",
+                  "en": "Banned"
+                },
+                "тимчасова заборона": {
+                  "uk": "Тимчасова заборона",
+                  "en": "Temporary ban"
+                },
+                "скасування постійної заборони": {
+                  "uk": "Заборону скасовано",
+                  "en": "Ban lifted"
+                },
+                "скасування тимчасової заборони": {
+                  "uk": "Заборону скасовано",
+                  "en": "Ban lifted"
+                },
+                "часткове скасування": {
+                  "uk": "Частково скасовано",
+                  "en": "Partly lifted"
+                },
+                "доповнення до документу": {
+                  "uk": "Доповнення",
+                  "en": "Amendment"
+                },
+                "інформаційний лист": {
+                  "uk": "Інформаційний лист",
+                  "en": "Information letter"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які препарати від діабету зареєстрували цього місяця?",
+          "en": "Which diabetes drugs were registered this month?"
+        },
+        {
+          "uk": "Які ліки Держлікслужба заборонила в серпні?",
+          "en": "Which drugs did the regulator ban in August?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,555 @@
+{
+  "id": "energy",
+  "title": {"uk": "Енергетика", "en": "Energy"},
+  "summary": {"uk": "Відключення, ціни на світло, газ і пальне", "en": "Outages, electricity, gas and fuel prices"},
+  "icon": "bolt",
+  "also": ["prices-fuel", "regions-outages"],
+  "order": 60,
+  "categories": ["energy"],
+  "ask": [
+    {"uk": "Чи будуть сьогодні відключення світла в моєму регіоні?", "en": "Will there be power outages in my region today?"},
+    {"uk": "Скільки зараз коштують електроенергія і газ для бізнесу?", "en": "What do electricity and gas cost businesses now?"}
+  ],
+  "views": [
+    {
+      "id": "energy-outages",
+      "title": {"uk": "Відключення світла", "en": "Power outages"},
+      "summary": {"uk": "Графіки по регіонах і де світла немає зараз", "en": "Schedules by region and where power is out now"},
+      "size": "l",
+      "sources": [
+        "yasno-kyiv-planned-outages",
+        "yasno-dnipro-planned-outages",
+        "outages-data-dtek-krem",
+        "outages-data-dtek-oem",
+        "outages-data-dtek-dnem",
+        "outages-data-ztoe",
+        "oe-outage-data-cherkasy",
+        "oe-outage-data-chernihiv",
+        "oe-outage-data-kharkiv",
+        "oe-outage-data-khmelnytskyi",
+        "oe-outage-data-lviv",
+        "oe-outage-data-poltava",
+        "oe-outage-data-prykarpattia",
+        "oe-outage-data-rivne",
+        "oe-outage-data-ternopil",
+        "oe-outage-data-zakarpattia",
+        "oe-outage-data-zaporizhzhia"
+      ],
+      "headline": {
+        "sql": "WITH a AS (SELECT 'kyiv' AS r, \"today.date\" AS t, (CAST(to_json(\"today.slots\") AS VARCHAR) LIKE '%Definite%' OR \"today.status\" = 'EmergencyShutdowns') AS h FROM t_yasno_kyiv_planned_outages UNION ALL SELECT 'dnipro' AS r, \"today.date\" AS t, (CAST(to_json(\"today.slots\") AS VARCHAR) LIKE '%Definite%' OR \"today.status\" = 'EmergencyShutdowns') AS h FROM t_yasno_dnipro_planned_outages UNION ALL SELECT 'krem', TRY_CAST(left(i.start, 19) AS TIMESTAMP), i.kind = 'definite' FROM (SELECT unnest(from_json(to_json(intervals), '[{\"start\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]')) AS i FROM t_outages_data_dtek_krem) UNION ALL SELECT 'oem', TRY_CAST(left(i.start, 19) AS TIMESTAMP), i.kind = 'definite' FROM (SELECT unnest(from_json(to_json(intervals), '[{\"start\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]')) AS i FROM t_outages_data_dtek_oem) UNION ALL SELECT 'dnem', TRY_CAST(left(i.start, 19) AS TIMESTAMP), i.kind = 'definite' FROM (SELECT unnest(from_json(to_json(intervals), '[{\"start\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]')) AS i FROM t_outages_data_dtek_dnem) UNION ALL SELECT 'ztoe', TRY_CAST(left(i.start, 19) AS TIMESTAMP), i.kind = 'definite' FROM (SELECT unnest(from_json(to_json(intervals), '[{\"start\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]')) AS i FROM t_outages_data_ztoe) UNION ALL SELECT 'cherkasy', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_cherkasy AS x UNION ALL SELECT 'chernihiv', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_chernihiv AS x UNION ALL SELECT 'kharkiv', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_kharkiv AS x UNION ALL SELECT 'khmelnytskyi', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_khmelnytskyi AS x UNION ALL SELECT 'lviv', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_lviv AS x UNION ALL SELECT 'poltava', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_poltava AS x UNION ALL SELECT 'prykarpattia', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_prykarpattia AS x UNION ALL SELECT 'rivne', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_rivne AS x UNION ALL SELECT 'ternopil', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_ternopil AS x UNION ALL SELECT 'zakarpattia', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_zakarpattia AS x UNION ALL SELECT 'zaporizhzhia', make_timestamp(TRY_CAST(day_ts AS BIGINT) * 1000000), regexp_matches(CAST(to_json(x) AS VARCHAR), '\"(no|first|second)\"') FROM t_oe_outage_data_zaporizhzhia AS x)\nSELECT count(DISTINCT r) AS regions_out FROM a\nWHERE h AND CAST(timezone('Europe/Kyiv', timezone('UTC', CAST(t AS TIMESTAMP))) AS DATE) = CAST(timezone('Europe/Kyiv', now()) AS DATE)", "as_of": "live",
+        "value": {"key": "regions_out", "format": "number", "digits": 0},
+        "caption": {"uk": "Регіонів із відключеннями сьогодні", "en": "Regions with outages today"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Сьогодні", "en": "Today"},
+          "sql": "WITH k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS DATE) AS d),\ny AS (SELECT 'Київ' AS region, 1 AS ord, 'yasno-kyiv-planned-outages' AS src, queue, \"today.date\" AS day_utc, \"today.status\" AS status, to_json(\"today.slots\") AS slots FROM t_yasno_kyiv_planned_outages UNION ALL SELECT 'Київ' AS region, 1 AS ord, 'yasno-kyiv-planned-outages' AS src, queue, \"tomorrow.date\" AS day_utc, \"tomorrow.status\" AS status, to_json(\"tomorrow.slots\") AS slots FROM t_yasno_kyiv_planned_outages UNION ALL SELECT 'Дніпро' AS region, 5 AS ord, 'yasno-dnipro-planned-outages' AS src, queue, \"today.date\" AS day_utc, \"today.status\" AS status, to_json(\"today.slots\") AS slots FROM t_yasno_dnipro_planned_outages UNION ALL SELECT 'Дніпро' AS region, 5 AS ord, 'yasno-dnipro-planned-outages' AS src, queue, \"tomorrow.date\" AS day_utc, \"tomorrow.status\" AS status, to_json(\"tomorrow.slots\") AS slots FROM t_yasno_dnipro_planned_outages),\nyq AS (SELECT region, ord, src, queue, CAST(timezone('Europe/Kyiv', timezone('UTC', CAST(day_utc AS TIMESTAMP))) AS DATE) AS day, status <> 'WaitingForSchedule' AS known,\n  coalesce(list_sum(list_transform(from_json(slots, '[{\"start\":\"DOUBLE\",\"end\":\"DOUBLE\",\"type\":\"VARCHAR\"}]'), lambda s: CASE WHEN s.type = 'Definite' THEN s.\"end\" - s.start ELSE 0 END)), 0) / 60.0 AS hrs, status = 'EmergencyShutdowns' AS emerg FROM y),\no AS (SELECT 'Київська обл.' AS region, 2 AS ord, 'outages-data-dtek-krem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_krem UNION ALL SELECT 'Одеська обл.' AS region, 3 AS ord, 'outages-data-dtek-oem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_oem UNION ALL SELECT 'Дніпропетровська обл.' AS region, 4 AS ord, 'outages-data-dtek-dnem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_dnem UNION ALL SELECT 'Житомирська обл.' AS region, 6 AS ord, 'outages-data-ztoe' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_ztoe),\noi AS (SELECT region, ord, src, queue, list_transform(list_filter(from_json(iv, '[{\"start\":\"VARCHAR\",\"end\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]'), lambda i: i.kind = 'definite'),\n  lambda i: {'a': TRY_CAST(CASE WHEN regexp_matches(i.start, '([+-][0-9]{2}:?[0-9]{2}|Z)$') THEN i.start ELSE i.start || '+00' END AS TIMESTAMPTZ), 'b': TRY_CAST(CASE WHEN regexp_matches(i.\"end\", '([+-][0-9]{2}:?[0-9]{2}|Z)$') THEN i.\"end\" ELSE i.\"end\" || '+00' END AS TIMESTAMPTZ)}) AS xs FROM o),\noq AS (SELECT oi.region, oi.ord, oi.src, oi.queue, k.d + t.dd AS day, true AS known,\n  coalesce(list_sum(list_transform(list_filter(oi.xs, lambda x: CAST(timezone('Europe/Kyiv', x.a) AS DATE) = k.d + t.dd), lambda x: epoch(x.b) - epoch(x.a))), 0) / 3600.0 AS hrs, false AS emerg\n  FROM oi, k, (VALUES (0), (1)) AS t(dd)),\nm AS (SELECT 'Черкаська обл.' AS region, 20 AS ord, 'oe-outage-data-cherkasy' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_cherkasy ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Чернігівська обл.' AS region, 21 AS ord, 'oe-outage-data-chernihiv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_chernihiv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Харківська обл.' AS region, 22 AS ord, 'oe-outage-data-kharkiv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_kharkiv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Хмельницька обл.' AS region, 23 AS ord, 'oe-outage-data-khmelnytskyi' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_khmelnytskyi ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Львівська обл.' AS region, 24 AS ord, 'oe-outage-data-lviv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_lviv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Полтавська обл.' AS region, 25 AS ord, 'oe-outage-data-poltava' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_poltava ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Івано-Франківська обл.' AS region, 26 AS ord, 'oe-outage-data-prykarpattia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_prykarpattia ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Рівненська обл.' AS region, 27 AS ord, 'oe-outage-data-rivne' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_rivne ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Тернопільська обл.' AS region, 28 AS ord, 'oe-outage-data-ternopil' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_ternopil ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Закарпатська обл.' AS region, 29 AS ord, 'oe-outage-data-zakarpattia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_zakarpattia ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Запорізька обл.' AS region, 30 AS ord, 'oe-outage-data-zaporizhzhia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_zaporizhzhia ON COLUMNS('^GPV') INTO NAME q VALUE h)),\nmq AS (SELECT region, ord, src, replace(q, 'GPV', '') AS queue, CAST(timezone('Europe/Kyiv', to_timestamp(TRY_CAST(day_ts AS BIGINT))) AS DATE) AS day, true AS known,\n  len(regexp_extract_all(CAST(h AS VARCHAR), '\"no\"')) + 0.5 * len(regexp_extract_all(CAST(h AS VARCHAR), '\"(first|second)\"')) AS hrs, false AS emerg FROM m),\na AS (SELECT * FROM yq UNION ALL SELECT * FROM oq UNION ALL SELECT * FROM mq),\nr AS (SELECT a.region, min(a.ord) AS ord,\n  max(a.hrs) FILTER (WHERE a.day = k.d AND a.known) AS today_h,\n  count(*) FILTER (WHERE a.day = k.d AND a.known) AS today_n,\n  count(DISTINCT a.queue) FILTER (WHERE a.day = k.d AND a.hrs > 0) AS today_q,\n  max(a.hrs) FILTER (WHERE a.day = k.d + 1 AND a.known) AS tom_h,\n  count(*) FILTER (WHERE a.day = k.d + 1 AND a.known) AS tom_n,\n  bool_or(a.emerg) FILTER (WHERE a.day = k.d) AS today_e,\n  bool_or(a.emerg) FILTER (WHERE a.day = k.d + 1) AS tom_e,\n  max(st.last_success_at) AS checked\n  FROM a CROSS JOIN k LEFT JOIN source_state st ON st.source_id = a.src\n  WHERE a.day IN (k.d, k.d + 1) GROUP BY a.region)\nSELECT (SELECT count(*) FILTER (WHERE today_h > 0 OR today_e) FROM r) AS regions_out,\n  (SELECT max(today_h) FILTER (WHERE today_h > 0) FROM r) AS max_hours,\n  (SELECT count(*) FROM r) AS regions_tracked", "as_of": "live",
+          "fields": [
+            {
+              "key": "regions_out",
+              "label": {"uk": "Регіонів із відключеннями", "en": "Regions with outages"},
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "max_hours",
+              "label": {"uk": "Найдовше відключення", "en": "Longest outage"},
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            },
+            {
+              "key": "regions_tracked",
+              "label": {"uk": "Регіонів, де відомий графік", "en": "Regions with a known schedule"},
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Графіки по регіонах", "en": "Schedules by region"},
+          "note": {
+            "uk": "Години найдовшого відключення сьогодні",
+            "en": "Hours of the longest outage today"
+          },
+          "sql": "WITH k AS (SELECT CAST(timezone('Europe/Kyiv', now()) AS DATE) AS d),\ny AS (SELECT 'Київ' AS region, 1 AS ord, 'yasno-kyiv-planned-outages' AS src, queue, \"today.date\" AS day_utc, \"today.status\" AS status, to_json(\"today.slots\") AS slots FROM t_yasno_kyiv_planned_outages UNION ALL SELECT 'Київ' AS region, 1 AS ord, 'yasno-kyiv-planned-outages' AS src, queue, \"tomorrow.date\" AS day_utc, \"tomorrow.status\" AS status, to_json(\"tomorrow.slots\") AS slots FROM t_yasno_kyiv_planned_outages UNION ALL SELECT 'Дніпро' AS region, 5 AS ord, 'yasno-dnipro-planned-outages' AS src, queue, \"today.date\" AS day_utc, \"today.status\" AS status, to_json(\"today.slots\") AS slots FROM t_yasno_dnipro_planned_outages UNION ALL SELECT 'Дніпро' AS region, 5 AS ord, 'yasno-dnipro-planned-outages' AS src, queue, \"tomorrow.date\" AS day_utc, \"tomorrow.status\" AS status, to_json(\"tomorrow.slots\") AS slots FROM t_yasno_dnipro_planned_outages),\nyq AS (SELECT region, ord, src, queue, CAST(timezone('Europe/Kyiv', timezone('UTC', CAST(day_utc AS TIMESTAMP))) AS DATE) AS day, status <> 'WaitingForSchedule' AS known,\n  coalesce(list_sum(list_transform(from_json(slots, '[{\"start\":\"DOUBLE\",\"end\":\"DOUBLE\",\"type\":\"VARCHAR\"}]'), lambda s: CASE WHEN s.type = 'Definite' THEN s.\"end\" - s.start ELSE 0 END)), 0) / 60.0 AS hrs, status = 'EmergencyShutdowns' AS emerg FROM y),\no AS (SELECT 'Київська обл.' AS region, 2 AS ord, 'outages-data-dtek-krem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_krem UNION ALL SELECT 'Одеська обл.' AS region, 3 AS ord, 'outages-data-dtek-oem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_oem UNION ALL SELECT 'Дніпропетровська обл.' AS region, 4 AS ord, 'outages-data-dtek-dnem' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_dtek_dnem UNION ALL SELECT 'Житомирська обл.' AS region, 6 AS ord, 'outages-data-ztoe' AS src, queue, to_json(intervals) AS iv FROM t_outages_data_ztoe),\noi AS (SELECT region, ord, src, queue, list_transform(list_filter(from_json(iv, '[{\"start\":\"VARCHAR\",\"end\":\"VARCHAR\",\"kind\":\"VARCHAR\"}]'), lambda i: i.kind = 'definite'),\n  lambda i: {'a': TRY_CAST(CASE WHEN regexp_matches(i.start, '([+-][0-9]{2}:?[0-9]{2}|Z)$') THEN i.start ELSE i.start || '+00' END AS TIMESTAMPTZ), 'b': TRY_CAST(CASE WHEN regexp_matches(i.\"end\", '([+-][0-9]{2}:?[0-9]{2}|Z)$') THEN i.\"end\" ELSE i.\"end\" || '+00' END AS TIMESTAMPTZ)}) AS xs FROM o),\noq AS (SELECT oi.region, oi.ord, oi.src, oi.queue, k.d + t.dd AS day, true AS known,\n  coalesce(list_sum(list_transform(list_filter(oi.xs, lambda x: CAST(timezone('Europe/Kyiv', x.a) AS DATE) = k.d + t.dd), lambda x: epoch(x.b) - epoch(x.a))), 0) / 3600.0 AS hrs, false AS emerg\n  FROM oi, k, (VALUES (0), (1)) AS t(dd)),\nm AS (SELECT 'Черкаська обл.' AS region, 20 AS ord, 'oe-outage-data-cherkasy' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_cherkasy ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Чернігівська обл.' AS region, 21 AS ord, 'oe-outage-data-chernihiv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_chernihiv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Харківська обл.' AS region, 22 AS ord, 'oe-outage-data-kharkiv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_kharkiv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Хмельницька обл.' AS region, 23 AS ord, 'oe-outage-data-khmelnytskyi' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_khmelnytskyi ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Львівська обл.' AS region, 24 AS ord, 'oe-outage-data-lviv' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_lviv ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Полтавська обл.' AS region, 25 AS ord, 'oe-outage-data-poltava' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_poltava ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Івано-Франківська обл.' AS region, 26 AS ord, 'oe-outage-data-prykarpattia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_prykarpattia ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Рівненська обл.' AS region, 27 AS ord, 'oe-outage-data-rivne' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_rivne ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Тернопільська обл.' AS region, 28 AS ord, 'oe-outage-data-ternopil' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_ternopil ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Закарпатська обл.' AS region, 29 AS ord, 'oe-outage-data-zakarpattia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_zakarpattia ON COLUMNS('^GPV') INTO NAME q VALUE h) UNION ALL SELECT 'Запорізька обл.' AS region, 30 AS ord, 'oe-outage-data-zaporizhzhia' AS src, q, day_ts, to_json(h) AS h FROM (UNPIVOT t_oe_outage_data_zaporizhzhia ON COLUMNS('^GPV') INTO NAME q VALUE h)),\nmq AS (SELECT region, ord, src, replace(q, 'GPV', '') AS queue, CAST(timezone('Europe/Kyiv', to_timestamp(TRY_CAST(day_ts AS BIGINT))) AS DATE) AS day, true AS known,\n  len(regexp_extract_all(CAST(h AS VARCHAR), '\"no\"')) + 0.5 * len(regexp_extract_all(CAST(h AS VARCHAR), '\"(first|second)\"')) AS hrs, false AS emerg FROM m),\na AS (SELECT * FROM yq UNION ALL SELECT * FROM oq UNION ALL SELECT * FROM mq),\nr AS (SELECT a.region, min(a.ord) AS ord,\n  max(a.hrs) FILTER (WHERE a.day = k.d AND a.known) AS today_h,\n  count(*) FILTER (WHERE a.day = k.d AND a.known) AS today_n,\n  count(DISTINCT a.queue) FILTER (WHERE a.day = k.d AND a.hrs > 0) AS today_q,\n  max(a.hrs) FILTER (WHERE a.day = k.d + 1 AND a.known) AS tom_h,\n  count(*) FILTER (WHERE a.day = k.d + 1 AND a.known) AS tom_n,\n  bool_or(a.emerg) FILTER (WHERE a.day = k.d) AS today_e,\n  bool_or(a.emerg) FILTER (WHERE a.day = k.d + 1) AS tom_e\n  FROM a CROSS JOIN k\n  WHERE a.day IN (k.d, k.d + 1) GROUP BY a.region)\nSELECT region,\n  CASE WHEN today_e THEN 'emergency' WHEN today_n = 0 THEN 'nodata' WHEN today_h > 0 THEN 'outages' ELSE 'clear' END AS today,\n  CASE WHEN today_h > 0 THEN today_h END AS hours,\n  CASE WHEN tom_e THEN 'emergency' WHEN tom_n = 0 THEN 'waiting' WHEN tom_h > 0 THEN 'outages' ELSE 'clear' END AS tomorrow\nFROM r ORDER BY today_e DESC NULLS LAST, coalesce(today_h, 0) DESC, ord", "as_of": "live",
+          "limit": 30,
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}},
+            {
+              "key": "today",
+              "label": {"uk": "Сьогодні", "en": "Today"},
+              "map": {
+                "outages": {"uk": "Є відключення", "en": "Outages"},
+                "clear": {"uk": "Без відключень", "en": "No outages"},
+                "nodata": {"uk": "Немає даних", "en": "No data"}, "emergency": {"uk": "Аварійні відключення", "en": "Emergency outages"}
+              }
+            },
+            {"key": "hours", "label": {"uk": "Без світла", "en": "Without power"}, "format": "number", "unit": "год", "digits": 1},
+            {
+              "key": "tomorrow",
+              "label": {"uk": "Завтра", "en": "Tomorrow"},
+              "map": {
+                "outages": {"uk": "Є відключення", "en": "Outages"},
+                "clear": {"uk": "Не заплановано", "en": "None planned"},
+                "waiting": {"uk": "Графіка ще немає", "en": "Not published yet"}, "emergency": {"uk": "Аварійні відключення", "en": "Emergency outages"}
+              }
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Чи будуть сьогодні відключення світла в Києві?", "en": "Will there be power outages in Kyiv today?"},
+        {"uk": "Де на Львівщині зараз немає світла і коли увімкнуть?", "en": "Where in Lviv region is power out and when is it back?"}
+      ]
+    },
+    {
+      "id": "energy-power-price",
+      "title": {"uk": "Ціна електроенергії", "en": "Electricity price"},
+      "summary": {"uk": "Оптовий індекс і скільки платить бізнес", "en": "Wholesale index and what businesses pay"},
+      "size": "m",
+      "sources": ["ueex-power-decadal-index", "ueex-power-monthly-index", "ukrstat-gas-electricity-consumer-prices"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(CAST(try_strptime(regexp_extract(decade, '([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') AS DATE) + (TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INTEGER) - 1) * 10) FROM t_ueex_power_decadal_index WHERE decade IS NOT NULL AND decade NOT LIKE '%*%') AS as_of FROM (WITH d AS (\n  SELECT CAST(try_strptime(regexp_extract(decade, '([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') AS DATE) AS m,\n    TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INTEGER) AS dec,\n    decade LIKE '%*%' AS prelim,\n    TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS idx\n  FROM t_ueex_power_decadal_index WHERE decade IS NOT NULL),\nd2 AS (SELECT m + (dec - 1) * 10 AS start, m, dec, prelim, idx FROM d WHERE idx IS NOT NULL AND dec IS NOT NULL AND m IS NOT NULL),\nd3 AS (SELECT *, CASE WHEN lag(year(m) * 36 + month(m) * 3 + dec) OVER (ORDER BY start) = year(m) * 36 + month(m) * 3 + dec - 1\n    THEN idx / lag(idx) OVER (ORDER BY start) * 100 - 100 END AS chg,\n  CASE dec WHEN 1 THEN '1–10' WHEN 2 THEN '11–20' ELSE '21–' || day(last_day(m)) END || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(m)]\n    || CASE WHEN prelim THEN ' (попередньо)' ELSE '' END AS period\n  FROM d2)\nSELECT idx / 1000 AS per_kwh FROM d3 WHERE start <= CAST(timezone('Europe/Kyiv', now()) AS DATE) ORDER BY start DESC LIMIT 1)", "as_of": "as_of",
+        "value": {"key": "per_kwh", "format": "money", "unit": "₴/кВт·год", "digits": 2},
+        "caption": {"uk": "Оптова ціна 1 кВт·год", "en": "Wholesale price per kWh"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Скільки коштує 1 кВт·год", "en": "What 1 kWh costs"},
+          "note": {
+            "uk": "Оптова ціна — без доставки. Ціна для бізнесу — за останнє півріччя",
+            "en": "The wholesale price is without delivery. The business price is for the latest half-year"
+          },
+          "sql": "SELECT *, (SELECT max(CAST(try_strptime(regexp_extract(decade, '([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') AS DATE) + (TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INTEGER) - 1) * 10) FROM t_ueex_power_decadal_index WHERE decade IS NOT NULL AND decade NOT LIKE '%*%') AS as_of FROM (WITH d AS (\n  SELECT CAST(try_strptime(regexp_extract(decade, '([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') AS DATE) AS m,\n    TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INTEGER) AS dec,\n    decade LIKE '%*%' AS prelim,\n    TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS idx\n  FROM t_ueex_power_decadal_index WHERE decade IS NOT NULL),\nd2 AS (SELECT m + (dec - 1) * 10 AS start, m, dec, prelim, idx FROM d WHERE idx IS NOT NULL AND dec IS NOT NULL AND m IS NOT NULL),\nd3 AS (SELECT *, CASE WHEN lag(year(m) * 36 + month(m) * 3 + dec) OVER (ORDER BY start) = year(m) * 36 + month(m) * 3 + dec - 1\n    THEN idx / lag(idx) OVER (ORDER BY start) * 100 - 100 END AS chg,\n  CASE dec WHEN 1 THEN '1–10' WHEN 2 THEN '11–20' ELSE '21–' || day(last_day(m)) END || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(m)]\n    || CASE WHEN prelim THEN ' (попередньо)' ELSE '' END AS period\n  FROM d2),\ncur AS (SELECT * FROM d3 WHERE start <= CAST(timezone('Europe/Kyiv', now()) AS DATE) ORDER BY start DESC LIMIT 1)\nSELECT cur.idx / 1000 AS per_kwh, cur.chg AS chg,\n  (SELECT TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) / 1000 FROM t_ueex_power_monthly_index\n     WHERE CAST(try_strptime(regexp_extract(delivery_period, '([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y') AS DATE) > CAST(timezone('Europe/Kyiv', now()) AS DATE) ORDER BY CAST(try_strptime(regexp_extract(delivery_period, '([A-Za-z]+)', 1) || ' ' || regexp_extract(delivery_period, '([0-9]{4})', 1), '%B %Y') AS DATE) LIMIT 1) AS next_month,\n  (SELECT TRY_CAST(obs_value AS DOUBLE) FROM t_ukrstat_gas_electricity_consumer_prices\n  WHERE energy_type = 'ELECTR' AND consumer_type = 'NON_HSHLD_CONS' AND consumption_band = '_T' AND indicator = 'AVG_ELECTR_PRICE_VAT'\n  ORDER BY time_period DESC LIMIT 1) AS biz\nFROM cur)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "per_kwh",
+              "label": {"uk": "Оптом, поточна декада", "en": "Wholesale, current 10-day period"},
+              "format": "money",
+              "unit": "₴/кВт·год",
+              "digits": 2
+            },
+            {
+              "key": "chg",
+              "label": {"uk": "До попередньої декади", "en": "Vs previous 10-day period"},
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "next_month",
+              "label": {"uk": "Оптом на наступний місяць", "en": "Wholesale, next month"},
+              "format": "money",
+              "unit": "₴/кВт·год",
+              "digits": 2
+            },
+            {
+              "key": "biz",
+              "label": {"uk": "Бізнес платить у середньому, з ПДВ", "en": "Businesses pay on average, incl. VAT"},
+              "format": "money",
+              "unit": "₴/кВт·год",
+              "digits": 2
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Оптова ціна по декадах", "en": "Wholesale price by 10-day period"},
+          "sql": "WITH d AS (\n  SELECT CAST(try_strptime(regexp_extract(decade, '([A-Za-z]+)', 1) || ' ' || regexp_extract(decade, '([0-9]{4})', 1), '%B %Y') AS DATE) AS m,\n    TRY_CAST(regexp_extract(decade, 'DEC ([0-9])', 1) AS INTEGER) AS dec,\n    decade LIKE '%*%' AS prelim,\n    TRY_CAST(replace(regexp_replace(index_uah_mwh, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS idx\n  FROM t_ueex_power_decadal_index WHERE decade IS NOT NULL),\nd2 AS (SELECT m + (dec - 1) * 10 AS start, m, dec, prelim, idx FROM d WHERE idx IS NOT NULL AND dec IS NOT NULL AND m IS NOT NULL),\nd3 AS (SELECT *, CASE WHEN lag(year(m) * 36 + month(m) * 3 + dec) OVER (ORDER BY start) = year(m) * 36 + month(m) * 3 + dec - 1\n    THEN idx / lag(idx) OVER (ORDER BY start) * 100 - 100 END AS chg,\n  CASE dec WHEN 1 THEN '1–10' WHEN 2 THEN '11–20' ELSE '21–' || day(last_day(m)) END || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(m)]\n    || CASE WHEN prelim THEN ' (попередньо)' ELSE '' END AS period\n  FROM d2)\nSELECT start, idx / 1000 AS per_kwh, chg FROM d3 WHERE NOT prelim ORDER BY start DESC", "as_of": "start",
+          "limit": 9,
+          "fields": [
+            {"key": "start", "label": {"uk": "Декада з", "en": "10-day period from"}, "format": "date"},
+            {"key": "per_kwh", "label": {"uk": "За 1 кВт·год", "en": "Per kWh"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "chg", "label": {"uk": "Зміна", "en": "Change"}, "format": "change", "unit": "%", "digits": 1, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Скільки платить бізнес за 1 кВт·год", "en": "What businesses pay per kWh"},
+          "note": {
+            "uk": "Ціна залежить від річного споживання",
+            "en": "The price depends on yearly use"
+          },
+          "sql": "WITH p AS (SELECT consumption_band AS band, indicator, TRY_CAST(obs_value AS DOUBLE) AS v\n  FROM t_ukrstat_gas_electricity_consumer_prices\n  WHERE energy_type = 'ELECTR' AND consumer_type = 'NON_HSHLD_CONS'\n    AND time_period = (SELECT max(time_period) FROM t_ukrstat_gas_electricity_consumer_prices WHERE energy_type = 'ELECTR'))\nSELECT b.code AS band, max(v) FILTER (WHERE indicator = 'AVG_ELECTR_PRICE_VAT') AS vat, max(v) FILTER (WHERE indicator = 'AVG_ELECTR_PRICE_WO_VAT') AS novat\nFROM p JOIN (VALUES ('NHSH_LESS_20THND',1),('NHSH_20THND_TO_500THND',2),('NHSH_500THND_TO_2000THND',3),('NHSH_2000THND_TO_20000THND',4),('NHSH_20000THND_TO_70000THND',5),('NHSH_70000THND_TO_150000THND',6),('NHSH_MORE_150000THND',7),('_T',8)) AS b(code, ord) ON b.code = p.band\nGROUP BY b.code, b.ord ORDER BY b.ord",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "band",
+              "label": {"uk": "Споживання на рік", "en": "Annual use"},
+              "map": {
+                "NHSH_LESS_20THND": {"uk": "до 20 тис. кВт·год", "en": "up to 20k kWh"},
+                "NHSH_20THND_TO_500THND": {"uk": "20–500 тис. кВт·год", "en": "20k–500k kWh"},
+                "NHSH_500THND_TO_2000THND": {"uk": "0,5–2 млн кВт·год", "en": "0.5–2m kWh"},
+                "NHSH_2000THND_TO_20000THND": {"uk": "2–20 млн кВт·год", "en": "2–20m kWh"},
+                "NHSH_20000THND_TO_70000THND": {"uk": "20–70 млн кВт·год", "en": "20–70m kWh"},
+                "NHSH_70000THND_TO_150000THND": {"uk": "70–150 млн кВт·год", "en": "70–150m kWh"},
+                "NHSH_MORE_150000THND": {"uk": "понад 150 млн кВт·год", "en": "over 150m kWh"},
+                "_T": {"uk": "У середньому", "en": "Average"}
+              }
+            },
+            {"key": "vat", "label": {"uk": "З ПДВ", "en": "Incl. VAT"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "novat", "label": {"uk": "Без ПДВ", "en": "Excl. VAT"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки зараз коштує електроенергія для бізнесу?", "en": "How much does electricity cost businesses now?"},
+        {"uk": "Як змінилась оптова ціна на світло за останні місяці?", "en": "How has the wholesale electricity price changed in recent months?"}
+      ]
+    },
+    {
+      "id": "energy-gas-price",
+      "title": {"uk": "Ціна газу", "en": "Gas price"},
+      "summary": {"uk": "Біржа, доставка і ціна для бізнесу", "en": "Exchange, delivery and business price"},
+      "size": "s",
+      "sources": ["ueex-natural-gas-quotations", "ukrstat-gas-electricity-consumer-prices", "minfin-gas-distribution-tariffs"],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"trade_day\", '%d.%m.%Y'))::DATE FROM t_ueex_natural_gas_quotations) AS as_of FROM (WITH g AS (SELECT strptime(trade_day, '%d.%m.%Y') AS day, delivery,\n    TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_incl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vat, TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_excl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS novat, TRY_CAST(replace(regexp_replace(volume_thousand_m3, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vol\n  FROM t_ueex_natural_gas_quotations WHERE trade_day IS NOT NULL)\nSELECT vat FROM g WHERE delivery = 'GTS' AND vat IS NOT NULL ORDER BY day DESC LIMIT 1)", "as_of": "as_of",
+        "value": {"key": "vat", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Газ на біржі за 1000 м³, з ПДВ", "en": "Exchange gas per 1,000 m³, incl. VAT"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Скільки коштує газ", "en": "What gas costs"},
+          "note": {
+            "uk": "Біржа — останній торговий день. Бізнес — останнє півріччя",
+            "en": "Exchange: latest trading day. Business: latest half-year"
+          },
+          "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"trade_day\", '%d.%m.%Y'))::DATE FROM t_ueex_natural_gas_quotations) AS as_of FROM (WITH g AS (SELECT strptime(trade_day, '%d.%m.%Y') AS day, delivery,\n    TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_incl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vat, TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_excl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS novat, TRY_CAST(replace(regexp_replace(volume_thousand_m3, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vol\n  FROM t_ueex_natural_gas_quotations WHERE trade_day IS NOT NULL),\nlast AS (SELECT * FROM g WHERE delivery = 'GTS' AND vat IS NOT NULL ORDER BY day DESC LIMIT 1),\nwk AS (SELECT g.vat FROM g, last WHERE g.delivery = 'GTS' AND g.vat IS NOT NULL AND g.day <= last.day - INTERVAL 7 DAY ORDER BY g.day DESC LIMIT 1)\nSELECT last.vat AS vat, last.vat / (SELECT vat FROM wk) * 100 - 100 AS chg_week,\n  (SELECT TRY_CAST(obs_value AS DOUBLE) FROM t_ukrstat_gas_electricity_consumer_prices\n  WHERE energy_type = 'NAT_GAS' AND consumer_type = 'NON_HSHLD_CONS' AND consumption_band = '_T' AND indicator = 'AVG_NAT_GAS_PRICE_VAT_M3'\n  ORDER BY time_period DESC LIMIT 1) AS biz\nFROM last)", "as_of": "as_of",
+          "fields": [
+            {
+              "key": "vat",
+              "label": {"uk": "На біржі за 1000 м³, з ПДВ", "en": "Exchange, per 1,000 m³ incl. VAT"},
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            {
+              "key": "chg_week",
+              "label": {"uk": "Зміна за тиждень", "en": "Change over a week"},
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "biz",
+              "label": {"uk": "Бізнес платить за 1000 м³, з ПДВ", "en": "Businesses pay per 1,000 m³ incl. VAT"},
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Торги по днях", "en": "Trading by day"},
+          "sql": "WITH g AS (SELECT strptime(trade_day, '%d.%m.%Y') AS day, delivery,\n    TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_incl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vat, TRY_CAST(replace(regexp_replace(price_uah_per_thousand_m3_excl_vat, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS novat, TRY_CAST(replace(regexp_replace(volume_thousand_m3, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS vol\n  FROM t_ueex_natural_gas_quotations WHERE trade_day IS NOT NULL)\nSELECT day, delivery, vat, vol FROM g WHERE vat IS NOT NULL ORDER BY day DESC, delivery", "as_of": "day",
+          "limit": 10,
+          "fields": [
+            {"key": "day", "label": {"uk": "День", "en": "Day"}, "format": "date"},
+            {
+              "key": "delivery",
+              "label": {"uk": "Поставка", "en": "Delivery"},
+              "map": {"GTS": {"uk": "ГТС", "en": "Pipeline network"}, "UGS": {"uk": "Сховище", "en": "Storage"}}
+            },
+            {"key": "vat", "label": {"uk": "За 1000 м³ з ПДВ", "en": "Per 1,000 m³ incl. VAT"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "vol", "label": {"uk": "Обсяг", "en": "Volume"}, "format": "number", "unit": "тис. м³", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Скільки платить бізнес за 1000 м³", "en": "What businesses pay per 1,000 m³"},
+          "note": {
+            "uk": "Ціна залежить від річного споживання",
+            "en": "The price depends on yearly use"
+          },
+          "sql": "WITH p AS (SELECT consumption_band AS band, indicator, TRY_CAST(obs_value AS DOUBLE) AS v\n  FROM t_ukrstat_gas_electricity_consumer_prices\n  WHERE energy_type = 'NAT_GAS' AND consumer_type = 'NON_HSHLD_CONS'\n    AND time_period = (SELECT max(time_period) FROM t_ukrstat_gas_electricity_consumer_prices WHERE energy_type = 'NAT_GAS'))\nSELECT b.code AS band, max(v) FILTER (WHERE indicator = 'AVG_NAT_GAS_PRICE_VAT_M3') AS vat, max(v) FILTER (WHERE indicator = 'AVG_NAT_GAS_PRICE_WO_VAT_M3') AS novat\nFROM p JOIN (VALUES ('NHSHLD_LESS_27',1),('NHSHLD_27_TO_270',2),('NHSHLD__270_TO_2700',3),('NHSHLD_2700_TO_27000',4),('NHSHLD_27000_TO_130000',5),('NHSHLD_MORE_130000',6),('_T',7)) AS b(code, ord) ON b.code = p.band\nGROUP BY b.code, b.ord ORDER BY b.ord",
+          "limit": 7,
+          "fields": [
+            {
+              "key": "band",
+              "label": {"uk": "Споживання на рік", "en": "Annual use"},
+              "map": {
+                "NHSHLD_LESS_27": {"uk": "до 27 тис. м³", "en": "up to 27k m³"},
+                "NHSHLD_27_TO_270": {"uk": "27–270 тис. м³", "en": "27k–270k m³"},
+                "NHSHLD__270_TO_2700": {"uk": "270 тис. – 2,7 млн м³", "en": "270k–2.7m m³"},
+                "NHSHLD_2700_TO_27000": {"uk": "2,7–27 млн м³", "en": "2.7–27m m³"},
+                "NHSHLD_27000_TO_130000": {"uk": "27–130 млн м³", "en": "27–130m m³"},
+                "NHSHLD_MORE_130000": {"uk": "понад 130 млн м³", "en": "over 130m m³"},
+                "_T": {"uk": "У середньому", "en": "Average"}
+              }
+            },
+            {"key": "vat", "label": {"uk": "З ПДВ", "en": "Incl. VAT"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "novat", "label": {"uk": "Без ПДВ", "en": "Excl. VAT"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Найдорожча доставка газу", "en": "Most expensive gas delivery"},
+          "note": {
+            "uk": "З ПДВ, додатково до ціни газу",
+            "en": "With VAT, on top of the gas price"
+          },
+          "sql": "SELECT regexp_replace(trim(operator), '^\"([^\"]+)\", ', '\\1, ') AS operator, TRY_CAST(replace(regexp_replace(distribution_tariff_uah_m3, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS tariff\nFROM t_minfin_gas_distribution_tariffs WHERE operator IS NOT NULL AND TRY_CAST(replace(regexp_replace(distribution_tariff_uah_m3, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) > 0\nORDER BY tariff DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "operator", "label": {"uk": "Газорозподільна компанія", "en": "Gas distributor"}},
+            {"key": "tariff", "label": {"uk": "За 1 м³", "en": "Per 1 m³"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки коштує газ на біржі цього тижня?", "en": "What does gas cost on the exchange this week?"},
+        {"uk": "Скільки бізнес платить за доставку газу в моїй області?", "en": "What do businesses pay for gas delivery in my region?"}
+      ]
+    },
+    {
+      "id": "energy-fuel",
+      "title": {"uk": "Пальне: дизель по областях", "en": "Fuel: diesel by region"},
+      "summary": {"uk": "Середні ціни, області й мережі АЗС", "en": "Averages, regions and filling-station chains"},
+      "size": "s",
+      "sources": ["minfin-fuel-prices-average", "minfin-fuel-prices-by-region", "minfin-fuel-prices-by-network"],
+      "headline": {
+        "sql": "WITH a AS (SELECT trim(replace(fuel, chr(173), '')) AS f, TRY_CAST(replace(regexp_replace(price_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS price, TRY_CAST(replace(regexp_replace(change_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS chg, TRY_CAST(replace(regexp_replace(change_pct, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS pct\n  FROM t_minfin_fuel_prices_average WHERE fuel IS NOT NULL)\nSELECT price FROM a WHERE f LIKE 'Дизель%' AND f NOT ILIKE '%преміум%' ORDER BY f LIMIT 1", "as_of": "live",
+        "value": {"key": "price", "format": "money", "unit": "₴/л", "digits": 2},
+        "caption": {"uk": "Дизельне паливо, середня ціна", "en": "Diesel, average price"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Середня ціна по Україні", "en": "Average price in Ukraine"},
+          "sql": "WITH a AS (SELECT trim(replace(fuel, chr(173), '')) AS f, TRY_CAST(replace(regexp_replace(price_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS price, TRY_CAST(replace(regexp_replace(change_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS chg, TRY_CAST(replace(regexp_replace(change_pct, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS pct\n  FROM t_minfin_fuel_prices_average WHERE fuel IS NOT NULL)\nSELECT f AS fuel, price, chg FROM a WHERE price IS NOT NULL ORDER BY CASE WHEN f LIKE '%преміум%' THEN 2 WHEN f LIKE '%95%' THEN 1 WHEN f LIKE '%92%' THEN 3 WHEN f LIKE 'Дизель%' THEN 4 ELSE 5 END", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "fuel",
+              "label": {"uk": "Пальне", "en": "Fuel"},
+              "map": {
+                "Бензин А-95": {"uk": "Бензин А-95", "en": "Gasoline A-95"},
+                "Бензин А-95 преміум": {"uk": "Бензин А-95 преміум", "en": "A-95 premium gasoline"},
+                "Бензин А-92": {"uk": "Бензин А-92", "en": "Gasoline A-92"},
+                "Дизельне паливо": {"uk": "Дизель", "en": "Diesel"},
+                "Газ автомобільний": {"uk": "Автогаз", "en": "LPG"}
+              }
+            },
+            {"key": "price", "label": {"uk": "За літр", "en": "Per liter"}, "format": "money", "unit": "₴", "digits": 2},
+            {
+              "key": "chg",
+              "label": {"uk": "Зміна за добу", "en": "Daily change"},
+              "format": "change",
+              "unit": "₴",
+              "digits": 2,
+              "better": "down"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Найдешевші мережі АЗС", "en": "Cheapest filling-station chains"},
+          "sql": "SELECT trim(network) AS network, TRY_CAST(replace(regexp_replace(a95, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS a95, TRY_CAST(replace(regexp_replace(diesel, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS diesel, TRY_CAST(replace(regexp_replace(lpg, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS lpg\nFROM t_minfin_fuel_prices_by_network WHERE network IS NOT NULL AND TRY_CAST(replace(regexp_replace(diesel, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) IS NOT NULL\nORDER BY diesel, a95 NULLS LAST", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "network", "label": {"uk": "Мережа", "en": "Chain"}},
+            {"key": "diesel", "label": {"uk": "Дизель", "en": "Diesel"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "a95", "label": {"uk": "А-95", "en": "A-95"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "lpg", "label": {"uk": "Автогаз", "en": "LPG"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де найдорожчий дизель", "en": "Where diesel costs most"},
+          "sql": "WITH r AS (SELECT trim(replace(replace(region, chr(173), ''), 'C', 'С')) || ' обл.' AS region,\n    TRY_CAST(replace(regexp_replace(a95, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS a95, TRY_CAST(replace(regexp_replace(diesel, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS diesel, TRY_CAST(replace(regexp_replace(lpg, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS lpg\n  FROM t_minfin_fuel_prices_by_region WHERE region IS NOT NULL)\nSELECT region, diesel FROM r WHERE diesel IS NOT NULL ORDER BY diesel DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "diesel", "label": {"uk": "Дизель за літр", "en": "Diesel per liter"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Де дизель найдешевший", "en": "Where diesel is cheapest"},
+          "sql": "WITH r AS (SELECT trim(replace(replace(region, chr(173), ''), 'C', 'С')) || ' обл.' AS region,\n    TRY_CAST(replace(regexp_replace(a95, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS a95, TRY_CAST(replace(regexp_replace(diesel, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS diesel, TRY_CAST(replace(regexp_replace(lpg, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) AS lpg\n  FROM t_minfin_fuel_prices_by_region WHERE region IS NOT NULL)\nSELECT region, a95, diesel, lpg FROM r WHERE diesel IS NOT NULL ORDER BY diesel, a95", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "diesel", "label": {"uk": "Дизель", "en": "Diesel"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "a95", "label": {"uk": "А-95", "en": "A-95"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "lpg", "label": {"uk": "Автогаз", "en": "LPG"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Яка мережа АЗС зараз найдешевша для дизеля?", "en": "Which filling-station chain has the cheapest diesel now?"},
+        {"uk": "Як змінилась ціна бензину за останній тиждень?", "en": "How has the gasoline price changed over the past week?"}
+      ]
+    },
+    {
+      "id": "energy-use",
+      "title": {"uk": "Споживання енергії", "en": "Energy use"},
+      "summary": {"uk": "Скільки палива і світла спожили підприємства", "en": "How much fuel and electricity businesses used"},
+      "size": "m",
+      "sources": ["ukrstat-fuel-usage-stocks-monthly", "ukrstat-energy-supply-use-annual"],
+      "headline": {
+        "sql": "SELECT TRY_CAST(obs_value AS DOUBLE) AS diesel, replace(time_period, '-M', '-') AS as_of FROM t_ukrstat_fuel_usage_stocks_monthly\nWHERE indicator = 'FUEL_USED' AND fuel_type = 'GAS_DIESEL' AND region = 'UA00000000000000000' AND time_period = (SELECT max(time_period) FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED')", "as_of": "as_of",
+        "value": {"key": "diesel", "format": "number", "unit": "тис. т", "digits": 1},
+        "caption": {"uk": "Дизеля спожили підприємства за місяць", "en": "Diesel used by businesses in a month"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Використали за місяць", "en": "Used in a month"},
+          "note": {
+            "uk": "Лише бізнес, без населення",
+            "en": "Businesses only, without households"
+          },
+          "sql": "SELECT replace(any_value(time_period), '-M', '-') AS as_of,\n  max(TRY_CAST(obs_value AS DOUBLE)) FILTER (WHERE fuel_type = 'GAS_DIESEL') AS diesel,\n  max(TRY_CAST(obs_value AS DOUBLE)) FILTER (WHERE fuel_type = 'MOT_GASLN') AS petrol,\n  max(TRY_CAST(obs_value AS DOUBLE)) FILTER (WHERE fuel_type = 'NATUR_GAS') AS gas,\n  max(TRY_CAST(obs_value AS DOUBLE)) FILTER (WHERE fuel_type = 'COAL') / 1000 AS coal\nFROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED' AND region = 'UA00000000000000000' AND time_period = (SELECT max(time_period) FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED')",
+          "as_of": "as_of",
+          "fields": [
+            {"key": "diesel", "label": {"uk": "Дизельне паливо", "en": "Diesel"}, "format": "number", "unit": "тис. т", "digits": 1},
+            {"key": "petrol", "label": {"uk": "Бензин", "en": "Gasoline"}, "format": "number", "unit": "тис. т", "digits": 1},
+            {"key": "gas", "label": {"uk": "Природний газ", "en": "Natural gas"}, "format": "number", "unit": "млн м³", "digits": 1},
+            {"key": "coal", "label": {"uk": "Вугілля", "en": "Coal"}, "format": "number", "unit": "млн т", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Що змінилось за місяць", "en": "Change over the month"},
+          "sql": "WITH u AS (SELECT fuel_type, region, indicator, TRY_CAST(obs_value AS DOUBLE) AS v FROM t_ukrstat_fuel_usage_stocks_monthly WHERE time_period = (SELECT max(time_period) FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED')),\nnat AS (SELECT fuel_type, max(v) FILTER (WHERE indicator = 'FUEL_USED') AS used, max(v) FILTER (WHERE indicator = 'FUEL_USED_PM') AS pm\n  FROM u WHERE region = 'UA00000000000000000' GROUP BY fuel_type),\ntop AS (SELECT fuel_type, arg_max(reg.name, v) AS leader, max(v) AS lv FROM u JOIN (VALUES ('UA01','АР Крим'),('UA05','Вінницька обл.'),('UA07','Волинська обл.'),('UA12','Дніпропетровська обл.'),('UA14','Донецька обл.'),('UA18','Житомирська обл.'),('UA21','Закарпатська обл.'),('UA23','Запорізька обл.'),('UA26','Івано-Франківська обл.'),('UA32','Київська обл.'),('UA35','Кіровоградська обл.'),('UA44','Луганська обл.'),('UA46','Львівська обл.'),('UA48','Миколаївська обл.'),('UA51','Одеська обл.'),('UA53','Полтавська обл.'),('UA56','Рівненська обл.'),('UA59','Сумська обл.'),('UA61','Тернопільська обл.'),('UA63','Харківська обл.'),('UA65','Херсонська обл.'),('UA68','Хмельницька обл.'),('UA71','Черкаська обл.'),('UA73','Чернівецька обл.'),('UA74','Чернігівська обл.'),('UA80','м. Київ'),('UA85','м. Севастополь')) AS reg(code, name) ON reg.code = left(u.region, 4)\n  WHERE indicator = 'FUEL_USED' AND u.region <> 'UA00000000000000000' AND v IS NOT NULL GROUP BY fuel_type)\nSELECT (SELECT replace(max(time_period), '-M', '-') FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED') AS as_of, f.code AS fuel, nat.pm AS pm, top.leader AS leader, top.lv / nat.used * 100 AS share\nFROM nat JOIN (VALUES ('GAS_DIESEL',1),('MOT_GASLN',2),('NATUR_GAS',3),('COAL',4),('LPG',5),('FUEL_OIL',6)) AS f(code, ord) ON f.code = nat.fuel_type LEFT JOIN top ON top.fuel_type = nat.fuel_type\nWHERE nat.used IS NOT NULL ORDER BY f.ord",
+          "limit": 6,
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "fuel",
+              "label": {"uk": "Паливо", "en": "Fuel"},
+              "map": {
+                "GAS_DIESEL": {"uk": "Дизельне паливо", "en": "Diesel"},
+                "MOT_GASLN": {"uk": "Бензин", "en": "Gasoline"},
+                "NATUR_GAS": {"uk": "Природний газ", "en": "Natural gas"},
+                "COAL": {"uk": "Вугілля", "en": "Coal"},
+                "LPG": {"uk": "Скраплений газ", "en": "LPG"},
+                "FUEL_OIL": {"uk": "Мазут", "en": "Fuel oil"}
+              }
+            },
+            {"key": "pm", "label": {"uk": "Зміна за місяць", "en": "Monthly change"}, "format": "change", "unit": "%", "digits": 1},
+            {"key": "leader", "label": {"uk": "Де найбільше", "en": "Largest user region"}},
+            {"key": "share", "label": {"uk": "Частка регіону", "en": "Region share"}, "format": "percent", "digits": 0}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де бізнес споживає найбільше світла", "en": "Where businesses use the most electricity"},
+          "note": {
+            "uk": "За рік",
+            "en": "For a whole year"
+          },
+          "sql": "SELECT *, (SELECT max(time_period) FROM t_ukrstat_energy_supply_use_annual) AS as_of FROM (SELECT reg.name AS region, TRY_CAST(obs_value AS DOUBLE) / 1000000 AS bln_kwh\nFROM t_ukrstat_energy_supply_use_annual JOIN (VALUES ('UA01','АР Крим'),('UA05','Вінницька обл.'),('UA07','Волинська обл.'),('UA12','Дніпропетровська обл.'),('UA14','Донецька обл.'),('UA18','Житомирська обл.'),('UA21','Закарпатська обл.'),('UA23','Запорізька обл.'),('UA26','Івано-Франківська обл.'),('UA32','Київська обл.'),('UA35','Кіровоградська обл.'),('UA44','Луганська обл.'),('UA46','Львівська обл.'),('UA48','Миколаївська обл.'),('UA51','Одеська обл.'),('UA53','Полтавська обл.'),('UA56','Рівненська обл.'),('UA59','Сумська обл.'),('UA61','Тернопільська обл.'),('UA63','Харківська обл.'),('UA65','Херсонська обл.'),('UA68','Хмельницька обл.'),('UA71','Черкаська обл.'),('UA73','Чернівецька обл.'),('UA74','Чернігівська обл.'),('UA80','м. Київ'),('UA85','м. Севастополь')) AS reg(code, name) ON reg.code = left(region, 4)\nWHERE indicator = 'ELECTRICITY_USE' AND breakdown = '_T' AND nace = '_T' AND region <> 'UA00000000000000000'\n  AND time_period = (SELECT max(time_period) FROM t_ukrstat_energy_supply_use_annual WHERE indicator = 'ELECTRICITY_USE')\n  AND TRY_CAST(obs_value AS DOUBLE) IS NOT NULL\nORDER BY bln_kwh DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}},
+            {
+              "key": "bln_kwh",
+              "label": {"uk": "Електроенергія", "en": "Electricity"},
+              "format": "number",
+              "unit": "млрд кВт·год",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де споживають найбільше дизеля", "en": "Where the most diesel is used"},
+          "sql": "SELECT (SELECT replace(max(time_period), '-M', '-') FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED') AS as_of, reg.name AS region, TRY_CAST(obs_value AS DOUBLE) AS kt\nFROM t_ukrstat_fuel_usage_stocks_monthly JOIN (VALUES ('UA01','АР Крим'),('UA05','Вінницька обл.'),('UA07','Волинська обл.'),('UA12','Дніпропетровська обл.'),('UA14','Донецька обл.'),('UA18','Житомирська обл.'),('UA21','Закарпатська обл.'),('UA23','Запорізька обл.'),('UA26','Івано-Франківська обл.'),('UA32','Київська обл.'),('UA35','Кіровоградська обл.'),('UA44','Луганська обл.'),('UA46','Львівська обл.'),('UA48','Миколаївська обл.'),('UA51','Одеська обл.'),('UA53','Полтавська обл.'),('UA56','Рівненська обл.'),('UA59','Сумська обл.'),('UA61','Тернопільська обл.'),('UA63','Харківська обл.'),('UA65','Херсонська обл.'),('UA68','Хмельницька обл.'),('UA71','Черкаська обл.'),('UA73','Чернівецька обл.'),('UA74','Чернігівська обл.'),('UA80','м. Київ'),('UA85','м. Севастополь')) AS reg(code, name) ON reg.code = left(region, 4)\nWHERE indicator = 'FUEL_USED' AND fuel_type = 'GAS_DIESEL' AND region <> 'UA00000000000000000' AND time_period = (SELECT max(time_period) FROM t_ukrstat_fuel_usage_stocks_monthly WHERE indicator = 'FUEL_USED')\n  AND TRY_CAST(obs_value AS DOUBLE) IS NOT NULL\nORDER BY kt DESC",
+          "limit": 10,
+          "as_of": "as_of",
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}},
+            {"key": "kt", "label": {"uk": "Дизель", "en": "Diesel"}, "format": "number", "unit": "тис. т", "digits": 1}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки дизеля споживає бізнес і як це змінилось?", "en": "How much diesel do businesses use and how has it changed?"},
+        {"uk": "Які області споживають найбільше електроенергії?", "en": "Which regions use the most electricity?"}
+      ]
+    },
+    {
+      "id": "energy-market",
+      "title": {"uk": "Ринок і новини", "en": "Market and news"},
+      "summary": {"uk": "Хто продає світло і газ, що нового в галузі", "en": "Who sells electricity and gas, and what is new in the sector"},
+      "size": "m",
+      "sources": ["neurc-licensee-register", "mev-ministry-of-energy-news", "eefund-news"],
+      "headline": {
+        "sql": "SELECT count(DISTINCT \"Код згідно з ЄДРПОУ\") AS sellers FROM t_neurc_licensee_register WHERE \"Статус ліцензії\" = 'Чинна' AND lower(\"Вид діяльності\") = 'постачання електричної енергії споживачу'", "as_of": "live",
+        "value": {"key": "sellers", "format": "number", "digits": 0},
+        "caption": {"uk": "Компаній з ліцензією продавати світло", "en": "Companies licensed to sell electricity"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Компаній на ринку", "en": "Companies on the market"},
+          "sql": "SELECT count(DISTINCT \"Код згідно з ЄДРПОУ\") FILTER (WHERE lower(\"Вид діяльності\") = 'постачання електричної енергії споживачу') AS elec,\n  count(DISTINCT \"Код згідно з ЄДРПОУ\") FILTER (WHERE lower(\"Вид діяльності\") LIKE 'постачання природного газу%') AS gas,\n  count(DISTINCT \"Код згідно з ЄДРПОУ\") FILTER (WHERE lower(\"Вид діяльності\") = 'виробництво електричної енергії') AS gen,\n  count(*) FILTER (WHERE \"Тип рішення\" = 'Первинна' AND lower(\"Вид діяльності\") IN ('постачання електричної енергії споживачу', 'перепродаж електричної енергії (трейдерська діяльність)', 'постачання природного газу', 'виробництво електричної енергії') AND TRY_CAST(\"Дата початку дії ліцензії\" AS DATE) >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - 30) AS new30\nFROM t_neurc_licensee_register WHERE \"Статус ліцензії\" = 'Чинна'", "as_of": "live",
+          "fields": [
+            {"key": "elec", "label": {"uk": "Продають електроенергію", "en": "Sell electricity"}, "format": "number", "digits": 0},
+            {"key": "gas", "label": {"uk": "Продають газ", "en": "Sell gas"}, "format": "number", "digits": 0},
+            {"key": "gen", "label": {"uk": "Виробляють електроенергію", "en": "Generate electricity"}, "format": "number", "digits": 0},
+            {"key": "new30", "label": {"uk": "Нових за 30 днів", "en": "New in 30 days"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Новини галузі", "en": "Industry news"},
+          "sql": "SELECT title, 'Міненерго' AS source, published_at AS published, link AS url FROM t_mev_ministry_of_energy_news\n  WHERE title IS NOT NULL AND title NOT LIKE 'Новини від Міністерства%' AND link LIKE 'http%'\n    AND NOT regexp_matches(lower(title), '(обговорив|обговорила|зустріч|делегаці|генеральн[аоі][ -]асамбле|двосторонн)')\nUNION ALL\nSELECT title, 'Фонд енергоефективності', published_at, link FROM t_eefund_news WHERE title IS NOT NULL AND link LIKE 'http%'\nORDER BY published DESC", "as_of": "published",
+          "limit": 6,
+          "card": {"title": "title", "subtitle": "source", "date": {"key": "published", "format": "ago"}, "link": "url"}
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Нові гравці ринку", "en": "New market players"},
+          "sql": "SELECT trim(regexp_replace(replace(replace(replace(replace(replace(replace(\"Повне найменування суб’єкта господарювання\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП'), ' \" ', ' \"'), '\\s+\"$', '\"')) AS company, CASE lower(\"Вид діяльності\") WHEN 'постачання електричної енергії споживачу' THEN 'power' WHEN 'перепродаж електричної енергії (трейдерська діяльність)' THEN 'trade' WHEN 'постачання природного газу' THEN 'gas' ELSE 'gen' END AS activity, TRY_CAST(\"Дата початку дії ліцензії\" AS DATE) AS since, CASE WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" = 'КИЇВ' THEN 'м. Київ' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" = 'СЕВАСТОПОЛЬ' THEN 'м. Севастополь' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" LIKE 'АВТОНОМНА%' THEN 'АР Крим' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" IS NULL OR trim(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\") = '' THEN NULL ELSE replace(upper(left(replace(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\", 'C', 'С'), 1)) || lower(substr(replace(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\", 'C', 'С'), 2)), 'Івано-франківська', 'Івано-Франківська') || ' обл.' END AS region, CASE WHEN \"Веб-сайт суб'єкта господарювання\" IS NULL OR trim(\"Веб-сайт суб'єкта господарювання\") IN ('', 'null', '-') OR \"Веб-сайт суб'єкта господарювання\" LIKE '% %' THEN NULL ELSE regexp_replace(CASE WHEN lower(trim(\"Веб-сайт суб'єкта господарювання\")) LIKE 'http%' THEN trim(\"Веб-сайт суб'єкта господарювання\") ELSE 'https://' || trim(\"Веб-сайт суб'єкта господарювання\") END, '^https?://(https?://)', '\\1') END AS url\nFROM t_neurc_licensee_register\nWHERE \"Статус ліцензії\" = 'Чинна' AND \"Тип рішення\" = 'Первинна' AND lower(\"Вид діяльності\") IN ('постачання електричної енергії споживачу', 'перепродаж електричної енергії (трейдерська діяльність)', 'постачання природного газу', 'виробництво електричної енергії') AND TRY_CAST(\"Дата початку дії ліцензії\" AS DATE) IS NOT NULL AND \"Повне найменування суб’єкта господарювання\" IS NOT NULL\nORDER BY since DESC, company", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "company",
+            "badge": {
+              "key": "activity",
+              "map": {
+                "power": {"uk": "Продає електроенергію", "en": "Sells electricity"},
+                "trade": {"uk": "Трейдер електроенергії", "en": "Electricity trader"},
+                "gas": {"uk": "Продає газ", "en": "Sells gas"},
+                "gen": {"uk": "Виробляє електроенергію", "en": "Generates electricity"}
+              }
+            },
+            "meta": [
+              {"key": "since", "label": {"uk": "Ліцензія з", "en": "Licensed since"}, "format": "date"},
+              {"key": "region", "label": {"uk": "Регіон", "en": "Region"}}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де зареєстровано найбільше постачальників світла", "en": "Where most electricity suppliers are registered"},
+          "sql": "SELECT CASE WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" = 'КИЇВ' THEN 'м. Київ' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" = 'СЕВАСТОПОЛЬ' THEN 'м. Севастополь' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" LIKE 'АВТОНОМНА%' THEN 'АР Крим' WHEN \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" IS NULL OR trim(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\") = '' THEN NULL ELSE replace(upper(left(replace(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\", 'C', 'С'), 1)) || lower(substr(replace(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\", 'C', 'С'), 2)), 'Івано-франківська', 'Івано-Франківська') || ' обл.' END AS region, count(DISTINCT \"Код згідно з ЄДРПОУ\") AS sellers\nFROM t_neurc_licensee_register WHERE \"Статус ліцензії\" = 'Чинна' AND lower(\"Вид діяльності\") = 'постачання електричної енергії споживачу' AND \"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\" IS NOT NULL AND trim(\"Місцезнаходження суб’єкта господарювання (місто зі спеціальним статусом/область)\") <> ''\nGROUP BY 1 ORDER BY sellers DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}},
+            {"key": "sellers", "label": {"uk": "Компаній", "en": "Companies"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Хто з нових компаній отримав ліцензію на продаж електроенергії?",
+          "en": "Which new companies got a license to sell electricity?"
+        },
+        {"uk": "Що нового повідомило Міненерго цього тижня?", "en": "What did the Ministry of Energy announce this week?"}
+      ]
+    }
+  ]
+}

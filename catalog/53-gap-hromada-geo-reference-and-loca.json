@@ -1,0 +1,3245 @@
+[
+  {
+    "id": "mindev-katottg-codifier",
+    "name": "Mindev — KATOTTG codifier of administrative units and hromada territories (current release)",
+    "name_uk": "Мінрозвитку — кодифікатор громад і населених пунктів",
+    "publisher": "Ministry for Development of Communities and Territories of Ukraine (Mindev)",
+    "publisher_uk": "Міністерство розвитку громад та територій України",
+    "category": "government",
+    "subcategory": "territorial reference",
+    "website": "https://mindev.gov.ua/diialnist/rozvytok-mistsevoho-samovriaduvannia/kodyfikator-administratyvno-terytorialnykh-odynyts-ta-terytorii-terytorialnykh-hromad",
+    "docs_url": "https://zakon.rada.gov.ua/rada/show/v0290914-20",
+    "license": "Public information (official codifier, Mindev order No. 290 of 26.11.2020 as amended)",
+    "license_uk": "Публічна інформація",
+    "business_value": "The official code for every region, raion, hromada and settlement — the key that links registries, budgets, tax rates and statistics to a place.",
+    "business_value_uk": "Офіційний код кожної області, району, громади й населеного пункту — ключ, що зв'язує реєстри, бюджети, податки й статистику з місцем.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular, several amendment orders per year (2026: 12 Feb, 09 Mar, 21 Mar, 09 Apr, 30 Apr, 05 May, 22 Jun, 07 Jul)",
+    "tags": [
+      "katottg",
+      "codifier",
+      "hromada",
+      "raion",
+      "oblast",
+      "settlement",
+      "reference"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://mindev.gov.ua/storage/app/sites/1/uploaded-files/kodifikator-07-07.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "key": [
+        "Перший рівень",
+        "Другий рівень",
+        "Третій рівень",
+        "Четвертий рівень",
+        "Додатковий рівень"
+      ]
+    },
+    "sample_fields": [
+      "Перший рівень",
+      "Другий рівень",
+      "Третій рівень",
+      "Четвертий рівень",
+      "Додатковий рівень",
+      "Категорія об’єкта",
+      "Назва об’єкта"
+    ],
+    "notes": "Release of 07.07.2026 (order No. 1321): ~31.7k rows, 1.5 MB; the URL 301-redirects to mininfra.gov.ua. Each release gets a NEW file name — watch the entry mindev-katottg-codifier-releases and bump recipe.url when a newer kodifikator-*.xlsx appears. Levels: 1 = oblast/ARC/special-status city, 2 = raion, 3 = hromada, 4 = settlement, additional = city district. Category letters: O oblast/ARC, K special-status city, P raion, H hromada, M city, X selyshche, C village, B city district (T = urban-type settlement in older releases). The data.gov.ua copy (dataset 43c2a113-a032-4c8a-a409-3b5e1660bb38) is frozen in 2021 — do not use it.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "\"Назва об’єкта\"",
+        "label": {
+          "uk": "Населений пункт",
+          "en": "Place"
+        }
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "CASE WHEN \"Категорія об’єкта\" <> 'K' THEN MAP {'00':'Україна','01':'АР Крим','05':'Вінницька обл.','07':'Волинська обл.','12':'Дніпропетровська обл.','14':'Донецька обл.','18':'Житомирська обл.','21':'Закарпатська обл.','23':'Запорізька обл.','26':'Івано-Франківська обл.','32':'Київська обл.','35':'Кіровоградська обл.','44':'Луганська обл.','46':'Львівська обл.','48':'Миколаївська обл.','51':'Одеська обл.','53':'Полтавська обл.','56':'Рівненська обл.','59':'Сумська обл.','61':'Тернопільська обл.','63':'Харківська обл.','65':'Херсонська обл.','68':'Хмельницька обл.','71':'Черкаська обл.','73':'Чернівецька обл.','74':'Чернігівська обл.','80':'Київ','85':'Севастополь'}[substr(\"Перший рівень\",3,2)] END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "category",
+        "expr": "\"Категорія об’єкта\"",
+        "map": {
+          "O": {
+            "uk": "Область",
+            "en": "Region"
+          },
+          "K": {
+            "uk": "Місто зі спецстатусом",
+            "en": "Special-status city"
+          },
+          "P": {
+            "uk": "Район",
+            "en": "Raion"
+          },
+          "H": {
+            "uk": "Громада",
+            "en": "Hromada"
+          },
+          "M": {
+            "uk": "Місто",
+            "en": "City"
+          },
+          "X": {
+            "uk": "Селище",
+            "en": "Settlement"
+          },
+          "C": {
+            "uk": "Село",
+            "en": "Village"
+          },
+          "B": {
+            "uk": "Район у місті",
+            "en": "City district"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "raion",
+          "expr": "(SELECT trim(max(r.\"Назва об’єкта\")) FROM t_mindev_katottg_codifier r WHERE r.\"Другий рівень\" = t_mindev_katottg_codifier.\"Другий рівень\" AND r.\"Категорія об’єкта\" = 'P') || ' район'",
+          "label": {
+            "uk": "Район",
+            "en": "Raion"
+          }
+        },
+        {
+          "key": "hromada",
+          "expr": "(SELECT trim(max(h.\"Назва об’єкта\")) FROM t_mindev_katottg_codifier h WHERE h.\"Третій рівень\" = t_mindev_katottg_codifier.\"Третій рівень\" AND h.\"Категорія об’єкта\" = 'H') || ' громада'",
+          "label": {
+            "uk": "Громада",
+            "en": "Hromada"
+          }
+        }
+      ],
+      "where": "\"Категорія об’єкта\" IN ('K','M')",
+      "order_by": "\"Категорія об’єкта\" = 'K' DESC, \"Назва об’єкта\" COLLATE uk ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "mindev-katottg-codifier-releases",
+    "name": "Mindev — KATOTTG codifier releases and amendment orders",
+    "name_uk": "Мінрозвитку — зміни до кодифікатора громад",
+    "publisher": "Ministry for Development of Communities and Territories of Ukraine (Mindev)",
+    "publisher_uk": "Міністерство розвитку громад та територій України",
+    "category": "government",
+    "subcategory": "territorial reference",
+    "website": "https://mindev.gov.ua/diialnist/rozvytok-mistsevoho-samovriaduvannia/kodyfikator-administratyvno-terytorialnykh-odynyts-ta-terytorii-terytorialnykh-hromad",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every codifier release and the ministerial order behind it — tells you when hromada or settlement codes changed so your address and location data do not silently go stale.",
+    "business_value_uk": "Кожна редакція кодифікатора й наказ до неї — знатимете, коли змінилися коди громад, і ваші адреси не застаріють непомітно.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "irregular (monthly-ish in 2026)",
+    "tags": [
+      "katottg",
+      "codifier",
+      "changes",
+      "release-feed"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://mindev.gov.ua/diialnist/rozvytok-mistsevoho-samovriaduvannia/kodyfikator-administratyvno-terytorialnykh-odynyts-ta-terytorii-terytorialnykh-hromad",
+      "selectors": {
+        "rows": ".editor-content a[href*='uploaded-files'], .editor-content a[href*='mtu.gov.ua/files']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          },
+          "extension": {
+            "attr": "data-extension"
+          },
+          "size_bytes": {
+            "attr": "data-size"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "extension",
+      "size_bytes"
+    ],
+    "notes": "Scrapes the links in the page body (newest first): each release is an order PDF (nakaz-*.pdf), the codifier XLSX (kodifikator-DD-MM[-YYYY].xlsx) and an abbreviations DOCX. A new kodifikator-*.xlsx link = time to bump mindev-katottg-codifier. Page redirects to mininfra.gov.ua.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "CASE WHEN title ILIKE '%змін% до Кодифікатора%' THEN 'Зміни до Кодифікатора громад (КАТОТТГ)' || coalesce(', наказ № ' || nullif(regexp_extract(title, '№\\s*(\\d+)', 1), ''), '') ELSE regexp_replace(regexp_replace(trim(title), '^Наказ Міністерства.*?від\\s+(\\d{1,2}\\s+\\S+\\s+\\d{4}\\s*р\\.|\\d{2}\\.\\d{2}\\.\\d{4})\\s*', 'Наказ '), '[.\\s]+$', '') END",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        }
+      },
+      "date": {
+        "key": "date",
+        "expr": "coalesce(CAST(make_date(TRY_CAST(regexp_extract(split_part(title, '№', 1), 'від[\\s\\x{00A0}]+(\\d{1,2})[\\s\\x{00A0}]+([^\\s\\x{00A0}]+)[\\s\\x{00A0}]+(\\d{4})', 3) AS INT), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], regexp_extract(split_part(title, '№', 1), 'від[\\s\\x{00A0}]+(\\d{1,2})[\\s\\x{00A0}]+([^\\s\\x{00A0}]+)[\\s\\x{00A0}]+(\\d{4})', 2)), TRY_CAST(regexp_extract(split_part(title, '№', 1), 'від[\\s\\x{00A0}]+(\\d{1,2})[\\s\\x{00A0}]+([^\\s\\x{00A0}]+)[\\s\\x{00A0}]+(\\d{4})', 1) AS INT)) AS DATE), CAST(TRY_STRPTIME(regexp_extract(split_part(title, '№', 1), 'від[\\s\\x{00A0}]+(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') AS DATE))",
+        "label": {
+          "uk": "Дата наказу",
+          "en": "Order date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "extension",
+        "map": {
+          "pdf": {
+            "uk": "PDF",
+            "en": "PDF"
+          },
+          "xlsx": {
+            "uk": "Excel",
+            "en": "Excel"
+          },
+          "docx": {
+            "uk": "Word",
+            "en": "Word"
+          }
+        }
+      },
+      "meta": [],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Файл",
+          "en": "File"
+        },
+        "format": "link"
+      },
+      "where": "title LIKE 'Наказ%'",
+      "order_by": "\"date\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-katottg-codelist",
+    "name": "Ukrstat — KATOTTG codelist with English names and parent codes (SDMX)",
+    "name_uk": "Держстат — довідник областей і громад з назвами англійською",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "government",
+    "subcategory": "territorial reference",
+    "website": "https://stat.gov.ua/uk/codelists",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every KATOTTG code with its official Latin transliteration and parent unit — decode the REGION column of every Ukrstat dataset and label places in English for foreign partners.",
+    "business_value_uk": "Усі коди КАТОТТГ з офіційною латинською транслітерацією й вищою одиницею — розшифровка регіонів у даних Держстату та назви англійською.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (codelist version 4.0.0, lastUpdatedAt 2024-03-11)",
+    "tags": [
+      "katottg",
+      "codelist",
+      "sdmx",
+      "ukrstat",
+      "transliteration",
+      "hierarchy"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/structure/codelist/SSSU/CL_KATOTTG/+",
+      "headers": {
+        "Accept": "application/vnd.sdmx.structure+json;version=2.0.0"
+      },
+      "records_path": "data.codelists.0.codes",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "annotations"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "names.uk",
+      "names.en",
+      "parent"
+    ],
+    "notes": "~31.75k codes, 4.8 MB JSON (stat.gov.ua can truncate the stream on a cache miss; a retry succeeds). parent links each unit to its oblast/raion/hromada (UA00000000000000000 = Ukraine). Lags the Mindev codifier (Ukrstat snapshot of 2024-03) — use mindev-katottg-codifier for newly created or renamed units, this entry for English names and for decoding Ukrstat SDMX REGION codes.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "uk",
+        "expr": "MAP {'00':'Україна','01':'АР Крим','05':'Вінницька обл.','07':'Волинська обл.','12':'Дніпропетровська обл.','14':'Донецька обл.','18':'Житомирська обл.','21':'Закарпатська обл.','23':'Запорізька обл.','26':'Івано-Франківська обл.','32':'Київська обл.','35':'Кіровоградська обл.','44':'Луганська обл.','46':'Львівська обл.','48':'Миколаївська обл.','51':'Одеська обл.','53':'Полтавська обл.','56':'Рівненська обл.','59':'Сумська обл.','61':'Тернопільська обл.','63':'Харківська обл.','65':'Херсонська обл.','68':'Хмельницька обл.','71':'Черкаська обл.','73':'Чернівецька обл.','74':'Чернігівська обл.','80':'Київ','85':'Севастополь'}[substr(id,3,2)]",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "name",
+        "label": {
+          "uk": "Назва англійською",
+          "en": "English name"
+        }
+      },
+      "value": {
+        "key": "children",
+        "expr": "(SELECT count(*) FROM t_ukrstat_sdmx_katottg_codelist c WHERE c.parent = t_ukrstat_sdmx_katottg_codelist.id)",
+        "label": {
+          "uk": "Районів",
+          "en": "Raions"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "parent = 'UA00000000000000000'",
+      "order_by": "id ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-koatuu-legacy-codelist",
+    "name": "Ukrstat — legacy KOATUU codelist (abolished 2020 classifier, for decoding older data)",
+    "name_uk": "Держстат — КОАТУУ, старий довідник населених пунктів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "government",
+    "subcategory": "territorial reference",
+    "website": "https://stat.gov.ua/uk/codelists",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Decodes the 10-digit KOATUU place codes that still appear in older registry extracts, leases and pre-2021 datasets, so historical records can be mapped onto today's hromadas.",
+    "business_value_uk": "Розшифровка 10-значних кодів КОАТУУ зі старих витягів, договорів оренди й даних до 2021 року — щоб прив'язати їх до нинішніх громад.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "frozen (KOATUU abolished; codelist snapshot as of 26.11.2020)",
+    "tags": [
+      "koatuu",
+      "codelist",
+      "sdmx",
+      "ukrstat",
+      "legacy",
+      "crosswalk"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/structure/codelist/SSSU/CL_KOATUU/+",
+      "headers": {
+        "Accept": "application/vnd.sdmx.structure+json;version=2.0.0"
+      },
+      "records_path": "data.codelists.0.codes",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "annotations"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "names.uk",
+      "names.en",
+      "parent"
+    ],
+    "notes": "6.7 MB JSON, ~39.4k codes. stat.gov.ua (Azure CDN + Varnish, 30-min cache) sometimes cuts the chunked response on a cache miss (RemoteProtocolError: incomplete chunked read) — the next scheduled run succeeds once the response is cached. KOATUU was replaced by KATOTTG; for a hromada-level KOATUU→KATOTTG crosswalk use decentralization-hromadas-directory (fields koatuu + katottg).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "oblast",
+        "expr": "MAP {'00':'Україна','01':'АР Крим','05':'Вінницька обл.','07':'Волинська обл.','12':'Дніпропетровська обл.','14':'Донецька обл.','18':'Житомирська обл.','21':'Закарпатська обл.','23':'Запорізька обл.','26':'Івано-Франківська обл.','32':'Київська обл.','35':'Кіровоградська обл.','44':'Луганська обл.','46':'Львівська обл.','48':'Миколаївська обл.','51':'Одеська обл.','53':'Полтавська обл.','56':'Рівненська обл.','59':'Сумська обл.','61':'Тернопільська обл.','63':'Харківська обл.','65':'Херсонська обл.','68':'Хмельницька обл.','71':'Черкаська обл.','73':'Чернівецька обл.','74':'Чернігівська обл.','80':'Київ','85':'Севастополь'}[left(id,2)]",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "centre",
+        "expr": "CASE WHEN name LIKE '%/%' THEN array_to_string(list_transform(string_split(lower(replace(split_part(name, '/', 2), 'М.', '')), '-'), lambda w: upper(left(w, 1)) || substr(w, 2)), '-') END",
+        "label": {
+          "uk": "Обласний центр",
+          "en": "Regional center"
+        }
+      },
+      "value": {
+        "key": "units",
+        "expr": "(SELECT count(*) FROM t_ukrstat_sdmx_koatuu_legacy_codelist c WHERE left(c.id, 2) = left(t_ukrstat_sdmx_koatuu_legacy_codelist.id, 2))",
+        "label": {
+          "uk": "Одиниць у довіднику",
+          "en": "Entries"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "parent IS NULL AND id NOT LIKE '\\_%' ESCAPE '\\'",
+      "order_by": "id ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-oblasts",
+    "name": "OCHA COD-AB — Ukraine regions (ADM1) with area and pcodes",
+    "name_uk": "ООН — області України: межі й площа",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "Area (km²) and bilingual names for all 27 first-level units with KATOTTG-prefix pcodes — the base table for any region-level map or density ratio.",
+    "business_value_uk": "Площа й двомовні назви всіх 27 одиниць першого рівня з кодами на основі КАТОТТГ — база для карт і розрахунку щільності по областях.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "boundaries",
+      "adm1",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_admin1",
+      "key": [
+        "adm1_pcode"
+      ]
+    },
+    "sample_fields": [
+      "adm1_pcode",
+      "adm1_name",
+      "adm1_name1",
+      "area_sqkm",
+      "valid_on"
+    ],
+    "notes": "center_lat / center_lon are EMPTY in the v05 workbook (checked 2026-09-26, 0 non-null values) — take coordinates from ocha-cod-ab-ukraine-admin-points (same pcodes). 27 rows (24 oblasts, ARC, Kyiv, Sevastopol). adm1_name = English, adm1_name1 = Ukrainian. Source file: ukr_admin_boundaries.xlsx (6.3 MB, all levels in one workbook). Polygons are in the GeoJSON/SHP/GDB zips of the same dataset (84 MB GeoJSON — too big for the lake; load it in GIS). P-codes are KATOTTG prefixes: adm1 = first 4 characters, adm2 = 6, adm3 = 9, adm4 = 12 (checked 2026-09-26: 1,766 of 1,769 hromada pcodes equal substr(KATOTTG,1,9) in mindev-katottg-codifier), so join with substr(katottg, 1, n) = pcode. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN adm1_name1 LIKE '%Крим%' OR adm1_name1 IN ('Київ','Севастополь') THEN adm1_name1 ELSE adm1_name1 || ' обл.' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "area_sqkm",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 0
+      },
+      "order_by": "area_sqkm",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-raions",
+    "name": "OCHA COD-AB — Ukraine raions (ADM2) with area and pcodes",
+    "name_uk": "ООН — райони України: межі й площа",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "All 139 post-2020 raions with parent region and area in km² — the grid for raion-level market coverage and delivery zones.",
+    "business_value_uk": "Усі 139 районів після реформи 2020 року з областю й площею — сітка для охоплення ринку та зон доставки на рівні районів.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "boundaries",
+      "adm2",
+      "raion"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_admin2",
+      "key": [
+        "adm2_pcode"
+      ]
+    },
+    "sample_fields": [
+      "adm2_pcode",
+      "adm2_name",
+      "adm2_name1",
+      "adm1_pcode",
+      "area_sqkm"
+    ],
+    "notes": "center_lat / center_lon are EMPTY in the v05 workbook (checked 2026-09-26, 0 non-null values) — take coordinates from ocha-cod-ab-ukraine-admin-points (same pcodes). 139 rows. Source file: ukr_admin_boundaries.xlsx (6.3 MB, all levels in one workbook). Polygons are in the GeoJSON/SHP/GDB zips of the same dataset (84 MB GeoJSON — too big for the lake; load it in GIS). P-codes are KATOTTG prefixes: adm1 = first 4 characters, adm2 = 6, adm3 = 9, adm4 = 12 (checked 2026-09-26: 1,766 of 1,769 hromada pcodes equal substr(KATOTTG,1,9) in mindev-katottg-codifier), so join with substr(katottg, 1, n) = pcode. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN adm2_name1 IN ('Київ','Севастополь') OR adm2_name1 LIKE '%зона%' THEN adm2_name1 ELSE adm2_name1 || ' район' END",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        }
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "CASE WHEN adm1_name1 LIKE '%Крим%' OR adm1_name1 IN ('Київ','Севастополь') THEN adm1_name1 ELSE adm1_name1 || ' обл.' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "area_sqkm",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 0
+      },
+      "order_by": "area_sqkm",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-hromadas",
+    "name": "OCHA COD-AB — Ukraine hromadas (ADM3) with area and pcodes",
+    "name_uk": "ООН — громади України: межі й площа",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "Every territorial hromada with parent raion/region and area in km² — put any client list on the hromada grid and compute densities.",
+    "business_value_uk": "Кожна громада з районом, областю й площею — розкладіть список клієнтів по громадах і порахуйте щільність.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "boundaries",
+      "adm3",
+      "hromada"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_admin3",
+      "key": [
+        "adm3_pcode"
+      ]
+    },
+    "sample_fields": [
+      "adm3_pcode",
+      "adm3_name",
+      "adm3_name1",
+      "adm2_pcode",
+      "adm1_pcode",
+      "area_sqkm",
+      "adm3_name_old"
+    ],
+    "notes": "center_lat / center_lon are EMPTY in the v05 workbook (checked 2026-09-26, 0 non-null values) — take coordinates from ocha-cod-ab-ukraine-admin-points (same pcodes). 1,769 rows; adm3_name_old / adm3_name1_old carry former names after renamings. Source file: ukr_admin_boundaries.xlsx (6.3 MB, all levels in one workbook). Polygons are in the GeoJSON/SHP/GDB zips of the same dataset (84 MB GeoJSON — too big for the lake; load it in GIS). P-codes are KATOTTG prefixes: adm1 = first 4 characters, adm2 = 6, adm3 = 9, adm4 = 12 (checked 2026-09-26: 1,766 of 1,769 hromada pcodes equal substr(KATOTTG,1,9) in mindev-katottg-codifier), so join with substr(katottg, 1, n) = pcode. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN adm3_name1 IN ('Київ','Севастополь') OR adm3_name1 LIKE '%зона%' THEN adm3_name1 ELSE adm3_name1 || ' громада' END",
+        "label": {
+          "uk": "Громада",
+          "en": "Hromada"
+        }
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "CASE WHEN adm2_name1 = adm3_name1 THEN '' ELSE CASE WHEN adm2_name1 IN ('Київ','Севастополь') OR adm2_name1 LIKE '%зона%' THEN adm2_name1 ELSE adm2_name1 || ' район' END || ', ' END || CASE WHEN adm1_name1 LIKE '%Крим%' OR adm1_name1 IN ('Київ','Севастополь') THEN adm1_name1 ELSE adm1_name1 || ' обл.' END",
+        "label": {
+          "uk": "Розташування",
+          "en": "Location"
+        }
+      },
+      "value": {
+        "key": "area_sqkm",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 0
+      },
+      "order_by": "area_sqkm",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-settlements",
+    "name": "OCHA COD-AB — Ukraine settlements (ADM4) with type, area and pcodes",
+    "name_uk": "ООН — населені пункти України: межі й площа",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "Nearly 30k cities, towns and villages with type, parent hromada and area — the official settlement list behind village-level coverage tables (coordinates in ocha-cod-ab-ukraine-admin-points).",
+    "business_value_uk": "Майже 30 тис. міст, селищ і сіл із типом, громадою й площею — офіційний перелік для аналізу охоплення аж до села.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "boundaries",
+      "adm4",
+      "settlement",
+      "village",
+      "geocoding"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_admin4",
+      "key": [
+        "adm4_pcode"
+      ]
+    },
+    "sample_fields": [
+      "adm4_pcode",
+      "adm4_name",
+      "adm4_name1",
+      "adm4_type",
+      "adm3_pcode",
+      "area_sqkm"
+    ],
+    "notes": "center_lat / center_lon are EMPTY in the v05 workbook (checked 2026-09-26, 0 non-null values) — take coordinates from ocha-cod-ab-ukraine-admin-points (same pcodes). ~29.7k rows; adm4_type = City/Town/Village (adm4_type1 in Ukrainian). Source file: ukr_admin_boundaries.xlsx (6.3 MB, all levels in one workbook). Polygons are in the GeoJSON/SHP/GDB zips of the same dataset (84 MB GeoJSON — too big for the lake; load it in GIS). P-codes are KATOTTG prefixes: adm1 = first 4 characters, adm2 = 6, adm3 = 9, adm4 = 12 (checked 2026-09-26: 1,766 of 1,769 hromada pcodes equal substr(KATOTTG,1,9) in mindev-katottg-codifier), so join with substr(katottg, 1, n) = pcode. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "adm4_name1",
+        "label": {
+          "uk": "Населений пункт",
+          "en": "Place"
+        }
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "CASE WHEN adm1_name1 NOT IN ('Київ','Севастополь') THEN CASE WHEN adm3_name1 IN ('Київ','Севастополь') OR adm3_name1 LIKE '%зона%' THEN adm3_name1 ELSE adm3_name1 || ' громада' END || ', ' || CASE WHEN adm1_name1 LIKE '%Крим%' OR adm1_name1 IN ('Київ','Севастополь') THEN adm1_name1 ELSE adm1_name1 || ' обл.' END END",
+        "label": {
+          "uk": "Розташування",
+          "en": "Location"
+        }
+      },
+      "badge": {
+        "key": "adm4_type",
+        "map": {
+          "City": {
+            "uk": "Місто",
+            "en": "City"
+          },
+          "Village": {
+            "uk": "Село",
+            "en": "Village"
+          },
+          "Settlement": {
+            "uk": "Селище",
+            "en": "Settlement"
+          }
+        }
+      },
+      "value": {
+        "key": "area_sqkm",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 1
+      },
+      "where": "adm4_type = 'City'",
+      "order_by": "area_sqkm",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-admin-centres",
+    "name": "OCHA COD-AB — administrative centers of regions, raions and hromadas (points)",
+    "name_uk": "ООН — центри областей, районів і громад",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "Coordinates of 1,630 hromada, 112 raion and 25 regional centers (plus Kyiv) — the anchor points for drive-time, delivery-radius and nearest-office calculations.",
+    "business_value_uk": "Координати 1 630 громадських, 112 районних і 25 обласних центрів та Києва — точки відліку для часу в дорозі й радіуса доставки.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "boundaries",
+      "capitals",
+      "centres",
+      "points"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_admincapitals",
+      "key": [
+        "loc_pcode",
+        "adm_p_lvl"
+      ]
+    },
+    "sample_fields": [
+      "adm_p_lvl",
+      "name",
+      "name_1",
+      "loc_pcode",
+      "x_coord",
+      "y_coord",
+      "adm3_pcode",
+      "adm2_pcode",
+      "adm1_pcode"
+    ],
+    "notes": "1,768 points (1 national + 25 oblast + 112 raion + 1,630 hromada centres); adm_p_lvl 0 = national capital, 1 = oblast centre, 2 = raion centre, 3 = hromada centre; x_coord = longitude, y_coord = latitude. Source file: ukr_admin_boundaries.xlsx (6.3 MB, all levels in one workbook). Polygons are in the GeoJSON/SHP/GDB zips of the same dataset (84 MB GeoJSON — too big for the lake; load it in GIS). P-codes are KATOTTG prefixes: adm1 = first 4 characters, adm2 = 6, adm3 = 9, adm4 = 12 (checked 2026-09-26: 1,766 of 1,769 hromada pcodes equal substr(KATOTTG,1,9) in mindev-katottg-codifier), so join with substr(katottg, 1, n) = pcode. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "name_1",
+        "label": {
+          "uk": "Центр",
+          "en": "Center"
+        }
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "CASE WHEN adm1_name1 NOT IN ('Київ','Севастополь') THEN CASE WHEN adm1_name1 LIKE '%Крим%' OR adm1_name1 IN ('Київ','Севастополь') THEN adm1_name1 ELSE adm1_name1 || ' обл.' END END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "adm_p_lvl",
+        "expr": "CAST(adm_p_lvl AS VARCHAR)",
+        "map": {
+          "0": {
+            "uk": "Столиця",
+            "en": "Capital"
+          },
+          "1": {
+            "uk": "Обласний центр",
+            "en": "Regional center"
+          },
+          "2": {
+            "uk": "Районний центр",
+            "en": "Raion center"
+          },
+          "3": {
+            "uk": "Центр громади",
+            "en": "Hromada center"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "hromada",
+          "expr": "CASE WHEN adm3_name1 NOT IN ('Київ','Севастополь') THEN adm3_name1 || ' громада' END",
+          "label": {
+            "uk": "Громада",
+            "en": "Hromada"
+          }
+        }
+      ],
+      "order_by": "adm_p_lvl ASC, name_1 COLLATE uk ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ocha-cod-ab-ukraine-admin-points",
+    "name": "OCHA COD-AB — one coordinate point for every region, raion, hromada and settlement",
+    "name_uk": "ООН — точки всіх адмінодиниць і населених пунктів на карті",
+    "publisher": "UN OCHA / State Service of Geodesy, Cartography and Cadastre (via HDX)",
+    "publisher_uk": "Управління ООН з координації гуманітарних питань (OCHA), Держгеокадастр",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "docs_url": "https://data.humdata.org/dataset/cod-ab-ukr",
+    "license": "CC BY-IGO (OCHA COD via HDX)",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (v05, valid from 2025-09-01; dataset updated 2026-08-14)",
+    "business_value": "Longitude/latitude for all ~31.6k units down to each village, keyed by KATOTTG-prefix pcodes — geocode customer or supplier lists to the settlement and compute distances without a paid geocoder.",
+    "business_value_uk": "Широта й довгота ~31,6 тис. одиниць аж до кожного села — геокодуйте списки клієнтів і рахуйте відстані без платного геокодера.",
+    "tags": [
+      "cod-ab",
+      "ocha",
+      "hdx",
+      "pcode",
+      "coordinates",
+      "geocoding",
+      "settlement",
+      "hromada"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "cod-ab-ukr",
+        "resource": {
+          "format": "XLSX"
+        }
+      },
+      "sheet": "ukr_adminpoints",
+      "key": [
+        "level",
+        "adm0_pcode",
+        "adm1_pcode",
+        "adm2_pcode",
+        "adm3_pcode",
+        "adm4_pcode"
+      ]
+    },
+    "sample_fields": [
+      "level",
+      "name",
+      "name1",
+      "x_coord",
+      "y_coord",
+      "adm4_pcode",
+      "adm3_pcode",
+      "adm2_pcode",
+      "adm1_pcode"
+    ],
+    "notes": "31,642 rows = 1 country + 27 ADM1 + 139 ADM2 + 1,769 ADM3 + 29,706 ADM4 — one representative point per unit (sheet ukr_adminpoints of ukr_admin_boundaries.xlsx, 6.3 MB). x_coord = longitude, y_coord = latitude (WGS84); name = English, name1 = Ukrainian; the unit's own pcode is the admN_pcode matching level (join to KATOTTG with substr(katottg, 1, 4/6/9/12)). This is the coordinate source for the COD-AB ADM1-ADM4 entries, whose center_lat/center_lon columns are empty in v05. HDX sits behind an AWS WAF that answers HTTP 202 with an empty body after a burst of requests (seen 2026-09-26 while fetching the COD-AB entries back to back — they all download the same workbook); an 'empty response body' failure here is transient and the next run succeeds.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN name1 IN ('Київ','Севастополь') OR name1 LIKE '%Крим%' OR name1 LIKE '%зона%' OR level IN (0, 4) THEN coalesce(name1, CASE WHEN level = 0 THEN 'Україна' END, name) WHEN level = 1 THEN name1 || ' область' WHEN level = 2 THEN name1 || ' район' ELSE name1 || ' громада' END",
+        "label": {
+          "uk": "Назва",
+          "en": "Name"
+        }
+      },
+      "badge": {
+        "key": "level",
+        "expr": "CASE WHEN level = 1 AND name1 IN ('Київ','Севастополь') THEN 'city' ELSE CAST(level AS VARCHAR) END",
+        "map": {
+          "0": {
+            "uk": "Країна",
+            "en": "Country"
+          },
+          "1": {
+            "uk": "Область",
+            "en": "Region"
+          },
+          "2": {
+            "uk": "Район",
+            "en": "Raion"
+          },
+          "3": {
+            "uk": "Громада",
+            "en": "Hromada"
+          },
+          "4": {
+            "uk": "Населений пункт",
+            "en": "Settlement"
+          },
+          "city": {
+            "uk": "Місто зі спецстатусом",
+            "en": "Special-status city"
+          }
+        }
+      },
+      "order_by": "level ASC, name1 COLLATE uk ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "decentralization-hromadas-directory",
+    "name": "Decentralization portal — all 1,470 hromadas with population, area, center, website and KOATUU/KATOTTG",
+    "name_uk": "Децентралізація — усі громади: населення, площа, сайт",
+    "publisher": "Ministry for Development of Communities and Territories — decentralization.gov.ua",
+    "publisher_uk": "Мінрозвитку, портал «Децентралізація»",
+    "category": "government",
+    "subcategory": "hromadas",
+    "website": "https://decentralization.gov.ua/newgromada",
+    "docs_url": "https://decentralization.gov.ua/api",
+    "license": "Open data, free reuse incl. commercial with attribution (decentralization.gov.ua API terms)",
+    "license_uk": "Відкриті дані, з посиланням на джерело",
+    "business_value": "One row per hromada with population, area, administrative center, council website and both KOATUU and KATOTTG codes — the fastest way to size a local market and find who to talk to at the council.",
+    "business_value_uk": "Населення, площа, центр, сайт ради й коди КОАТУУ та КАТОТТГ кожної громади — швидко оцінити місцевий ринок і знайти контакт у раді.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (portal maintained by Mindev/U-LEAD)",
+    "tags": [
+      "hromada",
+      "population",
+      "area",
+      "katottg",
+      "koatuu",
+      "crosswalk",
+      "graphql"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://decentralization.gov.ua/graphql",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "{communities{id,title,created,population,square,council_size,district_size,center,koatuu,katottg,area_id,area_name,region_id,region_name,site}}"
+      },
+      "records_path": "data.communities",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "katottg",
+      "koatuu",
+      "population",
+      "square",
+      "center",
+      "region_name",
+      "area_name",
+      "site",
+      "created"
+    ],
+    "notes": "GraphQL POST, ~640 KB, 1,470 rows. population = portal figure at hromada creation (2020-2021 estimates, not a wartime count); square in km². region_* = raion, area_* = oblast. Polygons per hromada: GET https://decentralization.gov.ua/api/v1/communities/{id}/geo_json. The per-hromada budget_values in the API stop at 2021 and are not ingested.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Громада",
+          "en": "Hromada"
+        }
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "region_name || ', ' || area_name",
+        "label": {
+          "uk": "Розташування",
+          "en": "Location"
+        }
+      },
+      "value": {
+        "key": "population",
+        "label": {
+          "uk": "Населення",
+          "en": "Population"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "created",
+        "label": {
+          "uk": "Утворена",
+          "en": "Formed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "center",
+          "expr": "nullif(center, title)",
+          "label": {
+            "uk": "Центр",
+            "en": "Center"
+          }
+        },
+        {
+          "key": "square",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "км²",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "site",
+        "label": {
+          "uk": "Сайт громади",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL AND population > 0",
+      "order_by": "population",
+      "limit": 12
+    }
+  },
+  {
+    "id": "decentralization-raions",
+    "name": "Decentralization portal — raions with population",
+    "name_uk": "Децентралізація — райони та їх населення",
+    "publisher": "Ministry for Development of Communities and Territories — decentralization.gov.ua",
+    "publisher_uk": "Мінрозвитку, портал «Децентралізація»",
+    "category": "government",
+    "subcategory": "hromadas",
+    "website": "https://decentralization.gov.ua/newrayons",
+    "docs_url": "https://decentralization.gov.ua/api",
+    "license": "Open data, free reuse incl. commercial with attribution (decentralization.gov.ua API terms)",
+    "license_uk": "Відкриті дані, з посиланням на джерело",
+    "business_value": "Population of each post-2020 raion with the portal ids that link hromadas to raions — a quick denominator for raion-level coverage and penetration metrics.",
+    "business_value_uk": "Населення кожного району після 2020 року та ідентифікатори для зв'язку з громадами — знаменник для метрик охоплення й проникнення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular",
+    "tags": [
+      "raion",
+      "population",
+      "graphql"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://decentralization.gov.ua/graphql",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "{regions{id,title,area_id,population,square}}"
+      },
+      "records_path": "data.regions",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "area_id",
+      "population",
+      "square"
+    ],
+    "notes": "119 raions (Crimea and Luhansk oblast raions are absent from the portal). id matches region_id in decentralization-hromadas-directory; area_id matches decentralization-oblasts. population is the pre-2022 figure; square is mostly null — take raion areas from ocha-cod-ab-ukraine-raions.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        }
+      },
+      "subtitle": {
+        "key": "area_id",
+        "expr": "CAST(area_id AS VARCHAR)",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        },
+        "map": {
+          "1": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia region"
+          },
+          "2": {
+            "uk": "Волинська обл.",
+            "en": "Volyn region"
+          },
+          "3": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk region"
+          },
+          "4": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia region"
+          },
+          "5": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhzhia region"
+          },
+          "6": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk region"
+          },
+          "7": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "9": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk region"
+          },
+          "10": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr region"
+          },
+          "11": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "12": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk region"
+          },
+          "13": {
+            "uk": "Львівська обл.",
+            "en": "Lviv region"
+          },
+          "14": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv region"
+          },
+          "15": {
+            "uk": "Одеська обл.",
+            "en": "Odesa region"
+          },
+          "16": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava region"
+          },
+          "17": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne region"
+          },
+          "18": {
+            "uk": "Сумська обл.",
+            "en": "Sumy region"
+          },
+          "19": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil region"
+          },
+          "20": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv region"
+          },
+          "21": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson region"
+          },
+          "22": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi region"
+          },
+          "23": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy region"
+          },
+          "24": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi region"
+          },
+          "25": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv region"
+          },
+          "28": {
+            "uk": "Київ",
+            "en": "Kyiv"
+          }
+        }
+      },
+      "value": {
+        "key": "population",
+        "label": {
+          "uk": "Населення",
+          "en": "Population"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "where": "population > 0",
+      "order_by": "population",
+      "limit": 12
+    }
+  },
+  {
+    "id": "decentralization-oblasts",
+    "name": "Decentralization portal — regions with population and area",
+    "name_uk": "Децентралізація — області: населення й площа",
+    "publisher": "Ministry for Development of Communities and Territories — decentralization.gov.ua",
+    "publisher_uk": "Мінрозвитку, портал «Децентралізація»",
+    "category": "government",
+    "subcategory": "hromadas",
+    "website": "https://decentralization.gov.ua/areas",
+    "docs_url": "https://decentralization.gov.ua/api",
+    "license": "Open data, free reuse incl. commercial with attribution (decentralization.gov.ua API terms)",
+    "license_uk": "Відкриті дані, з посиланням на джерело",
+    "business_value": "Population and area of every region with the portal ids used by the hromada and raion tables — joins the three levels of the decentralization directory.",
+    "business_value_uk": "Населення й площа кожної області з ідентифікаторами, що поєднують таблиці громад і районів в одну систему.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular",
+    "tags": [
+      "oblast",
+      "population",
+      "graphql"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://decentralization.gov.ua/graphql",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "{areas{id,title,population,square}}"
+      },
+      "records_path": "data.areas",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "population",
+      "square"
+    ],
+    "notes": "25 rows: 24 oblasts plus a Kyiv-city placeholder (population 1, square 1 — ignore). Population is the pre-2022 figure held by the portal; ARC and Sevastopol are absent.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "population",
+        "label": {
+          "uk": "Населення",
+          "en": "Population"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "square",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "км²",
+          "digits": 0
+        },
+        {
+          "key": "density",
+          "expr": "population / nullif(square, 0)",
+          "label": {
+            "uk": "Щільність",
+            "en": "Density"
+          },
+          "format": "number",
+          "unit": "осіб/км²",
+          "digits": 0
+        }
+      ],
+      "where": "population > 1",
+      "order_by": "population",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-local-budgets-directory",
+    "name": "Openbudget — directory of all local budgets with budget codes mapped to KATOTTG settlements",
+    "name_uk": "Відкритий бюджет — довідник місцевих бюджетів",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Maps every village and town (KATOTTG) to the 10-digit code of the hromada, raion or region budget that collects its taxes — the key you need to pull any hromada's revenues and spending from openbudget.",
+    "business_value_uk": "Прив'язує кожне село й місто до коду бюджету громади, району чи області, куди йдуть його податки, — ключ до доходів і видатків громади.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "daily file regeneration (~01:00 Kyiv); content changes with Minfin orders",
+    "tags": [
+      "budget-code",
+      "katottg",
+      "crosswalk",
+      "local-budgets",
+      "hromada"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.openbudget.gov.ua/items/BUDG",
+      "params": {
+        "dateFrom": "2026-09-25"
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "codebudg",
+      "namebudg",
+      "nameLocalGov",
+      "katottg",
+      "nameTerUnit",
+      "signBudg",
+      "parentcodebudg",
+      "codeRegion",
+      "beginDate",
+      "endDate"
+    ],
+    "notes": "~31.8k rows (one per settlement × budget), 23 MB, ~45-120 s — the server streams slowly. dateFrom keeps only records valid on/after that date (the unfiltered history is 180 MB — never drop the param; move it forward once a year). 2,124 distinct budgets: signBudg gm/gss/gs = city/selyshche/village hromada budget, o = oblast budget, r = raion budget, v = consolidated oblast budget (NN00000000), vg = all hromada budgets of an oblast (NN50000000). Feed codebudg into https://api.openbudget.gov.ua/api/public/localBudgetData?budgetCode=<code>&budgetItem=INCOMES|EXPENSES&period=MONTH|QUARTER&year=YYYY (CSV) for any hromada.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "namebudg",
+        "label": {
+          "uk": "Бюджет",
+          "en": "Budget"
+        }
+      },
+      "subtitle": {
+        "key": "oblast",
+        "expr": "MAP {'01':'АР Крим','02':'Вінницька обл.','03':'Волинська обл.','04':'Дніпропетровська обл.','05':'Донецька обл.','06':'Житомирська обл.','07':'Закарпатська обл.','08':'Запорізька обл.','09':'Івано-Франківська обл.','10':'Київська обл.','11':'Кіровоградська обл.','12':'Луганська обл.','13':'Львівська обл.','14':'Миколаївська обл.','15':'Одеська обл.','16':'Полтавська обл.','17':'Рівненська обл.','18':'Сумська обл.','19':'Тернопільська обл.','20':'Харківська обл.','21':'Херсонська обл.','22':'Хмельницька обл.','23':'Черкаська обл.','24':'Чернівецька обл.','25':'Чернігівська обл.','26':'Київ','27':'Севастополь'}[left(codebudg,2)]",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "signBudg",
+        "map": {
+          "gm": {
+            "uk": "Міська громада",
+            "en": "Urban hromada"
+          },
+          "gss": {
+            "uk": "Селищна громада",
+            "en": "Settlement hromada"
+          },
+          "gs": {
+            "uk": "Сільська громада",
+            "en": "Rural hromada"
+          },
+          "r": {
+            "uk": "Районний бюджет",
+            "en": "Raion budget"
+          },
+          "o": {
+            "uk": "Обласний бюджет",
+            "en": "Regional budget"
+          },
+          "msst": {
+            "uk": "Бюджет Києва",
+            "en": "Kyiv city budget"
+          }
+        }
+      },
+      "date": {
+        "key": "beginDate",
+        "label": {
+          "uk": "Діє з",
+          "en": "Effective from"
+        },
+        "format": "date"
+      },
+      "meta": [],
+      "where": "cntBudg = 1 AND signBudg IN ('gm','gs','gss','r','o','msst') AND endDate IS NULL",
+      "order_by": "beginDate DESC, namebudg COLLATE uk ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-local-program-classification",
+    "name": "Openbudget — standard program classification of local budget expenditure (TPKVKMB)",
+    "name_uk": "Відкритий бюджет — програми видатків місцевих бюджетів",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Decodes the program codes in every hromada's spending report (roads, schools, housing and utilities, business support) so you can see which local programs are funded — and who might buy your services.",
+    "business_value_uk": "Розшифровка кодів програм у звітах громад — дороги, школи, ЖКГ, підтримка бізнесу — видно, що фінансують і хто купить ваші послуги.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (Minfin order No. 793 as amended)",
+    "tags": [
+      "classification",
+      "expenses",
+      "programme",
+      "local-budgets"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.openbudget.gov.ua/items/TKPKMB",
+      "key": [
+        "code",
+        "version"
+      ]
+    },
+    "sample_fields": [
+      "code",
+      "name",
+      "parentCode",
+      "level",
+      "codeKfk",
+      "isactive",
+      "beginDate",
+      "endDate",
+      "version"
+    ],
+    "notes": "~510 rows. codeKfk links each programme to the functional classification. Decodes COD_CONS_MB_PK (4-digit programme code) in localBudgetData EXPENSES with classificationType=PROGRAM, e.g. https://api.openbudget.gov.ua/api/public/localBudgetData?budgetCode=1350000000&budgetItem=EXPENSES&classificationType=PROGRAM&period=MONTH&year=2026 (~21k rows for all Lviv-oblast hromadas).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(trim(name), '\\s+', ' ', 'g')",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "subtitle": {
+        "key": "section",
+        "expr": "(SELECT max(s.name) FROM t_openbudget_local_program_classification s WHERE s.level = 1 AND left(s.code, 1) = left(t_openbudget_local_program_classification.code, 1))",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "value": {
+        "key": "programs",
+        "expr": "(SELECT count(*) FROM t_openbudget_local_program_classification c WHERE c.parentCode = t_openbudget_local_program_classification.code)",
+        "label": {
+          "uk": "Програм усередині",
+          "en": "Programs inside"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "level = 2 AND isactive = '1'",
+      "order_by": "(SELECT count(*) FROM t_openbudget_local_program_classification c WHERE c.parentCode = t_openbudget_local_program_classification.code) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-local-departmental-classification",
+    "name": "Openbudget — standard departmental classification of local budget spending units (TKVKMB)",
+    "name_uk": "Відкритий бюджет — розпорядники коштів місцевих бюджетів",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Names the local council departments (education, health, housing, social protection) behind the first digits of every local spending code — tells you which department is the buyer.",
+    "business_value_uk": "Які управління ради — освіти, охорони здоров'я, ЖКГ, соцзахисту — стоять за кодами місцевих видатків, тобто хто саме замовник.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "classification",
+      "departments",
+      "local-budgets"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.openbudget.gov.ua/items/TKVK_MB",
+      "key": [
+        "code",
+        "beginDate"
+      ]
+    },
+    "sample_fields": [
+      "code",
+      "name",
+      "level",
+      "beginDate",
+      "endDate",
+      "beginDoc"
+    ],
+    "notes": "~130 rows including expired codes (endDate set); filter endDate IS NULL for the current list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(trim(name), '\\s+', ' ', 'g')",
+        "label": {
+          "uk": "Розпорядник",
+          "en": "Spending unit"
+        }
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN endDate IS NULL THEN 'active' ELSE 'closed' END",
+        "map": {
+          "active": {
+            "uk": "Чинна",
+            "en": "In force"
+          },
+          "closed": {
+            "uk": "Скасована",
+            "en": "Discontinued"
+          }
+        }
+      },
+      "date": {
+        "key": "beginDate",
+        "label": {
+          "uk": "Діє з",
+          "en": "Effective from"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "endDate",
+          "label": {
+            "uk": "Діяла до",
+            "en": "Until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "name IS NOT NULL",
+      "order_by": "endDate IS NULL DESC, beginDate DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-lviv-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in Lviv region (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад Львівської області, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly single tax, personal income tax, land tax and property tax receipts of all hromadas in Lviv region against plan — a live snapshot of the region's small-business tax base and local fiscal health.",
+    "business_value_uk": "Єдиний податок, ПДФО, плата за землю й податок на майно громад Львівщини щомісяця проти плану — живий зріз малого бізнесу регіону.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "lviv",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "1350000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "Budget code 1350000000 = 'Бюджети територіальних громад у Львівській області' (sum of all hromada budgets, signBudg vg). REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C = general fund, S = special, T = total; ZAT_AMT approved annual plan, PLANS_AMT amended plan, FAKT_AMT actual (UAH, cumulative). Swap budgetCode for any 10-digit hromada code from openbudget-local-budgets-directory (e.g. 1358100000 = Stryi) or 1300000000 for the consolidated oblast budget; bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "expr": "CASE WHEN length(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО')) > 110 THEN rtrim(left(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО'), 107)) || '…' ELSE regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО') END",
+        "label": {
+          "uk": "Джерело доходу",
+          "en": "Revenue source"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN left(REP_PERIOD, 2) = '01' THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' END || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "done",
+          "expr": "CASE WHEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) <= 200 THEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) END",
+          "label": {
+            "uk": "Виконано",
+            "en": "Done"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND TRY_CAST(FAKT_AMT AS DOUBLE) > 0 AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_lviv_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-dnipropetrovsk-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in Dnipropetrovsk region (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад Дніпропетровської області, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly single tax, personal income tax, land tax and property tax receipts of all hromadas in Dnipropetrovsk region against plan — a live snapshot of the region's small-business tax base and local fiscal health.",
+    "business_value_uk": "Як громади Дніпропетровщини щомісяця виконують план з єдиного податку, ПДФО, землі й майна — пульс малого бізнесу та місцевих фінансів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "dnipropetrovsk",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "0450000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "Budget code 0450000000 = 'Бюджети територіальних громад у Дніпропетровській області' (sum of all hromada budgets, signBudg vg). REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C = general fund, S = special, T = total; ZAT_AMT approved annual plan, PLANS_AMT amended plan, FAKT_AMT actual (UAH, cumulative). Swap budgetCode for any 10-digit hromada code from openbudget-local-budgets-directory (e.g. 1358100000 = Stryi) or 0400000000 for the consolidated oblast budget; bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "expr": "CASE WHEN length(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО')) > 110 THEN rtrim(left(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО'), 107)) || '…' ELSE regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО') END",
+        "label": {
+          "uk": "Джерело доходу",
+          "en": "Revenue source"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN left(REP_PERIOD, 2) = '01' THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' END || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "done",
+          "expr": "CASE WHEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) <= 200 THEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) END",
+          "label": {
+            "uk": "Виконано",
+            "en": "Done"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND TRY_CAST(FAKT_AMT AS DOUBLE) > 0 AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_dnipropetrovsk_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-kyiv-oblast-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in Kyiv region (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад Київської області, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly single tax, personal income tax, land tax and property tax receipts of all hromadas in Kyiv region against plan — a live snapshot of the region's small-business tax base and local fiscal health.",
+    "business_value_uk": "Надходження громад Київщини від єдиного податку, ПДФО, землі й нерухомості щомісяця проти плану — податкова база малого бізнесу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "kyiv-oblast",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "1050000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "Budget code 1050000000 = 'Бюджети територіальних громад у Київській області' (sum of all hromada budgets, signBudg vg). REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C = general fund, S = special, T = total; ZAT_AMT approved annual plan, PLANS_AMT amended plan, FAKT_AMT actual (UAH, cumulative). Swap budgetCode for any 10-digit hromada code from openbudget-local-budgets-directory (e.g. 1358100000 = Stryi) or 1000000000 for the consolidated oblast budget; bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "expr": "CASE WHEN length(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО')) > 110 THEN rtrim(left(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО'), 107)) || '…' ELSE regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО') END",
+        "label": {
+          "uk": "Джерело доходу",
+          "en": "Revenue source"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN left(REP_PERIOD, 2) = '01' THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' END || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "done",
+          "expr": "CASE WHEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) <= 200 THEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) END",
+          "label": {
+            "uk": "Виконано",
+            "en": "Done"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND TRY_CAST(FAKT_AMT AS DOUBLE) > 0 AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_kyiv_oblast_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-odesa-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in Odesa region (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад Одеської області, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly single tax, personal income tax, land tax and property tax receipts of all hromadas in Odesa region against plan — a live snapshot of the region's small-business tax base and local fiscal health.",
+    "business_value_uk": "Податкові надходження громад Одещини щомісяця — єдиний податок, ПДФО, земля, майно — порівняно з планом: стан місцевої економіки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "odesa",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "1550000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "Budget code 1550000000 = 'Бюджети територіальних громад у Одеській області' (sum of all hromada budgets, signBudg vg). REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C = general fund, S = special, T = total; ZAT_AMT approved annual plan, PLANS_AMT amended plan, FAKT_AMT actual (UAH, cumulative). Swap budgetCode for any 10-digit hromada code from openbudget-local-budgets-directory (e.g. 1358100000 = Stryi) or 1500000000 for the consolidated oblast budget; bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "expr": "CASE WHEN length(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО')) > 110 THEN rtrim(left(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО'), 107)) || '…' ELSE regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО') END",
+        "label": {
+          "uk": "Джерело доходу",
+          "en": "Revenue source"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN left(REP_PERIOD, 2) = '01' THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' END || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "done",
+          "expr": "CASE WHEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) <= 200 THEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) END",
+          "label": {
+            "uk": "Виконано",
+            "en": "Done"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND TRY_CAST(FAKT_AMT AS DOUBLE) > 0 AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_odesa_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-kharkiv-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in Kharkiv region (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад Харківської області, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Monthly single tax, personal income tax, land tax and property tax receipts of all hromadas in Kharkiv region against plan — a live snapshot of the region's small-business tax base and local fiscal health.",
+    "business_value_uk": "Єдиний податок, ПДФО, земельні та майнові платежі громад Харківщини проти плану щомісяця — як тримається малий бізнес регіону.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "kharkiv",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "2050000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "Budget code 2050000000 = 'Бюджети територіальних громад у Харківській області' (sum of all hromada budgets, signBudg vg). REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C = general fund, S = special, T = total; ZAT_AMT approved annual plan, PLANS_AMT amended plan, FAKT_AMT actual (UAH, cumulative). Swap budgetCode for any 10-digit hromada code from openbudget-local-budgets-directory (e.g. 1358100000 = Stryi) or 2000000000 for the consolidated oblast budget; bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "expr": "CASE WHEN length(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО')) > 110 THEN rtrim(left(regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО'), 107)) || '…' ELSE regexp_replace(regexp_replace(regexp_replace(trim(NAME_INC), '\\s+', ' ', 'g'), '^Податок на доходи фізичних осіб, що сплачується податковими агентами, із доходів платника податку\\s*', 'ПДФО з доходів '), '^Податок на доходи фізичних осіб', 'ПДФО') END",
+        "label": {
+          "uk": "Джерело доходу",
+          "en": "Revenue source"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN left(REP_PERIOD, 2) = '01' THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(left(REP_PERIOD, 2) AS INT)] || ' ' END || right(REP_PERIOD, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "done",
+          "expr": "CASE WHEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) <= 200 THEN TRY_CAST(FAKT_AMT AS DOUBLE) * 100 / nullif(TRY_CAST(ZAT_AMT AS DOUBLE), 0) END",
+          "label": {
+            "uk": "Виконано",
+            "en": "Done"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND TRY_CAST(FAKT_AMT AS DOUBLE) > 0 AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_kharkiv_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "openbudget-hromada-budgets-by-oblast-incomes",
+    "name": "Openbudget — revenues of all hromada budgets in each region and of Kyiv (monthly, by revenue code)",
+    "name_uk": "Відкритий бюджет — доходи громад кожної області і Києва, щомісяця",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua, IAS LOGICA)",
+    "publisher_uk": "Міністерство фінансів України («Відкритий бюджет»)",
+    "category": "government",
+    "subcategory": "local budgets",
+    "website": "https://openbudget.gov.ua/local-budget",
+    "docs_url": "https://api.openbudget.gov.ua/swagger-ui.html",
+    "license": "Open data (openbudget.gov.ua)",
+    "license_uk": "Відкриті дані",
+    "business_value": "What the communities of every region collect, month by month since January, against their plan: local taxes, the single tax of small firms, and transfers from the state.",
+    "business_value_uk": "Скільки збирають громади кожної області з січня, щомісяця і проти плану: місцеві податки, єдиний податок малого бізнесу і трансферти з держбюджету.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (Treasury execution reports, loaded ~10th of the next month)",
+    "tags": [
+      "local-budgets",
+      "revenues",
+      "taxes",
+      "single-tax",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "key": [
+        "region",
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ],
+      "max_records": 80000,
+      "each": [
+        {
+          "add": {
+            "region": "vinnytsia"
+          },
+          "params": {
+            "budgetCode": "0250000000"
+          }
+        },
+        {
+          "add": {
+            "region": "volyn"
+          },
+          "params": {
+            "budgetCode": "0350000000"
+          }
+        },
+        {
+          "add": {
+            "region": "dnipropetrovsk"
+          },
+          "params": {
+            "budgetCode": "0450000000"
+          }
+        },
+        {
+          "add": {
+            "region": "donetsk"
+          },
+          "params": {
+            "budgetCode": "0550000000"
+          }
+        },
+        {
+          "add": {
+            "region": "zhytomyr"
+          },
+          "params": {
+            "budgetCode": "0650000000"
+          }
+        },
+        {
+          "add": {
+            "region": "zakarpattia"
+          },
+          "params": {
+            "budgetCode": "0750000000"
+          }
+        },
+        {
+          "add": {
+            "region": "zaporizhzhia"
+          },
+          "params": {
+            "budgetCode": "0850000000"
+          }
+        },
+        {
+          "add": {
+            "region": "ivano-frankivsk"
+          },
+          "params": {
+            "budgetCode": "0950000000"
+          }
+        },
+        {
+          "add": {
+            "region": "kyiv-region"
+          },
+          "params": {
+            "budgetCode": "1050000000"
+          }
+        },
+        {
+          "add": {
+            "region": "kirovohrad"
+          },
+          "params": {
+            "budgetCode": "1150000000"
+          }
+        },
+        {
+          "add": {
+            "region": "luhansk"
+          },
+          "params": {
+            "budgetCode": "1250000000"
+          }
+        },
+        {
+          "add": {
+            "region": "lviv"
+          },
+          "params": {
+            "budgetCode": "1350000000"
+          }
+        },
+        {
+          "add": {
+            "region": "mykolaiv"
+          },
+          "params": {
+            "budgetCode": "1450000000"
+          }
+        },
+        {
+          "add": {
+            "region": "odesa"
+          },
+          "params": {
+            "budgetCode": "1550000000"
+          }
+        },
+        {
+          "add": {
+            "region": "poltava"
+          },
+          "params": {
+            "budgetCode": "1650000000"
+          }
+        },
+        {
+          "add": {
+            "region": "rivne"
+          },
+          "params": {
+            "budgetCode": "1750000000"
+          }
+        },
+        {
+          "add": {
+            "region": "sumy"
+          },
+          "params": {
+            "budgetCode": "1850000000"
+          }
+        },
+        {
+          "add": {
+            "region": "ternopil"
+          },
+          "params": {
+            "budgetCode": "1950000000"
+          }
+        },
+        {
+          "add": {
+            "region": "kharkiv"
+          },
+          "params": {
+            "budgetCode": "2050000000"
+          }
+        },
+        {
+          "add": {
+            "region": "kherson"
+          },
+          "params": {
+            "budgetCode": "2150000000"
+          }
+        },
+        {
+          "add": {
+            "region": "khmelnytskyi"
+          },
+          "params": {
+            "budgetCode": "2250000000"
+          }
+        },
+        {
+          "add": {
+            "region": "cherkasy"
+          },
+          "params": {
+            "budgetCode": "2350000000"
+          }
+        },
+        {
+          "add": {
+            "region": "chernivtsi"
+          },
+          "params": {
+            "budgetCode": "2450000000"
+          }
+        },
+        {
+          "add": {
+            "region": "chernihiv"
+          },
+          "params": {
+            "budgetCode": "2550000000"
+          }
+        },
+        {
+          "add": {
+            "region": "kyiv"
+          },
+          "params": {
+            "budgetCode": "26000000000"
+          }
+        }
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_INCO",
+      "NAME_INC",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "budgetCode XX50000000 = 'Бюджети територіальних громад у ... області' (the sum of all hromada budgets of a region), 26000000000 = Kyiv city. REP_PERIOD MM.YYYY cumulative from January; FUND_TYP C general fund, S special, T total; PLANS_AMT amended plan for the year, FAKT_AMT actual (UAH, cumulative). Codes 41xxxxxx are transfers from other budgets. Bump year each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "label": {
+          "uk": "Єдиний податок з ФОП, громади області",
+          "en": "Single tax of sole traders, a region's communities"
+        },
+        "map": {
+          "vinnytsia": {
+            "uk": "Вінницька область",
+            "en": "Vinnytsia region"
+          },
+          "volyn": {
+            "uk": "Волинська область",
+            "en": "Volyn region"
+          },
+          "dnipropetrovsk": {
+            "uk": "Дніпропетровська область",
+            "en": "Dnipropetrovsk region"
+          },
+          "donetsk": {
+            "uk": "Донецька область",
+            "en": "Donetsk region"
+          },
+          "zhytomyr": {
+            "uk": "Житомирська область",
+            "en": "Zhytomyr region"
+          },
+          "zakarpattia": {
+            "uk": "Закарпатська область",
+            "en": "Zakarpattia region"
+          },
+          "zaporizhzhia": {
+            "uk": "Запорізька область",
+            "en": "Zaporizhzhia region"
+          },
+          "ivano-frankivsk": {
+            "uk": "Івано-Франківська область",
+            "en": "Ivano-Frankivsk region"
+          },
+          "kyiv-region": {
+            "uk": "Київська область",
+            "en": "Kyiv region"
+          },
+          "kirovohrad": {
+            "uk": "Кіровоградська область",
+            "en": "Kirovohrad region"
+          },
+          "luhansk": {
+            "uk": "Луганська область",
+            "en": "Luhansk region"
+          },
+          "lviv": {
+            "uk": "Львівська область",
+            "en": "Lviv region"
+          },
+          "mykolaiv": {
+            "uk": "Миколаївська область",
+            "en": "Mykolaiv region"
+          },
+          "odesa": {
+            "uk": "Одеська область",
+            "en": "Odesa region"
+          },
+          "poltava": {
+            "uk": "Полтавська область",
+            "en": "Poltava region"
+          },
+          "rivne": {
+            "uk": "Рівненська область",
+            "en": "Rivne region"
+          },
+          "sumy": {
+            "uk": "Сумська область",
+            "en": "Sumy region"
+          },
+          "ternopil": {
+            "uk": "Тернопільська область",
+            "en": "Ternopil region"
+          },
+          "kharkiv": {
+            "uk": "Харківська область",
+            "en": "Kharkiv region"
+          },
+          "kherson": {
+            "uk": "Херсонська область",
+            "en": "Kherson region"
+          },
+          "khmelnytskyi": {
+            "uk": "Хмельницька область",
+            "en": "Khmelnytskyi region"
+          },
+          "cherkasy": {
+            "uk": "Черкаська область",
+            "en": "Cherkasy region"
+          },
+          "chernivtsi": {
+            "uk": "Чернівецька область",
+            "en": "Chernivtsi region"
+          },
+          "chernihiv": {
+            "uk": "Чернігівська область",
+            "en": "Chernihiv region"
+          },
+          "kyiv": {
+            "uk": "Київ",
+            "en": "Kyiv city"
+          }
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(FAKT_AMT AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Надійшло з січня",
+          "en": "Received since January"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ZAT_AMT",
+          "expr": "TRY_CAST(ZAT_AMT AS DOUBLE) / 1e6",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "FUND_TYP = 'T' AND CAST(COD_INCO AS VARCHAR) = '18050400' AND REP_PERIOD = (SELECT REP_PERIOD FROM t_openbudget_hromada_budgets_by_oblast_incomes ORDER BY strptime(REP_PERIOD, '%m.%Y') DESC LIMIT 1)",
+      "order_by": "TRY_CAST(FAKT_AMT AS DOUBLE)",
+      "limit": 25
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-gross-regional-product",
+    "name": "Ukrstat — gross regional product, GRP per capita and household disposable income by region (annual)",
+    "name_uk": "Держстат — ВРП і доходи населення по областях",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "regional accounts",
+    "website": "https://stat.gov.ua/uk/datasets/regional-accounts",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "GRP, GRP per capita and per worker, and disposable income per person for every region — the purchasing-power ranking that tells you which regions can afford your product.",
+    "business_value_uk": "ВРП, ВРП на особу й працівника та наявний дохід населення по областях — рейтинг купівельної спроможності для вашого продукту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (latest year 2021, published 22.10.2025; wartime releases suspended)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "grp",
+      "regional-accounts",
+      "income",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_REGIONAL_ACCOUNTS/+/*.*._Z.A",
+      "params": {
+        "lastNObservations": "10",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "SCALE",
+      "UPDATED"
+    ],
+    "notes": "Economy-wide indicators (NACE=_Z): GRP (UAH m, SCALE 6), GRP_CAP (UAH per person), GRP_EMPL (per employed), DISP_INC / DISP_INC_PER_CAP, VOL_IND_GRP_PER_CAP, TAX_EXCL_SUBS_PROD and the CHNG_* income-component growth indices; ~6k rows / 660 KB, last 10 years. REGION is a KATOTTG code (decode with ukrstat-sdmx-katottg-codelist). Cast OBS_VALUE with TRY_CAST(OBS_VALUE AS DOUBLE); blank rows = series without observations.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "MAP {'00':'Україна','01':'АР Крим','05':'Вінницька обл.','07':'Волинська обл.','12':'Дніпропетровська обл.','14':'Донецька обл.','18':'Житомирська обл.','21':'Закарпатська обл.','23':'Запорізька обл.','26':'Івано-Франківська обл.','32':'Київська обл.','35':'Кіровоградська обл.','44':'Луганська обл.','46':'Львівська обл.','48':'Миколаївська обл.','51':'Одеська обл.','53':'Полтавська обл.','56':'Рівненська обл.','59':'Сумська обл.','61':'Тернопільська обл.','63':'Харківська обл.','65':'Херсонська обл.','68':'Хмельницька обл.','71':'Черкаська обл.','73':'Чернівецька обл.','74':'Чернігівська обл.','80':'Київ','85':'Севастополь'}[substr(REGION,3,2)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "ВРП на особу",
+          "en": "GRP per person"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "grp",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_gross_regional_product p WHERE p.REGION = t_ukrstat_sdmx_gross_regional_product.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_gross_regional_product.TIME_PERIOD AND p.INDICATOR = 'GRP') / 1000",
+          "label": {
+            "uk": "ВРП",
+            "en": "GRP"
+          },
+          "format": "money",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "real",
+          "expr": "round((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_gross_regional_product p WHERE p.REGION = t_ukrstat_sdmx_gross_regional_product.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_gross_regional_product.TIME_PERIOD AND p.INDICATOR = 'VOL_IND_GRP_PY') - 100, 1)",
+          "label": {
+            "uk": "Реальне зростання",
+            "en": "Real growth"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "inc",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_gross_regional_product p WHERE p.REGION = t_ukrstat_sdmx_gross_regional_product.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_gross_regional_product.TIME_PERIOD AND p.INDICATOR = 'DISP_INC_PER_CAP')",
+          "label": {
+            "uk": "Дохід на особу",
+            "en": "Income per person"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'GRP_CAP' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_gross_regional_product WHERE INDICATOR = 'GRP_CAP')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-regional-gva-by-industry",
+    "name": "Ukrstat — gross value added and output by region and NACE section (annual)",
+    "name_uk": "Держстат — економіка областей по галузях",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "macro",
+    "subcategory": "regional accounts",
+    "website": "https://stat.gov.ua/uk/datasets/regional-accounts",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which industries drive each region's economy (agriculture, industry, trade, IT, logistics) with volume indices — find regions where your sector is large or growing.",
+    "business_value_uk": "Які галузі тягнуть економіку кожної області — агро, промисловість, торгівля, ІТ, логістика — знайдіть регіони, де ваш сектор сильний.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (latest year 2021, published 22.10.2025)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "gva",
+      "regional-accounts",
+      "industry",
+      "nace",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_REGIONAL_ACCOUNTS/+/GVA+OUTPUT+VOL_IND_GVA+VOL_INT_OUTPUT.*.*.A",
+      "params": {
+        "lastNObservations": "10",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "NACE",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "SCALE"
+    ],
+    "notes": "~21k rows / 2.1 MB, 2012-2021. GVA and OUTPUT in UAH m (SCALE 6); VOL_IND_GVA / VOL_INT_OUTPUT are volume indices vs previous year. NACE = KVED section letter (A..S) or _T total. REGION is KATOTTG. Cast OBS_VALUE with TRY_CAST.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "MAP {'_T':'Усі галузі','A':'Сільське господарство','B':'Добувна промисловість','C':'Переробна промисловість','D':'Енергетика','E':'Водопостачання й відходи','F':'Будівництво','G':'Торгівля','H':'Транспорт і склади','I':'Готелі та ресторани','J':'ІТ і зв’язок','K':'Фінанси і страхування','L':'Нерухомість','M':'Професійні послуги','N':'Адмінпослуги','O':'Держуправління','P':'Освіта','Q':'Охорона здоров’я','R':'Мистецтво, спорт','S':'Інші послуги'}[NACE]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "'Україна, ' || TIME_PERIOD || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Додана вартість",
+          "en": "Value added"
+        },
+        "format": "money",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "real",
+          "expr": "round((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_regional_gva_by_industry p WHERE p.REGION = t_ukrstat_sdmx_regional_gva_by_industry.REGION AND p.NACE = t_ukrstat_sdmx_regional_gva_by_industry.NACE AND p.TIME_PERIOD = t_ukrstat_sdmx_regional_gva_by_industry.TIME_PERIOD AND p.INDICATOR = 'VOL_IND_GVA') - 100, 1)",
+          "label": {
+            "uk": "Реальна зміна",
+            "en": "Real change"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "out",
+          "expr": "(SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_regional_gva_by_industry p WHERE p.REGION = t_ukrstat_sdmx_regional_gva_by_industry.REGION AND p.NACE = t_ukrstat_sdmx_regional_gva_by_industry.NACE AND p.TIME_PERIOD = t_ukrstat_sdmx_regional_gva_by_industry.TIME_PERIOD AND p.INDICATOR = 'OUTPUT') / 1000",
+          "label": {
+            "uk": "Випуск",
+            "en": "Output"
+          },
+          "format": "money",
+          "unit": "млрд ₴",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'GVA' AND REGION = 'UA00000000000000000' AND NACE IN ('_T','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_regional_gva_by_industry WHERE INDICATOR = 'GVA')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "osm-overpass-ukraine-hromada-relations",
+    "name": "OpenStreetMap — hromada boundary relations with KATOTTG, Wikidata and center point (Overpass API)",
+    "name_uk": "OpenStreetMap — межі територіальних громад",
+    "publisher": "OpenStreetMap contributors (via Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "government",
+    "subcategory": "administrative boundaries",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+    "license": "ODbL 1.0 (OpenStreetMap contributors)",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Links every hromada's KATOTTG code to its OpenStreetMap boundary relation and Wikidata item — the bridge from official codes to free maps, geocoders and routing engines.",
+    "business_value_uk": "Зв'язок коду КАТОТТГ кожної громади з її межею в OpenStreetMap і записом Wikidata — міст до безкоштовних карт і маршрутизації.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (OSM edits); boundaries change rarely",
+    "tags": [
+      "osm",
+      "overpass",
+      "hromada",
+      "katottg",
+      "wikidata",
+      "boundaries",
+      "crosswalk"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.ua;rel(area.ua)[\"boundary\"=\"administrative\"][\"admin_level\"=\"7\"];out tags center;"
+      },
+      "records_path": "elements",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "tags.katotth",
+          "tags.name",
+          "tags.name:en",
+          "tags.koatuu",
+          "tags.wikidata",
+          "tags.wikipedia",
+          "tags.population",
+          "tags.website",
+          "tags.start_date",
+          "center.lat",
+          "center.lon"
+        ],
+        "rename": {
+          "id": "osm_relation_id",
+          "tags.katotth": "katottg",
+          "tags.name": "name",
+          "tags.name:en": "name_en",
+          "tags.koatuu": "koatuu",
+          "tags.wikidata": "wikidata",
+          "tags.wikipedia": "wikipedia",
+          "tags.population": "population_osm",
+          "tags.website": "website",
+          "tags.start_date": "start_date",
+          "center.lat": "lat",
+          "center.lon": "lon"
+        }
+      }
+    },
+    "sample_fields": [
+      "osm_relation_id",
+      "katottg",
+      "name",
+      "name_en",
+      "wikidata",
+      "lat",
+      "lon",
+      "population_osm"
+    ],
+    "notes": "~1,469 relations (admin_level 7 = hromada), ~0.9 MB, ~12 s on overpass-api.de (fair-use: keep weekly). Geometry is not pulled — fetch a polygon by osm_relation_id from https://polygons.openstreetmap.fr/get_geojson.py?id=<id> or Nominatim. population_osm is sparse and unofficial. Change admin_level to 6 for raions or 4 for oblasts.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Громада",
+          "en": "Hromada"
+        }
+      },
+      "value": {
+        "key": "population_osm",
+        "expr": "TRY_CAST(population_osm AS DOUBLE)",
+        "label": {
+          "uk": "Населення",
+          "en": "Population"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "TRY_CAST(start_date AS DATE)",
+        "label": {
+          "uk": "Утворена",
+          "en": "Formed"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "website",
+        "label": {
+          "uk": "Сайт громади",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "name IS NOT NULL",
+      "order_by": "TRY_CAST(population_osm AS DOUBLE)",
+      "limit": 12
+    }
+  },
+  {
+    "id": "heigit-ukraine-primary-healthcare-access",
+    "name": "HeiGIT — share of population within 10-120 min drive of primary healthcare, by region and raion",
+    "name_uk": "HeiGIT — скільки їхати до сімейного лікаря, по областях",
+    "publisher": "HeiGIT (Heidelberg Institute for Geoinformation Technology) via HDX",
+    "publisher_uk": "HeiGIT (Гайдельберзький інститут геоінформаційних технологій)",
+    "category": "demographics",
+    "subcategory": "service accessibility",
+    "website": "https://data.humdata.org/dataset/ukraine-accessibility-indicators",
+    "docs_url": "https://data.humdata.org/dataset/ukraine-accessibility-indicators",
+    "license": "CC BY-SA 4.0",
+    "license_uk": "Відкриті дані (CC BY-SA 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "semi-annual (last run 2026-02-25)",
+    "business_value": "Shows where people live far from a family doctor or outpatient clinic — underserved raions are where a private clinic, pharmacy or telemedicine service has the least competition.",
+    "business_value_uk": "Де люди живуть далеко від сімейного лікаря чи амбулаторії — там приватна клініка, аптека чи телемедицина мають найменше конкурентів.",
+    "tags": [
+      "accessibility",
+      "healthcare",
+      "isochrones",
+      "population",
+      "raion",
+      "heigit",
+      "osm"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://hot.storage.heigit.org/heigit-hdx-public/access/ukr/UKR_primary_healthcare_access_wide.csv",
+      "delimiter": ",",
+      "key": [
+        "id",
+        "range_type",
+        "range"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "iso",
+      "admin_level",
+      "range",
+      "population",
+      "population_share",
+      "elderly_population_share",
+      "under_5_population_share"
+    ],
+    "notes": "~6.2k rows, 1.2 MB. One row per unit × travel-time band: range in seconds (600 = 10 min … 7200 = 2 h) by car over OSM roads; population_* = cumulative people reached (WorldPop), *_interval = people in that band only, shares in %. admin_level ADM0/ADM1/ADM2 — ADM2 here are the 490+ pre-2020 raions from geoBoundaries, not the current 136. Hospital access: .../UKR_hospitals_access_wide.csv (same layout).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "MAP {'UA-43':'АР Крим','UA-05':'Вінницька обл.','UA-07':'Волинська обл.','UA-12':'Дніпропетровська обл.','UA-14':'Донецька обл.','UA-18':'Житомирська обл.','UA-21':'Закарпатська обл.','UA-23':'Запорізька обл.','UA-26':'Івано-Франківська обл.','UA-32':'Київська обл.','UA-35':'Кіровоградська обл.','UA-09':'Луганська обл.','UA-46':'Львівська обл.','UA-48':'Миколаївська обл.','UA-51':'Одеська обл.','UA-53':'Полтавська обл.','UA-56':'Рівненська обл.','UA-59':'Сумська обл.','UA-61':'Тернопільська обл.','UA-63':'Харківська обл.','UA-65':'Херсонська обл.','UA-68':'Хмельницька обл.','UA-71':'Черкаська обл.','UA-77':'Чернівецька обл.','UA-74':'Чернігівська обл.','UA-30':'Київ','UA-40':'Севастополь'}[iso]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "population_share",
+        "expr": "TRY_CAST(population_share AS DOUBLE)",
+        "label": {
+          "uk": "До лікаря за 30 хв",
+          "en": "Within 30 min of a family doctor"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "m10",
+          "expr": "(SELECT max(TRY_CAST(p.population_share AS DOUBLE)) FROM t_heigit_ukraine_primary_healthcare_access p WHERE p.iso = t_heigit_ukraine_primary_healthcare_access.iso AND p.admin_level = t_heigit_ukraine_primary_healthcare_access.admin_level AND p.range = '600')",
+          "label": {
+            "uk": "За 10 хв",
+            "en": "Within 10 min"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "m60",
+          "expr": "(SELECT max(TRY_CAST(p.population_share AS DOUBLE)) FROM t_heigit_ukraine_primary_healthcare_access p WHERE p.iso = t_heigit_ukraine_primary_healthcare_access.iso AND p.admin_level = t_heigit_ukraine_primary_healthcare_access.admin_level AND p.range = '3600')",
+          "label": {
+            "uk": "За годину",
+            "en": "Within 1 hour"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "admin_level = 'ADM1' AND range = '1800'",
+      "order_by": "TRY_CAST(population_share AS DOUBLE) ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "heigit-ukraine-education-access",
+    "name": "HeiGIT — share of population and school-age children within 5-30 km of a school, by region and raion",
+    "name_uk": "HeiGIT — відстань до шкіл по областях і районах",
+    "publisher": "HeiGIT (Heidelberg Institute for Geoinformation Technology) via HDX",
+    "publisher_uk": "HeiGIT (Гайдельберзький інститут геоінформаційних технологій)",
+    "category": "demographics",
+    "subcategory": "service accessibility",
+    "website": "https://data.humdata.org/dataset/ukraine-accessibility-indicators",
+    "docs_url": "https://data.humdata.org/dataset/ukraine-accessibility-indicators",
+    "license": "CC BY-SA 4.0",
+    "license_uk": "Відкриті дані (CC BY-SA 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "semi-annual (last run 2026-02-25)",
+    "business_value": "Where school-age children live far from any school — a demand signal for private schools, school transport, tutoring and online-learning services.",
+    "business_value_uk": "Де діти шкільного віку живуть далеко від школи — сигнал попиту для приватних шкіл, шкільного транспорту, репетиторів і онлайн-навчання.",
+    "tags": [
+      "accessibility",
+      "education",
+      "schools",
+      "population",
+      "raion",
+      "heigit",
+      "osm"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://hot.storage.heigit.org/heigit-hdx-public/access/ukr/UKR_education_access_wide.csv",
+      "delimiter": ",",
+      "key": [
+        "id",
+        "range_type",
+        "range"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "iso",
+      "admin_level",
+      "range",
+      "population",
+      "school_age_population",
+      "school_age_population_share"
+    ],
+    "notes": "~5.2k rows, 0.6 MB. range_type DISTANCE in metres (5000 … 30000) by road; school_age_population_share = % of 5-17-year-olds reached. ADM2 = pre-2020 raions (geoBoundaries).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "MAP {'UA-43':'АР Крим','UA-05':'Вінницька обл.','UA-07':'Волинська обл.','UA-12':'Дніпропетровська обл.','UA-14':'Донецька обл.','UA-18':'Житомирська обл.','UA-21':'Закарпатська обл.','UA-23':'Запорізька обл.','UA-26':'Івано-Франківська обл.','UA-32':'Київська обл.','UA-35':'Кіровоградська обл.','UA-09':'Луганська обл.','UA-46':'Львівська обл.','UA-48':'Миколаївська обл.','UA-51':'Одеська обл.','UA-53':'Полтавська обл.','UA-56':'Рівненська обл.','UA-59':'Сумська обл.','UA-61':'Тернопільська обл.','UA-63':'Харківська обл.','UA-65':'Херсонська обл.','UA-68':'Хмельницька обл.','UA-71':'Черкаська обл.','UA-77':'Чернівецька обл.','UA-74':'Чернігівська обл.','UA-30':'Київ','UA-40':'Севастополь'}[iso]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "school_age_population_share",
+        "expr": "TRY_CAST(school_age_population_share AS DOUBLE)",
+        "label": {
+          "uk": "Школярів у межах 5 км від школи",
+          "en": "Pupils within 5 km"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "k10",
+          "expr": "(SELECT max(TRY_CAST(p.school_age_population_share AS DOUBLE)) FROM t_heigit_ukraine_education_access p WHERE p.iso = t_heigit_ukraine_education_access.iso AND p.admin_level = t_heigit_ukraine_education_access.admin_level AND p.range = '10000')",
+          "label": {
+            "uk": "У межах 10 км",
+            "en": "Within 10 km"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "all5",
+          "expr": "TRY_CAST(population_share AS DOUBLE)",
+          "label": {
+            "uk": "Усе населення, 5 км",
+            "en": "All people, 5 km"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "admin_level = 'ADM1' AND range = '5000'",
+      "order_by": "TRY_CAST(school_age_population_share AS DOUBLE) ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "kontur-population-ukraine-h3",
+    "name": "Kontur — population on a 400 m H3 hexagon grid for Ukraine",
+    "name_uk": "Kontur — щільність населення на карті України",
+    "publisher": "Kontur (via HDX)",
+    "publisher_uk": "Kontur",
+    "category": "demographics",
+    "subcategory": "population grid",
+    "website": "https://data.humdata.org/dataset/kontur-population-ukraine",
+    "docs_url": "https://data.humdata.org/dataset/kontur-population-dataset",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Population per 400 m hexagon — count the people inside any catchment area (a store's walking radius, a delivery zone) instead of relying on pre-war regional totals.",
+    "business_value_uk": "Населення в кожному гексагоні 400 м — порахуйте людей у пішій зоні магазину чи зоні доставки замість довоєнних обласних цифр.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (latest grid 2023-11-01, dataset touched 2026-05-07)",
+    "status": "docs-only",
+    "tags": [
+      "population",
+      "h3",
+      "grid",
+      "kontur",
+      "hdx",
+      "catchment"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.humdata.org",
+        "package_id": "kontur-population-ukraine",
+        "resource": {
+          "name_contains": "20231101"
+        }
+      }
+    },
+    "sample_fields": [
+      "h3",
+      "population"
+    ],
+    "notes": "Only published as gzipped GeoPackage (kontur_population_UA_20231101.gpkg.gz, 22 MB; 2022-06-30 version also listed) — no OpenUA recipe reads GeoPackage, so this stays docs-only until a gpkg/custom connector exists (read the 'population' layer with h3 + population columns via sqlite/ogr). Companion: kontur-boundaries-ukraine (OSM admin units with aggregated population, gpkg 34 MB, 2023-06-28)."
+  },
+  {
+    "id": "cec-drv-voters-by-settlement-soap",
+    "name": "CEC State Register of Voters — active voters per region, raion, council and settlement (monthly, SOAP)",
+    "name_uk": "ЦВК — кількість виборців по населених пунктах, щомісяця",
+    "publisher": "Central Election Commission of Ukraine — State Register of Voters",
+    "publisher_uk": "Центральна виборча комісія",
+    "category": "demographics",
+    "subcategory": "population proxy",
+    "website": "https://www.drv.gov.ua/portal/cm?option=ext_static_page&ppg_id=262&pmn_id=147",
+    "docs_url": "https://www.drv.gov.ua/ords/svc/personal/API/Opendata",
+    "license": "Open data (CMU resolution No. 835)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Registered adult voters per settlement, refreshed monthly — the most current official stand-in for population below the region level while census and population estimates are frozen.",
+    "business_value_uk": "Кількість виборців у кожному населеному пункті щомісяця — найсвіжіша офіційна заміна чисельності населення нижче рівня області.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (month-end snapshot; latest 31.08.2026)",
+    "status": "docs-only",
+    "tags": [
+      "voters",
+      "population-proxy",
+      "settlement",
+      "hromada",
+      "cec",
+      "soap"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "method": "POST",
+      "url": "https://www.drv.gov.ua/ords/svc/personal/API/Opendata",
+      "headers": {
+        "Content-Type": "text/xml; charset=utf-8",
+        "SOAPAction": "http://www.drv.gov.ua/GetCntVotATO"
+      },
+      "body": "<?xml version=\"1.0\" encoding=\"utf-8\"?><soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:drv=\"http://www.drv.gov.ua/\"><soap:Body><drv:GetCntVotATO><drv:GetCntVotATOParams><drv:MONTHNUM>1</drv:MONTHNUM></drv:GetCntVotATOParams></drv:GetCntVotATO></soap:Body></soap:Envelope>",
+      "records_path": "soap:Envelope.soap:Body.d:List.d:OBJ"
+    },
+    "sample_fields": [
+      "NAME",
+      "RADA",
+      "VOT_D",
+      "VOT_V"
+    ],
+    "notes": "Verified live 2026-09-26 with curl: POST the SOAP envelope (MONTHNUM 1 = latest month, 2 = previous, …) → 7.6 MB XML, ~20 s, <d:List date=\"31.08.2026\"> with nested d:OBJ (oblast) → d:SUBOBJ/d:OBJ (raion) → council (RADA) → settlement; VOT_D = active voters, VOT_V = voters marked as departed. Docs-only because the xml recipe sends POST bodies as JSON and cannot flatten the nested OBJ/SUBOBJ tree — needs a small custom connector (raw-body POST + recursive walk keeping the parent path). Same WSDL also serves GetATO (settlements with KATOTTG per region), GetPollingStations and GetAdrReg (street/building address register). The oblast-level totals are already live as cec-drv-registered-voters-by-region (HTML); the portal's per-oblast drill-down pages (…ext_num_voters&pid100=<region>&pf7571=<raion>) are multi-level HTML and not a practical substitute."
+  },
+  {
+    "id": "mindev-hromada-cooperation-register",
+    "name": "Mindev — register of inter-municipal cooperation agreements between hromadas",
+    "name_uk": "Мінрозвитку — реєстр співробітництва громад",
+    "publisher": "Ministry for Development of Communities and Territories of Ukraine (Mindev)",
+    "publisher_uk": "Міністерство розвитку громад та територій України",
+    "category": "government",
+    "subcategory": "hromadas",
+    "website": "https://mininfra.gov.ua/diialnist/rozvytok-mistsevoho-samovriaduvannia",
+    "docs_url": "https://zakon.rada.gov.ua/laws/show/1508-18",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every agreement where hromadas pool money or create a joint utility, waste, fire-safety or administrative-services enterprise — shows who jointly buys services and which councils act as the lead contractor.",
+    "business_value_uk": "Угоди, за якими громади об'єднують кошти чи створюють спільні комунальні, пожежні або адмінсервісні підприємства, — хто купує спільно.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly-ish (file dated 23.09.2026)",
+    "tags": [
+      "hromada",
+      "cooperation",
+      "inter-municipal",
+      "b2g",
+      "register"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://mininfra.gov.ua/storage/app/sites/1/uploaded-files/reyestr-pro-spivrobitnycztvo-terytorialnyh-gromad-stanom-na-23-09-2026.xlsx",
+      "sheet": 0,
+      "header_row": 0,
+      "key": [
+        "Номер в реєстрі"
+      ]
+    },
+    "sample_fields": [
+      "Номер в реєстрі",
+      "Назва договору",
+      "Дата внесення договору про співробітництво до реєстру ",
+      "Форма співробітництва",
+      "Строки дії договору про співробітництво"
+    ],
+    "notes": "~1,500 agreements since 2014, 0.3 MB. The file name carries the 'as of' date (…-stanom-na-DD-MM-YYYY.xlsx) and changes on every update — take the new link from the 'Розвиток місцевого самоврядування' page and bump recipe.url. Parties' addresses and phones are institutional contacts of councils, not personal data.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN length(regexp_replace(trim(\"Назва договору\"), '^Договір про співробітництво (територіальних громад )?(у формі )?', '')) > 160 THEN upper(left(regexp_replace(trim(\"Назва договору\"), '^Договір про співробітництво (територіальних громад )?(у формі )?', ''), 1)) || rtrim(substr(regexp_replace(trim(\"Назва договору\"), '^Договір про співробітництво (територіальних громад )?(у формі )?', ''), 2, 156)) || '…' ELSE upper(left(regexp_replace(trim(\"Назва договору\"), '^Договір про співробітництво (територіальних громад )?(у формі )?', ''), 1)) || substr(regexp_replace(trim(\"Назва договору\"), '^Договір про співробітництво (територіальних громад )?(у формі )?', ''), 2) END",
+        "label": {
+          "uk": "Договір",
+          "en": "Agreement"
+        }
+      },
+      "subtitle": {
+        "key": "who",
+        "expr": "coalesce(nullif(regexp_extract(\"Найменування суб’єкта співробітництва, відповідального за подання звітів про виконання договору про співробітництво, його місцезнаходження, контактні дані (телефон, факс, електронна пошта)\", '^.*?рада', 0), ''), split_part(\"Найменування суб’єкта співробітництва, відповідального за подання звітів про виконання договору про співробітництво, його місцезнаходження, контактні дані (телефон, факс, електронна пошта)\", ',', 1))",
+        "label": {
+          "uk": "Відповідальна рада",
+          "en": "Lead council"
+        }
+      },
+      "date": {
+        "key": "reg",
+        "expr": "TRY_CAST(\"Дата внесення договору про співробітництво до реєстру\" AS TIMESTAMP)",
+        "label": {
+          "uk": "Внесено до реєстру",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "oblast",
+          "expr": "nullif(regexp_extract(\"Найменування суб’єкта співробітництва, відповідального за подання звітів про виконання договору про співробітництво, його місцезнаходження, контактні дані (телефон, факс, електронна пошта)\", '[А-ЯІЇЄҐ][а-яіїєґ’''-]+ська область', 0), '')",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "term",
+          "expr": "\"Строки дії договору про співробітництво\"",
+          "label": {
+            "uk": "Строк дії",
+            "en": "Term"
+          }
+        }
+      ],
+      "where": "\"Назва договору\" IS NOT NULL",
+      "order_by": "\"Номер в реєстрі\"",
+      "limit": 12
+    }
+  }
+]

@@ -1,0 +1,2117 @@
+[
+  {
+    "id": "police-persons-wanted",
+    "name": "National Police — persons wanted by law enforcement",
+    "name_uk": "Нацполіція — розшукувані особи",
+    "publisher": "National Police of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Національна поліція України",
+    "category": "legal",
+    "subcategory": "wanted-persons",
+    "website": "https://data.gov.ua/dataset/59f1b577-198c-403f-9b1a-39e4d6ab12e9",
+    "docs_url": "https://data.gov.ua/dataset/5f3dbea6-9c56-4c69-ae62-e2eba13f01f8/resource/cb91717d-0d2b-48e0-951f-0aab4768bc71/download/personswanted_schema.json",
+    "business_value": "KYC and hiring screen: check a prospective partner, tenant or employee against the official wanted list.",
+    "business_value_uk": "Перевірте майбутнього партнера, орендаря чи працівника за офіційним списком розшукуваних.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "more than once a day",
+    "tags": [
+      "police",
+      "wanted",
+      "kyc",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/5f3dbea6-9c56-4c69-ae62-e2eba13f01f8/resource/50dcaf3c-7550-46ce-8e84-a91875299518/download/personswanted.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "ovd",
+      "category",
+      "first_name_u",
+      "last_name_u",
+      "middle_name_u",
+      "birth_date",
+      "sex",
+      "lost_date",
+      "lost_place",
+      "article_crim",
+      "restraint"
+    ],
+    "notes": "Single 67 MB JSON array with a stable filename; capped at 50k records per fetch. Photos live in separate personswanted_photo_NNN.json files (not pulled).",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "person",
+        "expr": "array_to_string(list_transform(string_split(lower(trim(regexp_replace(concat_ws(' ', \"last_name_u\", \"first_name_u\", \"middle_name_u\"), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ')"
+      },
+      "subtitle": {
+        "key": "lost_place",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(array_to_string(list_transform(string_split(lower(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"lost_place\"), '^УКРАЇНА\\s+', ''), '^КИЇВ\\s+М\\.', 'М.'), '^(\\S+(?:СЬКА|ЦЬКА|ЗЬКА))\\s+(\\S+(?:СЬКИЙ|ЦЬКИЙ|ЗЬКИЙ))\\s+(.+)$', '\\3, \\2 район, \\1 область'), '^(\\S+(?:СЬКА|ЦЬКА|ЗЬКА))\\s+((?:М|С|СМТ)\\.\\s*.+)$', '\\2, \\1 область'), '(?i)(^|[\\s,])(м|с|смт)\\.\\s*', '\\1\\2. ', 'g'), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' '), 'М. ', 'м. '), 'С. ', 'с. '), ' Обл.', ' обл.'), ' Область', ' область'), ' Район', ' район'), 'Смт. ', 'смт '), 'Смт ', 'смт '), ' Р-н', ' р-н')"
+      },
+      "badge": {
+        "key": "category",
+        "expr": "CASE WHEN \"category\" LIKE '%ДОСУДОВОГО%' THEN 'investigation' WHEN \"category\" LIKE '%ВІД СУДУ%' THEN 'court' WHEN \"category\" LIKE '%ПРОКУРАТУРИ%' THEN 'prosecutor' WHEN \"category\" LIKE 'ДЕЗЕРТИР%' THEN 'deserter' WHEN \"category\" LIKE '%АЛІМЕНТ%' THEN 'alimony' WHEN \"category\" LIKE '%ЗАСУДЖЕН%' THEN 'sentence' WHEN \"category\" LIKE 'ЦИВІЛЬНИЙ%' OR \"category\" LIKE 'ВІДПОВІДАЧ%' THEN 'civil' ELSE 'other' END",
+        "format": "badge",
+        "map": {
+          "investigation": {
+            "uk": "Переховується від слідства",
+            "en": "Hiding from investigators"
+          },
+          "court": {
+            "uk": "Переховується від суду",
+            "en": "Hiding from court"
+          },
+          "prosecutor": {
+            "uk": "Переховується від прокуратури",
+            "en": "Hiding from prosecutors"
+          },
+          "deserter": {
+            "uk": "Дезертир",
+            "en": "Deserter"
+          },
+          "alimony": {
+            "uk": "Борг з аліментів",
+            "en": "Alimony debtor"
+          },
+          "sentence": {
+            "uk": "Ухиляється від покарання",
+            "en": "Evading sentence"
+          },
+          "civil": {
+            "uk": "Відповідач у справі",
+            "en": "Civil defendant"
+          },
+          "other": {
+            "uk": "Інше",
+            "en": "Other"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "article",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(lower(trim(\"article_crim\")), 'ст\\.\\s*', 'ст. ', 'g'), 'ст\\. (\\S+?)\\s*ч\\.\\s*(\\S+)', 'ст. \\1, ч. \\2', 'g'), '([^;\\s])\\s+ст\\. ', '\\1; ст. ', 'g')",
+          "label": {
+            "uk": "Стаття",
+            "en": "Article"
+          }
+        },
+        {
+          "key": "restraint",
+          "expr": "CASE WHEN \"restraint\" LIKE 'НЕ ЗАСТОСОВУВАВСЯ%' THEN NULL ELSE upper(left(trim(regexp_replace(\"restraint\", '\\s+', ' ', 'g')), 1)) || lower(substr(trim(regexp_replace(\"restraint\", '\\s+', ' ', 'g')), 2)) END",
+          "label": {
+            "uk": "Запобіжний захід",
+            "en": "Preventive measure"
+          }
+        },
+        {
+          "key": "lost_date",
+          "label": {
+            "uk": "Переховується з",
+            "en": "Hiding since"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"last_name_u\" IS NOT NULL AND \"lost_date\" <= now()",
+      "order_by": "\"lost_date\" DESC"
+    }
+  },
+  {
+    "id": "dsa-bankruptcy-cases",
+    "name": "Judicial Administration — bankruptcy case notices (daily)",
+    "name_uk": "ДСА — справи про банкрутство",
+    "publisher": "State Judicial Administration of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна судова адміністрація України",
+    "category": "legal",
+    "subcategory": "bankruptcy",
+    "website": "https://data.gov.ua/dataset/vidomosti-pro-spravi-pro-bankrutstvo-1",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=vidomosti-pro-spravi-pro-bankrutstvo-1",
+    "business_value": "Daily list of companies and individuals entering bankruptcy proceedings: stop shipping on credit to a debtor, or find distressed assets.",
+    "business_value_uk": "Щоденний список компаній і людей, що входять у банкрутство — зупиніть відвантаження в кредит або знайдіть проблемні активи.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "once a day",
+    "tags": [
+      "bankruptcy",
+      "courts",
+      "counterparty-risk",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/544d4dad-0b6d-4972-b0b8-fb266829770f/resource/deb76481-a6c8-4a45-ae6c-f02aa87e9f4a/download/vidomosti-pro-spravi-pro-bankrutstvo.csv",
+      "delimiter": "\t",
+      "key": [
+        "number"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "number",
+      "date",
+      "type",
+      "firm_edrpou",
+      "firm_name",
+      "case_number",
+      "court_name",
+      "start_date_auc",
+      "end_date_auc"
+    ],
+    "notes": "Tab-delimited, ~32 MB, newest notices first (verified 2026-09-25: first rows dated the previous day); the 50k cap keeps the most recent notices. firm_name is padded with trailing spaces upstream; date is dd.mm.yyyy text.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "firm_name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"firm_name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "court_name"
+      },
+      "date": {
+        "key": "date",
+        "expr": "TRY_STRPTIME(\"date\", '%d.%m.%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "type",
+        "expr": "CASE WHEN \"type\" LIKE 'Оголошення про проведення аукціону%' THEN 'auction' WHEN \"type\" LIKE '%результати проведення аукціону%' THEN 'auction_result' WHEN \"type\" LIKE '%скасування аукціону%' THEN 'auction_cancel' WHEN \"type\" LIKE '%ліквідаційної процедури%' THEN 'bankrupt' WHEN \"type\" LIKE '%погашення боргів%' THEN 'debt_plan' WHEN \"type\" LIKE '%справі про банкрутство%' THEN 'opened' WHEN \"type\" LIKE '%неплатоспроможність%' THEN 'insolvency' WHEN \"type\" LIKE '%санації%' THEN 'sanation' WHEN \"type\" LIKE '%зборів кредиторів%' THEN 'creditors' WHEN \"type\" LIKE '%реструктуризації%' THEN 'restructuring' ELSE 'other' END",
+        "format": "badge",
+        "map": {
+          "auction": {
+            "uk": "Аукціон з продажу майна",
+            "en": "Asset auction"
+          },
+          "auction_result": {
+            "uk": "Результати аукціону",
+            "en": "Auction results"
+          },
+          "auction_cancel": {
+            "uk": "Аукціон скасовано",
+            "en": "Auction canceled"
+          },
+          "bankrupt": {
+            "uk": "Визнано банкрутом",
+            "en": "Declared bankrupt"
+          },
+          "debt_plan": {
+            "uk": "Погашення боргів",
+            "en": "Debt repayment"
+          },
+          "opened": {
+            "uk": "Відкрито справу про банкрутство",
+            "en": "Bankruptcy case opened"
+          },
+          "insolvency": {
+            "uk": "Неплатоспроможність",
+            "en": "Insolvency case"
+          },
+          "sanation": {
+            "uk": "Санація",
+            "en": "Rehabilitation"
+          },
+          "creditors": {
+            "uk": "Збори кредиторів",
+            "en": "Creditors' meeting"
+          },
+          "restructuring": {
+            "uk": "Реструктуризація",
+            "en": "Restructuring"
+          },
+          "other": {
+            "uk": "Оголошення",
+            "en": "Notice"
+          }
+        }
+      },
+      "where": "\"firm_name\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(date, '%d.%m.%Y') DESC NULLS LAST, TRY_CAST(\"number\" AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "dsa-court-decisions-2026",
+    "name": "Unified state register of court decisions — 2026 bulk (daily zip)",
+    "name_uk": "Судові рішення за 2026 рік",
+    "publisher": "State Judicial Administration of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна судова адміністрація України",
+    "category": "legal",
+    "subcategory": "court-decisions",
+    "website": "https://data.gov.ua/dataset/ediniy-derzhavniy-reestr-sudovih-rishen-za-2026-rik_7636",
+    "docs_url": "https://data.gov.ua/dataset/16ab7f06-7414-405f-8354-0a492475272d/resource/ca6f9257-3c84-46d7-9043-e9b4b7da484a/download/readme_2026.pdf",
+    "business_value": "Litigation history of any counterparty by case number and court; commercial-dispute volume by region as a risk signal.",
+    "business_value_uk": "Судова історія контрагента за номером справи й судом, а кількість господарських спорів у регіоні — як сигнал ризику.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "once a day",
+    "status": "docs-only",
+    "tags": [
+      "courts",
+      "litigation",
+      "bulk"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/16ab7f06-7414-405f-8354-0a492475272d/resource/b1a4ac1c-b17a-4988-8e6d-dedae8b2dd63/download/edrsr_data_2026.zip",
+      "key": [
+        "doc_id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "doc_id",
+      "court_code",
+      "judgment_code",
+      "justice_kind",
+      "category_code",
+      "cause_num",
+      "adjudication_date",
+      "receipt_date",
+      "doc_url"
+    ],
+    "notes": "290 MB zip (documents.csv inside) refreshed daily — over the 150 MB bandwidth limit, so not scheduled. Recipe is the right shape (zip is auto-opened) once a larger download budget or a per-day delta file exists.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)"
+  },
+  {
+    "id": "dps-vat-refunds",
+    "name": "Tax Service — VAT refunds from the state budget (monthly totals)",
+    "name_uk": "ДПС — відшкодування ПДВ з бюджету",
+    "publisher": "State Tax Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "finance",
+    "subcategory": "tax",
+    "website": "https://data.gov.ua/dataset/0544d36a-c9da-4aac-be5d-5b88e08078fb",
+    "docs_url": "https://data.gov.ua/dataset/923dd11e-b650-4d38-a655-b56f173973a2/resource/e2fa32b0-4362-42f0-9079-55bd877f4825/download/obsyag-vidshkodyvannya-pdv_strukture.csv",
+    "business_value": "How much VAT the state actually refunded, declined and still owes each month — for exporters' working-capital planning.",
+    "business_value_uk": "Скільки ПДВ держава щомісяця повернула, в чому відмовила і скільки ще винна — для планування обігових коштів експортера.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "vat",
+      "tax",
+      "refunds",
+      "exporters"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "923dd11e-b650-4d38-a655-b56f173973a2",
+        "resource": {
+          "name_contains": "pdv 2026"
+        }
+      }
+    },
+    "sample_fields": [
+      "zalyshokPochatokPeriodu",
+      "vidshkodovanoHroshovaForma",
+      "vidshkodovanoZmenshenniaPodatkovykhZoboviazan",
+      "vidkhyleno",
+      "zaiavleno",
+      "zalyshokKinetsPeriodu",
+      "nevrehulovaniVymohy"
+    ],
+    "notes": "One national row per monthly file (UAH millions, comma decimals, space thousands). Two dated files match 'pdv 2026' (2026-09-01 and 2026-08-01); name_contains takes the first match and CKAN lists the newest first, so this currently resolves the newest month — bump the name_contains year in January. No key, so each month's row accumulates as a new hashed record.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "unnest(['Заявлено до відшкодування', 'Відшкодовано грошима', 'Зараховано в рахунок податків', 'Відмовлено', 'Неврегульовані вимоги', 'Залишок на початок періоду', 'Залишок на кінець періоду'])",
+        "label": {
+          "uk": "Показник",
+          "en": "Item"
+        },
+        "map": {
+          "Заявлено до відшкодування": {
+            "uk": "Заявлено до відшкодування",
+            "en": "Claimed for refund"
+          },
+          "Відшкодовано грошима": {
+            "uk": "Відшкодовано грошима",
+            "en": "Refunded in cash"
+          },
+          "Зараховано в рахунок податків": {
+            "uk": "Зараховано в рахунок податків",
+            "en": "Offset against taxes"
+          },
+          "Відмовлено": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "Неврегульовані вимоги": {
+            "uk": "Неврегульовані вимоги",
+            "en": "Unsettled claims"
+          },
+          "Залишок на початок періоду": {
+            "uk": "Залишок на початок періоду",
+            "en": "Balance at start of period"
+          },
+          "Залишок на кінець періоду": {
+            "uk": "Залишок на кінець періоду",
+            "en": "Balance at end of period"
+          }
+        }
+      },
+      "value": {
+        "key": "sum",
+        "expr": "unnest([TRY_CAST(replace(regexp_replace(zaiavleno, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(vidshkodovanoHroshovaForma, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(vidshkodovanoZmenshenniaPodatkovykhZoboviazan, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(vidkhyleno, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(nevrehulovaniVymohy, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(zalyshokPochatokPeriodu, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), TRY_CAST(replace(regexp_replace(zalyshokKinetsPeriodu, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)])",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      }
+    }
+  },
+  {
+    "id": "dps-tax-audits",
+    "name": "Tax Service — planned and unplanned audits by region (monthly)",
+    "name_uk": "ДПС — податкові перевірки по регіонах",
+    "publisher": "State Tax Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "finance",
+    "subcategory": "tax",
+    "website": "https://data.gov.ua/dataset/22acd085-def2-44fd-a309-f66d8ab05709",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=22acd085-def2-44fd-a309-f66d8ab05709",
+    "business_value": "Where and how often the tax office is auditing companies, sole proprietors and citizens — an inspection-pressure index by region.",
+    "business_value_uk": "Де й як часто податкова перевіряє компанії, ФОП і громадян — індекс тиску перевірок по регіонах.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "tax",
+      "audits",
+      "inspections",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4763983b-9b54-4fba-97ac-57ab63862707",
+        "resource": {
+          "name_contains": "number_of_insp"
+        }
+      },
+      "key": [
+        "regional_code"
+      ]
+    },
+    "sample_fields": [
+      "regional_code",
+      "regional_name",
+      "number_of_enterprise_insp_PDFO_VZ_ESV",
+      "include_planed_enterprise_insp",
+      "include_unplaned_enterprise_insp",
+      "number_of_businessman_insp",
+      "number_of_citizen_insp"
+    ],
+    "notes": "Year-to-date counts as of the first of the month; the dated file is replaced monthly, name_contains follows it.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN \"regional_name\" LIKE '%МУВПП%' THEN 'Великі платники (' || trim(replace(\"regional_name\", 'МУВПП', '')) || ')' WHEN \"regional_name\" LIKE 'м.%' THEN \"regional_name\" ELSE \"regional_name\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        },
+        "map": {
+          "Вінницька обл.": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia region"
+          },
+          "Волинська обл.": {
+            "uk": "Волинська обл.",
+            "en": "Volyn region"
+          },
+          "Дніпропетровська обл.": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk region"
+          },
+          "Донецька обл.": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk region"
+          },
+          "Житомирська обл.": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr region"
+          },
+          "Закарпатська обл.": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia region"
+          },
+          "Запорізька обл.": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhzhia region"
+          },
+          "Івано-Франківська обл.": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk region"
+          },
+          "Київська обл.": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "Кіровоградська обл.": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "Луганська обл.": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk region"
+          },
+          "Львівська обл.": {
+            "uk": "Львівська обл.",
+            "en": "Lviv region"
+          },
+          "Миколаївська обл.": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv region"
+          },
+          "Одеська обл.": {
+            "uk": "Одеська обл.",
+            "en": "Odesa region"
+          },
+          "Полтавська обл.": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava region"
+          },
+          "Рівненська обл.": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne region"
+          },
+          "Сумська обл.": {
+            "uk": "Сумська обл.",
+            "en": "Sumy region"
+          },
+          "Тернопільська обл.": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil region"
+          },
+          "Харківська обл.": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv region"
+          },
+          "Херсонська обл.": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson region"
+          },
+          "Хмельницька обл.": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi region"
+          },
+          "Черкаська обл.": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy region"
+          },
+          "Чернівецька обл.": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi region"
+          },
+          "Чернігівська обл.": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv region"
+          },
+          "м. Київ": {
+            "uk": "м. Київ",
+            "en": "Kyiv city"
+          },
+          "Україна, усього": {
+            "uk": "Україна, усього",
+            "en": "Ukraine, total"
+          },
+          "Великі платники (Центральне)": {
+            "uk": "Великі платники (Центральне)",
+            "en": "Large taxpayers (Central)"
+          },
+          "Великі платники (Південне)": {
+            "uk": "Великі платники (Південне)",
+            "en": "Large taxpayers (Southern)"
+          },
+          "Великі платники (Західне)": {
+            "uk": "Великі платники (Західне)",
+            "en": "Large taxpayers (Western)"
+          },
+          "Великі платники (Північне)": {
+            "uk": "Великі платники (Північне)",
+            "en": "Large taxpayers (Northern)"
+          },
+          "Великі платники (Східне)": {
+            "uk": "Великі платники (Східне)",
+            "en": "Large taxpayers (Eastern)"
+          }
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "coalesce(TRY_CAST(replace(regexp_replace(number_of_enterprise_insp_PDFO_VZ_ESV, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(number_of_businessman_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(number_of_citizen_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0)",
+        "label": {
+          "uk": "Перевірок усього",
+          "en": "Audits, total"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "companies",
+          "expr": "TRY_CAST(replace(regexp_replace(number_of_enterprise_insp_PDFO_VZ_ESV, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Підприємств",
+            "en": "Companies"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "fop",
+          "expr": "TRY_CAST(replace(regexp_replace(number_of_businessman_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "ФОП",
+            "en": "Sole traders"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"regional_name\" IS NOT NULL",
+      "order_by": "\"value\" DESC"
+    }
+  },
+  {
+    "id": "dps-audit-accrued-amounts",
+    "name": "Tax Service — additional taxes assessed from audit reports by region (monthly)",
+    "name_uk": "ДПС — донарахування за перевірками",
+    "publisher": "State Tax Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "finance",
+    "subcategory": "tax",
+    "website": "https://data.gov.ua/dataset/f5a341e5-f571-4380-af70-bc741929066c",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=f5a341e5-f571-4380-af70-bc741929066c",
+    "business_value": "How much extra tax audits actually assess per region — the financial teeth behind the audit counts.",
+    "business_value_uk": "Скільки податку донараховують за результатами перевірок у кожному регіоні — реальна ціна візиту податкової.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "tax",
+      "audits",
+      "penalties",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "f5a341e5-f571-4380-af70-bc741929066c",
+        "resource": {
+          "name_contains": "accrued_amounts"
+        }
+      }
+    },
+    "sample_fields": [
+      "regional_code",
+      "regional_name"
+    ],
+    "notes": "Companion of dps-tax-audits; dated file replaced monthly.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN \"regional_name\" LIKE '%МУВПП%' THEN 'Великі платники (' || trim(replace(\"regional_name\", 'МУВПП', '')) || ')' WHEN \"regional_name\" LIKE 'м.%' THEN \"regional_name\" ELSE \"regional_name\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        },
+        "map": {
+          "Вінницька обл.": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia region"
+          },
+          "Волинська обл.": {
+            "uk": "Волинська обл.",
+            "en": "Volyn region"
+          },
+          "Дніпропетровська обл.": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk region"
+          },
+          "Донецька обл.": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk region"
+          },
+          "Житомирська обл.": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr region"
+          },
+          "Закарпатська обл.": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia region"
+          },
+          "Запорізька обл.": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhzhia region"
+          },
+          "Івано-Франківська обл.": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk region"
+          },
+          "Київська обл.": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "Кіровоградська обл.": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "Луганська обл.": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk region"
+          },
+          "Львівська обл.": {
+            "uk": "Львівська обл.",
+            "en": "Lviv region"
+          },
+          "Миколаївська обл.": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv region"
+          },
+          "Одеська обл.": {
+            "uk": "Одеська обл.",
+            "en": "Odesa region"
+          },
+          "Полтавська обл.": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava region"
+          },
+          "Рівненська обл.": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne region"
+          },
+          "Сумська обл.": {
+            "uk": "Сумська обл.",
+            "en": "Sumy region"
+          },
+          "Тернопільська обл.": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil region"
+          },
+          "Харківська обл.": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv region"
+          },
+          "Херсонська обл.": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson region"
+          },
+          "Хмельницька обл.": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi region"
+          },
+          "Черкаська обл.": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy region"
+          },
+          "Чернівецька обл.": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi region"
+          },
+          "Чернігівська обл.": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv region"
+          },
+          "м. Київ": {
+            "uk": "м. Київ",
+            "en": "Kyiv city"
+          },
+          "Україна, усього": {
+            "uk": "Україна, усього",
+            "en": "Ukraine, total"
+          },
+          "Великі платники (Центральне)": {
+            "uk": "Великі платники (Центральне)",
+            "en": "Large taxpayers (Central)"
+          },
+          "Великі платники (Південне)": {
+            "uk": "Великі платники (Південне)",
+            "en": "Large taxpayers (Southern)"
+          },
+          "Великі платники (Західне)": {
+            "uk": "Великі платники (Західне)",
+            "en": "Large taxpayers (Western)"
+          },
+          "Великі платники (Північне)": {
+            "uk": "Великі платники (Північне)",
+            "en": "Large taxpayers (Northern)"
+          },
+          "Великі платники (Східне)": {
+            "uk": "Великі платники (Східне)",
+            "en": "Large taxpayers (Eastern)"
+          }
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "(coalesce(TRY_CAST(replace(regexp_replace(accrued_amounts_of_enterprise_insp_PDFO_VZ_ESV, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(accrued_amounts_of_businessman_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(accrued_amounts_of_citizen_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE), 0)) / 1000",
+        "label": {
+          "uk": "Донараховано",
+          "en": "Assessed"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "companies",
+          "expr": "TRY_CAST(replace(regexp_replace(accrued_amounts_of_enterprise_insp_PDFO_VZ_ESV, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) / 1000",
+          "label": {
+            "uk": "Підприємствам",
+            "en": "Companies"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "fop",
+          "expr": "TRY_CAST(replace(regexp_replace(accrued_amounts_of_businessman_insp, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) / 1000",
+          "label": {
+            "uk": "ФОП",
+            "en": "Sole traders"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        }
+      ],
+      "where": "\"regional_name\" IS NOT NULL",
+      "order_by": "\"value\" DESC"
+    }
+  },
+  {
+    "id": "dps-rro-registry",
+    "name": "State register of cash registers (RRO/PRRO models)",
+    "name_uk": "ДПС — реєстр касових апаратів (РРО)",
+    "publisher": "State Tax Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "retail",
+    "subcategory": "cash-registers",
+    "website": "https://data.gov.ua/dataset/8733e5b6-a46b-4c1d-bc94-bae88e83c859",
+    "docs_url": "https://data.gov.ua/dataset/1b1c829b-0699-4be3-a493-9d13382a68cc/resource/eaa605f8-e212-4e31-ae95-05bd6d5f6d43/download/drrro_strukture.csv",
+    "business_value": "Which cash-register models and software versions are legal to use — needed by any shop, café or restaurant before buying a cash register.",
+    "business_value_uk": "Які моделі касових апаратів і версії програм дозволені — знадобиться кожному магазину чи закладу перед купівлею каси.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "a few files per year (metadata says more than once a day)",
+    "tags": [
+      "retail",
+      "rro",
+      "prro",
+      "cash-register",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "1b1c829b-0699-4be3-a493-9d13382a68cc",
+        "resource": {
+          "name_contains": "drrro_2"
+        }
+      },
+      "key": [
+        "numberOfOrder"
+      ]
+    },
+    "sample_fields": [
+      "numberOfOrder",
+      "modelName",
+      "softwareVersion",
+      "applicant",
+      "manufacturer",
+      "termOfInitualRegistration",
+      "scopeOfAplication",
+      "expirationDate"
+    ],
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "modelName",
+        "expr": "CASE WHEN trim(\"modelName\") LIKE '% %' THEN trim(regexp_replace(\"modelName\", '\\s+', ' ', 'g')) ELSE 'Касовий апарат ' || trim(\"modelName\") END"
+      },
+      "subtitle": {
+        "key": "manufacturer",
+        "expr": "trim(regexp_replace(regexp_replace(\"manufacturer\", ',\\s*\\d{6,10}\\s*$', ''), '\\s+', ' ', 'g'))"
+      },
+      "meta": [
+        {
+          "key": "scope",
+          "expr": "upper(left(trim(CASE WHEN length(trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g'))) > 110 THEN rtrim(left(trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g')), 109), ' ,;:-') || '…' ELSE trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g')) END), 1)) || lower(substr(trim(CASE WHEN length(trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g'))) > 110 THEN rtrim(left(trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g')), 109), ' ,;:-') || '…' ELSE trim(regexp_replace(\"scopeOfAplication\", '\\s+', ' ', 'g')) END), 2))",
+          "label": {
+            "uk": "Сфера",
+            "en": "Used for"
+          }
+        },
+        {
+          "key": "applicant",
+          "expr": "trim(regexp_replace(regexp_replace(\"applicant\", ',\\s*\\d{6,10}\\s*$', ''), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Заявник",
+            "en": "Applicant"
+          }
+        },
+        {
+          "key": "expires",
+          "expr": "TRY_STRPTIME(regexp_extract(\"expirationDate\", '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y')",
+          "label": {
+            "uk": "У реєстрі до",
+            "en": "Listed until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"modelName\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"numberOfOrder\" AS INTEGER) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dps-esv-debtors-2022",
+    "name": "Tax Service — employers with social-contribution (ESV) arrears (frozen Feb 2022)",
+    "name_uk": "Боржники з єдиного внеску — архів 2022 року",
+    "publisher": "State Tax Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "finance",
+    "subcategory": "tax",
+    "website": "https://data.gov.ua/dataset/8e7a4472-a010-4656-bfe9-60959ba5209d",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=8e7a4472-a010-4656-bfe9-60959ba5209d",
+    "business_value": "Employers behind on payroll contributions — a pre-war baseline for counterparty risk; watch this dataset for resumption.",
+    "business_value_uk": "Роботодавці з боргом по ЄСВ станом на початок 2022 — довоєнна точка відліку ризику контрагента.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "suspended under martial law (last file 2022-02-01)",
+    "tags": [
+      "tax",
+      "esv",
+      "debt",
+      "counterparty-risk"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/a069227d-6342-46c0-ae95-25196bd836ee/resource/418bf5b3-a9dd-477b-b24c-2e828fffec0a/download/borgev_2022-02-01.zip",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "EDRPOU",
+      "NAME",
+      "ESV_DEBT",
+      "REGION"
+    ],
+    "notes": "12 MB zip opened automatically; publication paused since 2022-02, so the table is a static baseline.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "NAME",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"NAME\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "value": {
+        "key": "BORG",
+        "expr": "TRY_CAST(replace(regexp_replace(BORG, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) * 1000",
+        "label": {
+          "uk": "Борг з єдиного внеску",
+          "en": "Payroll-contribution debt"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "DPI",
+          "expr": "regexp_replace(\"DPI\", '\\s+', ' ', 'g')",
+          "label": {
+            "uk": "Податкова",
+            "en": "Tax office"
+          }
+        },
+        {
+          "key": "PIB",
+          "expr": "CASE WHEN \"PIB\" IN ('null', '') THEN NULL ELSE array_to_string(list_transform(string_split(lower(trim(regexp_replace(\"PIB\", '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' ') END",
+          "label": {
+            "uk": "Керівник",
+            "en": "Director"
+          }
+        }
+      ],
+      "where": "TRY_CAST(replace(regexp_replace(BORG, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) > 0 AND \"NAME\" IS NOT NULL",
+      "order_by": "TRY_CAST(replace(regexp_replace(BORG, '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "customs-declarations-monthly",
+    "name": "Customs Service — anonymized export/import declarations (monthly JSON.gz)",
+    "name_uk": "Держмитслужба — експорт та імпорт щомісяця",
+    "publisher": "State Customs Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна митна служба України",
+    "category": "trade",
+    "subcategory": "customs-declarations",
+    "website": "https://data.gov.ua/dataset/scsu-register-export-import-declarations-source",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=scsu-register-export-import-declarations-source",
+    "business_value": "Declaration-level import/export prices, volumes and origin countries by HS code: benchmark landed cost and see who imports what.",
+    "business_value_uk": "Ціни, обсяги й країни походження імпорту та експорту за кодами УКТЗЕД — порівняйте свою собівартість і дізнайтеся, хто що ввозить.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (no new file since CD_UA_2024-01)",
+    "status": "docs-only",
+    "tags": [
+      "customs",
+      "imports",
+      "exports",
+      "hs-code",
+      "trade"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "scsu-register-export-import-declarations-source",
+        "resource": {
+          "index": -1
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "cd_type",
+      "cd_date",
+      "customs_office",
+      "hs_code",
+      "goods_description",
+      "country_origin",
+      "net_weight",
+      "invoice_value",
+      "invoice_currency"
+    ],
+    "notes": "37 monthly files cd_ua_YYYY-MM-json.gz (27–44 MB each). The fetcher opens zip but not gzip, so this needs a gunzip step before it can go live; the newest file is 2024-01 despite the dataset being touched in 2026.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)"
+  },
+  {
+    "id": "minfin-budget-execution",
+    "name": "Ministry of Finance — state and consolidated budget execution (monthly)",
+    "name_uk": "Мінфін — виконання держбюджету",
+    "publisher": "Ministry of Finance of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України",
+    "category": "macro",
+    "subcategory": "public-finance",
+    "website": "https://data.gov.ua/dataset/a13276d3-8991-414e-9103-130b8af5f400",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=a13276d3-8991-414e-9103-130b8af5f400",
+    "business_value": "Monthly tax revenue and spending by budget line — the macro backdrop for pricing, hiring and public-tender planning.",
+    "business_value_uk": "Податкові надходження й видатки бюджету щомісяця — макрофон для цін, найму та планування участі в тендерах.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "budget",
+      "macro",
+      "revenue",
+      "spending"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/d14656a6-3260-406f-b725-785d96c73ffc/resource/19cedf3c-8d0c-4774-a697-d63419db9f93/download/sichen-lipen_2026_informatsiia-pro-stan-vikonannia-ta-pokazniki-vikonannia-zvedenogo-ta-derzhavn.zip",
+      "sheet": "липень",
+      "header_row": 2
+    },
+    "sample_fields": [
+      "Показники",
+      "Державний бюджет",
+      "Загальний фонд",
+      "Спеціальний фонд"
+    ],
+    "notes": "Each monthly zip (newest = package_show resources[-1] of dataset a13276d3, ~235 KB) holds 3_ДБ_<month>.xlsx (state budget) and 4_ЗБ_<month>.xlsx (consolidated) with one sheet per month and a 3-row merged header, plus CSV copies that are malformed (every line wrapped in one quoted field). Verified 2026-09-25: the xlsx recipe does open the zip and returns 44 rows for sheet 'липень' with header_row 2, but the columns come out positional (col_3…col_22 plus Показники) and the first two rows are sub-header text, so it stays docs-only until a rename map or a small custom parser exists. The ckan kind cannot be used because unzip_first prefers the broken CSV member; the dated URL and sheet name must be bumped monthly.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "status": "docs-only"
+  },
+  {
+    "id": "ukrstat-wage-arrears",
+    "name": "State Statistics Service — wage arrears by industry and region (SDMX-JSON, latest)",
+    "name_uk": "Держстат — борги із зарплати по регіонах",
+    "publisher": "State Statistics Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://data.gov.ua/dataset/3fd3fb98-f626-4c38-b42e-77341c0c35e3",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=3fd3fb98-f626-4c38-b42e-77341c0c35e3",
+    "business_value": "Unpaid-wage totals by industry and region — an early-warning signal for sector distress and supplier reliability.",
+    "business_value_uk": "Борги із зарплати за галузями й регіонами — ранній сигнал проблем у секторі та ненадійності постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "wages",
+      "arrears",
+      "labor",
+      "sdmx"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/f9f0c32e-1cb0-44a6-a13f-534d385b95c0/resource/75761744-b5aa-4c4a-ac30-4ae8ff58c7df/download/dataset_default_integration_sssu_df_salary_payment_status_latest.json",
+      "records_path": "data.dataSets.0.series.*",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "_key",
+      "attributes",
+      "observations"
+    ],
+    "notes": "SDMX-JSON, 1.2 MB: series keyed INDICATOR:ECONOMIC_ACTIVITY:REGION:FREQ, observations keyed by month index (2021-M01 onward). Decode with data.structures[0].dimensions in the raw file.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE TRY_CAST(split_part(\"_key\", ':', 2) AS INTEGER) WHEN 0 THEN 'Україна, усього' WHEN 1 THEN 'Вінницька обл.' WHEN 8 THEN 'Волинська обл.' WHEN 13 THEN 'Дніпропетровська обл.' WHEN 21 THEN 'Донецька обл.' WHEN 30 THEN 'Житомирська обл.' WHEN 35 THEN 'Закарпатська обл.' WHEN 42 THEN 'Запорізька обл.' WHEN 48 THEN 'Івано-Франківська обл.' WHEN 55 THEN 'Київська обл.' WHEN 63 THEN 'Кіровоградська обл.' WHEN 68 THEN 'Луганська обл.' WHEN 77 THEN 'Львівська обл.' WHEN 85 THEN 'Миколаївська обл.' WHEN 90 THEN 'Одеська обл.' WHEN 98 THEN 'Полтавська обл.' WHEN 103 THEN 'Рівненська обл.' WHEN 108 THEN 'Сумська обл.' WHEN 114 THEN 'Тернопільська обл.' WHEN 118 THEN 'Харківська обл.' WHEN 126 THEN 'Херсонська обл.' WHEN 132 THEN 'Хмельницька обл.' WHEN 136 THEN 'Черкаська обл.' WHEN 141 THEN 'Чернівецька обл.' WHEN 145 THEN 'Чернігівська обл.' WHEN 151 THEN 'м. Київ' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        },
+        "map": {
+          "Вінницька обл.": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia region"
+          },
+          "Волинська обл.": {
+            "uk": "Волинська обл.",
+            "en": "Volyn region"
+          },
+          "Дніпропетровська обл.": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk region"
+          },
+          "Донецька обл.": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk region"
+          },
+          "Житомирська обл.": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr region"
+          },
+          "Закарпатська обл.": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia region"
+          },
+          "Запорізька обл.": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhzhia region"
+          },
+          "Івано-Франківська обл.": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk region"
+          },
+          "Київська обл.": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "Кіровоградська обл.": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "Луганська обл.": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk region"
+          },
+          "Львівська обл.": {
+            "uk": "Львівська обл.",
+            "en": "Lviv region"
+          },
+          "Миколаївська обл.": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv region"
+          },
+          "Одеська обл.": {
+            "uk": "Одеська обл.",
+            "en": "Odesa region"
+          },
+          "Полтавська обл.": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava region"
+          },
+          "Рівненська обл.": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne region"
+          },
+          "Сумська обл.": {
+            "uk": "Сумська обл.",
+            "en": "Sumy region"
+          },
+          "Тернопільська обл.": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil region"
+          },
+          "Харківська обл.": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv region"
+          },
+          "Херсонська обл.": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson region"
+          },
+          "Хмельницька обл.": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi region"
+          },
+          "Черкаська обл.": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy region"
+          },
+          "Чернівецька обл.": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi region"
+          },
+          "Чернігівська обл.": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv region"
+          },
+          "м. Київ": {
+            "uk": "м. Київ",
+            "en": "Kyiv city"
+          },
+          "Україна, усього": {
+            "uk": "Україна, усього",
+            "en": "Ukraine, total"
+          },
+          "Великі платники (Центральне)": {
+            "uk": "Великі платники (Центральне)",
+            "en": "Large taxpayers (Central)"
+          },
+          "Великі платники (Південне)": {
+            "uk": "Великі платники (Південне)",
+            "en": "Large taxpayers (Southern)"
+          },
+          "Великі платники (Західне)": {
+            "uk": "Великі платники (Західне)",
+            "en": "Large taxpayers (Western)"
+          },
+          "Великі платники (Північне)": {
+            "uk": "Великі платники (Північне)",
+            "en": "Large taxpayers (Northern)"
+          },
+          "Великі платники (Східне)": {
+            "uk": "Великі платники (Східне)",
+            "en": "Large taxpayers (Eastern)"
+          }
+        }
+      },
+      "value": {
+        "key": "arrears",
+        "expr": "TRY_CAST(json_extract_string(to_json(t_ukrstat_wage_arrears.\"observations\"), '$.\"' || list_max(list_transform(json_keys(to_json(t_ukrstat_wage_arrears.\"observations\")), lambda k: TRY_CAST(k AS INTEGER))) || '\"[0]') AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Борг із зарплати",
+          "en": "Wage arrears"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "month",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month((DATE '2024-02-01' + to_months(list_max(list_transform(json_keys(to_json(t_ukrstat_wage_arrears.\"observations\")), lambda k: TRY_CAST(k AS INTEGER))) - 15)))] || ' ' || year((DATE '2024-02-01' + to_months(list_max(list_transform(json_keys(to_json(t_ukrstat_wage_arrears.\"observations\")), lambda k: TRY_CAST(k AS INTEGER))) - 15)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        },
+        {
+          "key": "people",
+          "expr": "(SELECT TRY_CAST(json_extract_string(to_json(p.\"observations\"), '$.\"' || list_max(list_transform(json_keys(to_json(p.\"observations\")), lambda k: TRY_CAST(k AS INTEGER))) || '\"[0]') AS DOUBLE) FROM t_ukrstat_wage_arrears p WHERE p.\"_key\" = '2:' || split_part(t_ukrstat_wage_arrears.\"_key\", ':', 2) || ':39:0' LIMIT 1)",
+          "label": {
+            "uk": "Працівників без зарплати",
+            "en": "Unpaid workers"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        }
+      ],
+      "where": "split_part(\"_key\", ':', 1) = '0' AND split_part(\"_key\", ':', 3) = '39' AND TRY_CAST(split_part(\"_key\", ':', 2) AS INTEGER) IN (0, 1, 8, 13, 21, 30, 35, 42, 48, 55, 63, 68, 77, 85, 90, 98, 103, 108, 114, 118, 126, 132, 136, 141, 145, 151)",
+      "order_by": "(\"title\" = 'Україна, усього') DESC, \"value\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nszu-pmg-provider-payments",
+    "name": "National Health Service — payments to providers under the medical guarantees program (current year)",
+    "name_uk": "НСЗУ — виплати лікарням за програмою медгарантій",
+    "publisher": "National Health Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "public-payments",
+    "website": "https://data.gov.ua/dataset/25a46db9-2f15-4302-9b59-9bd761c80f46",
+    "docs_url": "https://data.gov.ua/dataset/9ebd7456-2992-450f-bd9f-fdaf083bab20/resource/faac1e9d-185d-4632-a48b-3bd7dfb53056/download/opis-atributiv-naboru-danikh.xlsx",
+    "business_value": "Exact state revenue of every clinic under the medical-guarantees program — size the medical market and pick B2B targets.",
+    "business_value_uk": "Точні виплати держави кожній клініці за програмою медгарантій — розмір медичного ринку й цілі для B2B-продажів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a week",
+    "tags": [
+      "healthcare",
+      "nszu",
+      "payments",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9ebd7456-2992-450f-bd9f-fdaf083bab20",
+        "resource": {
+          "format": "csv",
+          "index": -1
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [],
+    "notes": "One CSV per year appended chronologically (index -1 = current year, ~61 MB in Sep 2026, grows through the year); 50k-record cap.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "legal_entity_name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"legal_entity_name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "value": {
+        "key": "pay_all",
+        "expr": "TRY_CAST(\"pay_all\" AS DOUBLE)",
+        "label": {
+          "uk": "Сума оплати",
+          "en": "Payment"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "pay_date",
+        "label": {
+          "uk": "Оплачено",
+          "en": "Paid"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(\"period_month\" AS INTEGER)] || ' ' || \"period_year\"",
+          "label": {
+            "uk": "За місяць",
+            "en": "For the month"
+          }
+        }
+      ],
+      "where": "hash(t_nszu_pmg_provider_payments) IN (SELECT min(hash(p)) FROM t_nszu_pmg_provider_payments p GROUP BY \"doc_parent\") AND TRY_CAST(\"pay_all\" AS DOUBLE) > 0 AND \"legal_entity_name\" IS NOT NULL",
+      "order_by": "\"pay_date\" DESC, TRY_CAST(\"pay_all\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "nszu-pharmacy-reimbursement-payments",
+    "name": "National Health Service — reimbursement payments to pharmacies (current year)",
+    "name_uk": "НСЗУ — виплати аптекам за «Доступні ліки»",
+    "publisher": "National Health Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "public-payments",
+    "website": "https://data.gov.ua/dataset/959dca0a-9b74-41ff-a7c8-f8de6398a219",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=959dca0a-9b74-41ff-a7c8-f8de6398a219",
+    "business_value": "Which pharmacy chains earn how much from the 'Affordable Medicines' reimbursement program — pharma distribution targeting.",
+    "business_value_uk": "Скільки кожна аптечна мережа заробляє на «Доступних ліках» — орієнтир для фармдистрибуції.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a week",
+    "tags": [
+      "healthcare",
+      "pharmacy",
+      "reimbursement",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "959dca0a-9b74-41ff-a7c8-f8de6398a219",
+        "resource": {
+          "format": "csv",
+          "index": -1
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [],
+    "notes": "Sister of nszu-pmg-provider-payments; yearly CSVs appended chronologically (~47 MB for 2026).",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "legal_entity_name",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"legal_entity_name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "value": {
+        "key": "pay_all",
+        "expr": "TRY_CAST(\"pay_all\" AS DOUBLE)",
+        "label": {
+          "uk": "Сума оплати",
+          "en": "Payment"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "pay_date",
+        "label": {
+          "uk": "Оплачено",
+          "en": "Paid"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(\"period_month\" AS INTEGER)] || ' ' || \"period_year\"",
+          "label": {
+            "uk": "За місяць",
+            "en": "For the month"
+          }
+        }
+      ],
+      "where": "hash(t_nszu_pharmacy_reimbursement_payments) IN (SELECT min(hash(p)) FROM t_nszu_pharmacy_reimbursement_payments p GROUP BY \"doc_parent\") AND TRY_CAST(\"pay_all\" AS DOUBLE) > 0 AND \"legal_entity_name\" IS NOT NULL",
+      "order_by": "\"pay_date\" DESC, TRY_CAST(\"pay_all\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "moz-drug-registry",
+    "name": "State register of medicinal products (live CSV export)",
+    "name_uk": "МОЗ — реєстр лікарських засобів",
+    "publisher": "Ministry of Health of Ukraine (drlz.com.ua; registered on data.gov.ua)",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "pharma",
+    "website": "http://www.drlz.com.ua/",
+    "docs_url": "https://data.gov.ua/dataset/reestr_likarskyh_zasobiv_moz",
+    "business_value": "Every registered medicine with applicant and manufacturer — pharma distributors, importers and pharmacies check registration status and map competitors.",
+    "business_value_uk": "Кожен зареєстрований лікарський засіб із заявником і виробником — перевірка статусу й карта конкурентів для фармбізнесу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "pharma",
+      "medicines",
+      "registry",
+      "moz"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "http://www.drlz.com.ua/ibp/zvity.nsf/all/zvit/$file/reestr.csv",
+      "delimiter": ";",
+      "key": [
+        "ID"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "ID",
+      "Торгівельне найменування",
+      "Міжнародне непатентоване найменування",
+      "Форма випуску",
+      "Умови відпуску",
+      "Код АТС 1",
+      "Заявник: назва українською",
+      "Виробник 1: країна",
+      "Номер Реєстраційного посвідчення",
+      "Дата закінчення"
+    ],
+    "notes": "Plain http, cp1251, semicolon-delimited, ~12 MB, content-type www/unknown. data.gov.ua also mirrors a quarterly copy.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(\"Торгівельне найменування\", '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "applicant",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(trim(\"Заявник: назва українською\") || coalesce(' (' || NULLIF(trim(\"Заявник: країна\"), '') || ')', '') AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "badge": {
+        "key": "rx",
+        "expr": "CASE WHEN \"Умови відпуску\" ILIKE '%без рецепта%' AND \"Умови відпуску\" ILIKE '%за рецептом%' THEN 'both' WHEN \"Умови відпуску\" ILIKE '%стаціонар%' OR \"Умови відпуску\" ILIKE '%спеціалізован%' THEN 'hospital' WHEN \"Умови відпуску\" ILIKE '%без рецепта%' THEN 'otc' WHEN \"Умови відпуску\" ILIKE '%за рецептом%' THEN 'rx' END",
+        "format": "badge",
+        "map": {
+          "rx": {
+            "uk": "За рецептом",
+            "en": "Prescription"
+          },
+          "otc": {
+            "uk": "Без рецепта",
+            "en": "Over the counter"
+          },
+          "both": {
+            "uk": "За рецептом і без",
+            "en": "With or without prescription"
+          },
+          "hospital": {
+            "uk": "Лише для лікарень",
+            "en": "Hospital only"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "inn",
+          "expr": "NULLIF(trim(\"Міжнародне непатентоване найменування\"), '')",
+          "label": {
+            "uk": "Діюча речовина",
+            "en": "Active substance"
+          }
+        },
+        {
+          "key": "form",
+          "expr": "CASE WHEN length(split_part(trim(\"Форма випуску\"), ',', 1)) > 70 THEN rtrim(left(split_part(trim(\"Форма випуску\"), ',', 1), 69), ' ,;:-') || '…' ELSE split_part(trim(\"Форма випуску\"), ',', 1) END",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        },
+        {
+          "key": "since",
+          "expr": "TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y')",
+          "label": {
+            "uk": "Зареєстровано",
+            "en": "Registered"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN \"URL інструкції\" ILIKE 'http%' THEN \"URL інструкції\" END",
+        "format": "link"
+      },
+      "where": "\"Торгівельне найменування\" IS NOT NULL AND coalesce(\"Дострокове припинення\", 'Ні') = 'Ні'",
+      "order_by": "TRY_STRPTIME(\"Дата початку дії\", '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dsz-vacancies-daily",
+    "name": "State Employment Service — all current vacancies (daily XML)",
+    "name_uk": "Служба зайнятості — актуальні вакансії",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна служба зайнятості",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://data.gov.ua/dataset/0000000",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=0000000",
+    "business_value": "Daily nationwide vacancy feed with employer, profession and pay — hiring demand and salary benchmarks by city.",
+    "business_value_uk": "Щоденна стрічка вакансій по країні з роботодавцем, професією та зарплатою — попит на кадри й орієнтири оплати по містах.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "once a day",
+    "status": "docs-only",
+    "tags": [
+      "vacancies",
+      "labor",
+      "salaries",
+      "xml"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://data.gov.ua/dataset/a95174b2-ff4b-43f8-bee2-a89d3a258215/resource/4f31cc3b-4567-4822-ad45-8f67c1845fc5/download/dczvac20260925091653811.xml",
+      "records_path": "jobs.job",
+      "max_records": 50000,
+      "key": [
+        "@id"
+      ]
+    },
+    "sample_fields": [
+      "@id",
+      "name",
+      "region",
+      "link",
+      "description"
+    ],
+    "notes": "A new ~124 MB XML with a dated filename lands every day (1,400+ resources appended chronologically; package_show resources[-1] is today's). Structure verified 2026-09-25: <jobs><job id=...><link/><name/><region/><description/>...; description is an HTML blob with employer, pay and schedule. The publisher's CDATA markers are mangled (literal '![CDATA[' text inside the elements). Too heavy for the daily budget and the ckan recipe cannot route XML resources, so parked until an XML-aware resolver or a smaller feed exists; the dated URL must be bumped by hand if ever run.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)"
+  },
+  {
+    "id": "dsz-vacancy-wages-by-profession",
+    "name": "State Employment Service — offered salaries in vacancies by profession (monthly)",
+    "name_uk": "Служба зайнятості — зарплати у вакансіях за професіями",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державна служба зайнятості",
+    "category": "labor",
+    "subcategory": "salaries",
+    "website": "https://data.gov.ua/dataset/00000",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=00000",
+    "business_value": "What employers actually offer per profession, year to date — set competitive pay without guessing.",
+    "business_value_uk": "Скільки роботодавці справді пропонують за професією з початку року — встановіть конкурентну зарплату без здогадок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "once a month",
+    "tags": [
+      "salaries",
+      "professions",
+      "labor",
+      "vacancies"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "00000",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "код професії",
+      "назва професії",
+      "Середній розмір запропонованої заробітної плати, грн.",
+      "від мінімальної заробітної плати до 9000 грн.",
+      "від 15000 до 20000 грн.",
+      "понад 20000 грн."
+    ],
+    "notes": "83 monthly XLSX files appended chronologically; format+index -1 = newest (January–July 2026 as of Sep 2026). The sheet has a two-row header (row 0 English, row 1 Ukrainian): header_row 1 gives Ukrainian column names and BIGINT-typed salary bands (verified 2026-09-25: 2141 rows). The first row is the national total (код професії = 'NA', назва професії = 'Усього').",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "profession",
+        "expr": "upper(left(trim(\"назва професії\"), 1)) || lower(substr(trim(\"назва професії\"), 2))",
+        "label": {
+          "uk": "Професія",
+          "en": "Profession"
+        }
+      },
+      "value": {
+        "key": "avg_wage",
+        "expr": "COLUMNS('^Середній розмір запропонованої')",
+        "label": {
+          "uk": "Середня зарплата у вакансіях",
+          "en": "Average offered pay"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "vacancies",
+          "expr": "COLUMNS('^Кількість вакансій')",
+          "label": {
+            "uk": "Вакансій",
+            "en": "Vacancies"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "over20",
+          "expr": "COLUMNS('^понад 20000')",
+          "label": {
+            "uk": "З них понад 20 тис. ₴",
+            "en": "Of those, over ₴20k"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"код професії\" <> 'NA' AND COLUMNS('^Кількість вакансій') >= 50",
+      "order_by": "COLUMNS('^Кількість вакансій') DESC"
+    }
+  },
+  {
+    "id": "dpss-food-operators-registry",
+    "name": "Food Safety Service — registered food-market operators and permitted facilities",
+    "name_uk": "Держпродспоживслужба — харчові виробництва з дозволом",
+    "publisher": "State Service for Food Safety and Consumer Protection (via data.gov.ua)",
+    "publisher_uk": "Держпродспоживслужба",
+    "category": "business",
+    "subcategory": "licences",
+    "website": "https://data.gov.ua/dataset/f9a21934-2766-47e2-920e-e773dfa9e916",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=f9a21934-2766-47e2-920e-e773dfa9e916",
+    "business_value": "Which producers, warehouses and kitchens hold food-operation permits — supplier vetting for restaurants, hotels and retail.",
+    "business_value_uk": "Які виробники, склади й кухні мають експлуатаційний дозвіл — перевірка постачальників для HoReCa і рітейлу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (re-uploaded 2026-09-02; metadata says no longer updated)",
+    "tags": [
+      "food-safety",
+      "permits",
+      "horeca",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "f9a21934-2766-47e2-920e-e773dfa9e916",
+        "resource": {
+          "name_contains": "register_20"
+        }
+      },
+      "key": [
+        "regNum"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "regNum",
+      "regDate",
+      "entityName",
+      "entityId",
+      "entityAddressAdminUnitL2",
+      "addressAdminUnitL2",
+      "kind",
+      "description",
+      "authorityName",
+      "cancel"
+    ],
+    "notes": "Uses the consolidated national register_YYYY-MM-DD.csv (3.9 MB); the same dataset also carries 25 per-oblast RPOED_* CSVs.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entityName",
+        "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"entityName\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+      },
+      "subtitle": {
+        "key": "kind",
+        "expr": "list_transform([trim(regexp_replace(\"kind\", '\\s+', ' ', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 110 THEN rtrim(left(s, 109), ' ,;:-') || '…' ELSE s END, 2))[1]"
+      },
+      "meta": [
+        {
+          "key": "facility",
+          "expr": "list_transform([replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"description\", '\\s+', ' ', 'g'), '(?i)^(фізична особа.{0,3}підприємець|ф\\.?\\s?о\\.?\\s?п\\.?)\\s+', 'ФОП '), '(?i)^товариство з обмеженою відповідальністю\\s+', 'ТОВ '), '[“”„]', '\"', 'g')), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»')], lambda s: CASE WHEN length(s) > 80 THEN rtrim(left(s, 79), ' ,;:-') || '…' ELSE s END)[1]",
+          "label": {
+            "uk": "Об'єкт",
+            "en": "Facility"
+          }
+        },
+        {
+          "key": "region",
+          "expr": "NULLIF(trim(\"addressAdminUnitL2\"), '') || ' обл.'",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "regDate",
+          "expr": "TRY_CAST(\"regDate\" AS DATE)",
+          "label": {
+            "uk": "Дозвіл від",
+            "en": "Permit date"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"entityName\" IS NOT NULL AND coalesce(NULLIF(\"cancel\", 'null'), '') = '' AND TRY_CAST(\"regDate\" AS DATE) IS NOT NULL",
+      "order_by": "TRY_CAST(\"regDate\" AS DATE) DESC"
+    }
+  },
+  {
+    "id": "nazk-corruption-register-api",
+    "name": "NAZK — register of persons who committed corruption offenses",
+    "name_uk": "НАЗК — реєстр корупціонерів, онлайн-пошук",
+    "publisher": "National Agency on Corruption Prevention",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "compliance",
+    "website": "https://corruptinfo.nazk.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/c29e704a-b745-4669-97cd-3a345f437ad1",
+    "business_value": "Screen officials and counterparties against the official corruption-offender register before tenders or partnerships.",
+    "business_value_uk": "Перевірте посадовців і контрагентів за офіційним реєстром корупціонерів перед тендером чи партнерством.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "geo-blocked",
+    "tags": [
+      "corruption",
+      "compliance",
+      "kyc",
+      "nazk"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://corruptinfo.nazk.gov.ua/ep/1.0/corrupt/getAllData",
+      "records_path": "",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "lastName",
+      "firstName",
+      "middleName",
+      "position",
+      "organization",
+      "offenseName",
+      "courtName",
+      "decisionDate",
+      "punishment"
+    ],
+    "notes": "Re-verified 2026-09-25: curl -m 40 from a US IP returns 000 (TLS completes, then the request hangs) — WAF/geo-block; expected to work from an EU host. data.gov.ua keeps an 85 MB snapshot from 2024-11 (resource b09c40e0-8cab-468f-ae99-fe7b8eda3463) if a fallback is needed. Sibling entry nazk-corrupt-offenders-register (business bucket) serves the data.gov.ua snapshot; this one is the live API for the EU host. First full pull from the US development host (2026-09-26) was refused: HttpError: ReadTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)"
+  },
+  {
+    "id": "fiu-terror-sanctions-list",
+    "name": "Financial Monitoring Service — persons linked to terrorism or under international sanctions (live XML)",
+    "name_uk": "Держфінмоніторинг — терористи й особи під санкціями",
+    "publisher": "State Financial Monitoring Service of Ukraine (fiu.gov.ua; registered on data.gov.ua)",
+    "publisher_uk": "Державна служба фінансового моніторингу України",
+    "category": "legal",
+    "subcategory": "aml",
+    "website": "https://fiu.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/a140de93-d9e1-47ca-b29a-29c7fdc4c3a5",
+    "business_value": "Mandatory anti-money-laundering screening list for banks, notaries, realtors and any business handling large payments.",
+    "business_value_uk": "Обов'язковий список для фінмоніторингу банків, нотаріусів, рієлторів і всіх, хто працює з великими платежами.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "new list version on every change (v526 dated 2026-09-18)",
+    "tags": [
+      "aml",
+      "sanctions",
+      "terrorism",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "xml",
+      "url": "https://fiu.gov.ua/assets/userfiles/Terror/BlackListFull.xml",
+      "records_path": "list-terror.acount-list",
+      "key": [
+        "number-entry"
+      ]
+    },
+    "sample_fields": [
+      "number-entry",
+      "date-entry",
+      "type-record",
+      "type-entry",
+      "program-entry",
+      "aka-list",
+      "date-of-birth-list",
+      "place-of-birth-list",
+      "nationality-list",
+      "document-list"
+    ],
+    "notes": "The authoritative list is the XML on fiu.gov.ua (1.8 MB, ~1,000 entries); the data.gov.ua XLSX resources only carry the legal-act metadata and a link to the PDF. aka-list / document-list are nested (a dict or a list depending on the entry).",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "replace(regexp_replace(trim(substr(list_sort(list_transform(CASE WHEN json_type(\"aka-list\") = 'ARRAY' THEN from_json(\"aka-list\", '[\"json\"]') ELSE [\"aka-list\"] END, lambda a: CASE a->>'type-aka' WHEN 'NU' THEN '0' WHEN 'N' THEN '1' ELSE '2' END || concat_ws(' ', a->>'aka-name1', a->>'aka-name2', a->>'aka-name3', a->>'aka-name4')))[1], 2)), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»')"
+      },
+      "subtitle": {
+        "key": "program",
+        "expr": "CASE WHEN \"program-entry\" LIKE '%ООН%' THEN 'Санкції Радбезу ООН' || coalesce(': ' || CASE regexp_extract(\"program-entry\", '(\\d{3,4})\\s*\\(', 1) WHEN '1267' THEN 'ІДІЛ та «Аль-Каїда»' WHEN '1988' THEN 'Талібан' WHEN '1718' THEN 'КНДР' WHEN '1737' THEN 'Іран' WHEN '1518' THEN 'Ірак' WHEN '1533' THEN 'ДР Конго' WHEN '1970' THEN 'Лівія' WHEN '1591' THEN 'Судан' WHEN '2127' THEN 'ЦАР' WHEN '2140' THEN 'Ємен' WHEN '751' THEN 'Сомалі' WHEN '2206' THEN 'Південний Судан' WHEN '2653' THEN 'Гаїті' WHEN '2713' THEN '«Аш-Шабаб»' END, '') WHEN \"program-entry\" LIKE 'Перелік терористичних%' THEN 'Перелік терористичних організацій' WHEN \"program-entry\" LIKE 'Рішення суду%' THEN 'За рішенням суду' ELSE trim(regexp_replace(\"program-entry\", '\\s+', ' ', 'g')) END"
+      },
+      "badge": {
+        "key": "type-entry",
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Організація",
+            "en": "Organization"
+          },
+          "2": {
+            "uk": "Особа",
+            "en": "Person"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "nationality",
+          "expr": "NULLIF(array_to_string(list_distinct(list_transform(list_filter(string_split_regex(\"nationality-list\", '[;,]'), lambda n: trim(n) <> ''), lambda n: CASE WHEN n ILIKE '%korea%' OR trim(n) = 'DPRK' THEN 'КНДР' WHEN n ILIKE '%congo%' THEN 'ДР Конго' WHEN n ILIKE '%united k%' THEN 'Велика Британія' WHEN n ILIKE '%united s%' THEN 'США' WHEN n ILIKE '%tanzania%' THEN 'Танзанія' ELSE coalesce(MAP {'Afgh':'Афганістан','Iraq':'Ірак','Indo':'Індонезія','Tuni':'Туніс','Alge':'Алжир','Phil':'Філіппіни','Yeme':'Ємен','Liby':'Лівія','Saud':'Саудівська Аравія','Paki':'Пакистан','Suda':'Судан','Egyp':'Єгипет','Soma':'Сомалі','Rwan':'Руанда','Ugan':'Уганда','Cent':'ЦАР','Russ':'Росія','Hait':'Гаїті','Kuwa':'Кувейт','Iran':'Іран','Fran':'Франція','Mali':'Малі','Jord':'Йорданія','Germ':'Німеччина','Moro':'Марокко','Syri':'Сирія','Cong':'ДР Конго','Sout':'Південний Судан','Brit':'Велика Британія'}[left(trim(n), 4)], trim(n)) END)), ', '), '')",
+          "label": {
+            "uk": "Громадянство",
+            "en": "Citizenship"
+          }
+        },
+        {
+          "key": "added",
+          "expr": "TRY_STRPTIME(\"date-entry\", '%Y%m%d')",
+          "label": {
+            "uk": "Внесено до переліку",
+            "en": "Listed on"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"aka-list\" IS NOT NULL",
+      "order_by": "\"date-entry\" DESC, TRY_CAST(\"number-entry\" AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "minregion-postal-codes",
+    "name": "Postal codes and post-office branches of Ukraine",
+    "name_uk": "Поштові індекси та відділення зв'язку",
+    "publisher": "Ministry for Communities and Territories Development (via data.gov.ua)",
+    "publisher_uk": "Міністерство розвитку громад та територій України",
+    "category": "logistics",
+    "subcategory": "addresses",
+    "website": "https://data.gov.ua/dataset/post-index-and-braches",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=post-index-and-braches",
+    "business_value": "Address normalization and delivery-zone mapping for e-commerce and logistics.",
+    "business_value_uk": "Нормалізація адрес і мапа зон доставки для інтернет-торгівлі та логістики.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last file 2025-08)",
+    "status": "docs-only",
+    "tags": [
+      "postal-codes",
+      "addresses",
+      "logistics"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "post-index-and-braches",
+        "resource": {
+          "index": -1
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "postal_code",
+      "oblast",
+      "district",
+      "settlement",
+      "branch_name",
+      "branch_address"
+    ],
+    "notes": "Since 2022 the files are .7z archives (7 MB) which the fetcher cannot open; the older plain CSVs are ~100 MB each. Needs a 7z step before going live.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)"
+  },
+  {
+    "id": "mon-education-institutions-registry",
+    "name": "Ministry of Education — register of vocational, pre-higher and higher education institutions",
+    "name_uk": "МОН — заклади вищої та фахової освіти",
+    "publisher": "Ministry of Education and Science of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство освіти і науки України",
+    "category": "education",
+    "subcategory": "institutions",
+    "website": "https://data.gov.ua/dataset/8781dd10-5504-4157-a79a-aaa99861cec9",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=8781dd10-5504-4157-a79a-aaa99861cec9",
+    "business_value": "Address list of every college and university — student-market sizing, campus retail and edtech sales targets.",
+    "business_value_uk": "Адреси всіх коледжів і університетів — оцінка студентського ринку, торгівля біля кампусів і продажі edtech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (file dated 2022-12)",
+    "tags": [
+      "education",
+      "universities",
+      "colleges",
+      "registry"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/098eb7e8-e42f-4cbd-84b8-b4022f0c6c8f/resource/485cb334-d972-4ea0-84f4-c2750f90e627/download/reiestr-sub-iektiv-osvitnoyi-diialnosti-zakladi-profesiinoyi-profesiino-tekhnichnoyi-fakhovoyi-.xlsx",
+      "header_row": 0
+    },
+    "sample_fields": [],
+    "notes": "Portal XLSX dated 2022-12-21 (the dataset lists the same file twice; no newer upload as of 2026-09-25), so treat as a stale baseline. The old EDEBO JSON API (registry.edbo.gov.ua/api/universities/?ut=1&exp=json) now returns 404 behind the new registry front-end, so the XLSX is the only machine-readable copy. Trailing unnamed columns col_27–col_30 are spill-over from multi-line cells.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "university_name",
+        "expr": "replace(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(\"university_name\", '\\s+', ' ', 'g'), '(?i)\\s*у формі товариства з обмеженою відповідальністю', '')), '[“”„]', '\"', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»')"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(array_to_string(list_transform(string_split(lower(trim(regexp_replace(regexp_replace(CASE WHEN regexp_matches(json_extract_string(\"region_name_u\", '$'), '^\\d+$') THEN NULL ELSE json_extract_string(\"region_name_u\", '$') END, '(?i)(^|[\\s,])(м|с|смт)\\.\\s*', '\\1\\2. ', 'g'), '\\s+', ' ', 'g'))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda v: upper(left(v, 1)) || substr(v, 2)), '-')), ' '), 'М. ', 'м. '), 'С. ', 'с. '), ' Обл.', ' обл.'), ' Область', ' область'), ' Район', ' район'), 'Смт. ', 'смт '), 'Смт ', 'смт '), ' Р-н', ' р-н')"
+      },
+      "badge": {
+        "key": "university_financing_type_name",
+        "format": "badge",
+        "map": {
+          "Державна": {
+            "uk": "Державний",
+            "en": "Public"
+          },
+          "Приватна": {
+            "uk": "Приватний",
+            "en": "Private"
+          },
+          "Комунальна": {
+            "uk": "Комунальний",
+            "en": "Municipal"
+          },
+          "Корпоративна": {
+            "uk": "Корпоративний",
+            "en": "Corporate"
+          }
+        },
+        "expr": "CASE WHEN \"university_financing_type_name\" IN ('Державна', 'Приватна', 'Комунальна', 'Корпоративна') THEN \"university_financing_type_name\" END"
+      },
+      "meta": [
+        {
+          "key": "type",
+          "expr": "upper(left(trim(\"education_type_name\"), 1)) || lower(substr(trim(\"education_type_name\"), 2))",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "governance",
+          "expr": "replace(trim(\"university_governance_type_name\"), '`', '’')",
+          "label": {
+            "uk": "Підпорядкування",
+            "en": "Governed by"
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "list_transform([regexp_replace(split_part(regexp_replace(trim(json_extract_string(\"university_site\", '$')), '(https?:/*|www\\.)\\s+', '\\1', 'gi'), ' ', 1), '^(https?:)/*', '\\1//', 'i')], lambda s: CASE WHEN s LIKE '%@%' OR NOT regexp_matches(s, '^(?i)(https?://)?[\\w.-]+\\.[\\p{L}]{2,}(/\\S*)?$') THEN NULL WHEN s ILIKE 'http%' THEN s ELSE 'https://' || s END)[1]",
+        "format": "link"
+      },
+      "where": "\"university_name\" IS NOT NULL",
+      "order_by": "CASE \"education_type_name\" WHEN 'Університет' THEN 0 WHEN 'Академія' THEN 1 WHEN 'Інститут' THEN 2 ELSE 3 END ASC, \"university_name\" COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "spending-disposer-contracts",
+    "name": "E-Data / spending.gov.ua — Kindergarten No. 60 in Vinnytsia, contracts under ₴50k",
+    "name_uk": "Договори дитсадка №60 у Вінниці до 50 тис. ₴",
+    "publisher": "Ministry of Finance of Ukraine (E-Data)",
+    "publisher_uk": "Міністерство фінансів України (Є-Data)",
+    "category": "procurement",
+    "subcategory": "public-contracts",
+    "website": "https://spending.gov.ua/",
+    "docs_url": "https://spending.gov.ua/new/api",
+    "business_value": "Who sells what to public bodies, and at what price — find below-threshold contracts awarded without a tender and compare competitors' prices.",
+    "business_value_uk": "Хто що продає держорганам і за якою ціною — знайдіть допорогові договори без тендера й порівняйте ціни конкурентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "spending",
+      "contracts",
+      "edata",
+      "b2g"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.spending.gov.ua/api/v2/disposers/contracts",
+      "params": {
+        "disposerId": "26243384",
+        "amountTo": "50000"
+      },
+      "records_path": "documents",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "edrpou",
+      "documentNumber",
+      "documentDate",
+      "signDate",
+      "amount",
+      "currency",
+      "contractors",
+      "subject",
+      "fromDate",
+      "toDate",
+      "tender"
+    ],
+    "notes": "disposerId is the disposer's EDRPOU (26243384 = preschool No. 60 in Vinnytsia, a budget recipient under the Vinnytsia city council education department — checked via /api/v2/disposers/26243384 on 2026-09-28; 781 contracts); clone the entry with another EDRPOU for other bodies. The API hangs over HTTP/2 — the fetcher uses HTTP/1.1. Hundreds of data.gov.ua municipal datasets register this URL as their resource.",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "subject",
+        "expr": "CASE WHEN length(trim(regexp_replace(\"subject\", '\\s+', ' ', 'g'))) > 160 THEN rtrim(left(trim(regexp_replace(\"subject\", '\\s+', ' ', 'g')), 159), ' ,;:-') || '…' ELSE trim(regexp_replace(\"subject\", '\\s+', ' ', 'g')) END"
+      },
+      "value": {
+        "key": "amount",
+        "label": {
+          "uk": "Сума договору",
+          "en": "Contract value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "documentDate",
+        "label": {
+          "uk": "Договір від",
+          "en": "Contract date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "supplier",
+          "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(coalesce(NULLIF(trim(\"contractors\"[1].\"name\"), ''), concat_ws(' ', \"contractors\"[1].\"lastName\", \"contractors\"[1].\"firstName\", \"contractors\"[1].\"middleName\")) AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')",
+          "label": {
+            "uk": "Постачальник",
+            "en": "Supplier"
+          }
+        },
+        {
+          "key": "category",
+          "expr": "\"procurementItems\"[1].\"nameUa\"",
+          "label": {
+            "uk": "Категорія",
+            "en": "Category"
+          }
+        },
+        {
+          "key": "toDate",
+          "expr": "CASE WHEN \"toDate\" < DATE '2100-01-01' THEN \"toDate\" END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"amount\" > 0 AND \"subject\" IS NOT NULL",
+      "order_by": "\"documentDate\" DESC, \"amount\" DESC"
+    }
+  }
+]

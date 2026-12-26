@@ -1,0 +1,10 @@
+{
+  "name": "openua",
+  "version": "1.0.0",
+  "description": "Ukraine's public data for your assistant: exchange rates, prices, tenders, budgets, jobs, energy and more",
+  "author": { "name": "Ivan Serediuk" },
+  "homepage": "https://github.com/madeby-I/openua",
+  "repository": "https://github.com/madeby-I/openua",
+  "license": "MIT",
+  "keywords": ["ukraine", "open-data", "mcp", "duckdb"]
+}

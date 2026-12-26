@@ -1,0 +1,1972 @@
+{
+  "id": "economy",
+  "title": {
+    "uk": "Економіка",
+    "en": "Economy"
+  },
+  "summary": {
+    "uk": "Інфляція, ВВП, бюджет, резерви, експорт і квоти ЄС",
+    "en": "Inflation, GDP, budget, reserves, trade, EU quotas"
+  },
+  "icon": "chart",
+  "also": ["government-budget", "prices-official", "exchange-rates", "jobs-pay"],
+  "order": 50,
+  "categories": [
+    "macro",
+    "trade"
+  ],
+  "ask": [
+    {
+      "uk": "Яка зараз інфляція в Україні?",
+      "en": "What is inflation in Ukraine right now?"
+    },
+    {
+      "uk": "Кому Україна продає найбільше товарів?",
+      "en": "Who buys the most Ukrainian goods?"
+    }
+  ],
+  "views": [
+    {
+      "id": "economy-inflation",
+      "title": {
+        "uk": "Інфляція і ціни",
+        "en": "Inflation and prices"
+      },
+      "summary": {
+        "uk": "Наскільки дорожчає життя і що дорожчає найбільше",
+        "en": "How fast prices rise and what rises most"
+      },
+      "size": "l",
+      "sources": [
+        "nbu-cpi-inflation-monthly",
+        "minfin-index-cpi-monthly"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_cpi_inflation_monthly) AS as_of FROM (SELECT value AS yoy FROM t_nbu_cpi_inflation_monthly WHERE mcrd081 = 'Total' AND ku IS NULL AND tzep = 'PCCM_' AND txten ILIKE 'consumer%' AND value > -99 ORDER BY dt DESC LIMIT 1)",
+        "as_of": "as_of",
+        "value": {
+          "key": "yoy",
+          "format": "percent",
+          "digits": 1,
+          "better": "down"
+        },
+        "caption": {
+          "uk": "Інфляція за рік",
+          "en": "Annual inflation"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Ціни зараз",
+            "en": "Prices now"
+          },
+          "note": {
+            "uk": "Базова: без регульованих тарифів і сезонних продуктів. З початку року: пораховано з місячних чисел",
+            "en": "Core leaves out regulated tariffs and seasonal food. Since January is counted from the monthly figures"
+          },
+          "sql": "WITH t AS (SELECT dt, txten, tzep, mcrk110, CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, value FROM t_nbu_cpi_inflation_monthly WHERE mcrd081 = 'Total' AND ku IS NULL AND value > -99), cpi AS (SELECT * FROM t WHERE txten ILIKE 'consumer%'), last AS (SELECT max(d) AS d FROM cpi WHERE tzep = 'PCCM_'), mon(names) AS (SELECT ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень']) SELECT (SELECT max(value) FROM cpi WHERE tzep = 'PCPM_' AND d = (SELECT d FROM last)) AS mom, (SELECT round((exp(sum(ln(1 + value / 100))) - 1) * 100, 1) FROM cpi WHERE tzep = 'PCPM_' AND year(d) = (SELECT year(d) FROM last) AND d <= (SELECT d FROM last)) AS ytd, (SELECT max(value) FROM t WHERE txten ILIKE 'core%' AND tzep = 'PCCM_' AND d = (SELECT d FROM last)) AS core, (SELECT max(value) FROM t WHERE txten ILIKE 'industrial%' AND mcrk110 = 'BCDE' AND tzep = 'PCCM_' AND d = (SELECT d FROM last)) AS ppi, (SELECT names[month(d)] || ' ' || year(d) FROM last, mon) AS period",
+          "as_of": "period",
+          "fields": [
+            {
+              "key": "mom",
+              "label": {
+                "uk": "За місяць",
+                "en": "Over the month"
+              },
+              "format": "percent",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "ytd",
+              "label": {
+                "uk": "З початку року",
+                "en": "Since January"
+              },
+              "format": "percent",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "core",
+              "label": {
+                "uk": "Базова, за рік",
+                "en": "Core, over the year"
+              },
+              "format": "percent",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "ppi",
+              "label": {
+                "uk": "Ціни виробників, за рік",
+                "en": "Producer prices, over the year"
+              },
+              "format": "percent",
+              "digits": 1,
+              "better": "down"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Що дорожчає",
+            "en": "What is getting pricier"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_cpi_inflation_monthly) AS as_of FROM (SELECT mcrd081 AS grp, max(value) FILTER (WHERE tzep = 'PCPM_') AS mom, max(value) FILTER (WHERE tzep = 'PCCM_') AS yoy FROM t_nbu_cpi_inflation_monthly WHERE ku IS NULL AND txten ILIKE 'consumer%' AND mcrd081 IN ('01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12') AND value > -99 AND dt = (SELECT max(dt) FROM t_nbu_cpi_inflation_monthly WHERE mcrd081 = 'Total' AND ku IS NULL AND txten ILIKE 'consumer%' AND tzep = 'PCCM_' AND value > -99) GROUP BY 1 ORDER BY yoy DESC NULLS LAST)",
+          "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "grp",
+              "label": {
+                "uk": "Група",
+                "en": "Group"
+              },
+              "map": {
+                "01": {
+                  "uk": "Продукти й безалкогольні напої",
+                  "en": "Food and soft drinks"
+                },
+                "02": {
+                  "uk": "Алкоголь і тютюн",
+                  "en": "Alcohol and tobacco"
+                },
+                "03": {
+                  "uk": "Одяг і взуття",
+                  "en": "Clothing and footwear"
+                },
+                "04": {
+                  "uk": "Житло і комунальні послуги",
+                  "en": "Housing and utilities"
+                },
+                "05": {
+                  "uk": "Меблі й побутова техніка",
+                  "en": "Furniture and appliances"
+                },
+                "06": {
+                  "uk": "Охорона здоров'я",
+                  "en": "Health"
+                },
+                "07": {
+                  "uk": "Транспорт",
+                  "en": "Transport"
+                },
+                "08": {
+                  "uk": "Зв'язок",
+                  "en": "Communication"
+                },
+                "09": {
+                  "uk": "Відпочинок і культура",
+                  "en": "Recreation and culture"
+                },
+                "10": {
+                  "uk": "Освіта",
+                  "en": "Education"
+                },
+                "11": {
+                  "uk": "Ресторани й готелі",
+                  "en": "Restaurants and hotels"
+                },
+                "12": {
+                  "uk": "Інші товари й послуги",
+                  "en": "Other goods and services"
+                }
+              }
+            },
+            {
+              "key": "mom",
+              "label": {
+                "uk": "За місяць",
+                "en": "Monthly"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "down"
+            },
+            {
+              "key": "yoy",
+              "label": {
+                "uk": "За рік",
+                "en": "Year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "down"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Місяць за місяцем",
+            "en": "Month by month"
+          },
+          "sql": "SELECT ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(d)] || ' ' || year(d) AS mon, mom FROM (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, max(value) AS mom FROM t_nbu_cpi_inflation_monthly WHERE mcrd081 = 'Total' AND ku IS NULL AND txten ILIKE 'consumer%' AND tzep = 'PCPM_' AND value > -99 GROUP BY 1) ORDER BY d DESC",
+          "as_of": "mon",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "mon",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              }
+            },
+            {
+              "key": "mom",
+              "label": {
+                "uk": "Зміна цін",
+                "en": "Price change"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "down"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Інфляція за роками",
+            "en": "Inflation by year"
+          },
+          "note": {
+            "uk": "Грудень до попереднього грудня. Цей рік: від минулого грудня до сьогодні",
+            "en": "December against the December before. This year: from last December to now"
+          },
+          "sql": "SELECT (SELECT max(TRY_CAST(year AS INTEGER)) FROM t_minfin_index_cpi_monthly WHERE TRY_CAST(replace(year_total, ',', '.') AS DOUBLE) IS NOT NULL) AS as_of, year || CASE WHEN coalesce(trim(m12), '') = '' THEN ' (з початку року)' ELSE '' END AS yr, round(TRY_CAST(replace(year_total, ',', '.') AS DOUBLE) - 100, 1) AS infl FROM t_minfin_index_cpi_monthly WHERE TRY_CAST(replace(year_total, ',', '.') AS DOUBLE) IS NOT NULL ORDER BY TRY_CAST(year AS INTEGER) DESC",
+          "as_of": "as_of",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "yr",
+              "label": {
+                "uk": "Рік",
+                "en": "Year"
+              }
+            },
+            {
+              "key": "infl",
+              "label": {
+                "uk": "Інфляція",
+                "en": "Inflation"
+              },
+              "format": "percent",
+              "digits": 1,
+              "better": "down"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Що найбільше подорожчало за останній рік?",
+          "en": "What got most expensive over the past year?"
+        },
+        {
+          "uk": "Як інфляція цього року відрізняється від минулого?",
+          "en": "How does this year's inflation compare with last year?"
+        }
+      ]
+    },
+    {
+      "id": "economy-growth",
+      "title": {
+        "uk": "Зростання економіки",
+        "en": "Economic growth"
+      },
+      "summary": {
+        "uk": "ВВП, промисловість, торгівля і будівництво",
+        "en": "GDP, industry, retail and construction"
+      },
+      "size": "m",
+      "sources": [
+        "ukrstat-sdmx-quarterly-national-accounts",
+        "nbu-economic-activity",
+        "ukrstat-sdmx-annual-national-accounts"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_quarterly_national_accounts) AS as_of FROM (SELECT round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1) AS gdp FROM t_ukrstat_sdmx_quarterly_national_accounts WHERE INDICATOR = 'GROSS_DOM_PRODUCT' AND PRICE_TYPE = 'IDX_VOLUME_CONST_2021' AND FREQ = 'Q' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL ORDER BY TIME_PERIOD DESC LIMIT 1)",
+        "as_of": "as_of",
+        "value": {
+          "key": "gdp",
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        "caption": {
+          "uk": "Зміна ВВП за останній квартал, рік до року",
+          "en": "GDP change, latest quarter, year on year"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Економіка зараз",
+            "en": "The economy now"
+          },
+          "note": {
+            "uk": "До того ж місяця торік, без інфляції",
+            "en": "Against the same month last year, without inflation"
+          },
+          "sql": "WITH m AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, id_api, mcrk110, value FROM t_nbu_economic_activity WHERE tzep = 'PCCM_' AND freq = 'M' AND value IS NOT NULL AND value > -99 AND ((id_api = 'ea_indust_ind_indprod' AND mcrk110 = 'BCDE') OR id_api IN ('ea_trade_rte_', 'ea_building_index_co_'))), last AS (SELECT min(d) AS d FROM (SELECT id_api, max(d) AS d FROM m GROUP BY 1)), y AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, value FROM t_nbu_economic_activity WHERE id_api = 'ea_gdp_ps_gdp_cp' AND tzep = 'F_' AND freq = 'Y' AND value IS NOT NULL ORDER BY dt DESC LIMIT 1) SELECT (SELECT round(max(value) - 100, 1) FROM m WHERE id_api = 'ea_indust_ind_indprod' AND d = (SELECT d FROM last)) AS industry, (SELECT round(max(value) - 100, 1) FROM m WHERE id_api = 'ea_trade_rte_' AND d = (SELECT d FROM last)) AS retail, (SELECT round(max(value) - 100, 1) FROM m WHERE id_api = 'ea_building_index_co_' AND d = (SELECT d FROM last)) AS building, (SELECT value * 1e6 FROM y) AS gdp_year, (SELECT year(d) FROM y) AS gdp_yr, (SELECT ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(d)] || ' ' || year(d) FROM last) AS period, (SELECT strftime(d, '%Y-%m') FROM last) AS as_of",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "industry",
+              "label": {
+                "uk": "Промисловість",
+                "en": "Industry"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "retail",
+              "label": {
+                "uk": "Роздрібна торгівля",
+                "en": "Retail trade"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "building",
+              "label": {
+                "uk": "Будівництво",
+                "en": "Construction"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "gdp_year",
+              "label": {
+                "uk": "ВВП за останній повний рік",
+                "en": "GDP, latest full year"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "ВВП по кварталах",
+            "en": "GDP by quarter"
+          },
+          "note": {
+            "uk": "Зростання — до того ж кварталу торік, без інфляції",
+            "en": "Growth is against the same quarter last year, without inflation"
+          },
+          "sql": "SELECT *, (year(max(d) OVER ()) || '-Q' || quarter(max(d) OVER ())) AS as_of FROM (WITH n AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, max(value) FILTER (WHERE tzep = 'F_') AS nominal, max(value) FILTER (WHERE tzep = 'PC_C_3') AS real, 2 AS pri FROM t_nbu_economic_activity WHERE id_api = 'ea_gdp_ps_gdp_cp' AND freq = 'Q' GROUP BY 1), u AS (SELECT last_day(make_date(TRY_CAST(left(TIME_PERIOD, 4) AS INTEGER), TRY_CAST(right(TIME_PERIOD, 1) AS INTEGER) * 3, 1)) AS d, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE PRICE_TYPE = 'CURR_PRICES') AS nominal, max(TRY_CAST(OBS_VALUE AS DOUBLE) - 100) FILTER (WHERE PRICE_TYPE = 'IDX_VOLUME_CONST_2021') AS real, 1 AS pri FROM t_ukrstat_sdmx_quarterly_national_accounts WHERE INDICATOR = 'GROSS_DOM_PRODUCT' AND FREQ = 'Q' AND TIME_PERIOD LIKE '____-Q_' GROUP BY 1), a AS (SELECT * FROM n UNION ALL SELECT * FROM u), b AS (SELECT *, row_number() OVER (PARTITION BY d ORDER BY pri) AS k FROM a WHERE nominal IS NOT NULL) SELECT ['I', 'II', 'III', 'IV'][quarter(d)] || ' кв. ' || year(d) AS q, d, round(nominal / 1e6, 2) AS nominal, round(real, 1) AS real FROM b WHERE k = 1 ORDER BY d DESC)",
+          "as_of": "as_of",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "q",
+              "label": {
+                "uk": "Квартал",
+                "en": "Quarter"
+              }
+            },
+            {
+              "key": "nominal",
+              "label": {
+                "uk": "ВВП",
+                "en": "GDP"
+              },
+              "format": "money",
+              "unit": "трлн ₴",
+              "digits": 2
+            },
+            {
+              "key": "real",
+              "label": {
+                "uk": "Реальна зміна за рік",
+                "en": "Real change, year over year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "ВВП за роками",
+            "en": "GDP by year"
+          },
+          "note": {
+            "uk": "Зростання — без інфляції",
+            "en": "Growth is without inflation"
+          },
+          "sql": "SELECT *, (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_quarterly_national_accounts WHERE INDICATOR = 'GROSS_DOM_PRODUCT' AND FREQ = 'A') AS as_of FROM (SELECT TIME_PERIOD AS year, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE PRICE_TYPE = 'CURR_PRICES') / 1e6 AS gdp, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE PRICE_TYPE = 'IDX_VOL_PY') - 100 AS growth FROM t_ukrstat_sdmx_annual_national_accounts WHERE INDICATOR = 'GDP_CUR_PRC' AND REGION = 'UA00000000000000000' GROUP BY 1 UNION ALL SELECT TIME_PERIOD, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE PRICE_TYPE = 'CURR_PRICES') / 1e6, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE PRICE_TYPE = 'IDX_VOLUME_CONST_2021') - 100 FROM t_ukrstat_sdmx_quarterly_national_accounts WHERE INDICATOR = 'GROSS_DOM_PRODUCT' AND FREQ = 'A' AND TIME_PERIOD > (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_annual_national_accounts WHERE INDICATOR = 'GDP_CUR_PRC') GROUP BY 1 ORDER BY 1 DESC)",
+          "as_of": "as_of",
+          "limit": 20,
+          "fields": [
+            {
+              "key": "year",
+              "label": {
+                "uk": "Рік",
+                "en": "Year"
+              }
+            },
+            {
+              "key": "gdp",
+              "label": {
+                "uk": "ВВП у цінах того року",
+                "en": "GDP in that year's prices"
+              },
+              "format": "money",
+              "unit": "трлн ₴",
+              "digits": 2
+            },
+            {
+              "key": "growth",
+              "label": {
+                "uk": "Ріст за рік",
+                "en": "Growth in the year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Промисловість по галузях",
+            "en": "Industry by sector"
+          },
+          "note": {
+            "uk": "Випуск порівняно з торішнім",
+            "en": "Output against a year earlier"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_economic_activity) AS as_of FROM (WITH x AS (SELECT mcrk110 AS branch, tzep, value FROM t_nbu_economic_activity WHERE id_api = 'ea_indust_ind_indprod' AND freq = 'M' AND mcrk110 IN ('BCDE', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D') AND dt = (SELECT max(dt) FROM t_nbu_economic_activity WHERE id_api = 'ea_indust_ind_indprod' AND freq = 'M')), s AS (SELECT branch, round(max(value) FILTER (WHERE tzep = 'PCCM_') - 100, 1) AS yoy, round(max(value) FILTER (WHERE tzep = 'PCCP_') - 100, 1) AS ytd FROM x GROUP BY 1), r AS (SELECT *, row_number() OVER (ORDER BY branch = 'BCDE' DESC, yoy DESC NULLS LAST) AS hi, row_number() OVER (ORDER BY yoy ASC NULLS LAST) AS lo FROM s) SELECT branch, yoy, ytd FROM r WHERE hi <= 6 OR (lo <= 4 AND branch <> 'BCDE') ORDER BY hi)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "branch",
+              "label": {
+                "uk": "Галузь",
+                "en": "Sector"
+              },
+              "map": {
+                "BCDE": {
+                  "uk": "Уся промисловість",
+                  "en": "All industry"
+                },
+                "B1": {
+                  "uk": "Видобуток вугілля",
+                  "en": "Coal mining"
+                },
+                "B2": {
+                  "uk": "Видобуток нафти й газу",
+                  "en": "Oil and gas"
+                },
+                "B3": {
+                  "uk": "Видобуток металевих руд",
+                  "en": "Metal ores"
+                },
+                "C1": {
+                  "uk": "Харчова промисловість",
+                  "en": "Food, drinks, tobacco"
+                },
+                "C2": {
+                  "uk": "Текстиль, одяг, взуття",
+                  "en": "Textiles and clothing"
+                },
+                "C3": {
+                  "uk": "Деревина, папір, друк",
+                  "en": "Wood, paper, printing"
+                },
+                "C4": {
+                  "uk": "Нафтопереробка",
+                  "en": "Oil refining"
+                },
+                "C5": {
+                  "uk": "Хімічна промисловість",
+                  "en": "Chemicals"
+                },
+                "C6": {
+                  "uk": "Фармацевтика",
+                  "en": "Pharmaceuticals"
+                },
+                "C7": {
+                  "uk": "Пластик, скло, будматеріали",
+                  "en": "Plastics, glass, building materials"
+                },
+                "C8": {
+                  "uk": "Металургія й металовироби",
+                  "en": "Metals and metal goods"
+                },
+                "C9": {
+                  "uk": "Машинобудування",
+                  "en": "Machine building"
+                },
+                "C10": {
+                  "uk": "Меблі, ремонт техніки, інше",
+                  "en": "Furniture, repairs, other"
+                },
+                "D": {
+                  "uk": "Енергетика: світло, газ, тепло",
+                  "en": "Power, gas and heat"
+                }
+              }
+            },
+            {
+              "key": "yoy",
+              "label": {
+                "uk": "Останній місяць",
+                "en": "Latest month"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "ytd",
+              "label": {
+                "uk": "З початку року",
+                "en": "Year to date"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які галузі промисловості зараз ростуть?",
+          "en": "Which industries are growing now?"
+        },
+        {
+          "uk": "Чи росте ВВП України цього року?",
+          "en": "Is Ukraine's GDP growing this year?"
+        }
+      ]
+    },
+    {
+      "id": "economy-budget",
+      "title": {
+        "uk": "Дефіцит і держборг",
+        "en": "Budget deficit and public debt"
+      },
+      "summary": {
+        "uk": "Скільки держава витрачає, позичає і винна",
+        "en": "What the state spends, borrows and owes"
+      },
+      "size": "s",
+      "sources": [
+        "nbu-state-budget-indicators",
+        "minfin-state-debt-by-currency",
+        "openbudget-state-revenues-monthly"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_state_budget_indicators) AS as_of FROM (SELECT value * 1e6 AS deficit FROM t_nbu_state_budget_indicators WHERE mcr200p = 'SBU' AND freq = 'M' AND id_api = 'gf_budgtfd_total' AND value IS NOT NULL ORDER BY dt DESC LIMIT 1)",
+        "as_of": "as_of",
+        "value": {
+          "key": "deficit",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Дефіцит держбюджету з початку року",
+          "en": "State budget deficit, year to date"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Держбюджет з початку року",
+            "en": "State budget this year"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_state_budget_indicators) AS as_of FROM (WITH b AS (SELECT dt, id_api, value FROM t_nbu_state_budget_indicators WHERE mcr200p = 'SBU' AND freq = 'M'), last AS (SELECT max(dt) AS dt FROM b WHERE id_api = 'gf_budgtee_Total'), p AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d FROM last) SELECT round(max(value) FILTER (WHERE id_api = 'gf_budgtee_Total') * 1e6, 0) AS spent, round(max(value) FILTER (WHERE id_api = 'gf_budgtfd_401000') * 1e6, 0) AS borrowed, round(-max(value) FILTER (WHERE id_api = 'gf_budgtfd_402000') * 1e6, 0) AS repaid, (SELECT CASE WHEN month(d) = 1 THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(d)] || ' ' END || year(d) FROM p) AS period FROM b WHERE dt = (SELECT dt FROM last))",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "spent",
+              "label": {
+                "uk": "Видатки",
+                "en": "Spending"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "borrowed",
+              "label": {
+                "uk": "Нові позики",
+                "en": "New borrowing"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "repaid",
+              "label": {
+                "uk": "Погашено боргів",
+                "en": "Debt repaid"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Доходи держбюджету проти плану",
+            "en": "State budget revenue against plan"
+          },
+          "note": {
+            "uk": "План на весь рік. Допомога: гранти, без позик",
+            "en": "The plan is for the whole year. Aid is grants, not loans"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(strptime('01.' || REP_PERIOD, '%d.%m.%Y')), '%Y-%m') FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T') AS as_of FROM (WITH r AS (SELECT *, strptime('01.' || REP_PERIOD, '%d.%m.%Y') AS p FROM t_openbudget_state_revenues_monthly WHERE BUDG_TYP = 'D' AND FUND_TYP = 'T' AND REP_PERIOD IS NOT NULL), last AS (SELECT COD_INCO::VARCHAR AS code, TRY_CAST(DONE_PERIOD_AMT AS DOUBLE) AS done, TRY_CAST(PLAN_CORR_YEAR_AMT AS DOUBLE) AS plan FROM r WHERE p = (SELECT max(p) FROM r) AND COD_INCO::VARCHAR LIKE '__000000'), k AS (SELECT CASE WHEN code = '10000000' THEN 1 WHEN code = '20000000' THEN 2 WHEN code = '42000000' THEN 3 ELSE 4 END AS ord, done, plan FROM last WHERE code IN ('10000000', '20000000', '30000000', '41000000', '42000000', '50000000')) SELECT CASE ord WHEN 1 THEN 'Податки' WHEN 2 THEN 'Неподаткові надходження' WHEN 3 THEN 'Міжнародна допомога' WHEN 4 THEN 'Інше' ELSE 'Усього' END AS item, CASE ord WHEN 1 THEN 'Taxes' WHEN 2 THEN 'Non-tax revenue' WHEN 3 THEN 'International aid' WHEN 4 THEN 'Other' ELSE 'Total' END AS item__en, done / 1e9 AS done, plan / 1e9 AS plan, done / nullif(plan, 0) * 100 AS pct FROM (SELECT coalesce(ord, 9) AS ord, sum(done) AS done, sum(plan) AS plan FROM k GROUP BY ROLLUP (ord)) ORDER BY ord)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "item",
+              "label": {
+                "uk": "Що",
+                "en": "What"
+              }
+            },
+            {
+              "key": "done",
+              "label": {
+                "uk": "Отримано з січня",
+                "en": "Received since January"
+              },
+              "format": "money",
+              "unit": "млрд ₴",
+              "digits": 0
+            },
+            {
+              "key": "plan",
+              "label": {
+                "uk": "План на рік",
+                "en": "Plan for the year"
+              },
+              "format": "money",
+              "unit": "млрд ₴",
+              "digits": 0
+            },
+            {
+              "key": "pct",
+              "label": {
+                "uk": "Виконано плану",
+                "en": "Of the plan"
+              },
+              "format": "percent"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "На що йдуть гроші",
+            "en": "Where the money goes"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_state_budget_indicators) AS as_of FROM (SELECT id_api AS item, round(value * 1e6, 0) AS bn FROM t_nbu_state_budget_indicators WHERE mcr200p = 'SBU' AND freq = 'M' AND id_api IN ('gf_budgtee_2100', 'gf_budgtee_2200', 'gf_budgtee_2400', 'gf_budgtee_2600', 'gf_budgtee_2700', 'gf_budgtee_2800', 'gf_budgtee_3100', 'gf_budgtee_3200') AND dt = (SELECT max(dt) FROM t_nbu_state_budget_indicators WHERE mcr200p = 'SBU' AND freq = 'M' AND id_api = 'gf_budgtee_Total') AND value > 0 ORDER BY value DESC)",
+          "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "item",
+              "label": {
+                "uk": "Стаття",
+                "en": "Item"
+              },
+              "map": {
+                "gf_budgtee_2100": {
+                  "uk": "Зарплати",
+                  "en": "Wages and salaries"
+                },
+                "gf_budgtee_2200": {
+                  "uk": "Товари і послуги",
+                  "en": "Goods and services"
+                },
+                "gf_budgtee_2400": {
+                  "uk": "Відсотки за боргом",
+                  "en": "Interest on debt"
+                },
+                "gf_budgtee_2600": {
+                  "uk": "Трансферти й субсидії",
+                  "en": "Transfers and subsidies"
+                },
+                "gf_budgtee_2700": {
+                  "uk": "Соціальні виплати",
+                  "en": "Social benefits"
+                },
+                "gf_budgtee_2800": {
+                  "uk": "Інші поточні видатки",
+                  "en": "Other current spending"
+                },
+                "gf_budgtee_3100": {
+                  "uk": "Будівництво й обладнання",
+                  "en": "Construction and equipment"
+                },
+                "gf_budgtee_3200": {
+                  "uk": "Капітальні трансферти",
+                  "en": "Capital transfers"
+                }
+              }
+            },
+            {
+              "key": "bn",
+              "label": {
+                "uk": "Сума",
+                "en": "Amount"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Держборг і його валюти",
+            "en": "Public debt by currency"
+          },
+          "sql": "SELECT *, (SELECT max(as_of) FROM t_minfin_state_debt_by_currency) AS as_of FROM (SELECT item, round(uah_bn * 1e9, 0) AS uah FROM t_minfin_state_debt_by_currency WHERE uah_bn IS NOT NULL AND as_of = (SELECT max(as_of) FROM t_minfin_state_debt_by_currency) ORDER BY item ILIKE 'Загальна%' DESC, uah_bn DESC)",
+          "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "item",
+              "label": {
+                "uk": "Валюта",
+                "en": "Currency"
+              },
+              "map": {
+                "Загальна сума державного та гарантованого державою боргу": {
+                  "uk": "Увесь борг",
+                  "en": "All debt"
+                },
+                "ЄВРО": {
+                  "uk": "Євро",
+                  "en": "Euro"
+                },
+                "Долар США": {
+                  "uk": "Долар США",
+                  "en": "US dollar"
+                },
+                "Українська гривня": {
+                  "uk": "Гривня",
+                  "en": "Hryvnia"
+                },
+                "СПЗ": {
+                  "uk": "СПЗ (кошти МВФ)",
+                  "en": "IMF special drawing rights"
+                },
+                "Канадський долар": {
+                  "uk": "Канадський долар",
+                  "en": "Canadian dollar"
+                },
+                "Анг. фунт стерлінгів": {
+                  "uk": "Фунт стерлінгів",
+                  "en": "Pound sterling"
+                },
+                "Японська єна": {
+                  "uk": "Японська єна",
+                  "en": "Japanese yen"
+                }
+              }
+            },
+            {
+              "key": "uah",
+              "label": {
+                "uk": "Сума",
+                "en": "Amount"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Скільки держава позичила з початку року?",
+          "en": "How much has the state borrowed this year?"
+        },
+        {
+          "uk": "У якій валюті найбільше держборгу?",
+          "en": "Which currency holds most of the public debt?"
+        }
+      ]
+    },
+    {
+      "id": "economy-reserves",
+      "title": {
+        "uk": "Резерви і платіжний баланс",
+        "en": "Reserves and payments"
+      },
+      "summary": {
+        "uk": "Скільки валюти має країна і звідки вона йде",
+        "en": "How much foreign currency the country has and where it comes from"
+      },
+      "size": "s",
+      "sources": [
+        "nbu-international-reserves",
+        "nbu-balance-of-payments"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_international_reserves) AS as_of FROM (SELECT value * 1e6 AS reserves FROM t_nbu_international_reserves WHERE id_api = 'RES_OffReserveAssets' AND value IS NOT NULL ORDER BY dt DESC LIMIT 1)",
+        "as_of": "as_of",
+        "value": {
+          "key": "reserves",
+          "format": "money",
+          "unit": "$"
+        },
+        "caption": {
+          "uk": "Міжнародні резерви",
+          "en": "International reserves"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Валюта країни",
+            "en": "The country's foreign currency"
+          },
+          "sql": "WITH r AS (SELECT dt, id_api, value FROM t_nbu_international_reserves WHERE id_api IN ('RES_OffReserveAssets', 'RES_Gold') AND value IS NOT NULL), last AS (SELECT max(dt) AS dt FROM r WHERE id_api = 'RES_OffReserveAssets'), prev AS (SELECT max(dt) AS dt FROM r WHERE id_api = 'RES_OffReserveAssets' AND dt < (SELECT dt FROM last)) SELECT round(((SELECT value FROM r WHERE id_api = 'RES_OffReserveAssets' AND dt = (SELECT dt FROM last)) - (SELECT value FROM r WHERE id_api = 'RES_OffReserveAssets' AND dt = (SELECT dt FROM prev))) / 1000, 2) AS change, round((SELECT value FROM r WHERE id_api = 'RES_Gold' AND dt = (SELECT dt FROM last)) / 1000, 2) AS gold, (SELECT strptime(dt, '%Y%m%d')::DATE FROM last) AS asof",
+          "as_of": "asof",
+          "fields": [
+            {
+              "key": "change",
+              "label": {
+                "uk": "Зміна за місяць",
+                "en": "Change over the month"
+              },
+              "format": "change",
+              "unit": "млрд $",
+              "digits": 2,
+              "better": "up"
+            },
+            {
+              "key": "gold",
+              "label": {
+                "uk": "Золото в резервах",
+                "en": "Gold in the reserves"
+              },
+              "format": "money",
+              "unit": "млрд $",
+              "digits": 2
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Звідки валюта: по місяцях",
+            "en": "Where foreign currency comes from, by month"
+          },
+          "note": {
+            "uk": "Торгівля — експорт мінус імпорт. Разом — ще й гранти, перекази та доходи",
+            "en": "Trade is exports minus imports. The total adds grants, transfers and income"
+          },
+          "sql": "WITH b AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, id_api, t023, value FROM t_nbu_balance_of_payments WHERE tzep = 'D021USD_7' AND s181 = '0' AND id_api IN ('G_S', 'Sec_income', 'Cur_acc')) SELECT ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(d)] || ' ' || year(d) AS mon, round(max(value) FILTER (WHERE id_api = 'G_S' AND t023 = 'total') / 1000, 1) AS trade, round(max(value) FILTER (WHERE id_api = 'Sec_income' AND t023 = 'total') / 1000, 1) AS transfers, round(max(value) FILTER (WHERE id_api = 'Cur_acc' AND t023 = 'total') / 1000, 1) AS current FROM b GROUP BY d HAVING max(value) FILTER (WHERE id_api = 'Cur_acc' AND t023 = 'total') IS NOT NULL ORDER BY d DESC",
+          "as_of": "mon",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "mon",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              }
+            },
+            {
+              "key": "trade",
+              "label": {
+                "uk": "Торгівля",
+                "en": "Trade"
+              },
+              "format": "change",
+              "unit": "млрд $",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "transfers",
+              "label": {
+                "uk": "Гранти й перекази",
+                "en": "Grants and transfers"
+              },
+              "format": "money",
+              "unit": "млрд $",
+              "digits": 1
+            },
+            {
+              "key": "current",
+              "label": {
+                "uk": "Разом",
+                "en": "Total"
+              },
+              "format": "change",
+              "unit": "млрд $",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "title": {
+            "uk": "Резерви по місяцях",
+            "en": "Reserves by month"
+          },
+          "sql": "SELECT ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(d)] || ' ' || year(d) AS mon, round(value / 1000, 2) AS bn FROM (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, value FROM t_nbu_international_reserves WHERE id_api = 'RES_OffReserveAssets' AND value IS NOT NULL) ORDER BY d DESC",
+          "as_of": "mon",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "mon",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              }
+            },
+            {
+              "key": "bn",
+              "label": {
+                "uk": "Резерви",
+                "en": "Reserves"
+              },
+              "format": "money",
+              "unit": "млрд $",
+              "digits": 1
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Як змінились резерви НБУ за останній рік?",
+          "en": "How have NBU reserves changed over the past year?"
+        },
+        {
+          "uk": "Скільки валюти приносять гранти й перекази?",
+          "en": "How much foreign currency do grants and transfers bring in?"
+        }
+      ]
+    },
+    {
+      "id": "economy-trade",
+      "title": {
+        "uk": "Експорт та імпорт",
+        "en": "Exports and imports"
+      },
+      "summary": {
+        "uk": "Кому продаємо, у кого купуємо і що саме",
+        "en": "Who buys from us, who we buy from, and what"
+      },
+      "size": "m",
+      "sources": [
+        "nbu-balance-of-payments",
+        "imf-imts-ukraine-trade-by-partner-monthly",
+        "nbu-goods-exports-by-product-group-monthly",
+        "nbu-goods-imports-by-product-group-monthly"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_balance_of_payments) AS as_of FROM (WITH b AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, value FROM t_nbu_balance_of_payments WHERE tzep = 'D021USD_7' AND s181 = '0' AND id_api = 'G' AND t023 = '1') SELECT sum(value) * 1e6 AS exports FROM b WHERE year(d) = (SELECT max(year(d)) FROM b))",
+        "as_of": "as_of",
+        "value": {
+          "key": "exports",
+          "format": "money",
+          "unit": "$"
+        },
+        "caption": {
+          "uk": "Експорт товарів з початку року",
+          "en": "Goods exports, year to date"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Торгівля товарами з початку року",
+            "en": "Goods trade, year to date"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_balance_of_payments) AS as_of FROM (WITH b AS (SELECT CAST(strptime(dt, '%Y%m%d') - INTERVAL 1 DAY AS DATE) AS d, t023, value FROM t_nbu_balance_of_payments WHERE tzep = 'D021USD_7' AND s181 = '0' AND id_api = 'G'), y AS (SELECT * FROM b WHERE year(d) = (SELECT max(year(d)) FROM b)), g AS (SELECT trim(name_uk) AS grp, lead(v) OVER (ORDER BY rn) AS nxt, lead(trim(name_uk)) OVER (ORDER BY rn) AS nxt_name FROM (UNPIVOT (SELECT rowid AS rn, name_uk, COLUMNS('^січ-.*\\*$') FROM t_nbu_goods_exports_by_product_group_monthly) ON COLUMNS(* EXCLUDE (rn, name_uk)) INTO NAME col VALUE v)) SELECT round(sum(value) FILTER (WHERE t023 = '2') * 1e6, 0) AS imp, round(sum(value) FILTER (WHERE t023 = 'total') / 1000, 1) AS balance, (SELECT round(nxt, 1) FROM g WHERE grp = 'УСЬОГО' AND nxt_name LIKE 'Зміна%' LIMIT 1) AS exp_yoy, CASE WHEN month(max(d)) = 1 THEN 'січень ' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(max(d))] || ' ' END || year(max(d)) AS period FROM y)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "imp",
+              "label": {
+                "uk": "Імпорт",
+                "en": "Imports"
+              },
+              "format": "money",
+              "unit": "$"
+            },
+            {
+              "key": "balance",
+              "label": {
+                "uk": "Сальдо",
+                "en": "Balance"
+              },
+              "format": "change",
+              "unit": "млрд $",
+              "digits": 1,
+              "better": "up"
+            },
+            {
+              "key": "exp_yoy",
+              "label": {
+                "uk": "Зміна експорту",
+                "en": "Export change"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Хто купує наші товари",
+            "en": "Who buys our goods"
+          },
+          "note": {
+            "uk": "За 12 місяців. Дані МВФ запізнюються на 3–4 місяці",
+            "en": "Last 12 months. IMF data is 3–4 months behind"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_imf_imts_ukraine_trade_by_partner_monthly) AS as_of FROM (WITH m AS (SELECT COUNTERPART_COUNTRY AS c, TIME_PERIOD AS t, TRY_CAST(OBS_VALUE AS DOUBLE) AS v FROM t_imf_imts_ukraine_trade_by_partner_monthly WHERE INDICATOR = 'XG_FOB_USD' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL), p AS (SELECT DISTINCT t FROM m ORDER BY t DESC LIMIT 12) SELECT c AS country, round(sum(v), 0) AS musd FROM m WHERE t IN (SELECT t FROM p) AND c IN ('POL', 'DEU', 'EGY', 'NLD', 'ITA', 'CHN', 'TUR', 'MDA', 'ROU', 'HUN', 'ESP', 'CZE', 'BGR', 'IDN', 'SVK', 'USA', 'LTU', 'LBN', 'GBR', 'FRA', 'DZA', 'AUT', 'VNM', 'BEL', 'GRC', 'KAZ', 'YEM', 'ISR', 'GEO', 'ARE', 'LVA', 'IND', 'LBY', 'TUN', 'AZE', 'DNK', 'SGP', 'IRQ', 'SAU', 'UZB', 'MEX', 'KOR', 'JPN', 'SWE', 'CHE', 'TWN', 'FIN', 'AUS', 'NOR', 'MYS', 'THA', 'BRA', 'SVN', 'SRB', 'CAN', 'EST', 'HRV', 'PRT', 'IRL', 'MAR', 'PAK', 'BGD', 'PHL', 'ARM', 'JOR', 'KEN', 'NGA', 'ETH', 'SDN', 'OMN', 'QAT', 'KWT', 'LUX', 'CYP', 'MLT', 'ARG', 'CHL', 'ZAF', 'NZL', 'HKG', 'MKD', 'ALB', 'BIH', 'MNE', 'ISL', 'KGZ', 'TJK', 'TKM', 'ECU', 'COL', 'PER', 'CRI', 'LKA') GROUP BY 1 ORDER BY 2 DESC)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "country",
+              "label": {
+                "uk": "Країна",
+                "en": "Country"
+              },
+              "map": {
+                "POL": {
+                  "uk": "Польща",
+                  "en": "Poland"
+                },
+                "DEU": {
+                  "uk": "Німеччина",
+                  "en": "Germany"
+                },
+                "EGY": {
+                  "uk": "Єгипет",
+                  "en": "Egypt"
+                },
+                "NLD": {
+                  "uk": "Нідерланди",
+                  "en": "Netherlands"
+                },
+                "ITA": {
+                  "uk": "Італія",
+                  "en": "Italy"
+                },
+                "CHN": {
+                  "uk": "Китай",
+                  "en": "China"
+                },
+                "TUR": {
+                  "uk": "Туреччина",
+                  "en": "Türkiye"
+                },
+                "MDA": {
+                  "uk": "Молдова",
+                  "en": "Moldova"
+                },
+                "ROU": {
+                  "uk": "Румунія",
+                  "en": "Romania"
+                },
+                "HUN": {
+                  "uk": "Угорщина",
+                  "en": "Hungary"
+                },
+                "ESP": {
+                  "uk": "Іспанія",
+                  "en": "Spain"
+                },
+                "CZE": {
+                  "uk": "Чехія",
+                  "en": "Czechia"
+                },
+                "BGR": {
+                  "uk": "Болгарія",
+                  "en": "Bulgaria"
+                },
+                "IDN": {
+                  "uk": "Індонезія",
+                  "en": "Indonesia"
+                },
+                "SVK": {
+                  "uk": "Словаччина",
+                  "en": "Slovakia"
+                },
+                "USA": {
+                  "uk": "США",
+                  "en": "United States"
+                },
+                "LTU": {
+                  "uk": "Литва",
+                  "en": "Lithuania"
+                },
+                "LBN": {
+                  "uk": "Ліван",
+                  "en": "Lebanon"
+                },
+                "GBR": {
+                  "uk": "Велика Британія",
+                  "en": "United Kingdom"
+                },
+                "FRA": {
+                  "uk": "Франція",
+                  "en": "France"
+                },
+                "DZA": {
+                  "uk": "Алжир",
+                  "en": "Algeria"
+                },
+                "AUT": {
+                  "uk": "Австрія",
+                  "en": "Austria"
+                },
+                "VNM": {
+                  "uk": "В'єтнам",
+                  "en": "Vietnam"
+                },
+                "BEL": {
+                  "uk": "Бельгія",
+                  "en": "Belgium"
+                },
+                "GRC": {
+                  "uk": "Греція",
+                  "en": "Greece"
+                },
+                "KAZ": {
+                  "uk": "Казахстан",
+                  "en": "Kazakhstan"
+                },
+                "YEM": {
+                  "uk": "Ємен",
+                  "en": "Yemen"
+                },
+                "ISR": {
+                  "uk": "Ізраїль",
+                  "en": "Israel"
+                },
+                "GEO": {
+                  "uk": "Грузія",
+                  "en": "Georgia"
+                },
+                "ARE": {
+                  "uk": "ОАЕ",
+                  "en": "UAE"
+                },
+                "LVA": {
+                  "uk": "Латвія",
+                  "en": "Latvia"
+                },
+                "IND": {
+                  "uk": "Індія",
+                  "en": "India"
+                },
+                "LBY": {
+                  "uk": "Лівія",
+                  "en": "Libya"
+                },
+                "TUN": {
+                  "uk": "Туніс",
+                  "en": "Tunisia"
+                },
+                "AZE": {
+                  "uk": "Азербайджан",
+                  "en": "Azerbaijan"
+                },
+                "DNK": {
+                  "uk": "Данія",
+                  "en": "Denmark"
+                },
+                "SGP": {
+                  "uk": "Сінгапур",
+                  "en": "Singapore"
+                },
+                "IRQ": {
+                  "uk": "Ірак",
+                  "en": "Iraq"
+                },
+                "SAU": {
+                  "uk": "Саудівська Аравія",
+                  "en": "Saudi Arabia"
+                },
+                "UZB": {
+                  "uk": "Узбекистан",
+                  "en": "Uzbekistan"
+                },
+                "MEX": {
+                  "uk": "Мексика",
+                  "en": "Mexico"
+                },
+                "KOR": {
+                  "uk": "Південна Корея",
+                  "en": "South Korea"
+                },
+                "JPN": {
+                  "uk": "Японія",
+                  "en": "Japan"
+                },
+                "SWE": {
+                  "uk": "Швеція",
+                  "en": "Sweden"
+                },
+                "CHE": {
+                  "uk": "Швейцарія",
+                  "en": "Switzerland"
+                },
+                "TWN": {
+                  "uk": "Тайвань",
+                  "en": "Taiwan"
+                },
+                "FIN": {
+                  "uk": "Фінляндія",
+                  "en": "Finland"
+                },
+                "AUS": {
+                  "uk": "Австралія",
+                  "en": "Australia"
+                },
+                "NOR": {
+                  "uk": "Норвегія",
+                  "en": "Norway"
+                },
+                "MYS": {
+                  "uk": "Малайзія",
+                  "en": "Malaysia"
+                },
+                "THA": {
+                  "uk": "Таїланд",
+                  "en": "Thailand"
+                },
+                "BRA": {
+                  "uk": "Бразилія",
+                  "en": "Brazil"
+                },
+                "SVN": {
+                  "uk": "Словенія",
+                  "en": "Slovenia"
+                },
+                "SRB": {
+                  "uk": "Сербія",
+                  "en": "Serbia"
+                },
+                "CAN": {
+                  "uk": "Канада",
+                  "en": "Canada"
+                },
+                "EST": {
+                  "uk": "Естонія",
+                  "en": "Estonia"
+                },
+                "HRV": {
+                  "uk": "Хорватія",
+                  "en": "Croatia"
+                },
+                "PRT": {
+                  "uk": "Португалія",
+                  "en": "Portugal"
+                },
+                "IRL": {
+                  "uk": "Ірландія",
+                  "en": "Ireland"
+                },
+                "MAR": {
+                  "uk": "Марокко",
+                  "en": "Morocco"
+                },
+                "PAK": {
+                  "uk": "Пакистан",
+                  "en": "Pakistan"
+                },
+                "BGD": {
+                  "uk": "Бангладеш",
+                  "en": "Bangladesh"
+                },
+                "PHL": {
+                  "uk": "Філіппіни",
+                  "en": "Philippines"
+                },
+                "ARM": {
+                  "uk": "Вірменія",
+                  "en": "Armenia"
+                },
+                "JOR": {
+                  "uk": "Йорданія",
+                  "en": "Jordan"
+                },
+                "KEN": {
+                  "uk": "Кенія",
+                  "en": "Kenya"
+                },
+                "NGA": {
+                  "uk": "Нігерія",
+                  "en": "Nigeria"
+                },
+                "ETH": {
+                  "uk": "Ефіопія",
+                  "en": "Ethiopia"
+                },
+                "SDN": {
+                  "uk": "Судан",
+                  "en": "Sudan"
+                },
+                "OMN": {
+                  "uk": "Оман",
+                  "en": "Oman"
+                },
+                "QAT": {
+                  "uk": "Катар",
+                  "en": "Qatar"
+                },
+                "KWT": {
+                  "uk": "Кувейт",
+                  "en": "Kuwait"
+                },
+                "LUX": {
+                  "uk": "Люксембург",
+                  "en": "Luxembourg"
+                },
+                "CYP": {
+                  "uk": "Кіпр",
+                  "en": "Cyprus"
+                },
+                "MLT": {
+                  "uk": "Мальта",
+                  "en": "Malta"
+                },
+                "ARG": {
+                  "uk": "Аргентина",
+                  "en": "Argentina"
+                },
+                "CHL": {
+                  "uk": "Чилі",
+                  "en": "Chile"
+                },
+                "ZAF": {
+                  "uk": "ПАР",
+                  "en": "South Africa"
+                },
+                "NZL": {
+                  "uk": "Нова Зеландія",
+                  "en": "New Zealand"
+                },
+                "HKG": {
+                  "uk": "Гонконг",
+                  "en": "Hong Kong"
+                },
+                "MKD": {
+                  "uk": "Північна Македонія",
+                  "en": "North Macedonia"
+                },
+                "ALB": {
+                  "uk": "Албанія",
+                  "en": "Albania"
+                },
+                "BIH": {
+                  "uk": "Боснія і Герцеговина",
+                  "en": "Bosnia and Herzegovina"
+                },
+                "MNE": {
+                  "uk": "Чорногорія",
+                  "en": "Montenegro"
+                },
+                "ISL": {
+                  "uk": "Ісландія",
+                  "en": "Iceland"
+                },
+                "KGZ": {
+                  "uk": "Киргизстан",
+                  "en": "Kyrgyzstan"
+                },
+                "TJK": {
+                  "uk": "Таджикистан",
+                  "en": "Tajikistan"
+                },
+                "TKM": {
+                  "uk": "Туркменистан",
+                  "en": "Turkmenistan"
+                },
+                "ECU": {
+                  "uk": "Еквадор",
+                  "en": "Ecuador"
+                },
+                "COL": {
+                  "uk": "Колумбія",
+                  "en": "Colombia"
+                },
+                "PER": {
+                  "uk": "Перу",
+                  "en": "Peru"
+                },
+                "CRI": {
+                  "uk": "Коста-Рика",
+                  "en": "Costa Rica"
+                },
+                "LKA": {
+                  "uk": "Шрі-Ланка",
+                  "en": "Sri Lanka"
+                }
+              }
+            },
+            {
+              "key": "musd",
+              "label": {
+                "uk": "Експорт",
+                "en": "Exports"
+              },
+              "format": "money",
+              "unit": "$"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "У кого ми купуємо",
+            "en": "Who we buy from"
+          },
+          "note": {
+            "uk": "За 12 місяців",
+            "en": "Last 12 months"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_imf_imts_ukraine_trade_by_partner_monthly) AS as_of FROM (WITH m AS (SELECT COUNTERPART_COUNTRY AS c, TIME_PERIOD AS t, TRY_CAST(OBS_VALUE AS DOUBLE) AS v FROM t_imf_imts_ukraine_trade_by_partner_monthly WHERE INDICATOR = 'MG_CIF_USD' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL), p AS (SELECT DISTINCT t FROM m ORDER BY t DESC LIMIT 12) SELECT c AS country, round(sum(v), 0) AS musd FROM m WHERE t IN (SELECT t FROM p) AND c IN ('POL', 'DEU', 'EGY', 'NLD', 'ITA', 'CHN', 'TUR', 'MDA', 'ROU', 'HUN', 'ESP', 'CZE', 'BGR', 'IDN', 'SVK', 'USA', 'LTU', 'LBN', 'GBR', 'FRA', 'DZA', 'AUT', 'VNM', 'BEL', 'GRC', 'KAZ', 'YEM', 'ISR', 'GEO', 'ARE', 'LVA', 'IND', 'LBY', 'TUN', 'AZE', 'DNK', 'SGP', 'IRQ', 'SAU', 'UZB', 'MEX', 'KOR', 'JPN', 'SWE', 'CHE', 'TWN', 'FIN', 'AUS', 'NOR', 'MYS', 'THA', 'BRA', 'SVN', 'SRB', 'CAN', 'EST', 'HRV', 'PRT', 'IRL', 'MAR', 'PAK', 'BGD', 'PHL', 'ARM', 'JOR', 'KEN', 'NGA', 'ETH', 'SDN', 'OMN', 'QAT', 'KWT', 'LUX', 'CYP', 'MLT', 'ARG', 'CHL', 'ZAF', 'NZL', 'HKG', 'MKD', 'ALB', 'BIH', 'MNE', 'ISL', 'KGZ', 'TJK', 'TKM', 'ECU', 'COL', 'PER', 'CRI', 'LKA') GROUP BY 1 ORDER BY 2 DESC)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "country",
+              "label": {
+                "uk": "Країна",
+                "en": "Country"
+              },
+              "map": {
+                "POL": {
+                  "uk": "Польща",
+                  "en": "Poland"
+                },
+                "DEU": {
+                  "uk": "Німеччина",
+                  "en": "Germany"
+                },
+                "EGY": {
+                  "uk": "Єгипет",
+                  "en": "Egypt"
+                },
+                "NLD": {
+                  "uk": "Нідерланди",
+                  "en": "Netherlands"
+                },
+                "ITA": {
+                  "uk": "Італія",
+                  "en": "Italy"
+                },
+                "CHN": {
+                  "uk": "Китай",
+                  "en": "China"
+                },
+                "TUR": {
+                  "uk": "Туреччина",
+                  "en": "Türkiye"
+                },
+                "MDA": {
+                  "uk": "Молдова",
+                  "en": "Moldova"
+                },
+                "ROU": {
+                  "uk": "Румунія",
+                  "en": "Romania"
+                },
+                "HUN": {
+                  "uk": "Угорщина",
+                  "en": "Hungary"
+                },
+                "ESP": {
+                  "uk": "Іспанія",
+                  "en": "Spain"
+                },
+                "CZE": {
+                  "uk": "Чехія",
+                  "en": "Czechia"
+                },
+                "BGR": {
+                  "uk": "Болгарія",
+                  "en": "Bulgaria"
+                },
+                "IDN": {
+                  "uk": "Індонезія",
+                  "en": "Indonesia"
+                },
+                "SVK": {
+                  "uk": "Словаччина",
+                  "en": "Slovakia"
+                },
+                "USA": {
+                  "uk": "США",
+                  "en": "United States"
+                },
+                "LTU": {
+                  "uk": "Литва",
+                  "en": "Lithuania"
+                },
+                "LBN": {
+                  "uk": "Ліван",
+                  "en": "Lebanon"
+                },
+                "GBR": {
+                  "uk": "Велика Британія",
+                  "en": "United Kingdom"
+                },
+                "FRA": {
+                  "uk": "Франція",
+                  "en": "France"
+                },
+                "DZA": {
+                  "uk": "Алжир",
+                  "en": "Algeria"
+                },
+                "AUT": {
+                  "uk": "Австрія",
+                  "en": "Austria"
+                },
+                "VNM": {
+                  "uk": "В'єтнам",
+                  "en": "Vietnam"
+                },
+                "BEL": {
+                  "uk": "Бельгія",
+                  "en": "Belgium"
+                },
+                "GRC": {
+                  "uk": "Греція",
+                  "en": "Greece"
+                },
+                "KAZ": {
+                  "uk": "Казахстан",
+                  "en": "Kazakhstan"
+                },
+                "YEM": {
+                  "uk": "Ємен",
+                  "en": "Yemen"
+                },
+                "ISR": {
+                  "uk": "Ізраїль",
+                  "en": "Israel"
+                },
+                "GEO": {
+                  "uk": "Грузія",
+                  "en": "Georgia"
+                },
+                "ARE": {
+                  "uk": "ОАЕ",
+                  "en": "UAE"
+                },
+                "LVA": {
+                  "uk": "Латвія",
+                  "en": "Latvia"
+                },
+                "IND": {
+                  "uk": "Індія",
+                  "en": "India"
+                },
+                "LBY": {
+                  "uk": "Лівія",
+                  "en": "Libya"
+                },
+                "TUN": {
+                  "uk": "Туніс",
+                  "en": "Tunisia"
+                },
+                "AZE": {
+                  "uk": "Азербайджан",
+                  "en": "Azerbaijan"
+                },
+                "DNK": {
+                  "uk": "Данія",
+                  "en": "Denmark"
+                },
+                "SGP": {
+                  "uk": "Сінгапур",
+                  "en": "Singapore"
+                },
+                "IRQ": {
+                  "uk": "Ірак",
+                  "en": "Iraq"
+                },
+                "SAU": {
+                  "uk": "Саудівська Аравія",
+                  "en": "Saudi Arabia"
+                },
+                "UZB": {
+                  "uk": "Узбекистан",
+                  "en": "Uzbekistan"
+                },
+                "MEX": {
+                  "uk": "Мексика",
+                  "en": "Mexico"
+                },
+                "KOR": {
+                  "uk": "Південна Корея",
+                  "en": "South Korea"
+                },
+                "JPN": {
+                  "uk": "Японія",
+                  "en": "Japan"
+                },
+                "SWE": {
+                  "uk": "Швеція",
+                  "en": "Sweden"
+                },
+                "CHE": {
+                  "uk": "Швейцарія",
+                  "en": "Switzerland"
+                },
+                "TWN": {
+                  "uk": "Тайвань",
+                  "en": "Taiwan"
+                },
+                "FIN": {
+                  "uk": "Фінляндія",
+                  "en": "Finland"
+                },
+                "AUS": {
+                  "uk": "Австралія",
+                  "en": "Australia"
+                },
+                "NOR": {
+                  "uk": "Норвегія",
+                  "en": "Norway"
+                },
+                "MYS": {
+                  "uk": "Малайзія",
+                  "en": "Malaysia"
+                },
+                "THA": {
+                  "uk": "Таїланд",
+                  "en": "Thailand"
+                },
+                "BRA": {
+                  "uk": "Бразилія",
+                  "en": "Brazil"
+                },
+                "SVN": {
+                  "uk": "Словенія",
+                  "en": "Slovenia"
+                },
+                "SRB": {
+                  "uk": "Сербія",
+                  "en": "Serbia"
+                },
+                "CAN": {
+                  "uk": "Канада",
+                  "en": "Canada"
+                },
+                "EST": {
+                  "uk": "Естонія",
+                  "en": "Estonia"
+                },
+                "HRV": {
+                  "uk": "Хорватія",
+                  "en": "Croatia"
+                },
+                "PRT": {
+                  "uk": "Португалія",
+                  "en": "Portugal"
+                },
+                "IRL": {
+                  "uk": "Ірландія",
+                  "en": "Ireland"
+                },
+                "MAR": {
+                  "uk": "Марокко",
+                  "en": "Morocco"
+                },
+                "PAK": {
+                  "uk": "Пакистан",
+                  "en": "Pakistan"
+                },
+                "BGD": {
+                  "uk": "Бангладеш",
+                  "en": "Bangladesh"
+                },
+                "PHL": {
+                  "uk": "Філіппіни",
+                  "en": "Philippines"
+                },
+                "ARM": {
+                  "uk": "Вірменія",
+                  "en": "Armenia"
+                },
+                "JOR": {
+                  "uk": "Йорданія",
+                  "en": "Jordan"
+                },
+                "KEN": {
+                  "uk": "Кенія",
+                  "en": "Kenya"
+                },
+                "NGA": {
+                  "uk": "Нігерія",
+                  "en": "Nigeria"
+                },
+                "ETH": {
+                  "uk": "Ефіопія",
+                  "en": "Ethiopia"
+                },
+                "SDN": {
+                  "uk": "Судан",
+                  "en": "Sudan"
+                },
+                "OMN": {
+                  "uk": "Оман",
+                  "en": "Oman"
+                },
+                "QAT": {
+                  "uk": "Катар",
+                  "en": "Qatar"
+                },
+                "KWT": {
+                  "uk": "Кувейт",
+                  "en": "Kuwait"
+                },
+                "LUX": {
+                  "uk": "Люксембург",
+                  "en": "Luxembourg"
+                },
+                "CYP": {
+                  "uk": "Кіпр",
+                  "en": "Cyprus"
+                },
+                "MLT": {
+                  "uk": "Мальта",
+                  "en": "Malta"
+                },
+                "ARG": {
+                  "uk": "Аргентина",
+                  "en": "Argentina"
+                },
+                "CHL": {
+                  "uk": "Чилі",
+                  "en": "Chile"
+                },
+                "ZAF": {
+                  "uk": "ПАР",
+                  "en": "South Africa"
+                },
+                "NZL": {
+                  "uk": "Нова Зеландія",
+                  "en": "New Zealand"
+                },
+                "HKG": {
+                  "uk": "Гонконг",
+                  "en": "Hong Kong"
+                },
+                "MKD": {
+                  "uk": "Північна Македонія",
+                  "en": "North Macedonia"
+                },
+                "ALB": {
+                  "uk": "Албанія",
+                  "en": "Albania"
+                },
+                "BIH": {
+                  "uk": "Боснія і Герцеговина",
+                  "en": "Bosnia and Herzegovina"
+                },
+                "MNE": {
+                  "uk": "Чорногорія",
+                  "en": "Montenegro"
+                },
+                "ISL": {
+                  "uk": "Ісландія",
+                  "en": "Iceland"
+                },
+                "KGZ": {
+                  "uk": "Киргизстан",
+                  "en": "Kyrgyzstan"
+                },
+                "TJK": {
+                  "uk": "Таджикистан",
+                  "en": "Tajikistan"
+                },
+                "TKM": {
+                  "uk": "Туркменистан",
+                  "en": "Turkmenistan"
+                },
+                "ECU": {
+                  "uk": "Еквадор",
+                  "en": "Ecuador"
+                },
+                "COL": {
+                  "uk": "Колумбія",
+                  "en": "Colombia"
+                },
+                "PER": {
+                  "uk": "Перу",
+                  "en": "Peru"
+                },
+                "CRI": {
+                  "uk": "Коста-Рика",
+                  "en": "Costa Rica"
+                },
+                "LKA": {
+                  "uk": "Шрі-Ланка",
+                  "en": "Sri Lanka"
+                }
+              }
+            },
+            {
+              "key": "musd",
+              "label": {
+                "uk": "Імпорт",
+                "en": "Imports"
+              },
+              "format": "money",
+              "unit": "$"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Що продаємо і що купуємо",
+            "en": "What we sell and buy"
+          },
+          "note": {
+            "uk": "Від січня, порівняно з тими ж місяцями торік",
+            "en": "Since January, against the same months last year"
+          },
+          "sql": "WITH e0 AS (SELECT rn, trim(name_uk) AS grp, v FROM (UNPIVOT (SELECT rowid AS rn, name_uk, COLUMNS('^січ-.*\\*$') FROM t_nbu_goods_exports_by_product_group_monthly) ON COLUMNS(* EXCLUDE (rn, name_uk)) INTO NAME col VALUE v)), i0 AS (SELECT rn, trim(name_uk) AS grp, v FROM (UNPIVOT (SELECT rowid AS rn, name_uk, COLUMNS('^січ-.*\\*$') FROM t_nbu_goods_imports_by_product_group_monthly) ON COLUMNS(* EXCLUDE (rn, name_uk)) INTO NAME col VALUE v)), e AS (SELECT grp, v AS exp, CASE WHEN lead(grp) OVER (ORDER BY rn) LIKE 'Зміна%' THEN lead(v) OVER (ORDER BY rn) END AS exp_yoy FROM e0) SELECT e.grp, round(e.exp / 1000, 1) AS exp, round(i0.v / 1000, 1) AS imp, round(e.exp_yoy, 1) AS exp_yoy FROM e JOIN i0 USING (grp) WHERE e.grp IN ('Продовольчі товари та сировина для їх виробництва', 'Мінеральні продукти', 'Продукція хімічної та пов''язаних з нею галузей промисловості', 'Деревина та вироби з неї', 'Промислові вироби', 'Чорні й кольорові метали та вироби з них', 'Машини, устаткування, транспортні засоби та прилади', 'Різне (з урахуванням неформальної торгівлі)') ORDER BY e.exp DESC NULLS LAST",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "grp",
+              "label": {
+                "uk": "Товари",
+                "en": "Goods"
+              },
+              "map": {
+                "Продовольчі товари та сировина для їх виробництва": {
+                  "uk": "Агро і харчова продукція",
+                  "en": "Agri-food"
+                },
+                "Мінеральні продукти": {
+                  "uk": "Руда, паливо, мінерали",
+                  "en": "Ores, fuel, minerals"
+                },
+                "Продукція хімічної та пов'язаних з нею галузей промисловості": {
+                  "uk": "Хімія",
+                  "en": "Chemicals"
+                },
+                "Деревина та вироби з неї": {
+                  "uk": "Деревина й вироби з неї",
+                  "en": "Timber and wood goods"
+                },
+                "Промислові вироби": {
+                  "uk": "Інші промислові вироби",
+                  "en": "Other manufactured goods"
+                },
+                "Чорні й кольорові метали та вироби з них": {
+                  "uk": "Метали й металовироби",
+                  "en": "Metals and metal goods"
+                },
+                "Машини, устаткування, транспортні засоби та прилади": {
+                  "uk": "Машини, техніка, транспорт",
+                  "en": "Machinery and vehicles"
+                },
+                "Різне (з урахуванням неформальної торгівлі)": {
+                  "uk": "Інше",
+                  "en": "Other"
+                }
+              }
+            },
+            {
+              "key": "exp",
+              "label": {
+                "uk": "Експорт",
+                "en": "Exports"
+              },
+              "format": "money",
+              "unit": "млрд $",
+              "digits": 1
+            },
+            {
+              "key": "imp",
+              "label": {
+                "uk": "Імпорт",
+                "en": "Imports"
+              },
+              "format": "money",
+              "unit": "млрд $",
+              "digits": 1
+            },
+            {
+              "key": "exp_yoy",
+              "label": {
+                "uk": "Зміна експорту",
+                "en": "Export change"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Кому Україна продає найбільше товарів?",
+          "en": "Who buys the most Ukrainian goods?"
+        },
+        {
+          "uk": "Що Україна імпортує найбільше?",
+          "en": "What does Ukraine import the most?"
+        }
+      ]
+    }
+  ]
+}

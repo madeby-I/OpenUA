@@ -1,0 +1,639 @@
+{
+  "id": "finance",
+  "title": {"uk": "Фінанси", "en": "Finance"},
+  "summary": {"uk": "Курси, акції, ОВДП, ставки, банки і крипта", "en": "Rates, shares, bonds, interest, banks and crypto"},
+  "icon": "coins",
+  "also": ["economy-inflation", "economy-reserves", "prices-basket"],
+  "order": 10,
+  "categories": ["finance"],
+  "ask": [
+    {"uk": "Де сьогодні найвигідніше купити долар?", "en": "Where is the dollar cheapest to buy today?"},
+    {"uk": "Яка облікова ставка НБУ і як вона змінювалась?", "en": "What is the NBU key rate and how has it changed?"}
+  ],
+  "views": [
+    {
+      "id": "exchange-rates",
+      "title": {"uk": "Курси валют", "en": "Exchange rates"},
+      "summary": {"uk": "Долар і євро: курс НБУ, банків і карток", "en": "Dollar and euro: NBU, bank and card rates"},
+      "size": "l",
+      "sources": ["nbu-exchange-rates", "monobank-currency", "privatbank-cash-rates", "privatbank-card-rates", "nbu-cash-fx-market-daily"],
+      "headline": {
+        "sql": "SELECT rate AS usd, TRY_STRPTIME(exchangedate, '%d.%m.%Y')::DATE AS valid_on FROM t_nbu_exchange_rates WHERE cc = 'USD'", "as_of": "valid_on", "stale_by": "check",
+        "value": {"key": "usd", "format": "money", "unit": "₴", "digits": 2},
+        "caption": {"uk": "Долар, офіційний курс", "en": "US dollar, official rate"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Офіційний курс НБУ", "en": "NBU official rate"},
+          "sql": "SELECT max(rate) FILTER (WHERE cc = 'EUR') AS eur, max(rate) FILTER (WHERE cc = 'PLN') AS pln, max(rate) FILTER (WHERE cc = 'GBP') AS gbp, max(rate) FILTER (WHERE cc = 'CNY') AS cny, max(TRY_STRPTIME(exchangedate, '%d.%m.%Y'))::DATE AS valid_on FROM t_nbu_exchange_rates", "as_of": "valid_on",
+          "fields": [{"key": "eur", "label": {"uk": "Євро", "en": "Euro"}, "format": "money", "unit": "₴", "digits": 2}, {"key": "pln", "label": {"uk": "Злотий", "en": "Polish zloty"}, "format": "money", "unit": "₴", "digits": 2}, {"key": "gbp", "label": {"uk": "Фунт стерлінгів", "en": "British pound"}, "format": "money", "unit": "₴", "digits": 2}, {"key": "cny", "label": {"uk": "Юань", "en": "Chinese yuan"}, "format": "money", "unit": "₴", "digits": 2}]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "У банках: купівля і продаж", "en": "At banks: buy and sell"},
+          "note": {
+            "uk": "Готівка, середнє за всіма банками",
+            "en": "Cash, average of all banks"
+          },
+          "sql": "SELECT *, (SELECT max(strptime(dt, '%Y%m%d'))::DATE FROM t_nbu_cash_fx_market_daily) AS as_of FROM (SELECT src, cur, buy, sell FROM (SELECT 'market_cash' AS src, CASE r030 WHEN '840' THEN 'USD' ELSE 'EUR' END AS cur, max(value) FILTER (WHERE id_api = 'AvgKursBuy') AS buy, max(value) FILTER (WHERE id_api = 'AvgKursSel') AS sell FROM t_nbu_cash_fx_market_daily WHERE r030 IN ('840', '978') AND dt = (SELECT max(dt) FROM t_nbu_cash_fx_market_daily WHERE id_api = 'AvgKursSel') GROUP BY r030 UNION ALL SELECT 'privat_cash', ccy, TRY_CAST(buy AS DOUBLE), TRY_CAST(sale AS DOUBLE) FROM t_privatbank_cash_rates WHERE ccy IN ('USD', 'EUR') UNION ALL SELECT 'privat_card', ccy, TRY_CAST(buy AS DOUBLE), TRY_CAST(sale AS DOUBLE) FROM t_privatbank_card_rates WHERE ccy IN ('USD', 'EUR') UNION ALL SELECT 'mono_card', CASE currencyCodeA WHEN 840 THEN 'USD' ELSE 'EUR' END, rateBuy, rateSell FROM t_monobank_currency WHERE currencyCodeA IN (840, 978) AND currencyCodeB = 980) x WHERE buy IS NOT NULL AND sell IS NOT NULL ORDER BY cur DESC, CASE src WHEN 'market_cash' THEN 0 WHEN 'privat_cash' THEN 1 WHEN 'privat_card' THEN 2 ELSE 3 END)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "src",
+              "label": {"uk": "Де", "en": "Where"},
+              "map": {
+                "market_cash": {"uk": "Усі банки, готівка (середній)", "en": "All banks, cash (average)"},
+                "privat_cash": {"uk": "ПриватБанк, готівка", "en": "PrivatBank, cash"},
+                "privat_card": {"uk": "ПриватБанк, картка", "en": "PrivatBank, card"},
+                "mono_card": {"uk": "Monobank, картка", "en": "Monobank, card"}
+              }
+            },
+            {
+              "key": "cur",
+              "label": {"uk": "Валюта", "en": "Currency"},
+              "map": {"USD": {"uk": "Долар", "en": "US dollar"}, "EUR": {"uk": "Євро", "en": "Euro"}, "UAH": {"uk": "Гривня", "en": "Hryvnia"}}
+            },
+            {"key": "buy", "label": {"uk": "Купує", "en": "Buys"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "sell", "label": {"uk": "Продає", "en": "Sells"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Долар у банках за тиждень", "en": "The dollar at banks this week"},
+          "sql": "WITH d AS (SELECT strptime(dt, '%Y%m%d')::DATE AS day, max(value) FILTER (WHERE id_api = 'AvgKursBuy') AS buy, max(value) FILTER (WHERE id_api = 'AvgKursSel') AS sell FROM t_nbu_cash_fx_market_daily WHERE r030 = '840' AND id_api IN ('AvgKursBuy', 'AvgKursSel') AND TRY_STRPTIME(dt, '%Y%m%d') IS NOT NULL GROUP BY dt) SELECT day, buy, sell, sell - lag(sell) OVER (ORDER BY day) AS delta FROM d WHERE sell IS NOT NULL ORDER BY day DESC", "as_of": "day",
+          "limit": 5,
+          "fields": [
+            {"key": "day", "label": {"uk": "День", "en": "Day"}, "format": "date"},
+            {"key": "buy", "label": {"uk": "Купують", "en": "Buy"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "sell", "label": {"uk": "Продають", "en": "Sell"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "delta", "label": {"uk": "За день", "en": "Day change"}, "format": "change", "unit": "₴", "digits": 2, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Офіційні курси інших валют", "en": "Official rates of other currencies"},
+          "note": {"uk": "Гривень за одиницю валюти, а де вказано — за 10 чи 100", "en": "Hryvnias per unit of currency, or per 10 or 100 where shown"},
+          "sql": "SELECT cc AS currency, rate * CASE WHEN cc IN ('JPY', 'HUF') THEN 100 WHEN cc = 'TRY' THEN 10 ELSE 1 END AS rate, TRY_STRPTIME(exchangedate, '%d.%m.%Y')::DATE AS valid_on FROM t_nbu_exchange_rates WHERE cc IN ('CNY', 'TRY', 'CZK', 'CHF', 'HUF', 'RON', 'MDL', 'JPY', 'CAD', 'AED') AND rate IS NOT NULL ORDER BY list_position(['CNY', 'TRY', 'CZK', 'CHF', 'HUF', 'RON', 'MDL', 'JPY', 'CAD', 'AED'], cc)", "as_of": "valid_on", "stale_by": "check",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "currency",
+              "label": {"uk": "Валюта", "en": "Currency"},
+              "map": {
+                "CNY": {"uk": "Китайський юань", "en": "Chinese yuan"},
+                "TRY": {"uk": "10 турецьких лір", "en": "10 Turkish lira"},
+                "CZK": {"uk": "Чеська крона", "en": "Czech koruna"},
+                "CHF": {"uk": "Швейцарський франк", "en": "Swiss franc"},
+                "HUF": {"uk": "100 угорських форинтів", "en": "100 Hungarian forints"},
+                "RON": {"uk": "Румунський лей", "en": "Romanian leu"},
+                "MDL": {"uk": "Молдовський лей", "en": "Moldovan leu"},
+                "JPY": {"uk": "100 японських єн", "en": "100 Japanese yen"},
+                "CAD": {"uk": "Канадський долар", "en": "Canadian dollar"},
+                "AED": {"uk": "Дирхам ОАЕ", "en": "UAE dirham"}
+              }
+            },
+            {"key": "rate", "label": {"uk": "Курс НБУ", "en": "NBU rate"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Де сьогодні найвигідніше купити долар?", "en": "Where is the dollar cheapest to buy today?"},
+        {"uk": "Наскільки курс у банках відрізняється від офіційного?", "en": "How far are bank rates from the official rate?"}
+      ]
+    },
+    {
+      "id": "finance-stock-market",
+      "title": {"uk": "Фондовий ринок", "en": "Stock market"},
+      "summary": {"uk": "Акції на біржі: ціни, обіг, хто купує пакети", "en": "Shares on the exchange: prices, turnover, who buys stakes"},
+      "size": "m",
+      "sources": [
+        "pfts-shares-quotes",
+        "pfts-trading-results",
+        "pfts-index-latest",
+        "nssmc-significant-shareholders"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"tradedate\", '%d.%m.%Y'))::DATE FROM t_pfts_index_latest) AS as_of FROM (SELECT thisvalue AS idx FROM t_pfts_index_latest WHERE thisvalue IS NOT NULL ORDER BY TRY_STRPTIME(tradedate, '%d.%m.%Y') DESC NULLS LAST LIMIT 1)", "as_of": "as_of",
+        "value": {"key": "idx", "format": "number", "digits": 2},
+        "caption": {"uk": "Індекс ПФТС, пунктів", "en": "PFTS index, points"}
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {"uk": "Акції на біржі ПФТС", "en": "Shares on the PFTS exchange"},
+          "note": {
+            "uk": "Акції, з якими були угоди за 30 днів. Спершу українські, далі іноземні, як-от Meta",
+            "en": "Shares with deals in the last 30 days. Ukrainian companies first, then foreign ones such as Meta, priced in hryvnia"
+          },
+          "sql": "WITH s AS (SELECT ticker, any_value(name) AS name, any_value(isin) AS isin FROM t_pfts_shares_quotes GROUP BY ticker), h AS (SELECT data->>'ticker' AS ticker, TRY_STRPTIME(data->>'tradedate', '%d.%m.%Y')::DATE AS day, TRY_CAST(data->>'security_amount' AS DOUBLE) AS amount, TRY_CAST(data->>'security_quantity' AS DOUBLE) AS qty FROM records WHERE source_id = 'pfts-trading-results'), top AS (SELECT max(day) AS maxday FROM h), d AS (SELECT h.ticker, h.day, h.amount, h.amount / h.qty AS price, row_number() OVER (PARTITION BY h.ticker ORDER BY h.day DESC) AS rn FROM h JOIN s USING (ticker) WHERE h.amount > 0 AND h.qty > 0), agg AS (SELECT ticker, max(price) FILTER (WHERE rn = 1) AS price, max(price) FILTER (WHERE rn = 2) AS prev, max(day) AS last_day, sum(amount) FILTER (WHERE day > (SELECT maxday FROM top) - 30) AS vol FROM d GROUP BY ticker) SELECT CASE WHEN agg.ticker IN ('ACRB', 'AGLZ', 'BANK', 'BASTR', 'BAVL', 'BEPR', 'BIINV', 'BPVD', 'BSST', 'BTRC', 'BTRCH', 'CEEN', 'FARM', 'GFARM', 'IFDAKAR', 'IFENTF', 'IFFGRC', 'IFRATR', 'IFSTARB', 'IFZEMA', 'INDB', 'INTD', 'JTIU', 'KMED', 'KVBZ', 'MFARM', 'MSICH', 'NDUA', 'NFER', 'NITR', 'NVTR', 'OCAB', 'TATM', 'TREVO', 'UBRR', 'UGZB', 'USIB', 'UTLM', 'ZUKB', 'AAAU', 'AAPL', 'AIA', 'AMD', 'AMZN', 'AST', 'BAC', 'C', 'CAT', 'CSPX', 'CSX', 'CVX', 'DE', 'DIS', 'DOW', 'DTLA', 'EEM', 'EQR', 'FXPO', 'GDX', 'GLD', 'GOOGL', 'GS', 'IMC', 'INTC', 'IXJ', 'JNJ', 'KCEL', 'KER', 'KO', 'MCD', 'META', 'MHPC', 'MLK', 'MRK', 'MSFT', 'NFLX', 'NKE', 'NVDA', 'PEP', 'PFE', 'PG', 'PYPL', 'QCOM', 'QQQ', 'RXI', 'SBUX', 'SPY', 'TLT', 'TSLA', 'UKRP', 'UPS', 'V', 'VG8', 'VOO', 'WMT') THEN agg.ticker ELSE (SELECT CASE WHEN n = upper(n) AND length(n) > 4 THEN array_to_string(list_transform(string_split(lower(n), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE n END FROM (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(split_part(s.name, ' - ', 1), '[\"«»“”]|\\s*\\(.*\\)\\s*$', '', 'g'), '\\s+', ' ', 'g'), '^\\s*((ДПАТ|ПАТ|ПРАТ|ПрАТ|АТ|АБ|АКБ|АКЦІОНЕРНЕ ТОВАРИСТВО|ЗНВКІФ|ЗНКІФ|THE)\\s+)+', '', 'i'), '[,\\s&]+(INC\\.?|INCORPORATED|CORPORATION|CORP\\.?|COMPANY|CO\\.?|PLC|S\\.A\\.|SE|AG|N\\.V\\.|U\\.S\\.A\\.|LIMITED|PUBLIC COMPANY LIMITED|HOLDINGS?|GROUP)([\\s,]|$).*$', '', 'i')) AS n)) END AS company, agg.price, (agg.price / agg.prev - 1) * 100 AS change_pct, agg.vol / 1e3 AS vol_k FROM agg JOIN s USING (ticker) WHERE agg.last_day > (SELECT maxday FROM top) - 30 ORDER BY s.isin LIKE 'UA%' DESC, agg.vol DESC NULLS LAST", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "company",
+              "label": {"uk": "Компанія", "en": "Company"},
+              "map": {
+                "ACRB": {"uk": "Акордбанк", "en": "Accordbank"},
+                "AGLZ": {"uk": "Украгролізинг", "en": "Ukragroleasing"},
+                "BANK": {"uk": "Ощадбанк", "en": "Oschadbank"},
+                "BASTR": {"uk": "Агропросперіс Банк", "en": "Agroprosperis Bank"},
+                "BAVL": {"uk": "Райффайзен Банк", "en": "Raiffeisen Bank"},
+                "BEPR": {"uk": "Європейський промисловий банк", "en": "European Industrial Bank"},
+                "BIINV": {"uk": "Міжнародний інвестиційний банк", "en": "International Investment Bank"},
+                "BPVD": {"uk": "Банк «Південний»", "en": "Pivdennyi Bank"},
+                "BSST": {"uk": "Таскомбанк", "en": "Taskombank"},
+                "BTRC": {"uk": "Банк Траст-Капітал", "en": "Bank Trust-Capital"},
+                "BTRCH": {"uk": "Банк 3/4", "en": "Bank 3/4"},
+                "CEEN": {"uk": "Центренерго", "en": "Centrenergo"},
+                "FARM": {"uk": "Фармак", "en": "Farmak"},
+                "GFARM": {"uk": "Галичфарм", "en": "Halychpharm"},
+                "IFDAKAR": {"uk": "Фонд «Дакар»", "en": "Dakar fund"},
+                "IFENTF": {"uk": "Фонд «Ентерпрайз Фонд Ін»", "en": "Enterprise Fund In"},
+                "IFFGRC": {"uk": "Фонд «Фінгрін Капітал»", "en": "Fingreen Capital fund"},
+                "IFRATR": {"uk": "Фонд «Ратибор»", "en": "Ratybor fund"},
+                "IFSTARB": {"uk": "Фонд «Старбест»", "en": "Starbest fund"},
+                "IFZEMA": {"uk": "Перший український аграрний фонд", "en": "First Ukrainian Agrarian Fund"},
+                "INDB": {"uk": "Індустріалбанк", "en": "Industrialbank"},
+                "INTD": {"uk": "Інтерпайп Дніпропетровський втормет", "en": "Interpipe Dnipro Vtormet"},
+                "JTIU": {"uk": "Джей Ті Інтернешнл Україна", "en": "JTI Ukraine"},
+                "KMED": {"uk": "Київмедпрепарат", "en": "Kyivmedpreparat"},
+                "KVBZ": {"uk": "Крюківський вагонобудівний завод", "en": "Kryukiv Railway Car Plant"},
+                "MFARM": {"uk": "Монфарм", "en": "Monfarm"},
+                "MSICH": {"uk": "Мотор Січ", "en": "Motor Sich"},
+                "NDUA": {"uk": "Національний депозитарій", "en": "National Depository"},
+                "NFER": {"uk": "Нікопольський завод феросплавів", "en": "Nikopol Ferroalloy Plant"},
+                "NITR": {"uk": "Інтерпайп Нижньодніпровський трубний", "en": "Interpipe Nyzhnodniprovskyi Pipe"},
+                "NVTR": {"uk": "Інтерпайп Новомосковський трубний", "en": "Interpipe Novomoskovsk Pipe"},
+                "OCAB": {"uk": "Одескабель", "en": "Odeskabel"},
+                "TATM": {"uk": "Українські енергетичні машини", "en": "Ukrainian Energy Machines"},
+                "TREVO": {"uk": "Трейдинг Ево", "en": "Trading Evo"},
+                "UBRR": {"uk": "Укрбанк реконструкції та розвитку", "en": "Ukrainian Bank for Reconstruction and Development"},
+                "UGZB": {"uk": "Укргазбанк", "en": "Ukrgasbank"},
+                "USIB": {"uk": "Укрсиббанк", "en": "UkrSibbank"},
+                "UTLM": {"uk": "Укртелеком", "en": "Ukrtelecom"},
+                "ZUKB": {"uk": "Кредобанк", "en": "Kredobank"},
+                "AAAU": {"uk": "Фонд золота (Goldman Sachs)", "en": "Gold fund (Goldman Sachs)"},
+                "AAPL": {"uk": "Apple", "en": "Apple"},
+                "AIA": {"uk": "Фонд 50 компаній Азії", "en": "Asia 50 fund"},
+                "AMD": {"uk": "AMD", "en": "AMD"},
+                "AMZN": {"uk": "Amazon", "en": "Amazon"},
+                "AST": {"uk": "Астарта", "en": "Astarta"},
+                "BAC": {"uk": "Bank of America", "en": "Bank of America"},
+                "C": {"uk": "Citigroup", "en": "Citigroup"},
+                "CAT": {"uk": "Caterpillar", "en": "Caterpillar"},
+                "CSPX": {"uk": "Фонд S&P 500 (iShares)", "en": "S&P 500 fund (iShares)"},
+                "CSX": {"uk": "CSX", "en": "CSX"},
+                "CVX": {"uk": "Chevron", "en": "Chevron"},
+                "DE": {"uk": "John Deere", "en": "John Deere"},
+                "DIS": {"uk": "Disney", "en": "Disney"},
+                "DOW": {"uk": "Dow", "en": "Dow"},
+                "DTLA": {"uk": "Фонд облігацій США 20+ років (iShares)", "en": "US 20+ year bond fund (iShares)"},
+                "EEM": {"uk": "Фонд ринків, що розвиваються", "en": "Emerging markets fund"},
+                "EQR": {"uk": "Equity Residential", "en": "Equity Residential"},
+                "FXPO": {"uk": "Ferrexpo", "en": "Ferrexpo"},
+                "GDX": {"uk": "Фонд золотодобувних компаній", "en": "Gold miners fund"},
+                "GLD": {"uk": "Фонд золота (SPDR)", "en": "Gold fund (SPDR)"},
+                "GOOGL": {"uk": "Alphabet (Google)", "en": "Alphabet (Google)"},
+                "GS": {"uk": "Goldman Sachs", "en": "Goldman Sachs"},
+                "IMC": {"uk": "IMC", "en": "IMC"},
+                "INTC": {"uk": "Intel", "en": "Intel"},
+                "IXJ": {"uk": "Фонд охорони здоровʼя", "en": "Global healthcare fund"},
+                "JNJ": {"uk": "Johnson & Johnson", "en": "Johnson & Johnson"},
+                "KCEL": {"uk": "Kcell", "en": "Kcell"},
+                "KER": {"uk": "Кернел", "en": "Kernel"},
+                "KO": {"uk": "Coca-Cola", "en": "Coca-Cola"},
+                "MCD": {"uk": "McDonald's", "en": "McDonald's"},
+                "META": {"uk": "Meta", "en": "Meta"},
+                "MHPC": {"uk": "МХП", "en": "MHP"},
+                "MLK": {"uk": "Мілкіленд", "en": "Milkiland"},
+                "MRK": {"uk": "Merck", "en": "Merck"},
+                "MSFT": {"uk": "Microsoft", "en": "Microsoft"},
+                "NFLX": {"uk": "Netflix", "en": "Netflix"},
+                "NKE": {"uk": "Nike", "en": "Nike"},
+                "NVDA": {"uk": "Nvidia", "en": "Nvidia"},
+                "PEP": {"uk": "PepsiCo", "en": "PepsiCo"},
+                "PFE": {"uk": "Pfizer", "en": "Pfizer"},
+                "PG": {"uk": "Procter & Gamble", "en": "Procter & Gamble"},
+                "PYPL": {"uk": "PayPal", "en": "PayPal"},
+                "QCOM": {"uk": "Qualcomm", "en": "Qualcomm"},
+                "QQQ": {"uk": "Фонд Nasdaq-100", "en": "Nasdaq-100 fund"},
+                "RXI": {"uk": "Фонд споживчих компаній", "en": "Consumer discretionary fund"},
+                "SBUX": {"uk": "Starbucks", "en": "Starbucks"},
+                "SPY": {"uk": "Фонд S&P 500 (SPDR)", "en": "S&P 500 fund (SPDR)"},
+                "TLT": {"uk": "Фонд облігацій США 20+ років", "en": "US 20+ year bond fund"},
+                "TSLA": {"uk": "Tesla", "en": "Tesla"},
+                "UKRP": {"uk": "Укрпродукт", "en": "Ukrproduct"},
+                "UPS": {"uk": "UPS", "en": "UPS"},
+                "V": {"uk": "Visa", "en": "Visa"},
+                "VG8": {"uk": "Varengold Bank", "en": "Varengold Bank"},
+                "VOO": {"uk": "Фонд S&P 500 (Vanguard)", "en": "S&P 500 fund (Vanguard)"},
+                "WMT": {"uk": "Walmart", "en": "Walmart"}
+              }
+            },
+            {"key": "price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴"},
+            {"key": "change_pct", "label": {"uk": "Зміна", "en": "Change"}, "format": "change", "unit": "%", "digits": 1, "better": "up"},
+            {"key": "vol_k", "label": {"uk": "Обіг за 30 днів", "en": "30-day turnover"}, "format": "money", "unit": "тис ₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "stats",
+          "title": {"uk": "Як рухається індекс", "en": "How the index moves"},
+          "sql": "SELECT thisvalue AS idx, (thisvalue / NULLIF(prevvalue, 0) - 1) * 100 AS change_pct, max52Value AS high, min52Value AS low, TRY_STRPTIME(tradedate, '%d.%m.%Y')::DATE AS day FROM t_pfts_index_latest WHERE thisvalue IS NOT NULL ORDER BY TRY_STRPTIME(tradedate, '%d.%m.%Y') DESC NULLS LAST LIMIT 1", "as_of": "day",
+          "fields": [
+            {"key": "change_pct", "label": {"uk": "За день", "en": "Day change"}, "format": "change", "unit": "%", "digits": 2, "better": "up"},
+            {"key": "high", "label": {"uk": "Максимум за рік", "en": "52-week high"}, "format": "number", "digits": 2},
+            {"key": "low", "label": {"uk": "Мінімум за рік", "en": "52-week low"}, "format": "number", "digits": 2}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Якими акціями найбільше торгують на ПФТС?", "en": "Which shares trade most on PFTS?"},
+        {"uk": "Хто зараз скуповує акції українських компаній?", "en": "Who is buying shares in Ukrainian companies now?"}
+      ]
+    },
+    {
+      "id": "finance-rates",
+      "title": {"uk": "Процентні ставки", "en": "Interest rates"},
+      "summary": {"uk": "Облікова ставка і ціна кредиту для бізнесу", "en": "Key rate and what business loans cost"},
+      "size": "s",
+      "sources": [
+        "nbu-key-policy-rate",
+        "minfin-uird-deposit-index-uah",
+        "nbu-new-loan-deposit-rates-national-by-sector",
+        "nbu-new-business-loan-rates-by-firm-size",
+        "nbu-new-loan-rates-sole-proprietors"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(day) FROM (SELECT strptime(dt, '%Y%m%d')::DATE AS day, value, lag(value) OVER (ORDER BY dt) AS prev FROM t_nbu_key_policy_rate WHERE id_api = 'KEY_PolicyRate' AND value IS NOT NULL) WHERE prev IS NULL OR value <> prev) AS as_of FROM (SELECT (SELECT value FROM t_nbu_key_policy_rate WHERE id_api = 'KEY_PolicyRate' AND value IS NOT NULL ORDER BY dt DESC LIMIT 1) AS rate)", "as_of": "as_of", "since": true,
+        "value": {"key": "rate", "format": "percent", "digits": 1},
+        "caption": {"uk": "Облікова ставка НБУ", "en": "NBU key policy rate"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Скільки коштують гроші", "en": "What money costs"},
+          "note": {
+            "uk": "Середні ставки за рік, у гривні",
+            "en": "Average rates per year, in hryvnia"
+          },
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_new_loan_deposit_rates_national_by_sector) AS as_of FROM (SELECT (SELECT value FROM t_nbu_new_loan_deposit_rates_national_by_sector WHERE id_api = 'New_Loans_NFinCorp' AND tzep = 'f_m_ir' AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#' AND odk111 = 'total' AND odkodter = 'total' ORDER BY dt DESC LIMIT 1) AS loan_biz, (SELECT value FROM t_nbu_new_loan_deposit_rates_national_by_sector WHERE id_api = 'New_Deposits_NFinCorp' AND tzep = 'f_m_ir' AND odr030 = '01' AND ods180 = 'total' AND odf074 = 'total' AND k140 = '#' AND odk111 = 'total' AND odkodter = 'total' ORDER BY dt DESC LIMIT 1) AS deposit_biz, (SELECT TRY_CAST(replace(uird_uah_12m, ',', '.') AS DOUBLE) FROM t_minfin_uird_deposit_index_uah WHERE TRY_STRPTIME(left(date, 10), '%d.%m.%Y') IS NOT NULL ORDER BY strptime(left(date, 10), '%d.%m.%Y') DESC LIMIT 1) AS uird_12m, (SELECT substr(max(dt), 5, 2) FROM t_nbu_new_loan_deposit_rates_national_by_sector WHERE id_api = 'New_Loans_NFinCorp') AS month)", "as_of": "as_of",
+          "fields": [
+            {"key": "loan_biz", "label": {"uk": "Кредит для бізнесу", "en": "Business loan"}, "format": "percent", "digits": 1},
+            {"key": "deposit_biz", "label": {"uk": "Депозит для бізнесу", "en": "Business deposit"}, "format": "percent", "digits": 1},
+            {"key": "uird_12m", "label": {"uk": "Депозит для людей на рік", "en": "1-year household deposit"}, "format": "percent", "digits": 1}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Кредит у гривні: хто скільки платить", "en": "UAH loans: who pays what"},
+          "sql": "SELECT *, (SELECT strftime(strptime(max(dt), '%Y%m%d') - INTERVAL 1 MONTH, '%Y-%m') FROM t_nbu_new_business_loan_rates_by_firm_size) AS as_of FROM (WITH b AS (SELECT CASE k140 WHEN '1' THEN 'large' WHEN '2' THEN 'medium' WHEN '3' THEN 'small' ELSE 'micro' END AS size, max(value) FILTER (WHERE tzep = 'f_m_ir') AS rate, max(value) FILTER (WHERE tzep = 'f_m_v') AS vol FROM t_nbu_new_business_loan_rates_by_firm_size WHERE dt = (SELECT max(dt) FROM t_nbu_new_business_loan_rates_by_firm_size) AND odr030 = '01' AND ods180 = 'total' AND odk111 = 'total' AND odkodter = 'total' AND odf074 = 'total' AND k140 IN ('1', '2', '3', '4', '5', '6', '7') GROUP BY k140), f AS (SELECT k140, max(value) FILTER (WHERE tzep = 'f_m_ir') AS rate, max(value) FILTER (WHERE tzep = 'f_m_v') AS vol FROM t_nbu_new_loan_rates_sole_proprietors WHERE dt = (SELECT max(dt) FROM t_nbu_new_loan_rates_sole_proprietors) AND odr030 = '01' AND ods180 = 'total' AND odk111 = 'total' AND odkodter = 'total' AND odf074 = 'total' AND k140 <> '#' GROUP BY k140), t AS (SELECT size, sum(rate * vol) / sum(vol) AS rate, sum(vol) AS vol FROM b WHERE vol > 0 AND rate IS NOT NULL GROUP BY size UNION ALL SELECT 'fop', sum(rate * vol) / sum(vol), sum(vol) FROM f WHERE vol > 0 AND rate IS NOT NULL) SELECT size, rate, vol / 1000 AS volume_bn FROM t WHERE rate IS NOT NULL ORDER BY CASE size WHEN 'large' THEN 1 WHEN 'medium' THEN 2 WHEN 'small' THEN 3 WHEN 'micro' THEN 4 ELSE 5 END)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "size",
+              "label": {"uk": "Бізнес", "en": "Business"},
+              "map": {
+                "large": {"uk": "Великий", "en": "Large"},
+                "medium": {"uk": "Середній", "en": "Medium"},
+                "small": {"uk": "Малий", "en": "Small"},
+                "micro": {"uk": "Мікро", "en": "Micro"},
+                "fop": {"uk": "ФОП", "en": "Sole proprietors"}
+              }
+            },
+            {"key": "rate", "label": {"uk": "Ставка", "en": "Rate"}, "format": "percent", "digits": 1},
+            {"key": "volume_bn", "label": {"uk": "Видано за місяць", "en": "Issued in a month"}, "format": "money", "unit": "млрд ₴", "digits": 1}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Як змінювалась облікова ставка", "en": "Key rate changes"},
+          "sql": "WITH k AS (SELECT strptime(dt, '%Y%m%d')::DATE AS day, value AS rate, lag(value) OVER (ORDER BY dt) AS prev FROM t_nbu_key_policy_rate WHERE id_api = 'KEY_PolicyRate' AND value IS NOT NULL AND TRY_STRPTIME(dt, '%Y%m%d') IS NOT NULL) SELECT day, rate, rate - prev AS delta FROM k WHERE prev IS NOT NULL AND rate <> prev ORDER BY day DESC", "as_of": "day", "since": true,
+          "limit": 8,
+          "fields": [
+            {"key": "day", "label": {"uk": "З дати", "en": "From"}, "format": "date"},
+            {"key": "rate", "label": {"uk": "Ставка", "en": "Rate"}, "format": "percent", "digits": 1},
+            {"key": "delta", "label": {"uk": "Зміна", "en": "Change"}, "format": "change", "unit": "п.п.", "digits": 1, "better": "down"}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Під який відсоток малий бізнес бере кредит у гривні?", "en": "What rate does a small business pay for a UAH loan?"},
+        {"uk": "Коли НБУ востаннє змінював облікову ставку?", "en": "When did the NBU last change the key rate?"}
+      ]
+    },
+    {
+      "id": "finance-bonds",
+      "title": {"uk": "Державні облігації (ОВДП)", "en": "Government bonds"},
+      "summary": {"uk": "Дохідність на аукціонах і ціни на біржі", "en": "Auction yields and exchange prices"},
+      "size": "s",
+      "sources": ["nbu-ovdp-auction-results", "pfts-ovdp-secondary-quotes", "nbu-ovdp-holders-daily", "nbu-exchange-rates"],
+      "headline": {
+        "sql": "SELECT max(AvgLevel) AS best, max(TRY_STRPTIME(AuctionDate, '%d.%m.%Y'))::DATE AS day FROM t_nbu_ovdp_auction_results WHERE ValCode = 'UAH'", "as_of": "day", "stale_by": "never",
+        "value": {"key": "best", "format": "percent", "digits": 2},
+        "caption": {"uk": "Найвища дохідність на останньому аукціоні", "en": "Top yield at the latest auction"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Останній аукціон Мінфіну", "en": "Latest Finance Ministry auction"},
+          "sql": "SELECT max(TRY_STRPTIME(AuctionDate, '%d.%m.%Y'))::DATE AS day, sum(Attraction * CASE WHEN ValCode = 'UAH' THEN 1 ELSE (SELECT rate FROM t_nbu_exchange_rates r WHERE r.cc = a.ValCode) END) / 1e9 AS raised_bn, sum(VolumeSubmit * CASE WHEN ValCode = 'UAH' THEN 1 ELSE (SELECT rate FROM t_nbu_exchange_rates r WHERE r.cc = a.ValCode) END) / 1e9 AS demand_bn, (SELECT total / 1e6 FROM t_nbu_ovdp_holders_daily WHERE bond_type = 'Total' AND total IS NOT NULL ORDER BY date DESC LIMIT 1) AS outstanding_trn FROM t_nbu_ovdp_auction_results a", "as_of": "day",
+          "fields": [
+            {"key": "raised_bn", "label": {"uk": "Залучено", "en": "Raised"}, "format": "money", "unit": "млрд ₴", "digits": 1},
+            {"key": "demand_bn", "label": {"uk": "Попит інвесторів", "en": "Investor demand"}, "format": "money", "unit": "млрд ₴", "digits": 1},
+            {
+              "key": "outstanding_trn",
+              "label": {"uk": "Усього ОВДП в обігу", "en": "All bonds outstanding"},
+              "format": "money",
+              "unit": "трлн ₴",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Що продали на аукціоні", "en": "What sold at auction"},
+          "note": {"uk": "Дохідність — середньозважена річна", "en": "Yield is the weighted average per year"},
+          "sql": "SELECT TRY_STRPTIME(RepayDate, '%d.%m.%Y')::DATE AS maturity, ValCode AS cur, AvgLevel AS yield, Attraction * CASE WHEN ValCode = 'UAH' THEN 1 ELSE (SELECT rate FROM t_nbu_exchange_rates r WHERE r.cc = a.ValCode) END / 1e9 AS raised_bn FROM t_nbu_ovdp_auction_results a WHERE AvgLevel IS NOT NULL ORDER BY maturity", "as_of": "maturity",
+          "limit": 10,
+          "fields": [
+            {"key": "maturity", "label": {"uk": "Погашення", "en": "Matures"}, "format": "date"},
+            {
+              "key": "cur",
+              "label": {"uk": "Валюта", "en": "Currency"},
+              "map": {"USD": {"uk": "Долар", "en": "US dollar"}, "EUR": {"uk": "Євро", "en": "Euro"}, "UAH": {"uk": "Гривня", "en": "Hryvnia"}}
+            },
+            {"key": "yield", "label": {"uk": "Дохідність", "en": "Yield"}, "format": "percent", "digits": 2},
+            {"key": "raised_bn", "label": {"uk": "Залучено", "en": "Raised"}, "format": "money", "unit": "млрд ₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Купити на біржі ПФТС", "en": "Buy on the PFTS exchange"},
+          "note": {
+            "uk": "Ціна продажу облігації номіналом 1 000 ₴ і дохідність за рік",
+            "en": "Selling price of a ₴1,000 bond and its yield per year"
+          },
+          "sql": "SELECT TRY_STRPTIME(retareStart, '%d.%m.%Y')::DATE AS maturity, priceSell AS price, profitSell AS yield FROM t_pfts_ovdp_secondary_quotes WHERE currencyID = 'UAH' AND priceSell IS NOT NULL AND profitSell IS NOT NULL AND quoteDate >= (SELECT max(quoteDate) FROM t_pfts_ovdp_secondary_quotes) - 7 QUALIFY row_number() OVER (PARTITION BY securityID ORDER BY quoteDate DESC, quoteTime DESC) = 1 ORDER BY maturity", "as_of": "maturity",
+          "limit": 10,
+          "fields": [
+            {"key": "maturity", "label": {"uk": "Погашення", "en": "Matures"}, "format": "date"},
+            {"key": "price", "label": {"uk": "Ціна", "en": "Price"}, "format": "money", "unit": "₴", "digits": 2},
+            {"key": "yield", "label": {"uk": "Дохідність", "en": "Yield"}, "format": "percent", "digits": 2}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Хто тримає ОВДП", "en": "Who holds government bonds"},
+          "sql": "SELECT *, (SELECT max(date)::DATE FROM t_nbu_ovdp_holders_daily) AS as_of FROM (WITH h AS (SELECT * FROM t_nbu_ovdp_holders_daily WHERE bond_type = 'Total' ORDER BY date DESC LIMIT 1) SELECT who, bn FROM (SELECT 'banks' AS who, banks / 1000 AS bn FROM h UNION ALL SELECT 'nbu', nbu / 1000 FROM h UNION ALL SELECT 'companies', legal_entities / 1000 FROM h UNION ALL SELECT 'people', individuals / 1000 FROM h UNION ALL SELECT 'insurers', insurers / 1000 FROM h UNION ALL SELECT 'foreign', non_residents / 1000 FROM h UNION ALL SELECT 'communities', territorial_communities / 1000 FROM h) WHERE bn > 0 ORDER BY bn DESC)", "as_of": "as_of",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "who",
+              "label": {"uk": "Власник", "en": "Holder"},
+              "map": {
+                "banks": {"uk": "Банки", "en": "Banks"},
+                "nbu": {"uk": "Нацбанк", "en": "National Bank"},
+                "companies": {"uk": "Компанії", "en": "Companies"},
+                "people": {"uk": "Громадяни", "en": "Individuals"},
+                "insurers": {"uk": "Страховики", "en": "Insurers"},
+                "foreign": {"uk": "Іноземні інвестори", "en": "Foreign investors"},
+                "communities": {"uk": "Громади", "en": "Local communities"}
+              }
+            },
+            {"key": "bn", "label": {"uk": "Сума", "en": "Amount"}, "format": "money", "unit": "млрд ₴", "digits": 1}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки заробить бізнес на ОВДП на рік?", "en": "How much can a business earn on bonds in a year?"},
+        {"uk": "Яка дохідність була на останньому аукціоні ОВДП?", "en": "What was the yield at the latest bond auction?"}
+      ]
+    },
+    {
+      "id": "finance-banks",
+      "title": {"uk": "Банки України", "en": "Ukraine's banks"},
+      "summary": {"uk": "Скільки банків, де вклади людей, хто пішов з ринку", "en": "How many banks, where deposits sit, who left"},
+      "size": "m",
+      "sources": [
+        "nbu-banks-licensed",
+        "nbu-household-deposits-by-bank",
+        "nbu-bank-prudential-ratios-by-bank",
+        "nbu-bank-branches-by-region",
+        "nbu-bank-directory",
+        "dgf-headline-statistics"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS banks FROM t_nbu_banks_licensed", "as_of": "live",
+        "value": {"key": "banks", "format": "number", "digits": 0},
+        "caption": {"uk": "Діючих банків в Україні", "en": "Banks operating in Ukraine"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Банківська система", "en": "The banking system"},
+          "sql": "SELECT (SELECT count(*) FROM t_nbu_banks_licensed WHERE GR_SP = 'SV') AS systemic, (SELECT sum(branches_total) FROM t_nbu_bank_branches_by_region WHERE bank_name IS NOT NULL) AS branches, (SELECT sum(deposits_th_uah) / 1e9 FROM t_nbu_household_deposits_by_bank WHERE bank IS NOT NULL AND deposits_th_uah IS NOT NULL) AS deposits_trn, (SELECT TRY_CAST(replace(regexp_replace(value, '[^0-9,]', '', 'g'), ',', '.') AS DOUBLE) / 1000 FROM t_dgf_headline_statistics WHERE indicator ILIKE 'фінансові ресурси%' LIMIT 1) AS dgf_bn",
+          "fields": [
+            {"key": "systemic", "label": {"uk": "Системно важливих", "en": "Systemically important"}, "format": "number", "digits": 0},
+            {"key": "branches", "label": {"uk": "Відділень", "en": "Branches"}, "format": "number", "digits": 0},
+            {"key": "deposits_trn", "label": {"uk": "Вклади людей", "en": "Household deposits"}, "format": "money", "unit": "трлн ₴", "digits": 2},
+            {
+              "key": "dgf_bn",
+              "label": {"uk": "Кошти Фонду гарантування", "en": "Deposit Guarantee Fund assets"},
+              "format": "money",
+              "unit": "млрд ₴",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Де люди тримають гроші", "en": "Where people keep their money"},
+          "note": {
+            "uk": "Достатність капіталу — запас міцності банку; мінімум за нормами НБУ 10 %",
+            "en": "Capital adequacy is the bank's safety cushion; the NBU minimum is 10%"
+          },
+          "sql": "WITH d AS (SELECT CASE WHEN trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) = 'УНІВЕРСАЛ БАНК' THEN 'Універсал Банк (monobank)' ELSE trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) END AS name, lower(regexp_replace(trim(regexp_replace(bank, '^\\s*\\d+\\s+', '')), '[^\\p{L}\\p{N}]', '', 'g')) AS k, deposits_th_uah, depositors FROM t_nbu_household_deposits_by_bank WHERE bank IS NOT NULL AND deposits_th_uah IS NOT NULL), p AS (SELECT lower(regexp_replace(bank_name, '[^\\p{L}\\p{N}]', '', 'g')) AS k, max(nrk_capital_adequacy) AS capital FROM t_nbu_bank_prudential_ratios_by_bank WHERE bank_name IS NOT NULL GROUP BY 1), b AS (SELECT lower(regexp_replace(bank_name, '[^\\p{L}\\p{N}]', '', 'g')) AS k, any_value(CASE WHEN trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank_name, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) = 'УНІВЕРСАЛ БАНК' THEN 'Універсал Банк (monobank)' ELSE trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank_name, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) END) AS name, max(branches_total) AS branches FROM t_nbu_bank_branches_by_region WHERE bank_name IS NOT NULL GROUP BY 1) SELECT coalesce(b.name, d.name) AS bank, d.deposits_th_uah / 1e6 AS deposits_bn, d.depositors / 1e6 AS depositors_m, p.capital, b.branches FROM d LEFT JOIN p USING (k) LEFT JOIN b USING (k) ORDER BY d.deposits_th_uah DESC",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "bank",
+              "label": {"uk": "Банк", "en": "Bank"},
+              "map": {
+                "ПриватБанк": {"uk": "ПриватБанк", "en": "PrivatBank"},
+                "Ощадбанк": {"uk": "Ощадбанк", "en": "Oschadbank"},
+                "Універсал Банк (monobank)": {"uk": "Універсал Банк (monobank)", "en": "Universal Bank (monobank)"},
+                "Райффайзен Банк": {"uk": "Райффайзен Банк", "en": "Raiffeisen Bank"},
+                "ПУМБ": {"uk": "ПУМБ", "en": "PUMB"},
+                "УКРСИББАНК": {"uk": "УкрСиббанк", "en": "UkrSibbank"},
+                "СЕНС БАНК": {"uk": "Сенс Банк", "en": "Sense Bank"},
+                "УКРГАЗБАНК": {"uk": "Укргазбанк", "en": "Ukrgasbank"},
+                "ОТП БАНК": {"uk": "ОТП Банк", "en": "OTP Bank"},
+                "А - БАНК": {"uk": "А-Банк", "en": "A-Bank"},
+                "КРЕДІ АГРІКОЛЬ БАНК": {"uk": "Креді Агріколь Банк", "en": "Credit Agricole Bank"},
+                "КРЕДОБАНК": {"uk": "Кредобанк", "en": "Kredobank"},
+                "Південний": {"uk": "Банк «Південний»", "en": "Pivdennyi Bank"},
+                "Укрексімбанк": {"uk": "Укрексімбанк", "en": "Ukreximbank"},
+                "ТАСКОМБАНК": {"uk": "Таскомбанк", "en": "Taskombank"},
+                "ПРОКРЕДИТ БАНК": {"uk": "ПроКредит Банк", "en": "ProCredit Bank"},
+                "АКОРДБАНК": {"uk": "Акордбанк", "en": "Accordbank"},
+                "ВСТ БАНК": {"uk": "ВСТ Банк", "en": "VST Bank"},
+                "БАНК КРЕДИТ ДНІПРО": {"uk": "Банк Кредит Дніпро", "en": "Bank Credit Dnipro"},
+                "МТБ БАНК": {"uk": "МТБ Банк", "en": "MTB Bank"},
+                "Львів": {"uk": "Банк «Львів»", "en": "Bank Lviv"},
+                "ПРАВЕКС БАНК": {"uk": "Правекс Банк", "en": "Pravex Bank"},
+                "Ідея Банк": {"uk": "Ідея Банк", "en": "Idea Bank"},
+                "РАДАБАНК": {"uk": "Радабанк", "en": "Radabank"},
+                "ПІРЕУС БАНК МКБ": {"uk": "Піреус Банк", "en": "Piraeus Bank"},
+                "ГЛОБУС": {"uk": "Банк «Глобус»", "en": "Globus Bank"},
+                "БАНК АЛЬЯНС": {"uk": "Банк Альянс", "en": "Bank Alliance"},
+                "КОМІНБАНК": {"uk": "Комінбанк", "en": "Kominbank"},
+                "ЮНЕКС БАНК": {"uk": "Юнекс Банк", "en": "Unex Bank"},
+                "Полтава-банк": {"uk": "Полтава-банк", "en": "Poltava-Bank"},
+                "АСВІО БАНК": {"uk": "Асвіо Банк", "en": "Asvio Bank"},
+                "КРИСТАЛБАНК": {"uk": "Кристалбанк", "en": "Crystalbank"},
+                "БІЗБАНК": {"uk": "Бізбанк", "en": "Bizbank"},
+                "ІНДУСТРІАЛБАНК": {"uk": "Індустріалбанк", "en": "Industrialbank"},
+                "МетаБанк": {"uk": "МетаБанк", "en": "MetaBank"}
+              }
+            },
+            {"key": "deposits_bn", "label": {"uk": "Вклади людей", "en": "Household deposits"}, "format": "money", "unit": "млрд ₴", "digits": 1},
+            {"key": "capital", "label": {"uk": "Достатність капіталу", "en": "Capital adequacy"}, "format": "percent", "digits": 1}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Найбільші мережі відділень", "en": "Largest branch networks"},
+          "sql": "SELECT CASE WHEN trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank_name, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) = 'УНІВЕРСАЛ БАНК' THEN 'Універсал Банк (monobank)' ELSE trim(replace(replace(replace(replace(replace(regexp_replace(trim(regexp_replace(bank_name, '^\\s*\\d+\\s+', '')), '^((АТ|ПАТ|ПуАТ|ПрАТ|АБ|Акціонерний банк|КБ|АКБ)\\s+|[\"“](АБ|КБ|АКБ)\\s+)+', ''), '\"', ''), '«', ''), '»', ''), '“', ''), '”', '')) END AS bank, branches_total AS branches FROM t_nbu_bank_branches_by_region WHERE bank_name IS NOT NULL AND branches_total > 0 ORDER BY branches_total DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "bank",
+              "label": {"uk": "Банк", "en": "Bank"},
+              "map": {
+                "ПриватБанк": {"uk": "ПриватБанк", "en": "PrivatBank"},
+                "Ощадбанк": {"uk": "Ощадбанк", "en": "Oschadbank"},
+                "Універсал Банк (monobank)": {"uk": "Універсал Банк (monobank)", "en": "Universal Bank (monobank)"},
+                "Райффайзен Банк": {"uk": "Райффайзен Банк", "en": "Raiffeisen Bank"},
+                "ПУМБ": {"uk": "ПУМБ", "en": "PUMB"},
+                "УКРСИББАНК": {"uk": "УкрСиббанк", "en": "UkrSibbank"},
+                "СЕНС БАНК": {"uk": "Сенс Банк", "en": "Sense Bank"},
+                "УКРГАЗБАНК": {"uk": "Укргазбанк", "en": "Ukrgasbank"},
+                "ОТП БАНК": {"uk": "ОТП Банк", "en": "OTP Bank"},
+                "А - БАНК": {"uk": "А-Банк", "en": "A-Bank"},
+                "КРЕДІ АГРІКОЛЬ БАНК": {"uk": "Креді Агріколь Банк", "en": "Credit Agricole Bank"},
+                "КРЕДОБАНК": {"uk": "Кредобанк", "en": "Kredobank"},
+                "Південний": {"uk": "Банк «Південний»", "en": "Pivdennyi Bank"},
+                "Укрексімбанк": {"uk": "Укрексімбанк", "en": "Ukreximbank"},
+                "ТАСКОМБАНК": {"uk": "Таскомбанк", "en": "Taskombank"},
+                "ПРОКРЕДИТ БАНК": {"uk": "ПроКредит Банк", "en": "ProCredit Bank"},
+                "АКОРДБАНК": {"uk": "Акордбанк", "en": "Accordbank"},
+                "ВСТ БАНК": {"uk": "ВСТ Банк", "en": "VST Bank"},
+                "БАНК КРЕДИТ ДНІПРО": {"uk": "Банк Кредит Дніпро", "en": "Bank Credit Dnipro"},
+                "МТБ БАНК": {"uk": "МТБ Банк", "en": "MTB Bank"},
+                "Львів": {"uk": "Банк «Львів»", "en": "Bank Lviv"},
+                "ПРАВЕКС БАНК": {"uk": "Правекс Банк", "en": "Pravex Bank"},
+                "Ідея Банк": {"uk": "Ідея Банк", "en": "Idea Bank"},
+                "РАДАБАНК": {"uk": "Радабанк", "en": "Radabank"},
+                "ПІРЕУС БАНК МКБ": {"uk": "Піреус Банк", "en": "Piraeus Bank"},
+                "ГЛОБУС": {"uk": "Банк «Глобус»", "en": "Globus Bank"},
+                "БАНК АЛЬЯНС": {"uk": "Банк Альянс", "en": "Bank Alliance"},
+                "КОМІНБАНК": {"uk": "Комінбанк", "en": "Kominbank"},
+                "ЮНЕКС БАНК": {"uk": "Юнекс Банк", "en": "Unex Bank"},
+                "Полтава-банк": {"uk": "Полтава-банк", "en": "Poltava-Bank"},
+                "АСВІО БАНК": {"uk": "Асвіо Банк", "en": "Asvio Bank"},
+                "КРИСТАЛБАНК": {"uk": "Кристалбанк", "en": "Crystalbank"},
+                "БІЗБАНК": {"uk": "Бізбанк", "en": "Bizbank"},
+                "ІНДУСТРІАЛБАНК": {"uk": "Індустріалбанк", "en": "Industrialbank"},
+                "МетаБанк": {"uk": "МетаБанк", "en": "MetaBank"}
+              }
+            },
+            {"key": "branches", "label": {"uk": "Відділень", "en": "Branches"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "list",
+          "title": {"uk": "Банки, що пішли з ринку", "en": "Banks that left the market"},
+          "sql": "SELECT trim(replace(replace(regexp_replace(SHORTNAME, '^(АТ|ПАТ|ПуАТ|ПрАТ|АБ)\\s+', ''), '\"', ''), '“', '')) AS bank, NP AS city, TRY_STRPTIME(D_STAN, '%d.%m.%Y')::DATE AS day FROM t_nbu_bank_directory WHERE N_STAN ILIKE 'Ліквідація%' AND TRY_STRPTIME(D_STAN, '%d.%m.%Y') IS NOT NULL ORDER BY day DESC", "as_of": "day",
+          "limit": 6,
+          "fields": [
+            {"key": "bank", "label": {"uk": "Банк", "en": "Bank"}},
+            {"key": "city", "label": {"uk": "Місто", "en": "City"}},
+            {"key": "day", "label": {"uk": "Дата", "en": "Date"}, "format": "date"}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Який банк найнадійніший для рахунку ФОП?", "en": "Which bank is safest for a sole proprietor account?"},
+        {"uk": "Які банки закрилися за останній рік?", "en": "Which banks closed in the last year?"}
+      ]
+    },
+    {
+      "id": "finance-crypto",
+      "title": {"uk": "Крипта і P2P-долар", "en": "Crypto and P2P dollar"},
+      "summary": {"uk": "Почім USDT на біржі WhiteBIT і які монети торгують за гривню", "en": "USDT on the WhiteBIT exchange and the coins traded for hryvnia"},
+      "size": "m",
+      "sources": ["whitebit-market-tickers", "nbu-exchange-rates"],
+      "headline": {
+        "sql": "SELECT (SELECT TRY_CAST(lastPrice AS DOUBLE) FROM t_whitebit_market_tickers WHERE tradingPairs = 'USDT_UAH') AS usdt", "as_of": "live",
+        "value": {"key": "usdt", "format": "money", "unit": "₴", "digits": 2},
+        "caption": {"uk": "USDT на біржі WhiteBIT", "en": "USDT on the WhiteBIT exchange"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Цифровий долар зараз", "en": "The digital dollar now"},
+          "sql": "SELECT (SELECT TRY_CAST(lastPrice AS DOUBLE) FROM t_whitebit_market_tickers WHERE tradingPairs = 'USDT_UAH') AS whitebit, (SELECT rate FROM t_nbu_exchange_rates WHERE cc = 'USD') AS nbu_usd, ((SELECT TRY_CAST(lastPrice AS DOUBLE) FROM t_whitebit_market_tickers WHERE tradingPairs = 'USDT_UAH') / (SELECT rate FROM t_nbu_exchange_rates WHERE cc = 'USD') - 1) * 100 AS premium", "as_of": "live",
+          "fields": [
+            {"key": "premium", "label": {"uk": "Дорожче за офіційний долар", "en": "Above the official dollar"}, "format": "percent", "digits": 1},
+            {
+              "key": "whitebit",
+              "label": {"uk": "USDT на біржі WhiteBIT", "en": "USDT on WhiteBIT exchange"},
+              "format": "money",
+              "unit": "₴",
+              "digits": 2
+            },
+            {"key": "nbu_usd", "label": {"uk": "Офіційний долар НБУ", "en": "NBU official dollar"}, "format": "money", "unit": "₴", "digits": 2}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Що купують за гривню на WhiteBIT", "en": "What trades for hryvnia on WhiteBIT"},
+          "note": {
+            "uk": "За останні 24 години",
+            "en": "Last 24 hours"
+          },
+          "sql": "SELECT upper(split_part(tradingPairs, '_', 1)) AS coin, TRY_CAST(quoteVolume24h AS DOUBLE) / 1e6 AS vol_m FROM t_whitebit_market_tickers WHERE ends_with(tradingPairs, '_UAH') AND tradesEnabled AND TRY_CAST(quoteVolume24h AS DOUBLE) > 0 ORDER BY vol_m DESC", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "coin",
+              "label": {"uk": "Монета", "en": "Coin"},
+              "map": {
+                "BTC": {"uk": "Біткоїн", "en": "Bitcoin"},
+                "ETH": {"uk": "Ефіріум", "en": "Ethereum"},
+                "USDT": {"uk": "Tether (USDT)", "en": "Tether (USDT)"},
+                "USDC": {"uk": "USD Coin (USDC)", "en": "USD Coin (USDC)"},
+                "WBT": {"uk": "WhiteBIT Coin", "en": "WhiteBIT Coin"},
+                "SOL": {"uk": "Solana", "en": "Solana"},
+                "LTC": {"uk": "Litecoin", "en": "Litecoin"},
+                "XRP": {"uk": "XRP", "en": "XRP"},
+                "DOGE": {"uk": "Dogecoin", "en": "Dogecoin"},
+                "TRX": {"uk": "TRON", "en": "TRON"},
+                "TON": {"uk": "Toncoin", "en": "Toncoin"},
+                "SHIB": {"uk": "Shiba Inu", "en": "Shiba Inu"},
+                "NEAR": {"uk": "NEAR", "en": "NEAR"},
+                "ADA": {"uk": "Cardano", "en": "Cardano"},
+                "BNB": {"uk": "BNB", "en": "BNB"}
+              }
+            },
+            {"key": "vol_m", "label": {"uk": "Обіг", "en": "Turnover"}, "format": "money", "unit": "млн ₴", "digits": 1}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Почім зараз USDT за гривню і чи вигідніше за банк?", "en": "What does USDT cost in hryvnia and is it cheaper than a bank?"},
+        {"uk": "Як змінився біткоїн за добу?", "en": "How has bitcoin moved in the last day?"}
+      ]
+    }
+  ]
+}

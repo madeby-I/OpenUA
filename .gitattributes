@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Archived pulls (the demo), images and fonts: binary, never diffed or merged line by line
+*.gz binary
+*.png binary
+*.woff2 binary
+
+# Generated files: collapsed in GitHub diffs and left out of language statistics
+docs/SOURCES.md linguist-generated
+docs/KEYS.md linguist-generated
+docs/DATA_LICENSES.md linguist-generated
+docs/facts.json linguist-generated
+docs/robots-report.json linguist-generated
+demo/** linguist-generated

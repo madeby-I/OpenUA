@@ -1,0 +1,17 @@
+name: A source is broken, or a new one
+description: A source stopped working, shows wrong numbers, or should be added.
+labels: [source]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source id or the publisher's address
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong, or why it is worth adding
+      description: For a new source, say where its licence is stated.
+    validations:
+      required: true

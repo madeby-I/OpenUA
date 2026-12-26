@@ -1,0 +1,14 @@
+{
+  "name": "openua",
+  "description": "OpenUA: Ukraine's public data for AI assistants",
+  "owner": {
+    "name": "Ivan Serediuk"
+  },
+  "plugins": [
+    {
+      "name": "openua",
+      "source": "./plugin",
+      "description": "Ukraine's public data for your assistant: exchange rates, prices, tenders, budgets, jobs, energy and more"
+    }
+  ]
+}

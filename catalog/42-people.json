@@ -1,0 +1,4068 @@
+[
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-population-by-region",
+    "name": "Ukrstat — population size, growth, average and median age by region (annual)",
+    "name_uk": "Держстат — чисельність та склад населення за регіонами",
+    "subcategory": "population",
+    "website": "https://stat.gov.ua/uk/datasets/chyselnist-ta-sklad-naselennya",
+    "business_value": "The last official headcount of present and permanent population per region and city, with growth, natural increase, average age and sex ratio — the baseline every market-sizing model for Ukraine starts from.",
+    "business_value_uk": "Остання офіційна чисельність населення областей і міст з приростом, середнім віком і статтю — відправна точка будь-якої оцінки ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (frozen at 1 Jan 2022 under martial law; checked 2026-09-26)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "population",
+      "oblast",
+      "census-baseline"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_STRUCTURE/+/*.*._T._T._T.A",
+      "params": {
+        "lastNObservations": "15",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED"
+    ],
+    "notes": "Totals only (AGE/GENDER/TERRAIN_TYPE = _T), annual, last 15 observations per series. ~3.3k rows / 370 KB in ~30 s (2026-09-26). PNMI_01 present population, PNMI_02 permanent population (both as of 1 January, latest 2022), PNMI_03/04 annual averages, PNMI_05 growth rate, PNMI_09/10 average/median age, PNMI_11 men per women, PNMI_12/13 total/natural increase, PNMI_15/16 rates. Ukrstat stopped publishing population estimates after 1 Jan 2022 (martial law); national births/deaths for 2023-2025 are in the separate births/deaths entries. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(REGION, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Населення",
+          "en": "Population"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || '-01-01'",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "avg_age",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_by_region p WHERE p.REGION = t_ukrstat_sdmx_population_by_region.REGION AND p.TIME_PERIOD = t_ukrstat_sdmx_population_by_region.TIME_PERIOD AND p.INDICATOR = 'PNMI_09')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Середній вік, років",
+            "en": "Average age, years"
+          },
+          "format": "number",
+          "digits": 1
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_by_region p WHERE p.REGION = t_ukrstat_sdmx_population_by_region.REGION AND p.INDICATOR = 'PNMI_01' AND p.TIME_PERIOD = CAST(CAST(t_ukrstat_sdmx_population_by_region.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'PNMI_01' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_population_by_region WHERE INDICATOR = 'PNMI_01' AND OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-population-by-age-sex",
+    "name": "Ukrstat — permanent population by single year of age, sex and urban/rural, per region",
+    "name_uk": "Держстат — населення за віком і статтю, у містах і селах",
+    "subcategory": "population",
+    "website": "https://stat.gov.ua/uk/datasets/chyselnist-ta-sklad-naselennya",
+    "business_value": "The official age-sex pyramid for every region (urban vs rural) — size a target audience by age band, e.g. under-18s, working age or 65+, before choosing where to open.",
+    "business_value_uk": "Статево-вікова піраміда кожної області окремо для міст і сіл — оцініть цільову аудиторію за віком, перш ніж обирати, де відкриватися.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (latest reference date 1 Jan 2022)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "population",
+      "age",
+      "sex",
+      "urban-rural",
+      "pyramid"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/2.1/data/DF_POPULATION_STRUCTURE/PNMI_02.....A/SSSU",
+      "params": {
+        "startPeriod": "2022",
+        "detail": "dataonly"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "keep": [
+          "INDICATOR",
+          "REGION",
+          "AGE",
+          "GENDER",
+          "TERRAIN_TYPE",
+          "FREQ",
+          "TIME_PERIOD",
+          "OBS_VALUE"
+        ]
+      }
+    },
+    "sample_fields": [
+      "REGION",
+      "AGE",
+      "GENDER",
+      "TERRAIN_TYPE",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "PNMI_02 (permanent population) as of 1 Jan 2022 — ~32.6k rows / 3.4 MB, ~50 s. Uses the SDMX 2.1 endpoint with startPeriod + detail=dataonly because the 3.0 endpoint returns empty observations for these age series when lastNObservations is set, and without a time filter it streams the full 1989-2022 history with repeated notes (>13 MB, times out). AGE codes: Y000..Y100 single years plus groups; GENDER MALE/FEMALE/_T; TERRAIN_TYPE URB/RUR/_T. Bump startPeriod if Ukrstat resumes publication. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(REGION, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Постійне населення",
+          "en": "Permanent population"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "kids",
+          "expr": "coalesce(CAST(((SELECT sum(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_population_by_age_sex p WHERE p.REGION = t_ukrstat_sdmx_population_by_age_sex.REGION AND p.GENDER = '_T' AND p.TERRAIN_TYPE = '_T' AND p.AGE BETWEEN 'Y000' AND 'Y017') / TRY_CAST(OBS_VALUE AS DOUBLE) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Діти до 18 років",
+            "en": "Under 18"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "old",
+          "expr": "coalesce(CAST(((TRY_CAST(OBS_VALUE AS DOUBLE) - (SELECT sum(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_population_by_age_sex p WHERE p.REGION = t_ukrstat_sdmx_population_by_age_sex.REGION AND p.GENDER = '_T' AND p.TERRAIN_TYPE = '_T' AND p.AGE BETWEEN 'Y000' AND 'Y064')) / TRY_CAST(OBS_VALUE AS DOUBLE) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "65 років і старші",
+            "en": "Aged 65+"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "urban",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_by_age_sex p WHERE p.REGION = t_ukrstat_sdmx_population_by_age_sex.REGION AND p.GENDER = '_T' AND p.TERRAIN_TYPE = 'URB' AND p.AGE = '_T' AND p.TIME_PERIOD = t_ukrstat_sdmx_population_by_age_sex.TIME_PERIOD) / TRY_CAST(OBS_VALUE AS DOUBLE) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Міське населення",
+            "en": "Urban"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "AGE = '_T' AND GENDER = '_T' AND TERRAIN_TYPE = '_T' AND OBS_VALUE <> ''",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-births",
+    "name": "Ukrstat — live births, stillbirths and fertility by region (annual; national totals to 2025)",
+    "name_uk": "Держстат — народжуваність",
+    "subcategory": "vital-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/narodzhuvanist",
+    "business_value": "How many babies are born each year (167,801 in 2025 vs 186,245 in 2023) and, pre-war, per region — demand planning for maternity, baby goods, childcare, schools and pediatrics.",
+    "business_value_uk": "Скільки дітей народжується щороку (167 801 у 2025-му), а до війни — і по областях: попит на пологові, дитячі товари, садки й школи.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (national totals updated 15 Jun 2026; oblast detail to 2021)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "births",
+      "fertility",
+      "vital-statistics"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_BIRTH/+/*.*._T._T._T._T._T._Z._T._T._T.A",
+      "params": {
+        "lastNObservations": "15",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "MOTHER_AGE",
+        "FATHER_AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "FAMILY_STATUS",
+        "MONTH_REGISTRATION",
+        "CITIZENSHIP_FEMALE",
+        "CITIZENSHIP_MALE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED"
+    ],
+    "notes": "Totals across breakdowns, annual, last 15 observations: ~2.5k rows / 320 KB in ~27 s (2026-09-26). PNMI_17 live births and PNMI_18 stillbirths run to 2025 for Ukraine as a whole (based on civil-registry records; UPDATED 15.06.2026); oblast rows and rates (PNMI_27 sex ratio at birth, PNMI_32 crude birth rate, PNMI_334x age-specific fertility) end in 2021. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Народилося живими",
+          "en": "Live births"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_births p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_17' AND p.TIME_PERIOD = CAST(CAST(t_ukrstat_sdmx_births.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "still",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_births p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_18' AND p.TIME_PERIOD = t_ukrstat_sdmx_births.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Мертвонароджених",
+            "en": "Stillbirths"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'PNMI_17' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> ''",
+      "order_by": "TIME_PERIOD DESC",
+      "limit": 15
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-deaths-mortality",
+    "name": "Ukrstat — deaths, infant and under-5 mortality by region (annual; national totals to 2025)",
+    "name_uk": "Держстат — смертність",
+    "subcategory": "vital-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/smertnist",
+    "business_value": "Annual deaths (485,290 in 2025) and pre-war mortality rates per region — the natural-decrease side of population decline, used for insurance, healthcare, funeral-services and long-run consumer-base planning.",
+    "business_value_uk": "Щорічна кількість смертей (485 290 у 2025-му) і довоєнні показники по областях — для страхування, медицини, ритуальних послуг і прогнозів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (national totals updated 15 Jun 2026; oblast detail to 2021)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "deaths",
+      "mortality",
+      "vital-statistics"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_MORTALITY/+/*.*._T._T._T._Z._Z._Z._Z._Z._Z.A",
+      "params": {
+        "lastNObservations": "15",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "MONTH_REGISTRATION",
+        "NUM_DAY_LIVED",
+        "NUM_MON_LIVED",
+        "PERIOD_PERINATAL",
+        "CASE_TYPE",
+        "CITIZENSHIP",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED"
+    ],
+    "notes": "~1.7k rows / 220 KB in ~11 s (2026-09-26). PNMI_19 number of deaths runs to 2025 for Ukraine (UPDATED 15.06.2026); PNMI_24 under-5 deaths, PNMI_46 crude death rate, PNMI_47/48 infant and under-5 mortality rates, PNMI_49 age-specific mortality end in 2021. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Померло",
+          "en": "Deaths"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_deaths_mortality p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_19' AND p.TIME_PERIOD = CAST(CAST(t_ukrstat_sdmx_deaths_mortality.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "births",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(b.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_births b WHERE b.REGION = 'UA00000000000000000' AND b.INDICATOR = 'PNMI_17' AND b.TIME_PERIOD = t_ukrstat_sdmx_deaths_mortality.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Народилося",
+            "en": "Live births"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "natural",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(b.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_births b WHERE b.REGION = 'UA00000000000000000' AND b.INDICATOR = 'PNMI_17' AND b.TIME_PERIOD = t_ukrstat_sdmx_deaths_mortality.TIME_PERIOD) - TRY_CAST(OBS_VALUE AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Природний приріст",
+            "en": "Natural change"
+          },
+          "format": "change",
+          "digits": 0,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'PNMI_19' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> ''",
+      "order_by": "TIME_PERIOD DESC",
+      "limit": 15
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-deaths-by-cause",
+    "name": "Ukrstat — deaths and mortality rates by cause of death, per region",
+    "name_uk": "Держстат — причини смерті",
+    "subcategory": "vital-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/kilkist-pomerlykh-za-prychynamy-smerti",
+    "business_value": "What people die of, per region (cardiovascular, cancer, external causes, COVID-19) — targeting for health-tech, pharma, clinics and insurers.",
+    "business_value_uk": "Від чого помирають у кожній області: серце, онкологія, зовнішні причини, COVID-19 — таргетинг для health-tech, фарми, клінік і страховиків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (latest year 2021)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "deaths",
+      "causes-of-death",
+      "health"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_DEATH_CAUSE/+/*.*._T._T._T.*.A",
+      "params": {
+        "lastNObservations": "5",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "DEATH_CAUSE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "DEATH_CAUSE",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "All ICD-10 cause groups (DEATH_CAUSE codes DCGnn / DCGnn_nn), totals for age/sex/terrain, last 5 annual observations: ~4.8k rows / 555 KB in ~50 s (2026-09-26); the newest year is 2021. PNMI_19 = deaths, PNMI_52 = mortality rate per 100k by cause. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "DEATH_CAUSE",
+        "expr": "coalesce(['Інфекційні та паразитарні хвороби','Новоутворення (рак)','Хвороби крові','Ендокринні хвороби, обмін речовин','Розлади психіки та поведінки','Хвороби нервової системи','Хвороби ока','Хвороби вуха','Хвороби системи кровообігу','Хвороби органів дихання','Хвороби органів травлення','Хвороби шкіри','Хвороби кісток і м''язів','Хвороби сечостатевої системи','Вагітність і пологи','Стани перинатального періоду','Природжені вади розвитку','Неуточнені стани','Зовнішні причини (травми, отруєння)','COVID-19 та інші нові хвороби'][list_position(['DCG01','DCG02','DCG03','DCG04','DCG05','DCG06','DCG07','DCG08','DCG09','DCG10','DCG11','DCG12','DCG13','DCG14','DCG15','DCG16','DCG17','DCG18','DCG20','DCG22'], DEATH_CAUSE)], 'Інші причини')",
+        "label": {
+          "uk": "Причина",
+          "en": "Cause"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Померло",
+          "en": "Deaths"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((TRY_CAST(OBS_VALUE AS DOUBLE) / (SELECT sum(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_deaths_by_cause p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_19' AND regexp_matches(p.DEATH_CAUSE, '^DCG[0-9]+$') AND p.TIME_PERIOD = t_ukrstat_sdmx_deaths_by_cause.TIME_PERIOD) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка",
+            "en": "Share"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "rate",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_deaths_by_cause p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_52' AND p.DEATH_CAUSE = t_ukrstat_sdmx_deaths_by_cause.DEATH_CAUSE AND p.TIME_PERIOD = t_ukrstat_sdmx_deaths_by_cause.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "На 100 тис. населення",
+            "en": "Per 100k people"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'PNMI_19' AND REGION = 'UA00000000000000000' AND regexp_matches(DEATH_CAUSE, '^DCG[0-9]+$') AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_deaths_by_cause WHERE INDICATOR = 'PNMI_19' AND REGION = 'UA00000000000000000' AND regexp_matches(DEATH_CAUSE, '^DCG[0-9]+$') AND OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 20
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-marriages-divorces",
+    "name": "Ukrstat — registered marriages and divorces by region (annual; national totals to 2025)",
+    "name_uk": "Держстат — шлюби й розлучення",
+    "subcategory": "vital-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/shlyubnist-i-rozluchuvanist",
+    "business_value": "How many couples marry (165,587 in 2025) and divorce each year — demand for weddings, jewelry, housing and household formation.",
+    "business_value_uk": "Скільки пар одружуються (165 587 у 2025-му) і розлучаються щороку — попит на весілля, ювелірку, житло й облаштування домівки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (national totals updated 15 Jun 2026; oblast detail to 2021)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "marriages",
+      "divorces",
+      "household-formation"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_MARRIAGE_DIVORCE/+/*.*._Z._Z._T._Z.*.*._T._T.A",
+      "params": {
+        "lastNObservations": "15",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AGE",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "MONTH_REGISTRATION",
+        "FAMILY_STATUS",
+        "DIVORCE",
+        "CITIZENSHIP_FEMALE",
+        "CITIZENSHIP_MALE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "FAMILY_STATUS",
+      "DIVORCE",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~2k rows / 270 KB in ~19 s (2026-09-26). PNMI_28 registered marriages and PNMI_31 divorces (DIVORCE dimension splits civil-registry vs court divorces) run to 2025 for Ukraine; PNMI_62/63 marriage and divorce rates per 1,000 end in 2021. Totals use _Z (not applicable) for AGE/GENDER/MONTH, not _T. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "TIME_PERIOD",
+        "expr": "TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Шлюбів",
+          "en": "Marriages"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_marriages_divorces p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_28' AND p.FAMILY_STATUS = '_T' AND p.TIME_PERIOD = CAST(CAST(t_ukrstat_sdmx_marriages_divorces.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "div",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_marriages_divorces p WHERE p.REGION = 'UA00000000000000000' AND p.INDICATOR = 'PNMI_31' AND p.DIVORCE = '_T' AND p.TIME_PERIOD = t_ukrstat_sdmx_marriages_divorces.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Розлучень",
+            "en": "Divorces"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'PNMI_28' AND FAMILY_STATUS = '_T' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> ''",
+      "order_by": "TIME_PERIOD DESC",
+      "limit": 15
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-population-migration",
+    "name": "Ukrstat — registered migration: arrivals, departures and net migration by region",
+    "name_uk": "Держстат — міграція населення за регіонами",
+    "subcategory": "migration",
+    "website": "https://stat.gov.ua/uk/datasets/mihratsiynyy-rukh-naselennya",
+    "business_value": "Pre-war internal and international migration balance per region (who was moving into Kyiv, Lviv, Kyiv region) — the baseline to compare wartime displacement against.",
+    "business_value_uk": "Довоєнний баланс внутрішньої та міжнародної міграції по областях — хто їхав до Києва й Львова; база для порівняння з воєнним переміщенням.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual to 2021, monthly to Jan 2022 (suspended)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "migration",
+      "net-migration",
+      "oblast"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POPULATION_MIGRATION/+/*.*._T._T._T._T._T._T.*",
+      "params": {
+        "lastNObservations": "15",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TERRAIN_TYPE",
+        "GENDER",
+        "AGE",
+        "COUNTRY_EN_EX",
+        "CITIZENSHIP",
+        "COUNTRY_BIRTH",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~4.6k rows / 615 KB in ~35 s (2026-09-26). MP01/03/05 arrivals, departures and net migration (annual to 2021 plus monthly to 2022-M01); MP02/04/06 the interstate part; MP07-MP12 rates per 10k. Totals for all breakdowns. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(REGION, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Міграційний приріст",
+          "en": "Net migration"
+        },
+        "format": "change",
+        "digits": 0,
+        "better": "up"
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "arr",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_migration p WHERE p.REGION = t_ukrstat_sdmx_population_migration.REGION AND p.FREQ = 'A' AND p.INDICATOR = 'MP01_MGR_GRW_PERS' AND p.TIME_PERIOD = t_ukrstat_sdmx_population_migration.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Прибуло",
+            "en": "Arrived"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "dep",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_migration p WHERE p.REGION = t_ukrstat_sdmx_population_migration.REGION AND p.FREQ = 'A' AND p.INDICATOR = 'MP03_MGR_RED_PERS' AND p.TIME_PERIOD = t_ukrstat_sdmx_population_migration.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Вибуло",
+            "en": "Departed"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'MP05_MGR_GRW_RED' AND FREQ = 'A' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_population_migration WHERE INDICATOR = 'MP05_MGR_GRW_RED' AND FREQ = 'A' AND OBS_VALUE <> '')",
+      "order_by": "REGION = 'UA00000000000000000' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 28
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-social-protection-account",
+    "name": "Ukrstat — national social protection account: spending and funding by scheme and function",
+    "name_uk": "Держстат — видатки на соціальний захист",
+    "subcategory": "social-protection",
+    "website": "https://stat.gov.ua/uk/datasets/natsionalnyy-rakhunok-sotsialnoho-zakhystu",
+    "business_value": "How much the state and employers spend on pensions, family, disability, unemployment and housing benefits (ESSPROS method, to 2024) — the size of the social-transfer income flowing to households.",
+    "business_value_uk": "Скільки держава й роботодавці витрачають на пенсії, сім'ї, інвалідність, безробіття й житло — обсяг соцвиплат домогосподарствам.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "social-protection",
+      "esspros",
+      "pensions",
+      "benefits"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SOCIAL_PROTECTION_SATELLITE_ACCOUNTS/+/*",
+      "params": {
+        "lastNObservations": "10",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "SCHEME",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "SCHEME",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~890 rows / 150 KB in ~11 s (2026-09-26), 2015-2024. EXP_SOC_PROTEC = expenditure, FUNDS_REC_SOC_PROTEC = receipts, broken down by function (old age, sickness, family, unemployment, housing, social exclusion), type and scheme. Values in UAH (see SCALE). The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "coalesce(['Похилий вік (пенсії)','Хвороба та лікування','Сім''я та діти','Житло (субсидії)','Інвалідність','Втрата годувальника','Соціальна ізоляція','Безробіття'][list_position(['OLD_AGE','ILLNESS','FAMILY_CHILD','HOUSING','DISABILITY_EXP','DEPEND_SURV','SOC_ISOLATION','UNEMPLOYMENT'], BREAKDOWN)], 'Інше')",
+        "label": {
+          "uk": "На що",
+          "en": "Purpose"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1e6",
+        "label": {
+          "uk": "Видатки",
+          "en": "Spending"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((TRY_CAST(OBS_VALUE AS DOUBLE) / (SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_social_protection_account p WHERE p.INDICATOR = 'EXP_SOC_PROTEC' AND p.BREAKDOWN_CATEGORY = 'CLASS_SOC_ACC' AND p.BREAKDOWN = '_T' AND p.SCHEME = '_T' AND p.TIME_PERIOD = t_ukrstat_sdmx_social_protection_account.TIME_PERIOD) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка всіх видатків",
+            "en": "Share of all spending"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST((round((TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_social_protection_account p WHERE p.INDICATOR = 'EXP_SOC_PROTEC' AND p.BREAKDOWN = t_ukrstat_sdmx_social_protection_account.BREAKDOWN AND p.TIME_PERIOD = CAST(CAST(t_ukrstat_sdmx_social_protection_account.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1) * 100, 1)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'EXP_SOC_PROTEC' AND BREAKDOWN_CATEGORY = 'SOC_PROT_FUNC' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_social_protection_account WHERE BREAKDOWN_CATEGORY = 'SOC_PROT_FUNC' AND OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 10
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-rural-household-accounting",
+    "name": "Ukrstat — rural household accounting: number of households and land area by region",
+    "name_uk": "Держстат — сільські господарства та їхня земля",
+    "subcategory": "households",
+    "website": "https://stat.gov.ua/uk/datasets/obyekty-pohospodarskoho-obliku",
+    "business_value": "How many rural households there are per region and district and how much land they work, updated to 2026 — sizing the rural consumer and smallholder-farmer market for agri-inputs, retail and fintech.",
+    "business_value_uk": "Кількість сільських господарств і площа їхньої землі по областях і районах, дані до 2026 року — ринок для агрозасобів, рітейлу й фінтеху.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (next update 1 Apr 2027)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "households",
+      "rural",
+      "land",
+      "smallholders"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_HOUSEHOLD_ACCOUNT_OBJECT/+/*",
+      "params": {
+        "lastNObservations": "13",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "INTENDED_PURPOSE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "INTENDED_PURPOSE",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "SCALE"
+    ],
+    "notes": "~4.8k rows / 610 KB in ~2 s (2026-09-26), 2006-2026, ~144 regions (oblasts and raions). NMBR_HOUSEHOLD = households on the village-council register; LAND_AREA by intended purpose (agricultural production, housing plots...), SCALE=3 means thousands of hectares. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(REGION, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Сільських домогосподарств",
+          "en": "Rural households"
+        },
+        "format": "number",
+        "unit": "тис.",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "land",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_rural_household_accounting p WHERE p.REGION = t_ukrstat_sdmx_rural_household_accounting.REGION AND p.INDICATOR = 'LAND_AREA' AND p.INTENDED_PURPOSE = '_T' AND p.SCALE = '3' AND p.TIME_PERIOD = t_ukrstat_sdmx_rural_household_accounting.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Площа ділянок",
+            "en": "Land area"
+          },
+          "format": "number",
+          "unit": "тис. га",
+          "digits": 1
+        },
+        {
+          "key": "per_hh",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_rural_household_accounting p WHERE p.REGION = t_ukrstat_sdmx_rural_household_accounting.REGION AND p.INDICATOR = 'LAND_AREA' AND p.INTENDED_PURPOSE = '_T' AND p.SCALE = '3' AND p.TIME_PERIOD = t_ukrstat_sdmx_rural_household_accounting.TIME_PERIOD) / TRY_CAST(OBS_VALUE AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "На одне господарство",
+            "en": "Per household"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 2
+        }
+      ],
+      "where": "INDICATOR = 'NMBR_HOUSEHOLD' AND SCALE = '3' AND substr(REGION, 5, 8) = '00000000' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_rural_household_accounting WHERE INDICATOR = 'NMBR_HOUSEHOLD' AND OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "id": "unhcr-population-hosted-in-ukraine",
+    "name": "UNHCR Refugee Statistics — IDPs, stateless people and refugees inside Ukraine",
+    "name_uk": "УВКБ ООН — ВПО, особи без громадянства та біженці в Україні",
+    "business_value": "UNHCR's annual stock of internally displaced people, returned IDPs, stateless persons and foreign refugees/asylum-seekers inside Ukraine by origin, 2014 onward — the official international IDP headline for sizing displaced-consumer demand.",
+    "business_value_uk": "Щорічна кількість ВПО, тих, хто повернувся, осіб без громадянства й біженців з 2014 року — офіційний міжнародний орієнтир для оцінки попиту.",
+    "tags": [
+      "unhcr",
+      "idp",
+      "stateless",
+      "refugees",
+      "asylum",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/population/",
+      "params": {
+        "yearFrom": "2014",
+        "yearTo": "2026",
+        "coa": "UKR",
+        "coo_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "key": [
+        "year",
+        "coo",
+        "coa"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "year",
+      "coo_name",
+      "coa_name",
+      "refugees",
+      "asylum_seekers",
+      "idps",
+      "returned_idps",
+      "stateless",
+      "ooc"
+    ],
+    "notes": "Country of asylum = Ukraine, all origins: 643 rows, 2014-2025 (checked 2026-09-26). The coo=UKR row carries the IDP stock (e.g. 3.7M) and returned IDPs; other rows are foreign refugees/asylum seekers living in Ukraine. Numeric fields arrive as strings ('0') when zero and '-' when not applicable. Companion to unhcr-refugee-statistics-ukraine-origin (Ukrainians abroad). Bump yearTo yearly.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coo_name",
+        "expr": "CASE WHEN coo_iso = 'UKR' THEN 'Громадяни України (ВПО та інші)' ELSE coalesce(['Афганістан','Сирія','Росія','Сомалі','Іран','Особи без громадянства','Ірак','Білорусь','Азербайджан','Вірменія','Узбекистан','Конго','Грузія','Ангола','Судан','Таджикистан','Ефіопія','Киргизстан','Палестина','Ліван','ДР Конго','Пакистан','Лівія','Еритрея','Казахстан','Шрі-Ланка','Індія','Ємен','Туреччина','В''єтнам','Туркменістан','Нігерія','Камерун','Молдова','Китай'][list_position(['AFG','SYR','RUS','SOM','IRN','XXA','IRQ','BLR','AZE','ARM','UZB','COG','GEO','AGO','SDN','TJK','ETH','KGZ','PSE','LBN','COD','PAK','LBY','ERI','KAZ','LKA','IND','YEM','TUR','VNM','TKM','NGA','CMR','MDA','CHN'], coo_iso)], coo_name) END",
+        "label": {
+          "uk": "Походження",
+          "en": "Origin"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "coalesce(TRY_CAST(json_extract_string(refugees, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(asylum_seekers, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(idps, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(stateless, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(ooc, '$') AS DOUBLE), 0)",
+        "label": {
+          "uk": "Усього під захистом",
+          "en": "Total under protection"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "refugees",
+          "expr": "coalesce(CAST((coalesce(TRY_CAST(json_extract_string(refugees, '$') AS DOUBLE), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Біженці",
+            "en": "Refugees"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "asylum",
+          "expr": "coalesce(CAST((coalesce(TRY_CAST(json_extract_string(asylum_seekers, '$') AS DOUBLE), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Шукачі притулку",
+            "en": "Asylum seekers"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "idps",
+          "expr": "coalesce(CAST((coalesce(TRY_CAST(json_extract_string(idps, '$') AS DOUBLE), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "ВПО",
+            "en": "IDPs"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_population_hosted_in_ukraine) AND (coalesce(TRY_CAST(json_extract_string(refugees, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(asylum_seekers, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(idps, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(stateless, '$') AS DOUBLE), 0) + coalesce(TRY_CAST(json_extract_string(ooc, '$') AS DOUBLE), 0)) > 0",
+      "order_by": "\"value\" DESC",
+      "limit": 20
+    }
+  },
+  {
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "id": "unhcr-asylum-applications-ukrainians",
+    "name": "UNHCR Refugee Statistics — asylum applications lodged by Ukrainians, by host country",
+    "name_uk": "УВКБ ООН — заяви українців про притулок за країнами",
+    "business_value": "Where Ukrainians apply for asylum (outside temporary protection), per country and year — a leading signal of long-term settlement abroad for diaspora-facing services, relocation and legal-aid businesses.",
+    "business_value_uk": "Де українці просять притулку поза тимчасовим захистом — ранній сигнал осідання за кордоном для діаспорних, релокаційних і правових сервісів.",
+    "tags": [
+      "unhcr",
+      "asylum",
+      "applications",
+      "diaspora",
+      "host-country"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/asylum-applications/",
+      "params": {
+        "yearFrom": "2014",
+        "yearTo": "2026",
+        "coo": "UKR",
+        "coa_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "max_records": 10000
+    },
+    "sample_fields": [
+      "year",
+      "coa_name",
+      "procedure_type",
+      "app_type",
+      "dec_level",
+      "app_pc",
+      "applied"
+    ],
+    "notes": "976 rows 2014-2025 (275k applications in 2022+ alone; checked 2026-09-26). Several rows per host country and year (procedure_type G/U/J = government/UNHCR/joint, app_type N/R/A = new/repeat/appeal, app_pc P/C = persons/cases), so records are keyed by content hash — sum 'applied' with the filters you need. Temporary-protection holders are not asylum applicants; see eurostat-tp-ukrainians-stock-monthly for them.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coa_name",
+        "expr": "coalesce(['Росія','Франція','Молдова','Польща','США','Естонія','Туреччина','Білорусь','Італія','Ісландія','Німеччина','Румунія','Норвегія','Швеція','Велика Британія','Данія','Канада','Нідерланди','Фінляндія','Австралія','Бельгія','Болгарія','Ірландія','Казахстан','Грузія','Вірменія','Австрія','Чехія','Греція','Іспанія','Словенія','Азербайджан','Ізраїль','Ліхтенштейн','Мексика','Словаччина','Чилі','Люксембург','Швейцарія','Кіпр','Японія'][list_position(['RUS','FRA','MDA','POL','USA','EST','TUR','BLR','ITA','ISL','DEU','ROU','NOR','SWE','GBR','DNK','CAN','NLD','FIN','AUS','BEL','BGR','IRL','KAZ','GEO','ARM','AUT','CZE','GRC','ESP','SVN','AZE','ISR','LIE','MEX','SVK','CHL','LUX','CHE','CYP','JPN'], coa_iso)], coa_name)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "applied",
+        "expr": "(SELECT sum(p.applied) FROM t_unhcr_asylum_applications_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_applications_ukrainians.coa_iso AND p.year = t_unhcr_asylum_applications_ukrainians.year AND p.app_type = 'N')",
+        "label": {
+          "uk": "Нових заяв про притулок",
+          "en": "New asylum applications"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "repeat",
+          "expr": "coalesce(CAST((coalesce((SELECT sum(p.applied) FROM t_unhcr_asylum_applications_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_applications_ukrainians.coa_iso AND p.year = t_unhcr_asylum_applications_ukrainians.year AND p.app_type <> 'N'), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Повторні й апеляції",
+            "en": "Repeat and appeals"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_asylum_applications_ukrainians) AND app_type = 'N' AND applied = (SELECT max(p.applied) FROM t_unhcr_asylum_applications_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_applications_ukrainians.coa_iso AND p.year = t_unhcr_asylum_applications_ukrainians.year AND p.app_type = 'N')",
+      "order_by": "(SELECT sum(p.applied) FROM t_unhcr_asylum_applications_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_applications_ukrainians.coa_iso AND p.year = t_unhcr_asylum_applications_ukrainians.year AND p.app_type = 'N')",
+      "limit": 20
+    }
+  },
+  {
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "id": "unhcr-asylum-decisions-ukrainians",
+    "name": "UNHCR Refugee Statistics — asylum decisions on Ukrainian applicants, by host country",
+    "name_uk": "УВКБ ООН — рішення щодо притулку для українців за країнами",
+    "business_value": "Recognition, rejection and complementary-protection decisions for Ukrainians per host country — tells relocation, legal and HR-mobility services where status is actually granted.",
+    "business_value_uk": "Визнання, відмови й додатковий захист для українців по країнах — де статус справді надають, для релокаційних, юридичних та HR-сервісів.",
+    "tags": [
+      "unhcr",
+      "asylum",
+      "decisions",
+      "recognition-rate",
+      "diaspora"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/asylum-decisions/",
+      "params": {
+        "yearFrom": "2014",
+        "yearTo": "2026",
+        "coo": "UKR",
+        "coa_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "max_records": 10000
+    },
+    "sample_fields": [
+      "year",
+      "coa_name",
+      "procedure_type",
+      "dec_level",
+      "dec_pc",
+      "dec_recognized",
+      "dec_other",
+      "dec_rejected",
+      "dec_closed",
+      "dec_total"
+    ],
+    "notes": "863 rows 2014-2025 (248k decisions in 2022+; checked 2026-09-26); dec_level FI/AR = first instance/appeal, dec_pc P/C = persons/cases — keyed by content hash. Zero counts come back as the string '0'.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coa_name",
+        "expr": "coalesce(['Росія','Франція','Молдова','Польща','США','Естонія','Туреччина','Білорусь','Італія','Ісландія','Німеччина','Румунія','Норвегія','Швеція','Велика Британія','Данія','Канада','Нідерланди','Фінляндія','Австралія','Бельгія','Болгарія','Ірландія','Казахстан','Грузія','Вірменія','Австрія','Чехія','Греція','Іспанія','Словенія','Азербайджан','Ізраїль','Ліхтенштейн','Мексика','Словаччина','Чилі','Люксембург','Швейцарія','Кіпр','Японія'][list_position(['RUS','FRA','MDA','POL','USA','EST','TUR','BLR','ITA','ISL','DEU','ROU','NOR','SWE','GBR','DNK','CAN','NLD','FIN','AUS','BEL','BGR','IRL','KAZ','GEO','ARM','AUT','CZE','GRC','ESP','SVN','AZE','ISR','LIE','MEX','SVK','CHL','LUX','CHE','CYP','JPN'], coa_iso)], coa_name)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "dec_total",
+        "expr": "(SELECT sum(p.dec_total) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)",
+        "label": {
+          "uk": "Рішень про притулок",
+          "en": "Asylum decisions"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "recognized",
+          "expr": "coalesce(CAST(((SELECT sum(coalesce(TRY_CAST(json_extract_string(p.dec_recognized, '$') AS DOUBLE), 0)) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Надано захист",
+            "en": "Protection granted"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "rejected",
+          "expr": "coalesce(CAST(((SELECT sum(coalesce(TRY_CAST(json_extract_string(p.dec_rejected, '$') AS DOUBLE), 0)) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Відмовлено",
+            "en": "Rejected"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "other",
+          "expr": "coalesce(CAST(((SELECT sum(coalesce(TRY_CAST(json_extract_string(p.dec_other, '$') AS DOUBLE), 0)) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year) + (SELECT sum(coalesce(TRY_CAST(json_extract_string(p.dec_closed, '$') AS DOUBLE), 0)) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Інше / закрито",
+            "en": "Other or closed"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_asylum_decisions_ukrainians) AND dec_total = (SELECT max(p.dec_total) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)",
+      "order_by": "(SELECT sum(p.dec_total) FROM t_unhcr_asylum_decisions_ukrainians p WHERE p.coa_iso = t_unhcr_asylum_decisions_ukrainians.coa_iso AND p.year = t_unhcr_asylum_decisions_ukrainians.year)",
+      "limit": 20
+    }
+  },
+  {
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "refugees",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "id": "unhcr-demographics-ukrainian-refugees",
+    "name": "UNHCR Refugee Statistics — age and sex of Ukrainian refugees, by host country",
+    "name_uk": "УВКБ ООН — вік і стать біженців з України за країнами перебування",
+    "business_value": "Age-sex breakdown (0-4, 5-11, 12-17, 18-59, 60+) of people from Ukraine per host country — sizes the children, working-age and elderly segments of the diaspora for education, employment and remittance products.",
+    "business_value_uk": "Розподіл людей з України за віком і статтю в кожній країні — розмір дитячого, працездатного та літнього сегментів діаспори.",
+    "tags": [
+      "unhcr",
+      "demographics",
+      "age",
+      "sex",
+      "diaspora",
+      "children"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/demographics/",
+      "params": {
+        "yearFrom": "2014",
+        "yearTo": "2026",
+        "coo": "UKR",
+        "coa_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "key": [
+        "year",
+        "coo",
+        "coa"
+      ],
+      "max_records": 10000
+    },
+    "sample_fields": [
+      "year",
+      "coa_name",
+      "f_0_4",
+      "f_18_59",
+      "f_60",
+      "f_total",
+      "m_0_4",
+      "m_18_59",
+      "m_total",
+      "total"
+    ],
+    "notes": "797 rows 2014-2025 (checked 2026-09-26). Age cells arrive as strings ('0') when zero; 'total' can exceed f_total+m_total where the host country reports no breakdown.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coa_name",
+        "expr": "CASE WHEN coa_iso = 'UKR' THEN 'Україна (ВПО)' ELSE coalesce(['Україна','Німеччина','Польща','Росія','Чехія','Велика Британія','Іспанія','Румунія','Італія','Молдова','Словаччина','Нідерланди','Канада','Ірландія','Болгарія','Австрія','Бельгія','Франція','Норвегія','Швейцарія','Фінляндія','Литва','Угорщина','Португалія','Швеція','Естонія','Латвія','Данія','Білорусь','Чорногорія','Греція','Грузія','Ізраїль','Хорватія','Кіпр','Півн. Македонія','США','Словенія','Сербія','Албанія'][list_position(['UKR','DEU','POL','RUS','CZE','GBR','ESP','ROU','ITA','MDA','SVK','NLD','CAN','IRL','BGR','AUT','BEL','FRA','NOR','CHE','FIN','LTU','HUN','PRT','SWE','EST','LVA','DNK','BLR','MNE','GRC','GEO','ISR','HRV','CYP','MKD','USA','SVN','SRB','ALB'], coa_iso)], coa_name) END",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "total",
+        "label": {
+          "uk": "Людей з України",
+          "en": "People from Ukraine"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "f",
+          "expr": "coalesce(CAST((TRY_CAST(json_extract_string(f_total, '$') AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "m",
+          "expr": "coalesce(CAST((TRY_CAST(json_extract_string(m_total, '$') AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Чоловіки",
+            "en": "Men"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_demographics_ukrainian_refugees) AND total > 0",
+      "order_by": "total",
+      "limit": 20
+    }
+  },
+  {
+    "publisher": "UNHCR",
+    "publisher_uk": "УВКБ ООН",
+    "category": "demographics",
+    "subcategory": "returns",
+    "website": "https://www.unhcr.org/refugee-statistics/",
+    "docs_url": "https://api.unhcr.org/docs/refugee-statistics.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "mid-year and year-end releases",
+    "id": "unhcr-solutions-ukraine",
+    "name": "UNHCR Refugee Statistics — returns, resettlement and naturalization of Ukrainians",
+    "name_uk": "УВКБ ООН — повернення українців додому та нове громадянство",
+    "business_value": "Annual counts of refugees returning to Ukraine, IDPs returning home, and Ukrainians naturalized or resettled abroad — the demand-recovery signal for housing, retail and hiring in reopened regions.",
+    "business_value_uk": "Скільки біженців і ВПО повертаються додому, а скільки натуралізуються за кордоном — сигнал відновлення попиту в регіонах, що оживають.",
+    "tags": [
+      "unhcr",
+      "returns",
+      "returnees",
+      "naturalisation",
+      "resettlement"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.unhcr.org/population/v1/solutions/",
+      "params": {
+        "yearFrom": "2014",
+        "yearTo": "2026",
+        "coo": "UKR",
+        "coa_all": "true",
+        "limit": "1000"
+      },
+      "records_path": "items",
+      "key": [
+        "year",
+        "coo",
+        "coa"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "year",
+      "coa_name",
+      "returned_refugees",
+      "resettlement",
+      "naturalisation",
+      "returned_idps"
+    ],
+    "notes": "157 rows 2014-2025 (checked 2026-09-26; totals 1.41M returned refugees, 5.3M returned IDPs). '-' = not applicable, '0' strings = zero.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "coa_name",
+        "expr": "CASE coa_iso WHEN 'UKR' THEN 'В межах України (ВПО)' WHEN 'UNK' THEN 'Країна не вказана' ELSE coalesce(['Словаччина','Естонія','Польща','Велика Британія','Греція','Австралія','Австрія','Італія','Білорусь','Кіпр','Бельгія','Туреччина','Канада','Швейцарія','Киргизстан','Фінляндія','Німеччина','Норвегія','Болгарія','Молдова','Нідерланди','США','Литва','Казахстан','Словенія','Хорватія','Грузія','Ірландія','Румунія','Чехія','Франція','Швеція','Угорщина','Латвія','Португалія','Іспанія'][list_position(['SVK','EST','POL','GBR','GRC','AUS','AUT','ITA','BLR','CYP','BEL','TUR','CAN','CHE','KGZ','FIN','DEU','NOR','BGR','MDA','NLD','USA','LTU','KAZ','SVN','HRV','GEO','IRL','ROU','CZE','FRA','SWE','HUN','LVA','PRT','ESP'], coa_iso)], coa_name) END",
+        "label": {
+          "uk": "Звідки",
+          "en": "From"
+        }
+      },
+      "value": {
+        "key": "returned",
+        "expr": "coalesce(TRY_CAST(json_extract_string(returned_refugees, '$') AS DOUBLE), TRY_CAST(json_extract_string(returned_idps, '$') AS DOUBLE), 0)",
+        "label": {
+          "uk": "Повернулися додому",
+          "en": "Returned home"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "nat",
+          "expr": "coalesce(CAST((coalesce(TRY_CAST(json_extract_string(naturalisation, '$') AS DOUBLE), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Отримали громадянство",
+            "en": "Naturalized"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "res",
+          "expr": "coalesce(CAST((coalesce(TRY_CAST(json_extract_string(resettlement, '$') AS DOUBLE), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Переселено в треті країни",
+            "en": "Resettled"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_unhcr_solutions_ukraine)",
+      "order_by": "coalesce(TRY_CAST(json_extract_string(returned_refugees, '$') AS DOUBLE), TRY_CAST(json_extract_string(returned_idps, '$') AS DOUBLE), 0) DESC, coalesce(TRY_CAST(json_extract_string(naturalisation, '$') AS DOUBLE), 0) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "temporary-protection",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_asytpsm/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_ASYTPSM/M.PER.UA.T..",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2022-03"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "unit",
+        "citizen",
+        "sex",
+        "age",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-tp-ukrainians-stock-monthly",
+    "name": "Eurostat — Ukrainians under EU temporary protection, stock by host country and age (monthly)",
+    "name_uk": "Євростат — українці під тимчасовим захистом у країнах ЄС (щомісяця)",
+    "business_value": "The monthly count of Ukrainians holding temporary protection in each EU/EFTA country, by age band — the single best measure of the diaspora market and of potential returnees, updated every month.",
+    "business_value_uk": "Щомісячна кількість українців із тимчасовим захистом у кожній країні ЄС за віком — найкращий вимір ринку діаспори й потенційних повернень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~5 weeks after month end)",
+    "tags": [
+      "eurostat",
+      "temporary-protection",
+      "diaspora",
+      "returnees",
+      "monthly",
+      "migr_asytpsm"
+    ],
+    "sample_fields": [
+      "geo",
+      "age",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG",
+      "LAST UPDATE"
+    ],
+    "notes": "Citizenship UA, both sexes, all age bands (TOTAL, Y_LT14, Y14-17, Y18-34, Y35-64, Y_GE65, UNK...), March 2022 onward: ~13.2k rows / 1 MB in ~15-30 s (checked 2026-09-26, LAST UPDATE 24/09/26). The newest month is filled only by early reporters (PL had 2026-08 while DE, CZ and EU27_2020 stopped at 2026-07) — compare countries on the latest month where EU27_2020 is present. SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Під тимчасовим захистом",
+          "en": "Under temporary protection"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][CAST(substr(TIME_PERIOD, 6, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "mom",
+          "expr": "coalesce(CAST((TRY_CAST(OBS_VALUE AS DOUBLE) - (SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_tp_ukrainians_stock_monthly p WHERE p.geo = t_eurostat_tp_ukrainians_stock_monthly.geo AND p.age = 'TOTAL' AND p.sex = 'T' AND p.TIME_PERIOD = strftime(strptime(t_eurostat_tp_ukrainians_stock_monthly.TIME_PERIOD || '-01', '%Y-%m-%d') - INTERVAL 1 MONTH, '%Y-%m'))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "digits": 0
+        },
+        {
+          "key": "kids",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_tp_ukrainians_stock_monthly p WHERE p.geo = t_eurostat_tp_ukrainians_stock_monthly.geo AND p.age = 'Y_LT18' AND p.sex = 'T' AND p.TIME_PERIOD = t_eurostat_tp_ukrainians_stock_monthly.TIME_PERIOD) / TRY_CAST(OBS_VALUE AS DOUBLE) * 100) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Діти до 18",
+            "en": "Under 18"
+          },
+          "format": "percent",
+          "digits": 0
+        }
+      ],
+      "where": "age = 'TOTAL' AND sex = 'T' AND OBS_VALUE <> '' AND TIME_PERIOD >= strftime(current_date - INTERVAL 18 MONTH, '%Y-%m') AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_tp_ukrainians_stock_monthly p WHERE p.geo = t_eurostat_tp_ukrainians_stock_monthly.geo AND p.age = 'TOTAL' AND p.sex = 'T' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "temporary-protection",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_asytpfm/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_ASYTPFM/M.PER.UA.T..",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2022-03"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "unit",
+        "citizen",
+        "sex",
+        "age",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-tp-ukrainians-grants-monthly",
+    "name": "Eurostat — new temporary-protection decisions granted to Ukrainians (monthly)",
+    "name_uk": "Євростат — нові рішення про тимчасовий захист для українців (щомісяця)",
+    "business_value": "How many Ukrainians newly receive temporary protection each month per EU country — the live outflow signal (new departures) that the stock series lags.",
+    "business_value_uk": "Скільки українців щомісяця вперше отримують тимчасовий захист у кожній країні ЄС — живий сигнал нових виїздів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "eurostat",
+      "temporary-protection",
+      "outflow",
+      "monthly",
+      "migr_asytpfm"
+    ],
+    "sample_fields": [
+      "geo",
+      "age",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Citizenship UA, both sexes, all age bands, March 2022 onward (~13k rows). SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Нових рішень про захист",
+          "en": "New protection grants"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][CAST(substr(TIME_PERIOD, 6, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_tp_ukrainians_grants_monthly p WHERE p.geo = t_eurostat_tp_ukrainians_grants_monthly.geo AND p.age = 'TOTAL' AND p.sex = 'T' AND p.TIME_PERIOD = strftime(strptime(t_eurostat_tp_ukrainians_grants_monthly.TIME_PERIOD || '-01', '%Y-%m-%d') - INTERVAL 1 MONTH, '%Y-%m'))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "age = 'TOTAL' AND sex = 'T' AND OBS_VALUE <> '' AND TIME_PERIOD >= strftime(current_date - INTERVAL 18 MONTH, '%Y-%m') AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_tp_ukrainians_grants_monthly p WHERE p.geo = t_eurostat_tp_ukrainians_grants_monthly.geo AND p.age = 'TOTAL' AND p.sex = 'T' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "temporary-protection",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_asytpspop/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_ASYTPSPOP/M.UA..",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2022-03"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "citizen",
+        "unit",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-tp-ukrainians-per-1000-population",
+    "name": "Eurostat — Ukrainians under temporary protection per 1,000 residents (monthly)",
+    "name_uk": "Євростат — українці під тимчасовим захистом на 1000 жителів",
+    "business_value": "Diaspora density per host country (e.g. Czechia vs Germany) — which markets have the most concentrated Ukrainian communities for targeted marketing and services.",
+    "business_value_uk": "Щільність української громади в кожній країні, наприклад Чехія проти Німеччини, — де діаспора найконцентрованіша для маркетингу й сервісів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "eurostat",
+      "temporary-protection",
+      "density",
+      "diaspora",
+      "migr_asytpspop"
+    ],
+    "sample_fields": [
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~1.7k rows (checked 2026-09-26). unit NR = beneficiaries per 1,000 residents of the host country. SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "На 1000 жителів країни",
+          "en": "Per 1,000 residents"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][CAST(substr(TIME_PERIOD, 6, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_tp_ukrainians_per_1000_population p WHERE p.geo = t_eurostat_tp_ukrainians_per_1000_population.geo AND p.TIME_PERIOD = strftime(strptime(t_eurostat_tp_ukrainians_per_1000_population.TIME_PERIOD || '-01', '%Y-%m-%d') - INTERVAL 1 MONTH, '%Y-%m'))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "OBS_VALUE <> '' AND TIME_PERIOD >= strftime(current_date - INTERVAL 18 MONTH, '%Y-%m') AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_tp_ukrainians_per_1000_population p WHERE p.geo = t_eurostat_tp_ukrainians_per_1000_population.geo AND TRUE AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "asylum",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_asyappctzm/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_ASYAPPCTZM/M.PER.UA.T..TOTAL.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2022-01"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "unit",
+        "citizen",
+        "sex",
+        "applicant",
+        "age",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-asylum-applications-ukrainians-monthly",
+    "name": "Eurostat — asylum applications by Ukrainian citizens in EU countries (monthly)",
+    "name_uk": "Євростат — заяви громадян України про притулок у країнах ЄС (щомісяця)",
+    "business_value": "Monthly first-time and repeat asylum applications by Ukrainians per EU country — shows who is moving from temporary protection to permanent status as temporary protection end dates approach.",
+    "business_value_uk": "Щомісячні первинні й повторні заяви на притулок — видно, хто переходить з тимчасового захисту до постійного статусу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "eurostat",
+      "asylum",
+      "applications",
+      "monthly",
+      "migr_asyappctzm"
+    ],
+    "sample_fields": [
+      "geo",
+      "applicant",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Citizenship UA, both sexes, all ages; applicant = ASY_APP (all), NASY_APP (first-time), SUBS_APP (subsequent). ~5.4k rows since 2022-01 (checked 2026-09-26). SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Заяв про притулок",
+          "en": "Asylum applications"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][CAST(substr(TIME_PERIOD, 6, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "meta": [
+        {
+          "key": "first",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_asylum_applications_ukrainians_monthly p WHERE p.geo = t_eurostat_asylum_applications_ukrainians_monthly.geo AND p.applicant = 'FRST' AND p.age = 'TOTAL' AND p.sex = 'T' AND p.TIME_PERIOD = t_eurostat_asylum_applications_ukrainians_monthly.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "З них уперше",
+            "en": "Of which first-time"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_asylum_applications_ukrainians_monthly p WHERE p.geo = t_eurostat_asylum_applications_ukrainians_monthly.geo AND p.applicant = 'TOTAL' AND p.age = 'TOTAL' AND p.sex = 'T' AND p.TIME_PERIOD = strftime(strptime(t_eurostat_asylum_applications_ukrainians_monthly.TIME_PERIOD || '-01', '%Y-%m-%d') - INTERVAL 1 MONTH, '%Y-%m'))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "applicant = 'TOTAL' AND age = 'TOTAL' AND sex = 'T' AND OBS_VALUE <> '' AND TIME_PERIOD >= strftime(current_date - INTERVAL 18 MONTH, '%Y-%m') AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_asylum_applications_ukrainians_monthly p WHERE p.geo = t_eurostat_asylum_applications_ukrainians_monthly.geo AND p.applicant = 'TOTAL' AND p.age = 'TOTAL' AND p.sex = 'T' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "labour-migration",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_resfirst/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_RESFIRST/A..UA..PER.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2014"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "reason",
+        "citizen",
+        "duration",
+        "unit",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-first-residence-permits-ukrainians",
+    "name": "Eurostat — first residence permits issued to Ukrainians, by reason and duration (annual)",
+    "name_uk": "Євростат — перші посвідки на проживання для українців за підставою",
+    "business_value": "How many Ukrainians get new EU residence permits each year for work, family or study, and in which country — the long-run labor-emigration channel that competes with employers at home.",
+    "business_value_uk": "Скільки українців щороку отримують посвідки в ЄС для роботи, родини чи навчання — канал еміграції, що конкурує з роботодавцями вдома.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (published ~September for the prior year)",
+    "tags": [
+      "eurostat",
+      "residence-permits",
+      "labour-migration",
+      "education",
+      "migr_resfirst"
+    ],
+    "sample_fields": [
+      "geo",
+      "reason",
+      "duration",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Reasons FAM/EDUC/EMP/OTH (+ sub-reasons such as EMP_HSK highly skilled), durations 3-5M, 6-11M, 12M+ and TOTAL; ~7.8k rows 2014 onward (checked 2026-09-26, LAST UPDATE 11/09/26). Temporary protection is recorded separately (see eurostat-tp-ukrainians-stock-monthly). SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Перших посвідок",
+          "en": "First permits"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "emp",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_first_residence_permits_ukrainians p WHERE p.geo = t_eurostat_first_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_first_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'EMP')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Для роботи",
+            "en": "Work"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "fam",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_first_residence_permits_ukrainians p WHERE p.geo = t_eurostat_first_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_first_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'FAM')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Сімейні",
+            "en": "Family"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "edu",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_first_residence_permits_ukrainians p WHERE p.geo = t_eurostat_first_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_first_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'EDUC')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Для навчання",
+            "en": "Study"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "reason = 'TOTAL' AND duration = 'TOTAL' AND OBS_VALUE <> '' AND TRY_CAST(TIME_PERIOD AS INT) >= year(current_date) - 3 AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_first_residence_permits_ukrainians p WHERE p.geo = t_eurostat_first_residence_permits_ukrainians.geo AND p.reason = 'TOTAL' AND p.duration = 'TOTAL' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "diaspora",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_resvalid/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_RESVALID/A...PER.UA.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2014"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "duration",
+        "reason",
+        "unit",
+        "citizen",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-valid-residence-permits-ukrainians",
+    "name": "Eurostat — all valid residence permits held by Ukrainians at year end (annual)",
+    "name_uk": "Євростат — чинні посвідки на проживання українців на кінець року",
+    "business_value": "How many Ukrainians hold regular (non-temporary-protection) EU residence permits, by reason and country — the settled diaspora that sends remittances and buys Ukrainian goods.",
+    "business_value_uk": "Українці зі звичайними посвідками в ЄС за підставою й країною — осіла діаспора, що надсилає перекази й купує українські товари.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "eurostat",
+      "residence-permits",
+      "diaspora",
+      "stock",
+      "migr_resvalid"
+    ],
+    "sample_fields": [
+      "geo",
+      "reason",
+      "duration",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~9.5k rows 2014 onward (checked 2026-09-26). SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Чинних посвідок",
+          "en": "Valid permits"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "emp",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_valid_residence_permits_ukrainians p WHERE p.geo = t_eurostat_valid_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_valid_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'EMP')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Для роботи",
+            "en": "Work"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "fam",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_valid_residence_permits_ukrainians p WHERE p.geo = t_eurostat_valid_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_valid_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'FAM')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Сімейні",
+            "en": "Family"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "edu",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_valid_residence_permits_ukrainians p WHERE p.geo = t_eurostat_valid_residence_permits_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_valid_residence_permits_ukrainians.TIME_PERIOD AND p.duration = 'TOTAL' AND p.reason = 'EDUC')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Для навчання",
+            "en": "Study"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "reason = 'TOTAL' AND duration = 'TOTAL' AND OBS_VALUE <> '' AND TRY_CAST(TIME_PERIOD AS INT) >= year(current_date) - 3 AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_valid_residence_permits_ukrainians p WHERE p.geo = t_eurostat_valid_residence_permits_ukrainians.geo AND p.reason = 'TOTAL' AND p.duration = 'TOTAL' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "diaspora",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_acq/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_ACQ/A.UA..TOTAL.NR..",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2014"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "citizen",
+        "agedef",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-citizenship-acquisitions-ukrainians",
+    "name": "Eurostat — Ukrainians acquiring citizenship of EU/EFTA countries (annual)",
+    "name_uk": "Євростат — набуття українцями громадянства країн ЄС",
+    "business_value": "How many former Ukrainian citizens naturalize each year and where — the permanent-loss indicator for workforce and consumer planning.",
+    "business_value_uk": "Скільки колишніх громадян України щороку натуралізуються і де — показник остаточної втрати працівників і споживачів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (spring)",
+    "tags": [
+      "eurostat",
+      "citizenship",
+      "naturalisation",
+      "diaspora",
+      "migr_acq"
+    ],
+    "sample_fields": [
+      "geo",
+      "sex",
+      "agedef",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Previous citizenship UA, all ages, by sex; agedef COMPLET/REACH (completed vs reached age); ~2.2k rows (checked 2026-09-26, LAST UPDATE 27/03/26). SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Отримали громадянство",
+          "en": "Acquired citizenship"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "women",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_citizenship_acquisitions_ukrainians p WHERE p.geo = t_eurostat_citizenship_acquisitions_ukrainians.geo AND p.TIME_PERIOD = t_eurostat_citizenship_acquisitions_ukrainians.TIME_PERIOD AND p.sex = 'F' AND p.age = 'TOTAL' AND p.agedef = 'COMPLET')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "З них жінки",
+            "en": "Of whom women"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "sex = 'T' AND age = 'TOTAL' AND agedef = 'COMPLET' AND OBS_VALUE <> '' AND TRY_CAST(TIME_PERIOD AS INT) >= year(current_date) - 3 AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_citizenship_acquisitions_ukrainians p WHERE p.geo = t_eurostat_citizenship_acquisitions_ukrainians.geo AND p.sex = 'T' AND p.age = 'TOTAL' AND p.agedef = 'COMPLET' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "publisher": "Eurostat",
+    "publisher_uk": "Євростат",
+    "category": "demographics",
+    "subcategory": "diaspora",
+    "website": "https://ec.europa.eu/eurostat/databrowser/view/migr_pop1ctz/default/table",
+    "docs_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+-+Getting+started+with+statistics+API",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/MIGR_POP1CTZ/A.UA.TOTAL.NR.T.",
+      "params": {
+        "format": "SDMX-CSV",
+        "startPeriod": "2014"
+      },
+      "delimiter": ",",
+      "key": [
+        "freq",
+        "citizen",
+        "age",
+        "unit",
+        "sex",
+        "geo",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "DATAFLOW"
+        ]
+      }
+    },
+    "id": "eurostat-ukrainian-citizens-resident-eu",
+    "name": "Eurostat — Ukrainian citizens usually resident in each EU/EFTA country on 1 January",
+    "name_uk": "Євростат — громадяни України, що проживають у країнах ЄС (на 1 січня)",
+    "business_value": "Resident Ukrainian citizens per country from population registers (includes temporary protection holders where counted) — the census-grade diaspora size per market.",
+    "business_value_uk": "Кількість громадян України за реєстрами населення кожної країни — розмір діаспори на рівні перепису для кожного ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "eurostat",
+      "population",
+      "citizenship",
+      "diaspora",
+      "migr_pop1ctz"
+    ],
+    "sample_fields": [
+      "geo",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "~290 rows (country x year, both sexes, all ages), checked 2026-09-26. Countries differ on whether TP holders are in the usual-resident population, so compare with eurostat-tp-ukrainians-stock-monthly. SDMX-CSV; OBS_VALUE arrives as text: TRY_CAST(OBS_VALUE AS DOUBLE). geo holds ISO-2 host-country codes plus EU27_2020 aggregates; ':' / blank OBS_VALUE with OBS_FLAG 'c' = confidential.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "geo",
+        "expr": "coalesce(['ЄС (27 країн)','ЄС (28 країн)','ЄС (27 країн, 2007)','Австрія','Бельгія','Болгарія','Швейцарія','Кіпр','Чехія','Німеччина','Данія','Естонія','Греція','Іспанія','Фінляндія','Франція','Хорватія','Угорщина','Ірландія','Ісландія','Італія','Ліхтенштейн','Литва','Люксембург','Латвія','Мальта','Нідерланди','Норвегія','Польща','Португалія','Румунія','Швеція','Словенія','Словаччина','Велика Британія','Туреччина','Чорногорія','Сербія','Албанія','Півн. Македонія','Грузія','Молдова'][list_position(['EU27_2020','EU28','EU27_2007','AT','BE','BG','CH','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK','UK','TR','ME','RS','AL','MK','GE','MD'], geo)], geo)",
+        "label": {
+          "uk": "Країна",
+          "en": "Country"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Громадян України",
+          "en": "Ukrainian citizens"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) FROM t_eurostat_ukrainian_citizens_resident_eu p WHERE p.geo = t_eurostat_ukrainian_citizens_resident_eu.geo AND p.sex = 'T' AND p.age = 'TOTAL' AND p.TIME_PERIOD = CAST(CAST(t_eurostat_ukrainian_citizens_resident_eu.TIME_PERIOD AS INT) - 1 AS VARCHAR))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "A year earlier"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "sex = 'T' AND age = 'TOTAL' AND OBS_VALUE <> '' AND TRY_CAST(TIME_PERIOD AS INT) >= year(current_date) - 3 AND geo NOT IN ('EU28', 'EU27_2007') AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_eurostat_ukrainian_citizens_resident_eu p WHERE p.geo = t_eurostat_ukrainian_citizens_resident_eu.geo AND p.sex = 'T' AND p.age = 'TOTAL' AND p.OBS_VALUE <> '')",
+      "order_by": "geo LIKE 'EU%' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "worldbank-ukraine-population-indicators",
+    "name": "World Bank WDI — Ukraine population structure, fertility, urbanization, migration and remittances",
+    "name_uk": "Світовий банк — демографічні показники України",
+    "publisher": "World Bank (UN Population Division estimates)",
+    "publisher_uk": "Світовий банк",
+    "category": "demographics",
+    "subcategory": "population",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Internationally comparable annual series for Ukraine's age structure (0-14/15-64/65+), dependency ratios, fertility, birth and death rates, urban vs rural population, net migration, migrant stock and remittance inflows — the post-2022 estimates Ukrstat no longer publishes.",
+    "business_value_uk": "Вікова структура, народжуваність, смертність, місто й село, міграція та перекази — оцінки після 2022-го, яких Держстат уже не публікує.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "a few times a year",
+    "tags": [
+      "world-bank",
+      "wdi",
+      "population",
+      "age-structure",
+      "fertility",
+      "urbanisation",
+      "remittances",
+      "net-migration"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/SP.POP.GROW;SP.POP.TOTL.FE.ZS;SP.POP.0014.TO.ZS;SP.POP.1564.TO.ZS;SP.POP.65UP.TO.ZS;SP.POP.DPND;SP.POP.DPND.OL;SP.DYN.TFRT.IN;SP.DYN.CBRT.IN;SP.DYN.CDRT.IN;SP.URB.TOTL.IN.ZS;SP.URB.TOTL;SP.RUR.TOTL;EN.POP.DNST;SM.POP.NETM;SM.POP.TOTL;BX.TRF.PWKR.CD.DT;BX.TRF.PWKR.DT.GD.ZS",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "2000",
+        "date": "1991:2026"
+      },
+      "records_path": "1",
+      "key": [
+        "indicator_id",
+        "date"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "country.id",
+          "countryiso3code",
+          "unit",
+          "obs_status"
+        ],
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.value": "country"
+        }
+      }
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "18 indicators x 35 years = 630 rows (checked 2026-09-26, lastupdated 2026-07-13). Complements world-bank-ukraine-indicators (total population SP.POP.TOTL lives there) and the health set (life expectancy). SM.POP.REFG(.OR) is rejected by the multi-indicator endpoint, so refugee stocks come from the UNHCR entries. Multi-indicator calls need source=2; null values = not yet estimated.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_name",
+        "expr": "coalesce(['Приріст населення, % за рік','Міське населення, млн','Сільське населення, млн','Частка міського населення, %','Діти 0–14 років, %','Люди 15–64 років, %','Люди 65+ років, %','Жінки, % населення','Демографічне навантаження, %','Навантаження літніми, %','Народжуваність, на 1000 осіб','Смертність, на 1000 осіб','Дітей на одну жінку','Чиста міграція, млн осіб','Іммігрантів в Україні, млн','Густота, осіб на км²','Грошові перекази в Україну, млрд $','Грошові перекази, % ВВП'][list_position(['SP.POP.GROW','SP.URB.TOTL','SP.RUR.TOTL','SP.URB.TOTL.IN.ZS','SP.POP.0014.TO.ZS','SP.POP.1564.TO.ZS','SP.POP.65UP.TO.ZS','SP.POP.TOTL.FE.ZS','SP.POP.DPND','SP.POP.DPND.OL','SP.DYN.CBRT.IN','SP.DYN.CDRT.IN','SP.DYN.TFRT.IN','SM.POP.NETM','SM.POP.TOTL','EN.POP.DNST','BX.TRF.PWKR.CD.DT','BX.TRF.PWKR.DT.GD.ZS'], indicator_id)], indicator_name)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / CASE WHEN indicator_id IN ('SP.URB.TOTL', 'SP.RUR.TOTL', 'SM.POP.NETM', 'SM.POP.TOTL') THEN 1e6 WHEN indicator_id = 'BX.TRF.PWKR.CD.DT' THEN 1e9 ELSE 1 END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev10",
+          "expr": "coalesce(CAST(((SELECT p.value FROM t_worldbank_ukraine_population_indicators p WHERE p.indicator_id = t_worldbank_ukraine_population_indicators.indicator_id AND p.date = CAST(CAST(t_worldbank_ukraine_population_indicators.date AS INT) - 10 AS VARCHAR)) / CASE WHEN indicator_id IN ('SP.URB.TOTL', 'SP.RUR.TOTL', 'SM.POP.NETM', 'SM.POP.TOTL') THEN 1e6 WHEN indicator_id = 'BX.TRF.PWKR.CD.DT' THEN 1e9 ELSE 1 END) AS VARCHAR), '–')",
+          "label": {
+            "uk": "10 років тому",
+            "en": "10 years earlier"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "value IS NOT NULL AND date = (SELECT max(p.date) FROM t_worldbank_ukraine_population_indicators p WHERE p.indicator_id = t_worldbank_ukraine_population_indicators.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "list_position(['SP.POP.GROW','SM.POP.NETM','SP.DYN.TFRT.IN','SP.DYN.CBRT.IN','SP.DYN.CDRT.IN','SP.POP.65UP.TO.ZS','SP.POP.0014.TO.ZS','SP.POP.DPND'], indicator_id) ASC NULLS LAST, \"title\" COLLATE uk ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "worldbank-ukraine-poverty-inequality",
+    "name": "World Bank — Ukraine poverty, inequality and social-protection coverage",
+    "name_uk": "Світовий банк — бідність, нерівність і охоплення соцзахистом в Україні",
+    "publisher": "World Bank (PIP / ASPIRE)",
+    "publisher_uk": "Світовий банк",
+    "category": "demographics",
+    "subcategory": "social",
+    "website": "https://pip.worldbank.org/country-profiles/UKR",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Gini, income shares of the poorest and richest 10-20 %, poverty headcounts at $3/$4.20/$8.30 a day and national lines, and social-safety-net coverage — the purchasing-power floor behind pricing and discount strategy.",
+    "business_value_uk": "Джині, частки доходу найбідніших і найбагатших, рівень бідності й охоплення соцзахистом — межа купівельної спроможності для цін і знижок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (survey-based; latest Ukraine year 2020)",
+    "tags": [
+      "world-bank",
+      "poverty",
+      "gini",
+      "inequality",
+      "social-protection"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/SI.POV.GINI;SI.POV.NAHC;SI.POV.DDAY;SI.POV.LMIC;SI.POV.UMIC;SI.DST.FRST.10;SI.DST.FRST.20;SI.DST.10TH.10;per_allsp.cov_pop_tot;per_sa_allsa.cov_pop_tot;per_si_allsi.cov_pop_tot",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "2000",
+        "date": "1991:2026"
+      },
+      "records_path": "1",
+      "key": [
+        "indicator_id",
+        "date"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "country.id",
+          "countryiso3code",
+          "unit",
+          "obs_status"
+        ],
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.value": "country"
+        }
+      }
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "385 rows (checked 2026-09-26). Household-survey based: Ukraine's latest point is 2020 because Ukrstat's household survey stopped in 2022; the per_* coverage series (ASPIRE) end 2020. Multi-indicator calls need source=2; null values = not yet estimated.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_name",
+        "expr": "coalesce(['Індекс Джині (нерівність доходів)','Бідність за національною межею, %','Живуть менш ніж на $8,30 на день, %','Живуть менш ніж на $4,20 на день, %','Живуть менш ніж на $3 на день, %','Доходи 10% найбагатших, % усіх','Доходи 10% найбідніших, % усіх','Доходи 20% найбідніших, % усіх','Охоплені соцзахистом і програмами праці, %','Охоплені соцстрахуванням, %','Отримують соцдопомогу, %'][list_position(['SI.POV.GINI','SI.POV.NAHC','SI.POV.UMIC','SI.POV.LMIC','SI.POV.DDAY','SI.DST.10TH.10','SI.DST.FRST.10','SI.DST.FRST.20','per_allsp.cov_pop_tot','per_si_allsi.cov_pop_tot','per_sa_allsa.cov_pop_tot'], indicator_id)], indicator_name)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "value / 1",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev10",
+          "expr": "coalesce(CAST(((SELECT p.value FROM t_worldbank_ukraine_poverty_inequality p WHERE p.indicator_id = t_worldbank_ukraine_poverty_inequality.indicator_id AND p.date = CAST(CAST(t_worldbank_ukraine_poverty_inequality.date AS INT) - 10 AS VARCHAR)) / 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "10 років тому",
+            "en": "10 years earlier"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "value IS NOT NULL AND date = (SELECT max(p.date) FROM t_worldbank_ukraine_poverty_inequality p WHERE p.indicator_id = t_worldbank_ukraine_poverty_inequality.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "\"title\" COLLATE uk ASC",
+      "limit": 20
+    }
+  },
+  {
+    "category": "demographics",
+    "subcategory": "displacement",
+    "refresh_seconds": 604800,
+    "id": "iom-dtm-ukraine-idp-estimates-by-oblast",
+    "name": "IOM DTM Ukraine — General Population Survey estimates of displaced people by region (latest round)",
+    "name_uk": "МОМ — кількість переселенців за областями",
+    "publisher": "International Organization for Migration (via HDX)",
+    "publisher_uk": "Міжнародна організація з міграції (МОМ)",
+    "website": "https://data.humdata.org/dataset/ukraine-idp-estimates",
+    "docs_url": "https://dtm.iom.int/ukraine",
+    "license": "HDX Other (IOM terms: attribution, non-commercial redistribution restrictions may apply)",
+    "license_uk": "Умови МОМ (з посиланням на джерело)",
+    "business_value": "IOM's survey-based estimate of how many displaced people live in each region right now (e.g. 611k in Dnipropetrovsk region) — the most current figure by region for siting stores, housing and hiring.",
+    "business_value_uk": "Скільки переселенців живе в кожній області зараз (611 тис. на Дніпропетровщині) — найсвіжіші дані для вибору місць під магазини й наймання.",
+    "upstream_refresh": "each GPS round (~quarterly)",
+    "tags": [
+      "iom",
+      "dtm",
+      "idp",
+      "oblast",
+      "gps",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.humdata.org/dataset/0d36e8ad-d2e8-4646-babd-61a41f99159a/resource/6ce0a948-3052-4395-be10-543e2d8107e7/download/2026_06_ukr_gps_idps_round_24_vf.xlsx",
+      "key": [
+        "round",
+        "admin1Pcode"
+      ],
+      "transform": {
+        "rename": {
+          "survey_date": "survey date"
+        }
+      }
+    },
+    "sample_fields": [
+      "round_date",
+      "round",
+      "survey date",
+      "admin1Pcode",
+      "admin1Name_en",
+      "idp_stock_rounded"
+    ],
+    "notes": "Round 24 (June 2026) file: 26 rows, one per oblast incl. Kyiv city (checked 2026-12-24; round 24 names the date column survey_date, renamed back to 'survey date' so pages keep working). IOM adds a new resource per GPS round (~quarterly) to HDX dataset ukraine-idp-estimates (listed newest first); a ckan recipe would follow it automatically the recipe pins the round's stable download URL — bump it when round 24 appears. Estimates are survey-based and rounded to thousands; the registration-based series is iom-dtm-ukraine-idp-presence.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "admin1Pcode",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(admin1Pcode, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "idp_stock_rounded",
+        "expr": "idp_stock_rounded",
+        "label": {
+          "uk": "Внутрішньо переміщених осіб",
+          "en": "Internally displaced people"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "survey date",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(\"survey date\")] || ' ' || year(\"survey date\")",
+        "label": {
+          "uk": "Дані за",
+          "en": "Data as of"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((idp_stock_rounded * 100.0 / (SELECT sum(p.idp_stock_rounded) FROM t_iom_dtm_ukraine_idp_estimates_by_oblast p WHERE p.admin1Pcode LIKE 'UA%')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка по Україні",
+            "en": "Share of Ukraine"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "admin1Pcode LIKE 'UA%' AND idp_stock_rounded > 0",
+      "order_by": "idp_stock_rounded",
+      "limit": 25
+    }
+  },
+  {
+    "category": "demographics",
+    "subcategory": "returns",
+    "refresh_seconds": 604800,
+    "id": "iom-dtm-ukraine-returnees-by-oblast",
+    "name": "IOM DTM Ukraine — returnees by region (latest General Population Survey round)",
+    "name_uk": "МОМ — скільки людей повернулися додому, за областями",
+    "publisher": "International Organization for Migration (via HDX)",
+    "publisher_uk": "Міжнародна організація з міграції (МОМ)",
+    "website": "https://data.humdata.org/dataset/ukraine-displacement-data-returnees-iom-dtm",
+    "docs_url": "https://dtm.iom.int/ukraine",
+    "license": "HDX Other (IOM terms)",
+    "license_uk": "Умови МОМ (з посиланням на джерело)",
+    "business_value": "How many people have come back to each region after displacement (e.g. 606k in Kyiv region) — the demand-recovery map for retail, services and construction.",
+    "business_value_uk": "Скільки людей повернулося в кожну область (606 тис. на Київщині) — мапа відновлення попиту для рітейлу, послуг і будівництва.",
+    "upstream_refresh": "each GPS round (~quarterly)",
+    "tags": [
+      "iom",
+      "dtm",
+      "returnees",
+      "oblast",
+      "recovery",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.humdata.org/dataset/839ce6d5-f863-47b6-9c49-da28661e4e44/resource/f311e58e-d388-430e-aeb3-c7e410160320/download/2026_06_ukr_gps_returnees_round_24_vf.xlsx",
+      "key": [
+        "round",
+        "admin1Pcode"
+      ]
+    },
+    "sample_fields": [
+      "round_date",
+      "round",
+      "survey date",
+      "admin1Pcode",
+      "admin1Name_en",
+      "ret_stock_rounded"
+    ],
+    "notes": "Round 24 (June 2026) file: 26 rows (checked 2026-12-24). Pinned to the round's HDX download URL for the same reason as iom-dtm-ukraine-idp-estimates-by-oblast; bump when a new round is listed in dataset ukraine-displacement-data-returnees-iom-dtm. Includes returns from abroad and from internal displacement.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "admin1Pcode",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(admin1Pcode, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "ret_stock_rounded",
+        "expr": "ret_stock_rounded",
+        "label": {
+          "uk": "Повернулися додому",
+          "en": "Returnees"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "date": {
+        "key": "survey date",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(\"survey date\")] || ' ' || year(\"survey date\")",
+        "label": {
+          "uk": "Дані за",
+          "en": "Data as of"
+        }
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((ret_stock_rounded * 100.0 / (SELECT sum(p.ret_stock_rounded) FROM t_iom_dtm_ukraine_returnees_by_oblast p WHERE p.admin1Pcode LIKE 'UA%')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка по Україні",
+            "en": "Share of Ukraine"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "admin1Pcode LIKE 'UA%' AND ret_stock_rounded > 0",
+      "order_by": "ret_stock_rounded",
+      "limit": 25
+    }
+  },
+  {
+    "category": "demographics",
+    "subcategory": "displacement",
+    "refresh_seconds": 604800,
+    "id": "idmc-ukraine-annual-conflict-displacements",
+    "name": "IDMC — Ukraine annual new internal displacements (conflict) and total displaced people",
+    "name_uk": "IDMC — внутрішні переміщення в Україні за роками",
+    "publisher": "Internal Displacement Monitoring Centre (via HDX)",
+    "publisher_uk": "Центр моніторингу внутрішнього переміщення (IDMC)",
+    "website": "https://data.humdata.org/dataset/idmc-idp-data-ukr",
+    "docs_url": "https://www.internal-displacement.org/countries/ukraine/",
+    "license": "CC BY-IGO",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "business_value": "IDMC's official yearly totals of new conflict displacements in Ukraine — the headline series behind the GRID report, for long-run context next to the monthly IOM figures.",
+    "business_value_uk": "Офіційні щорічні підсумки нових переміщень через війну — довгостроковий контекст до щомісячних даних МОМ.",
+    "upstream_refresh": "annual (May, with the GRID report)",
+    "tags": [
+      "idmc",
+      "displacement",
+      "annual",
+      "grid",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.humdata.org/dataset/d1280be9-71e4-418c-b08c-1670651a3c78/resource/93401ae0-bf95-4a85-89b2-f9587e18b8d3/download/internal-displacements-new-displacements-idps_ukr.csv",
+      "header_row": 0
+    },
+    "sample_fields": [
+      "iso3",
+      "country_name",
+      "year",
+      "new_displacement",
+      "total_displacement"
+    ],
+    "notes": "Tiny (<1 KB) HDX CSV: 12 rows 2014-2025 with new_displacement, total_displacement and rounded variants (checked 2026-09-26). Event-level daily data is in idmc-idu-ukraine-displacement-events; disaster displacements are a sibling resource in the same dataset.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "year || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "new_displacement",
+        "expr": "TRY_CAST(new_displacement AS DOUBLE)",
+        "label": {
+          "uk": "Нових переміщень за рік",
+          "en": "New displacements"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "total",
+          "expr": "coalesce(CAST((TRY_CAST(total_displacement AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Переміщених на кінець року",
+            "en": "Displaced at year end"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(total_displacement AS DOUBLE) IS NOT NULL",
+      "order_by": "year DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "undp-hdro-ukraine-human-development",
+    "name": "UNDP Human Development Report — Ukraine indicators (HDI, gender, inequality)",
+    "name_uk": "ПРООН — показники людського розвитку України",
+    "publisher": "UNDP Human Development Report Office (via HDX)",
+    "publisher_uk": "Програма розвитку ООН (ПРООН)",
+    "category": "demographics",
+    "subcategory": "social",
+    "website": "https://data.humdata.org/dataset/hdro-data-for-ukraine",
+    "docs_url": "https://hdr.undp.org/data-center/documentation-and-downloads",
+    "license": "CC BY-IGO",
+    "license_uk": "Відкриті дані (CC BY-IGO)",
+    "business_value": "HDI, inequality-adjusted HDI, gender development and inequality indices, schooling years, GNI per capita and life expectancy for Ukraine, 1990 onward — the standard social-development benchmark investors cite.",
+    "business_value_uk": "Індекс людського розвитку, гендерні індекси, роки навчання, ВНД на особу й тривалість життя з 1990-го — соціальний орієнтир для інвесторів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (HDR release)",
+    "tags": [
+      "undp",
+      "hdi",
+      "human-development",
+      "gender",
+      "inequality",
+      "hdx"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.humdata.org/dataset/3c29b245-06ed-4f57-8c01-d5f7a689d356/resource/73d5d27e-0009-4c54-9cf7-05febeb082c6/download/hdro_indicators_ukr.csv",
+      "key": [
+        "index_id",
+        "indicator_id",
+        "year"
+      ]
+    },
+    "sample_fields": [
+      "country_name",
+      "index_id",
+      "indicator_id",
+      "indicator_name",
+      "year",
+      "value"
+    ],
+    "notes": "~90 KB, 855 rows: 32 indicators across the HDI, IHDI, GDI, GII and planetary-pressures indices, 1990-2023 (checked 2026-09-26). value arrives as text — TRY_CAST(value AS DOUBLE).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_name",
+        "expr": "coalesce(['Місце у світі за людським розвитком','Очікувана тривалість життя, років','Тривалість життя жінок, років','Тривалість життя чоловіків, років','Очікувані роки навчання','Середня тривалість навчання, років','Дохід на особу, $ за ПКС','Жінки в робочій силі, %','Чоловіки в робочій силі, %','Жінки в парламенті, %','Населення, млн','Викиди CO₂ на особу, т'][list_position(['hdi_rank','le','le_f','le_m','eys','mys','gnipc','lfpr_f','lfpr_m','pr_f','pop_total','co2_prod'], indicator_id)], indicator_name)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(value AS DOUBLE)",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "year",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev10",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.value AS DOUBLE) FROM t_undp_hdro_ukraine_human_development p WHERE p.indicator_id = t_undp_hdro_ukraine_human_development.indicator_id AND p.year = CAST(CAST(t_undp_hdro_ukraine_human_development.year AS INT) - 10 AS VARCHAR))) AS VARCHAR), '–')",
+          "label": {
+            "uk": "10 років тому",
+            "en": "10 years earlier"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "indicator_id IN ('hdi_rank', 'le', 'le_f', 'le_m', 'eys', 'mys', 'gnipc', 'lfpr_f', 'lfpr_m', 'pr_f', 'pop_total', 'co2_prod') AND TRY_CAST(value AS DOUBLE) IS NOT NULL AND year = (SELECT max(p.year) FROM t_undp_hdro_ukraine_human_development p WHERE p.indicator_id = t_undp_hdro_ukraine_human_development.indicator_id AND TRY_CAST(p.value AS DOUBLE) IS NOT NULL)",
+      "order_by": "\"title\" COLLATE uk ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "iom-dtm-api-ukraine-idps-admin2",
+    "name": "IOM DTM API v3 — Ukraine displaced people by district (admin level 2)",
+    "name_uk": "МОМ — переселенці за районами",
+    "publisher": "International Organization for Migration",
+    "publisher_uk": "Міжнародна організація з міграції (МОМ)",
+    "category": "demographics",
+    "subcategory": "displacement",
+    "website": "https://dtm.iom.int/data-and-analysis/dtm-api",
+    "docs_url": "https://dtm.iom.int/data-and-analysis/dtm-api",
+    "license": "IOM DTM API terms",
+    "license_uk": "Умови використання МОМ",
+    "business_value": "Registered displaced people per district with origin and round — district-level counts for picking store, clinic or rental locations below the regional level.",
+    "business_value_uk": "Зареєстровані переселенці в кожному районі з місцем походження — дані нижче рівня області для вибору місця під магазин, клініку чи оренду.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "round-based (~monthly)",
+    "tags": [
+      "iom",
+      "dtm",
+      "idp",
+      "raion",
+      "admin2",
+      "api"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "IOM_DTM_API_KEY",
+      "header": "Ocp-Apim-Subscription-Key",
+      "signup_url": "https://dtm-apim-portal.iom.int/"
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dtmapi.iom.int/v3/displacement/admin2",
+      "params": {
+        "CountryName": "Ukraine",
+        "FromReportingDate": "2025-01-01"
+      },
+      "records_path": "result",
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "admin1Name",
+      "admin2Name",
+      "admin2Pcode",
+      "numPresentIdpInd",
+      "reportingDate",
+      "roundNumber",
+      "idpOriginAdmin1Name"
+    ],
+    "notes": "Answers 401 'missing subscription key' without a key (checked 2026-09-26). Free key from the DTM API portal; sent as the Ocp-Apim-Subscription-Key header. The admin0/admin1 slice of the same API is mirrored on HDX (iom-dtm-ukraine-idp-presence). Keep FromReportingDate recent to stay well under 50 MB."
+  },
+  {
+    "id": "un-wpp-ukraine-population-projections",
+    "name": "UN World Population Prospects API — Ukraine population estimates and projections to 2100",
+    "name_uk": "ООН — прогноз населення України до 2100 року",
+    "publisher": "UN DESA Population Division",
+    "publisher_uk": "Відділ народонаселення ООН",
+    "category": "demographics",
+    "subcategory": "projections",
+    "website": "https://population.un.org/wpp/",
+    "docs_url": "https://population.un.org/dataportal/about/dataapi",
+    "license": "CC BY 3.0 IGO",
+    "license_uk": "Відкриті дані (CC BY 3.0 IGO)",
+    "business_value": "The UN's official yearly population estimate and medium/low/high projections for Ukraine by sex through 2100 — the long-horizon demand curve for any 10-year business plan.",
+    "business_value_uk": "Щорічна оцінка населення й прогнози за трьома сценаріями до 2100 року — довга крива попиту для будь-якого 10-річного бізнес-плану.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "biennial WPP revision",
+    "tags": [
+      "un",
+      "wpp",
+      "projections",
+      "population",
+      "forecast"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "UN_WPP_API_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://population.un.org/dataportal/about/dataapi"
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://population.un.org/dataportalapi/api/v1/data/indicators/49/locations/804/start/1990/end/2100",
+      "params": {
+        "pageSize": "100",
+        "format": "json"
+      },
+      "records_path": "data",
+      "pagination": {
+        "type": "page",
+        "param": "pageNumber",
+        "start": 1,
+        "max_pages": 20
+      },
+      "key": [
+        "indicatorId",
+        "variantId",
+        "sexId",
+        "timeLabel"
+      ]
+    },
+    "sample_fields": [
+      "indicator",
+      "variant",
+      "sex",
+      "timeLabel",
+      "value"
+    ],
+    "notes": "Returns 401 without a token (checked 2026-09-26); the token is requested by e-mail per the API page. Indicator 49 = total population by sex; location 804 = Ukraine (ISO numeric). Add indicator ids (comma-separated) for fertility/age groups once keyed."
+  },
+  {
+    "id": "poland-pesel-ukr-registrations-by-voivodeship",
+    "name": "Poland — Ukrainians registered with PESEL UKR status, daily by voivodeship with age-sex shares",
+    "name_uk": "Польща — українці зі статусом UKR за воєводствами",
+    "publisher": "Ministry of Digital Affairs of Poland (via dane.gov.pl)",
+    "publisher_uk": "Міністерство цифрових справ Польщі",
+    "category": "demographics",
+    "subcategory": "diaspora",
+    "website": "https://dane.gov.pl/pl/dataset/2715",
+    "docs_url": "https://api.dane.gov.pl/doc",
+    "license": "CC0 / Polish open-data reuse terms",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Daily count of Ukrainians holding UKR status in each Polish voivodeship with the share of women, men, children and people 65+ — the largest single diaspora market, broken down by region.",
+    "business_value_uk": "Щоденна кількість українців зі статусом UKR у кожному воєводстві з часткою жінок, дітей і людей 65+ — найбільший ринок діаспори по регіонах.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly file (daily rows)",
+    "tags": [
+      "poland",
+      "pesel-ukr",
+      "diaspora",
+      "temporary-protection",
+      "voivodeship",
+      "daily"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.dane.gov.pl/media/resources/20260908/WNIOSKI_UKR_20260908.csv",
+      "delimiter": ",",
+      "key": [
+        "WOJEWÓDZTWO",
+        "STAN NA DZIEŃ"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "WOJEWÓDZTWO",
+      "STAN NA DZIEŃ",
+      "LICZBA WNIOSKÓW [tys.]",
+      "KOBIETY 18-65 [%]",
+      "MĘŻCZYŹNI <18 [%]"
+    ],
+    "notes": "~23k rows / 1.4 MB: 2022-03-14 to 2026-09-07 for POLSKA and 16 voivodeships (checked 2026-09-26). The count is in thousands of people with active UKR status. dane.gov.pl publishes a new file each month under a new URL (…/media/resources/<YYYYMMDD>/WNIOSKI_UKR_<YYYYMMDD>.csv); the newest link is the first csv in https://api.dane.gov.pl/1.4/datasets/2715/resources?sort=-data_date — bump the url monthly. The same dataset has a per-powiat XLSX (STATYSTYKI_POWIAT_UKR_*).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "WOJEWÓDZTWO",
+        "expr": "coalesce(['Польща, усього','Нижньосілезьке','Куявсько-Поморське','Люблінське','Любуське','Мазовецьке','Малопольське','Опольське','Підкарпатське','Підляське','Поморське','Вармінсько-Мазурське','Великопольське','Західнопоморське','Лодзьке','Сілезьке','Свентокшиське'][list_position(['POLSKA','DOLNOŚLĄSKIE','KUJAWSKO-POMORSKIE','LUBELSKIE','LUBUSKIE','MAZOWIECKIE','MAŁOPOLSKIE','OPOLSKIE','PODKARPACKIE','PODLASKIE','POMORSKIE','WARMIŃSKO-MAZURSKIE','WIELKOPOLSKIE','ZACHODNIOPOMORSKIE','ŁÓDZKIE','ŚLĄSKIE','ŚWIĘTOKRZYSKIE'], \"WOJEWÓDZTWO\")], \"WOJEWÓDZTWO\")",
+        "label": {
+          "uk": "Воєводство",
+          "en": "Voivodeship"
+        }
+      },
+      "value": {
+        "key": "LICZBA WNIOSKÓW [tys.]",
+        "expr": "TRY_CAST(\"LICZBA WNIOSKÓW [tys.]\" AS DOUBLE) * 1000",
+        "label": {
+          "uk": "Статусів PESEL UKR",
+          "en": "PESEL UKR statuses"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "STAN NA DZIEŃ",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "kids",
+          "expr": "coalesce(CAST((TRY_CAST(\"KOBIETY <18 [%]\" AS DOUBLE) + TRY_CAST(\"MĘŻCZYŹNI <18 [%]\" AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Діти до 18",
+            "en": "Under 18"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "women",
+          "expr": "coalesce(CAST((TRY_CAST(\"KOBIETY 18-65 [%]\" AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Жінки 18–65",
+            "en": "Women 18–65"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "men",
+          "expr": "coalesce(CAST((TRY_CAST(\"MĘŻCZYŹNI 18-65 [%]\" AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Чоловіки 18–65",
+            "en": "Men 18–65"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "\"STAN NA DZIEŃ\" = (SELECT max(\"STAN NA DZIEŃ\") FROM t_poland_pesel_ukr_registrations_by_voivodeship) AND TRY_CAST(\"LICZBA WNIOSKÓW [tys.]\" AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(\"LICZBA WNIOSKÓW [tys.]\" AS DOUBLE)",
+      "limit": 17
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-household-living-conditions",
+    "name": "Ukrstat — household living-conditions survey: income, spending structure, deciles, amenities (annual)",
+    "name_uk": "Держстат — умови життя домогосподарств",
+    "subcategory": "household-budgets",
+    "website": "https://stat.gov.ua/uk/datasets/obstezhennya-umov-zhyttya-domohospodarstv",
+    "business_value": "How Ukrainian households earn and spend — spending by COICOP category and income decile, food share, Gini, durable goods, internet and smartphone use — the last official consumer-basket baseline for retail and pricing models.",
+    "business_value_uk": "Як домогосподарства заробляють і витрачають: витрати за децилями, частка на їжу, техніка, інтернет — база для рітейлу й ціноутворення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (survey suspended after 2021; some housing/health indicators to 2022)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "household-budget",
+      "consumer-spending",
+      "income",
+      "gini",
+      "deciles"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SURVEY_LIVING_CONDITIONS_HOUSEHOLDS_A/+/*.UA00000000000000000.*.*._T.*.*.*.*.*.*.*.*.A",
+      "params": {
+        "lastNObservations": "3",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "TERRAIN_TYPE",
+        "HOUSEHOLD_TYPE",
+        "AGE",
+        "GENDER",
+        "NUM_PEOPLE",
+        "NUM_CHILDREN",
+        "DECILE_GROUP",
+        "INCOME_AMOUNT",
+        "INCOME_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "DECILE_GROUP",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Ukraine totals (urban+rural), last 3 annual observations per series: ~46k rows / 6 MB in ~30 s (2026-09-26; near the 50k per-fetch cap, but the survey is frozen); newest year 2021 for money income/expenditure (MONEY_EXP_HOUSEHOLDS_PERC by COICOP, MONEY_EXP_HOUSEHOLDS_FOOD, GINI_COEF_*, DECILE_COEF_*), 2022 for a few housing/household-structure indicators. The key must list all 14 dimensions — '*' alone times out with 504. The quarterly flow DF_SURVEY_LIVING_CONDITIONS_HOUSEHOLDS_Q stops at 2021-Q4 too. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "INDICATOR",
+        "expr": "coalesce(['Домогосподарств, тис.','Осіб у домогосподарстві','Працюючих на домогосподарство','Мають інтернет удома, %','Користуються смартфоном, %','Зручний доступ до транспорту, %','Мають земельну ділянку, тис.','Тримають худобу чи птицю, %','Живуть у перенаселеному житлі, %','Нерівність доходів (індекс Джині)','Доходи 10% найбагатших до 10% найбідніших, разів'][list_position(['NUM_HOUSEHOLDS','AVG_HOUSEHOLD_SIZE','AVG_NUM_EMP_PER_HOUSEHOLD','HOUSEHOLDS_INTERNET','NUM_PEOPLE_SMARTPHONE','SHARE_POPUL_PUBLIC_TRANSPORT','NUM_HOUSEHOLDS_LAND','HOUSEHOLDS_LIVESTOCK','POPULATION_OVERCROWDED_HOUSE','GINI_COEF_TOTAL_INCOME','DECILE_COEF_TOTAL_INCOMES'], INDICATOR)], INDICATOR)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "CASE WHEN INDICATOR = 'GINI_COEF_TOTAL_INCOME' THEN TRY_CAST(OBS_VALUE AS DOUBLE) * 100 ELSE TRY_CAST(OBS_VALUE AS DOUBLE) END",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "where": "INDICATOR IN ('NUM_HOUSEHOLDS', 'AVG_HOUSEHOLD_SIZE', 'AVG_NUM_EMP_PER_HOUSEHOLD', 'HOUSEHOLDS_INTERNET', 'NUM_PEOPLE_SMARTPHONE', 'SHARE_POPUL_PUBLIC_TRANSPORT', 'NUM_HOUSEHOLDS_LAND', 'HOUSEHOLDS_LIVESTOCK', 'POPULATION_OVERCROWDED_HOUSE', 'GINI_COEF_TOTAL_INCOME', 'DECILE_COEF_TOTAL_INCOMES') AND HOUSEHOLD_TYPE IN ('_T', '_Z') AND AGE IN ('_T', '_Z') AND GENDER IN ('_T', '_Z') AND DECILE_GROUP IN ('_T', '_Z') AND INCOME_TYPE IN ('_T', '_Z') AND NUM_PEOPLE IN ('_T', '_Z') AND NUM_CHILDREN IN ('_T', '_Z') AND BREAKDOWN IN ('_T', '_Z') AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_household_living_conditions p WHERE p.INDICATOR = t_ukrstat_sdmx_household_living_conditions.INDICATOR AND p.OBS_VALUE <> '')",
+      "order_by": "\"title\" COLLATE uk ASC",
+      "limit": 15
+    }
+  },
+  {
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "demographics",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "id": "ukrstat-sdmx-household-utility-payments",
+    "name": "Ukrstat — household payments for housing and utility services by region and service (quarterly)",
+    "name_uk": "Держстат — оплата населенням житлово-комунальних послуг",
+    "subcategory": "household-finances",
+    "website": "https://stat.gov.ua/uk/datasets/oplata-naselennyam-zhytlovo-komunalnykh-posluh",
+    "business_value": "What households are billed and actually pay for heat, gas, electricity, water, waste and building management per region, plus arrears and the payment rate — a live read on consumer solvency and on receivables risk for utilities and housing-service firms.",
+    "business_value_uk": "Нараховано й сплачено за тепло, газ, світло, воду й сміття по областях, з боргами — показник платоспроможності й ризику неоплати.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (resumed 2025-Q1; monthly series 2021 H2)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "utilities",
+      "arrears",
+      "payment-discipline",
+      "housing"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_COMMUNAL_SERVICES/+/*",
+      "params": {
+        "lastNObservations": "6",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "SERVICE_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "SERVICE_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED"
+    ],
+    "notes": "~4.8k rows / 640 KB in ~3 s (2026-09-26): quarterly 2025-Q1..2026-Q2 (UPDATED 26.08.2026, NEXT_UPDATE 26.11.2026) plus monthly 2021-M07..M12. FUNDS_CHRGD_COMM_SERV = billed, FUNDS_PAID_COMM_SERV = paid, ARR_PAYM_COMM_SERV = arrears (SCALE 3 = thousand UAH), PAYM_RATE_COMM_SERV = payment rate %. SERVICE_TYPE: SUP_HEAT_HOT_WTR, SUP_NAT_GAS, ELC_SUP_DST, CNT_WTR_SUP_DRNG, HSD_WST_MGT, MGT_APT_BLDG, _T. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. REGION is a KATOTTG code (UA00000000000000000 = Ukraine; UA05... = Vinnytska, UA80... = Kyiv city, etc.); codes decode via the DSD at .../sdmx/3.0/structure/dataflow/SSSU/<flow>/+?references=all.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "coalesce(['Україна','АР Крим','Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.','м. Київ','м. Севастополь'][list_position(['UA00','UA01','UA05','UA07','UA12','UA14','UA18','UA21','UA23','UA26','UA32','UA35','UA44','UA46','UA48','UA51','UA53','UA56','UA59','UA61','UA63','UA65','UA68','UA71','UA73','UA74','UA80','UA85'], substr(REGION, 1, 4))], 'Інший регіон')",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Рівень оплати",
+          "en": "Payment rate"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "date": {
+        "key": "TIME_PERIOD",
+        "expr": "['I', 'II', 'III', 'IV'][CAST(right(TIME_PERIOD, 1) AS INT)] || ' кв. ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "meta": [
+        {
+          "key": "charged",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) / 1000 FROM t_ukrstat_sdmx_household_utility_payments p WHERE p.REGION = t_ukrstat_sdmx_household_utility_payments.REGION AND p.FREQ = 'Q' AND p.SERVICE_TYPE = '_T' AND p.INDICATOR = 'FUNDS_CHRGD_COMM_SERV' AND p.TIME_PERIOD = t_ukrstat_sdmx_household_utility_payments.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Нараховано",
+            "en": "Charged"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 0
+        },
+        {
+          "key": "paid",
+          "expr": "coalesce(CAST(((SELECT TRY_CAST(p.OBS_VALUE AS DOUBLE) / 1000 FROM t_ukrstat_sdmx_household_utility_payments p WHERE p.REGION = t_ukrstat_sdmx_household_utility_payments.REGION AND p.FREQ = 'Q' AND p.SERVICE_TYPE = '_T' AND p.INDICATOR = 'FUNDS_PAID_COMM_SERV' AND p.TIME_PERIOD = t_ukrstat_sdmx_household_utility_payments.TIME_PERIOD)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Сплачено",
+            "en": "Paid"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'PAYM_RATE_COMM_SERV' AND FREQ = 'Q' AND SERVICE_TYPE = '_T' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_household_utility_payments WHERE INDICATOR = 'PAYM_RATE_COMM_SERV' AND FREQ = 'Q' AND OBS_VALUE <> '')",
+      "order_by": "(t_ukrstat_sdmx_household_utility_payments.REGION = 'UA00000000000000000') DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 28
+    }
+  },
+  {
+    "id": "pfu-pensioners-by-pension-size",
+    "name": "Pension Fund of Ukraine — pensioners by size of assigned pension (form 5-PF, quarterly)",
+    "name_uk": "ПФУ — пенсіонери за розміром пенсії",
+    "publisher": "Pension Fund of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "demographics",
+    "subcategory": "pensions",
+    "website": "https://data.gov.ua/dataset/22581bb5-81c4-4b7a-8ec5-075e41c5d2b6",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many of Ukraine's ~10M pensioners get under 3,000, 3–4k, ... 20k+ UAH a month, with total and average pension per band — the income distribution of the largest fixed-income consumer group, for pricing, pharmacy, retail and credit products.",
+    "business_value_uk": "Скільки з ~10 млн пенсіонерів отримують до 3 тис., 3–4 тис. чи понад 20 тис. грн — розподіл доходів для аптек, рітейлу й кредитів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (as of the 1st of Jan/Apr/Jul/Oct, published ~2 weeks later)",
+    "tags": [
+      "pfu",
+      "pensions",
+      "pensioners",
+      "income-distribution",
+      "purchasing-power",
+      "data-gov-ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "22581bb5-81c4-4b7a-8ec5-075e41c5d2b6",
+        "resource": {
+          "index": -1
+        }
+      },
+      "period": {
+        "from": "resource_name"
+      },
+      "key": [
+        "line"
+      ],
+      "transform": {
+        "drop": [
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19"
+        ],
+        "rename": {
+          "Назва показників": "indicator",
+          "№№ рядків": "line",
+          "Чисельність пенсіонерів усіх категорій (осіб)": "pensioners",
+          "Сума призначених пенсій з цільовою грошовою допомогою з урахуванням індексації, \n(тис.грн)": "pension_sum_thousand_uah",
+          "Середні розімри призначених пенсій з цільовою грошовою допомогою з урахуванням індексації, \n(грн.коп.)\n(гр.2:гр.1)": "avg_pension_uah"
+        }
+      }
+    },
+    "sample_fields": [
+      "line",
+      "indicator",
+      "pensioners",
+      "pension_sum_thousand_uah",
+      "avg_pension_uah"
+    ],
+    "notes": "data.gov.ua lists resources oldest first, so index -1 is the newest quarter (5pf01072026.xlsx = as of 1 Jul 2026: 9.98M pensioners, average 7,272.68 UAH; checked 2026-09-26). 27 rows: line 01 = all pensioners, lines 02-22 = pension-size bands (up to 3,000 UAH ... over 20,000 UAH), plus the column-number row (line 'Б', indicator 'А') that the form carries — filter line ~ '^[0-9]+$'. Columns renamed from the form's long headers (the rename matches the current wording, including PFU's typo 'розімри'; if PFU rewords a header the original label passes through unchanged).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "coalesce(['Усі пенсіонери','Пенсія за віком','Пенсія по інвалідності','Пенсія у разі втрати годувальника','Пенсія за вислугу років','Соціальна пенсія','Довічне утримання суддів','Пенсія нижче прожиткового мінімуму','Пенсія на рівні прожиткового мінімуму','Пенсія вище прожиткового мінімуму','Працюючі пенсіонери'][list_position(['01','15','16','17','18','19','20','21','22','23','24'], line)], regexp_replace('Пенсія ' || replace(replace(regexp_replace(trim(indicator), '\\s+', ' ', 'g'), 'вiд', 'від'), 'грн.', 'грн'), '(\\d)(\\d{3})(\\D|$)', '\\1 \\2\\3', 'g'))",
+        "label": {
+          "uk": "Розмір пенсії",
+          "en": "Pension amount"
+        }
+      },
+      "value": {
+        "key": "pensioners",
+        "label": {
+          "uk": "Пенсіонерів",
+          "en": "Pensioners"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "avg",
+          "expr": "coalesce(CAST((avg_pension_uah) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Середня пенсія",
+            "en": "Average pension"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "share",
+          "expr": "coalesce(CAST((pensioners * 100.0 / (SELECT p.pensioners FROM t_pfu_pensioners_by_pension_size p WHERE p.line = '01')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка всіх",
+            "en": "Share of all"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "regexp_matches(line, '^[0-9]+$') AND pensioners > 0",
+      "order_by": "line ASC",
+      "limit": 24
+    }
+  },
+  {
+    "id": "pfu-pension-recipients-bank-vs-post",
+    "name": "Pension Fund of Ukraine — pension recipients paid via banks vs post offices, by region (monthly)",
+    "name_uk": "ПФУ — пенсія на картку чи поштою, за областями",
+    "publisher": "Pension Fund of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "demographics",
+    "subcategory": "pensions",
+    "website": "https://data.gov.ua/dataset/a2ad41fe-fd07-4bb8-abf5-73f84f64c171",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly count of pensioners per region and how they get paid (bank card vs Ukrposhta cash delivery) — a direct proxy for the pensioner population by region and for the unbanked share that fintech, banks and delivery services can target.",
+    "business_value_uk": "Скільки пенсіонерів у кожній області отримують виплати на картку, а скільки готівкою через Укрпошту — ціль для фінтеху, банків і доставки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~10th of the following month)",
+    "tags": [
+      "pfu",
+      "pensions",
+      "pensioners",
+      "oblast",
+      "banking",
+      "financial-inclusion",
+      "ukrposhta"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a2ad41fe-fd07-4bb8-abf5-73f84f64c171",
+        "resource": {
+          "index": -1
+        }
+      },
+      "header_row": 4,
+      "key": [
+        "oblast"
+      ],
+      "transform": {
+        "rename": {
+          "№  з/п": "row_no",
+          "Головне управління Пенсійного фонду України": "oblast",
+          "Чисельність отримувачів пенсій через банківські установи": "recipients_via_banks_thousand",
+          "Чисельність отримувачів пенсій через об'єкти ПАТ \"Укрпошта\"": "recipients_via_ukrposhta_thousand"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "oblast",
+      "recipients_via_banks_thousand",
+      "recipients_via_ukrposhta_thousand"
+    ],
+    "notes": "Newest file is the last resource (chuselnist_posta_banku_08_2026.xlsx for August 2026, checked 2026-09-26); ~27 rows = 25 oblasts + Kyiv + total, values in thousand persons ('nuii' for Crimea = no data). Title rows 0-3 skipped with header_row 4.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "oblast",
+        "expr": "CASE WHEN trim(oblast) LIKE 'м.%' THEN trim(oblast) ELSE trim(oblast) || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "bank_share",
+        "expr": "TRY_CAST(json_extract_string(recipients_via_banks_thousand, '$') AS DOUBLE) * 100 / (TRY_CAST(json_extract_string(recipients_via_banks_thousand, '$') AS DOUBLE) + TRY_CAST(json_extract_string(recipients_via_ukrposhta_thousand, '$') AS DOUBLE))",
+        "label": {
+          "uk": "Частка через банки",
+          "en": "Share paid via banks"
+        },
+        "format": "percent",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "bank",
+          "expr": "coalesce(CAST((TRY_CAST(json_extract_string(recipients_via_banks_thousand, '$') AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Через банки",
+            "en": "Via banks"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        },
+        {
+          "key": "post",
+          "expr": "coalesce(CAST((TRY_CAST(json_extract_string(recipients_via_ukrposhta_thousand, '$') AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Через Укрпошту",
+            "en": "Via Ukrposhta"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        }
+      ],
+      "where": "TRY_CAST(json_extract_string(recipients_via_banks_thousand, '$') AS DOUBLE) IS NOT NULL AND TRY_CAST(json_extract_string(recipients_via_ukrposhta_thousand, '$') AS DOUBLE) IS NOT NULL AND oblast NOT ILIKE '%всього%' AND oblast NOT ILIKE '%усього%'",
+      "order_by": "TRY_CAST(json_extract_string(recipients_via_banks_thousand, '$') AS DOUBLE) + TRY_CAST(json_extract_string(recipients_via_ukrposhta_thousand, '$') AS DOUBLE)",
+      "limit": 27
+    }
+  },
+  {
+    "id": "msp-state-social-standards",
+    "name": "Ministry of Social Policy — state social standards and guarantees (subsistence minimum, minimum wage and pension, benefits)",
+    "name_uk": "Мінсоцполітики — державні соціальні стандарти та гарантії",
+    "publisher": "Ministry of Social Policy of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Міністерство соціальної політики України",
+    "category": "demographics",
+    "subcategory": "social-standards",
+    "website": "https://data.gov.ua/dataset/7ae70849-d46b-45a3-a4fc-e66637a69cf6",
+    "docs_url": "https://www.msp.gov.ua/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every official social floor in one table — subsistence minimum by group, minimum wage, minimum pensions and benefit amounts with effective dates and legal basis — the numbers that drive payroll minimums, alimony, fines and benefit-linked demand.",
+    "business_value_uk": "Прожитковий мінімум, мінімальна зарплата, мінімальні пенсії й допомоги з датами — цифри, від яких залежать зарплати, аліменти й штрафи.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "when standards change (typically January, plus mid-year revisions)",
+    "tags": [
+      "msp",
+      "subsistence-minimum",
+      "minimum-wage",
+      "minimum-pension",
+      "social-standards",
+      "data-gov-ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7ae70849-d46b-45a3-a4fc-e66637a69cf6",
+        "resource": {
+          "index": -1
+        }
+      },
+      "transform": {
+        "drop": [
+          "col_1",
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29"
+        ]
+      }
+    },
+    "sample_fields": [
+      "name",
+      "category",
+      "legal_basis",
+      "features",
+      "date",
+      "unit",
+      "amount"
+    ],
+    "notes": "Newest file is the last resource (…_01_03_2026.xlsx, checked 2026-09-26): tidy long table, one row per standard x group x effective date (e.g. subsistence minimum 3,209 UAH, minimum wage 8,647 UAH from 2026-01-01). 'null' strings mean not applicable.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "list_transform([regexp_replace(trim(replace(replace(replace(replace(name, 'ПM', 'ПМ'), 'забезпеченя', 'забезпечення'), 'сімям', 'сім''ям'), ' (ПМ)', '')), '\\s+', ' ', 'g')], lambda t: upper(left(t, 1)) || substr(t, 2))[1]",
+        "label": {
+          "uk": "Стандарт",
+          "en": "Standard"
+        }
+      },
+      "subtitle": {
+        "key": "category",
+        "expr": "list_transform([coalesce(nullif(trim(regexp_replace(category, '\\s+', ' ', 'g')), 'null'), '—')], lambda t: upper(left(t, 1)) || substr(t, 2))[1]",
+        "label": {
+          "uk": "Для кого",
+          "en": "For whom"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "expr": "TRY_CAST(amount AS DOUBLE)",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Діє з",
+          "en": "Effective from"
+        },
+        "format": "date"
+      },
+      "where": "unit LIKE 'сума%' AND TRY_CAST(amount AS DOUBLE) > 0 AND date = (SELECT max(p.date) FROM t_msp_state_social_standards p WHERE p.name = t_msp_state_social_standards.name AND p.category IS NOT DISTINCT FROM t_msp_state_social_standards.category AND p.unit LIKE 'сума%' AND TRY_CAST(p.amount AS DOUBLE) > 0)",
+      "order_by": "CASE WHEN name LIKE 'Прожитковий%' THEN 0 WHEN name LIKE 'Мінімальна заробітна%' THEN 1 WHEN name LIKE 'Мінімальна пенсія%' THEN 2 ELSE 3 END ASC, date DESC, TRY_CAST(amount AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "cec-drv-registered-voters-by-region",
+    "name": "State Voter Register (CEC) — registered voters by region, monthly",
+    "name_uk": "Державний реєстр виборців — кількість виборців за регіонами",
+    "publisher": "Central Election Commission of Ukraine — State Voter Register",
+    "publisher_uk": "Центральна виборча комісія",
+    "category": "demographics",
+    "subcategory": "population",
+    "website": "https://www.drv.gov.ua/portal/cm?option=ext_num_voters&pdt=1&pmn_id=127",
+    "docs_url": "https://www.drv.gov.ua/portal/cm?option=ext_static_page&ppg_id=262",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "The only official adult headcount per region still refreshed every month since Ukrstat froze population estimates in 2022 (34.1M voters, of whom 1.48M flagged as departed) — a practical proxy for where the 18+ population is registered.",
+    "business_value_uk": "Єдина офіційна щомісячна кількість дорослих по областях (34,1 млн виборців) — практичний замінник даних про населення 18+ після 2022 року.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (as of the last day of the month)",
+    "tags": [
+      "cec",
+      "drv",
+      "voters",
+      "population-proxy",
+      "oblast",
+      "adults"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.drv.gov.ua/portal/cm",
+      "params": {
+        "option": "ext_num_voters",
+        "pdt": "1",
+        "pmn_id": "127"
+      },
+      "selectors": {
+        "rows": "table#tab1 tr",
+        "skip": 2,
+        "fields": {
+          "region": "td:nth-child(1)",
+          "voters_total": "td:nth-child(2)",
+          "voters_with_address": "td:nth-child(3)",
+          "voters_departed": "td:nth-child(4)"
+        }
+      },
+      "key": [
+        "region"
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "voters_total",
+      "voters_with_address",
+      "voters_departed"
+    ],
+    "notes": "~29 rows: 24 oblasts, Crimea, Kyiv, Sevastopol, the foreign election district and 'Всього' (checked 2026-09-26, as of 31.08.2026). Registered voters are adults by registered address — war-time displacement is not reflected until people update their address; 'departed' (з відміткою про вибуття) have deregistered. Settlement-level counts exist only via the SOAP service https://www.drv.gov.ua/ords/svc/personal/API/Opendata (GetCntVotATO, MONTHNUM=1 = latest month, ~7.6 MB nested XML), which the generic recipes cannot POST.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN region = 'Всього' THEN 'Україна, усього' ELSE regexp_replace(regexp_replace(region, '^м ', 'м. '), ' область$', ' обл.') END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "voters_total",
+        "expr": "TRY_CAST(voters_total AS DOUBLE)",
+        "label": {
+          "uk": "Виборців",
+          "en": "Voters"
+        },
+        "format": "number",
+        "unit": "осіб",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "addr",
+          "expr": "coalesce(CAST((TRY_CAST(voters_with_address AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "З адресою в реєстрі",
+            "en": "With registered address"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "dep",
+          "expr": "coalesce(CAST((TRY_CAST(voters_departed AS DOUBLE)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Вибули з адреси",
+            "en": "Deregistered from address"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(voters_total AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(voters_total AS DOUBLE)",
+      "limit": 30
+    }
+  },
+  {
+    "id": "minjust-civil-registration-statistics",
+    "name": "Ministry of Justice — civil registry statistics releases (births, deaths, marriages, divorces; half-yearly)",
+    "name_uk": "Мін'юст — звіти про народження, смерті та шлюби",
+    "publisher": "Ministry of Justice of Ukraine (DRACS)",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "demographics",
+    "subcategory": "vital-statistics",
+    "website": "https://minjust.gov.ua/actual-info/stat_info",
+    "docs_url": "https://minjust.gov.ua/actual-info/stat_info",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "The index of every half-yearly civil registry release (births, deaths, marriages, divorces by region, H1 2016 onward) — shows when a new release comes out and where its XLSX file is; the latest table itself is minjust-civil-registration-by-region-latest.",
+    "business_value_uk": "Покажчик піврічних випусків статистики РАЦС з 2016 року — видно, коли вийшов новий звіт і де лежить його таблиця.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "half-yearly (H1 in July, full year in January)",
+    "tags": [
+      "minjust",
+      "dracs",
+      "births",
+      "deaths",
+      "marriages",
+      "divorces",
+      "civil-registry"
+    ],
+    "status": "live",
+    "recipe": {
+      "kind": "html",
+      "url": "https://minjust.gov.ua/actual-info/stat_info",
+      "selectors": {
+        "rows": "article a[href*=\"/files/\"]",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "21 release links, H1 2016 .. H1 2026 (checked 2026-09-26; newest ../files/general/2026/07/21/20260721125445-65.xlsx). Reachable with the OpenUA user agent. Links are relative ('../../../../../../files/general/...') — prefix https://minjust.gov.ua/ after stripping the '../' run. The newest release is parsed into minjust-civil-registration-by-oblast-latest; bump that entry's url when a new link appears here. Ukrstat's births/deaths/marriages entries carry the annual civil-registry-based national totals.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "'Реєстрація народжень, смертей і шлюбів: ' || CASE WHEN title ILIKE '%півріч%' THEN 'І півріччя ' || regexp_extract(title, '(\\d{4})', 1) ELSE regexp_extract(title, '(\\d{4})', 1) || ' рік' END",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        }
+      },
+      "subtitle": {
+        "key": "kind",
+        "expr": "CASE WHEN title ILIKE '%півріч%' THEN 'Звіт за пів року' ELSE 'Річний звіт' END",
+        "label": {
+          "uk": "Тип звіту",
+          "en": "Report type"
+        }
+      },
+      "meta": [],
+      "link": {
+        "key": "link",
+        "expr": "'https://minjust.gov.ua/' || regexp_replace(link, '^(\\.\\./)+', '')",
+        "label": {
+          "uk": "Відкрити звіт",
+          "en": "Open report"
+        },
+        "format": "link"
+      },
+      "where": "regexp_extract(title, '(\\d{4})', 1) <> ''",
+      "order_by": "regexp_extract(title, '(\\d{4})', 1) DESC, CASE WHEN title ILIKE '%півріч%' THEN 0 ELSE 1 END DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "minjust-civil-registration-by-oblast-latest",
+    "name": "Ministry of Justice — births, deaths, marriages and divorces registered by region (latest half-year release)",
+    "name_uk": "Мін'юст — народження, смерті, шлюби й розлучення за областями",
+    "publisher": "Ministry of Justice of Ukraine (DRACS)",
+    "publisher_uk": "Міністерство юстиції України",
+    "category": "demographics",
+    "subcategory": "vital-statistics",
+    "website": "https://minjust.gov.ua/actual-info/stat_info",
+    "docs_url": "https://minjust.gov.ua/actual-info/stat_info",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Registered births, deaths, marriages and divorces per region for the latest half-year (H1 2026: 73k births, 260k deaths, 80k marriages) — the only official vital statistics by region since Ukrstat's regional detail stopped in 2021, for sizing baby, wedding, funeral and family-services demand.",
+    "business_value_uk": "Народження, смерті, шлюби й розлучення по областях за останнє півріччя — єдина офіційна регіональна статистика для оцінки сімейного попиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "half-yearly (H1 in July, full year in January)",
+    "tags": [
+      "minjust",
+      "dracs",
+      "births",
+      "deaths",
+      "marriages",
+      "divorces",
+      "oblast",
+      "civil-registry"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://minjust.gov.ua/files/general/2026/07/21/20260721125445-65.xlsx",
+      "sheet": 0,
+      "header_row": 2,
+      "key": [
+        "period",
+        "region"
+      ],
+      "transform": {
+        "drop": [
+          "col_1",
+          "col_3"
+        ],
+        "rename": {
+          "col_2": "region",
+          "всього": "births",
+          "всього_2": "deaths",
+          "всього_3": "marriages",
+          "всього_4": "divorces",
+          "у т/ч по рішенню суду": "divorces_by_court",
+          "всього_5": "name_changes",
+          "всього_6": "records_restored",
+          "всього_7": "records_annulled"
+        },
+        "add": {
+          "period": "2026-H1"
+        }
+      }
+    },
+    "sample_fields": [
+      "period",
+      "region",
+      "births",
+      "deaths",
+      "marriages",
+      "divorces",
+      "divorces_by_court",
+      "name_changes"
+    ],
+    "notes": "H1 2026 release (published 2026-07-21, checked 2026-09-26): 27 region rows (24 oblasts, Kyiv, Crimea and Sevastopol with zeros; '**' marks partly occupied oblasts) plus 'Всього'. The sheet has a two-row header, so header_row 2 reads the 'всього' sub-header and the columns are renamed by position (births, deaths, marriages, divorces, divorces_by_court, name_changes, records_restored, records_annulled). The footnote lines under the table arrive as rows with a NULL region — filter region IS NOT NULL. The file URL changes every release: take the newest link from minjust-civil-registration-statistics and bump url and transform.add.period together (full-year 2026 is due in January 2027). Counts are acts registered by DRACS offices on government-controlled territory.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN trim(region) = 'Всього' THEN 'Україна, усього' WHEN trim(region) LIKE 'м.%' THEN regexp_replace(trim(region), '^м\\.\\s*', 'м. ') ELSE regexp_replace(trim(region), '\\*+$', '') || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "births",
+        "label": {
+          "uk": "Народжень",
+          "en": "Births"
+        },
+        "format": "number",
+        "unit": "дітей",
+        "digits": 0
+      },
+      "date": {
+        "key": "period",
+        "expr": "CASE WHEN period LIKE '%-H1' THEN 'І півріччя ' ELSE 'ІІ півріччя ' END || left(period, 4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "meta": [
+        {
+          "key": "deaths",
+          "label": {
+            "uk": "Смертей",
+            "en": "Deaths"
+          },
+          "format": "number",
+          "unit": "осіб",
+          "digits": 0,
+          "expr": "coalesce(CAST((\"deaths\") AS VARCHAR), '–')"
+        },
+        {
+          "key": "marriages",
+          "label": {
+            "uk": "Шлюбів",
+            "en": "Marriages"
+          },
+          "format": "number",
+          "unit": "пар",
+          "digits": 0,
+          "expr": "coalesce(CAST((\"marriages\") AS VARCHAR), '–')"
+        },
+        {
+          "key": "divorces",
+          "label": {
+            "uk": "Розлучень",
+            "en": "Divorces"
+          },
+          "format": "number",
+          "unit": "пар",
+          "digits": 0,
+          "expr": "coalesce(CAST((\"divorces\") AS VARCHAR), '–')"
+        }
+      ],
+      "where": "births > 0 AND region IS NOT NULL",
+      "order_by": "births",
+      "limit": 28
+    }
+  }
+]

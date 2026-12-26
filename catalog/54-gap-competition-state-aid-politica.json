@@ -1,0 +1,4287 @@
+[
+  {
+    "id": "amcu-decisions-list-2026",
+    "name": "AMCU — list of decisions of the Antimonopoly Committee (current year)",
+    "name_uk": "Рішення АМКУ цього року",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "legal",
+    "subcategory": "competition / antitrust decisions",
+    "website": "https://data.gov.ua/dataset/8bdd45b8-0684-463a-ba76-26361c32841a",
+    "docs_url": "https://amcu.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every AMCU decision this year (merger clearances, fines, cartel findings) with number, date and subject — the first place to see if a competitor, supplier or buyer was cleared or fined.",
+    "business_value_uk": "Усі рішення АМКУ цього року — дозволи на концентрацію, штрафи, картелі — щоб першим дізнатися про конкурента, постачальника чи покупця.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (list re-uploaded in place)",
+    "tags": [
+      "amcu",
+      "antitrust",
+      "competition",
+      "mergers",
+      "fines",
+      "decisions"
+    ],
+    "notes": "Resource name carries the year: bump name_contains to the next year's list each January (\"Список рішень АМКУ за 2027\"). Monthly decision texts are separate ZIPs (see amcu-decision-batches-feed).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "8bdd45b8-0684-463a-ba76-26361c32841a",
+        "resource": {
+          "name_contains": "Список рішень АМКУ за 2026"
+        }
+      },
+      "transform": {
+        "keep": [
+          "identifier",
+          "number",
+          "letterInTheNumber",
+          "date",
+          "typeOfDocument",
+          "shortContent",
+          "link"
+        ],
+        "rename": {
+          "shortContent": "short_content",
+          "typeOfDocument": "document_type",
+          "letterInTheNumber": "number_letter"
+        }
+      }
+    },
+    "sample_fields": [
+      "identifier",
+      "number",
+      "date",
+      "document_type",
+      "short_content",
+      "link"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "short_content",
+        "expr": "trim(regexp_replace(short_content, '\\s+', ' ', 'g'))"
+      },
+      "date": {
+        "key": "date",
+        "expr": "TRY_CAST(date AS TIMESTAMP)",
+        "label": {
+          "uk": "Дата рішення",
+          "en": "Decision date"
+        },
+        "format": "date"
+      },
+      "meta": [],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст рішення",
+          "en": "Decision text"
+        },
+        "format": "link"
+      },
+      "where": "TRY_CAST(date AS TIMESTAMP) IS NOT NULL",
+      "order_by": "TRY_CAST(date AS TIMESTAMP) DESC, TRY_CAST(regexp_extract(identifier, '^(\\d+)', 1) AS INT) DESC"
+    }
+  },
+  {
+    "id": "amcu-recommendations-list-2026",
+    "name": "AMCU — list of recommendations issued (current year)",
+    "name_uk": "Рекомендації АМКУ цього року",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "legal",
+    "subcategory": "competition / antitrust recommendations",
+    "website": "https://data.gov.ua/dataset/8bdd45b8-0684-463a-ba76-26361c32841a",
+    "docs_url": "https://amcu.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "AMCU recommendations are warnings before a case: which companies and markets (fuel, food, pharma, utilities) the regulator is pressing to change prices or terms.",
+    "business_value_uk": "Попередження регулятора ще до справи: яким компаніям і ринкам — пальне, продукти, ліки, комуналка — АМКУ радить змінити ціни чи умови.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (list re-uploaded in place)",
+    "tags": [
+      "amcu",
+      "antitrust",
+      "recommendations",
+      "competition"
+    ],
+    "notes": "Bump name_contains to the next year's list each January.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "8bdd45b8-0684-463a-ba76-26361c32841a",
+        "resource": {
+          "name_contains": "Список рекомендацій АМКУ 2026"
+        }
+      },
+      "transform": {
+        "keep": [
+          "identifier",
+          "number",
+          "letterInTheNumber",
+          "date",
+          "typeOfDocument",
+          "shortContent",
+          "link"
+        ],
+        "rename": {
+          "shortContent": "short_content",
+          "typeOfDocument": "document_type",
+          "letterInTheNumber": "number_letter"
+        }
+      }
+    },
+    "sample_fields": [
+      "identifier",
+      "number",
+      "date",
+      "document_type",
+      "short_content",
+      "link"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "short_content",
+        "expr": "trim(regexp_replace(short_content, '\\s+', ' ', 'g'))"
+      },
+      "date": {
+        "key": "date",
+        "expr": "TRY_CAST(date AS TIMESTAMP)",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Текст рекомендацій",
+          "en": "Full text"
+        },
+        "format": "link"
+      },
+      "where": "TRY_CAST(date AS TIMESTAMP) IS NOT NULL",
+      "order_by": "TRY_CAST(date AS TIMESTAMP) DESC, TRY_CAST(regexp_extract(identifier, '^(\\d+)', 1) AS INT) DESC"
+    }
+  },
+  {
+    "id": "amcu-decision-batches-feed",
+    "name": "AMCU — feed of published decision and recommendation batches (monthly ZIPs)",
+    "name_uk": "АМКУ — щомісячні архіви рішень",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "legal",
+    "subcategory": "competition / decision texts",
+    "website": "https://data.gov.ua/dataset/8bdd45b8-0684-463a-ba76-26361c32841a",
+    "docs_url": "https://data.gov.ua/api/3/action/help_show?name=package_show",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Tells you the day a new batch of full-text AMCU decisions (monthly ZIP with numbers range) lands, with a direct download link — useful for legal monitoring of merger and fine decisions.",
+    "business_value_uk": "Коли виходить новий місячний архів повних текстів рішень АМКУ, з прямим завантаженням — для юридичного моніторингу злиттів і штрафів.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "amcu",
+      "antitrust",
+      "decisions",
+      "feed"
+    ],
+    "notes": "One record per data.gov.ua resource of the decisions dataset (yearly XLSX lists, monthly ZIPs of decision PDFs). ZIPs are 2–25 MB each and not parsed here.",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/api/3/action/package_show",
+      "params": {
+        "id": "8bdd45b8-0684-463a-ba76-26361c32841a"
+      },
+      "records_path": "result.resources",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "keep": [
+          "id",
+          "name",
+          "format",
+          "url",
+          "size",
+          "created",
+          "last_modified"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "format",
+      "url",
+      "size",
+      "created",
+      "last_modified"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(regexp_replace(regexp_replace(name, '\\.(7z|zip|xlsx?|docx?|pdf)$', '', 'i'), '\\s+', ' ', 'g'))"
+      },
+      "date": {
+        "key": "created",
+        "expr": "TRY_CAST(created AS TIMESTAMP)",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "format",
+          "expr": "upper(trim(format))",
+          "label": {
+            "uk": "Формат",
+            "en": "Format"
+          }
+        },
+        {
+          "key": "size",
+          "expr": "size / 1048576.0",
+          "label": {
+            "uk": "Розмір",
+            "en": "Size"
+          },
+          "format": "number",
+          "unit": "МБ",
+          "digits": 1
+        }
+      ],
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Завантажити",
+          "en": "Download"
+        },
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(created AS TIMESTAMP) DESC"
+    }
+  },
+  {
+    "id": "amcu-bid-rigging-violations-summary",
+    "name": "AMCU — decisions finding bid rigging in tenders (violators, fines, court appeals)",
+    "name_uk": "Змови на тендерах — порушники за рішеннями АМКУ",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "procurement",
+    "subcategory": "bid rigging / antitrust fines",
+    "website": "https://data.gov.ua/dataset/1b98d102-0b52-44ba-882f-5f6a559ff81c",
+    "docs_url": "https://amcu.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Companies found guilty of tender collusion are barred from public procurement for 3 years — screen bidders, subcontractors and competitors before you team up or protest a tender.",
+    "business_value_uk": "Фірми, визнані винними у змові на торгах, три роки не можуть брати участь у закупівлях — перевірте своїх учасників, субпідрядників і конкурентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (new XLSX snapshot every Monday)",
+    "tags": [
+      "amcu",
+      "bid-rigging",
+      "prozorro",
+      "blacklist",
+      "fines",
+      "procurement"
+    ],
+    "notes": "Each weekly snapshot is a new resource; the recipe takes the last XLSX in the dataset.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "1b98d102-0b52-44ba-882f-5f6a559ff81c",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "transform": {
+        "keep": [
+          "number",
+          "numberTV",
+          "structuralUnit",
+          "decisionNumber",
+          "dateOfDecision",
+          "identifier",
+          "theEntityThatCommittedTheViolation",
+          "notes",
+          "theNameOfTheCourt",
+          "courtCaseNumber",
+          "dateOfCourtDecision",
+          "theContentOfTheCourtDecision",
+          "theNumberOfThe DecisionByTheCommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation",
+          "dateOfTheDecisionByThe CommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation",
+          "contentsOfTheDecisionByTheCommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation"
+        ],
+        "rename": {
+          "identifier": "violator_edrpou",
+          "theEntityThatCommittedTheViolation": "violator_name",
+          "structuralUnit": "amcu_body",
+          "numberTV": "amcu_unit_no",
+          "theNameOfTheCourt": "court_name",
+          "courtCaseNumber": "court_case_number",
+          "dateOfCourtDecision": "court_decision_date",
+          "theContentOfTheCourtDecision": "court_decision_content",
+          "theNumberOfThe DecisionByTheCommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation": "review_decision_number",
+          "dateOfTheDecisionByThe CommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation": "review_decision_date",
+          "contentsOfTheDecisionByTheCommitteeBodyAsAResultOfTheReviewing _Verification_OfTheDecisionInTheCaseOfViolationOfLegislation": "review_decision_content"
+        }
+      }
+    },
+    "sample_fields": [
+      "decisionNumber",
+      "dateOfDecision",
+      "amcu_body",
+      "violator_edrpou",
+      "violator_name",
+      "court_case_number",
+      "court_decision_content"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "violator_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(violator_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')",
+        "label": {
+          "uk": "Порушник",
+          "en": "Violator"
+        }
+      },
+      "subtitle": {
+        "key": "partners",
+        "expr": "list_transform([list_filter(list_distinct(list(regexp_replace(regexp_replace(trim(violator_name), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), '\\s+', ' ', 'g')) OVER (PARTITION BY trim(decisionNumber), dateOfDecision, trim(amcu_body))), lambda n: n <> regexp_replace(regexp_replace(trim(violator_name), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), '\\s+', ' ', 'g'))], lambda l: CASE WHEN len(l) = 0 THEN NULL WHEN len(l) <= 2 THEN 'Разом з ' || array_to_string(l, ', ') ELSE 'Разом з ' || array_to_string(l[1:2], ', ') || ' і ще ' || CAST(len(l) - 2 AS VARCHAR) END)[1]",
+        "label": {
+          "uk": "Разом з",
+          "en": "Together with"
+        },
+        "format": "text"
+      },
+      "date": {
+        "key": "dateOfDecision",
+        "expr": "TRY_CAST(dateOfDecision AS TIMESTAMP)",
+        "label": {
+          "uk": "Дата рішення",
+          "en": "Decision date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "barred_until",
+          "expr": "CASE WHEN TRY_CAST(dateOfDecision AS TIMESTAMP) + INTERVAL 3 YEAR > current_date THEN CAST(TRY_CAST(dateOfDecision AS TIMESTAMP) + INTERVAL 3 YEAR AS DATE) END",
+          "label": {
+            "uk": "Без тендерів до",
+            "en": "Barred from tenders until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "amcu_body",
+          "expr": "CASE WHEN trim(amcu_body) = 'АМКУ' THEN 'Комітет АМКУ' WHEN trim(amcu_body) ILIKE 'ТАК АМК%' THEN 'Тимчасова адмінколегія АМКУ' WHEN amcu_body ILIKE 'Адмінколегія%міжобласного%' THEN regexp_replace(regexp_extract(trim(amcu_body), 'Адмінколегія\\s+(\\S+)', 1), 'ого$', 'е') || ' відділення' END",
+          "label": {
+            "uk": "Хто ухвалив",
+            "en": "Decided by"
+          },
+          "format": "text"
+        },
+        {
+          "key": "court_decision_content",
+          "expr": "NULLIF(NULLIF(upper(left(trim(regexp_replace(regexp_replace(court_decision_content, '^\\s*\\d+\\.\\s*', ''), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_replace(court_decision_content, '^\\s*\\d+\\.\\s*', ''), '\\s+', ' ', 'g')), 2), 'NA'), '')",
+          "label": {
+            "uk": "Рішення суду",
+            "en": "Court ruling"
+          }
+        }
+      ],
+      "where": "TRY_CAST(dateOfDecision AS TIMESTAMP) IS NOT NULL AND NULLIF(trim(violator_name), '') IS NOT NULL",
+      "order_by": "TRY_CAST(dateOfDecision AS TIMESTAMP) DESC"
+    }
+  },
+  {
+    "id": "amcu-natural-monopolies-register",
+    "name": "AMCU — consolidated list of natural monopolies",
+    "name_uk": "Природні монополії — перелік АМКУ",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "business",
+    "subcategory": "market power / natural monopolies",
+    "website": "https://data.gov.ua/dataset/3c22c505-19ee-49b2-b4df-b9230b560609",
+    "docs_url": "https://amcu.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who holds a legal monopoly in each market and region (water, heat, gas and power networks, ports, rail) — the counterparties whose tariffs you cannot negotiate and who AMCU must police.",
+    "business_value_uk": "Хто має законну монополію на воду, тепло, газо- й електромережі, порти, залізницю в регіонах — контрагенти, з якими тарифи не торгуються.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "amcu",
+      "natural-monopolies",
+      "utilities",
+      "tariffs",
+      "market-power"
+    ],
+    "notes": "Monthly snapshot (reduced scope under martial law); the recipe takes the last XLSX.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3c22c505-19ee-49b2-b4df-b9230b560609",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "transform": {
+        "keep": [
+          "number",
+          "-meOfTheEntity",
+          "identifier",
+          "typeOfEconomicActivityCarriedOutByTheEconomicEntity",
+          "theTerritoryOfActivityOfTheSubjectOf-turalMonopolies",
+          "the-tio-lCommissionOrOtherBodyThatCompilesAndMaintainsThisRegister"
+        ],
+        "rename": {
+          "-meOfTheEntity": "name",
+          "identifier": "edrpou",
+          "typeOfEconomicActivityCarriedOutByTheEconomicEntity": "activity",
+          "theTerritoryOfActivityOfTheSubjectOf-turalMonopolies": "territory",
+          "the-tio-lCommissionOrOtherBodyThatCompilesAndMaintainsThisRegister": "register_keeper"
+        }
+      }
+    },
+    "sample_fields": [
+      "number",
+      "name",
+      "edrpou",
+      "activity",
+      "territory",
+      "register_keeper"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "activity",
+        "expr": "upper(left(trim(regexp_replace(activity, '\\s+', ' ', 'g')), 1)) || lower(substr(trim(regexp_replace(activity, '\\s+', ' ', 'g')), 2))",
+        "label": {
+          "uk": "Діяльність",
+          "en": "Activity"
+        }
+      },
+      "meta": [
+        {
+          "key": "territory",
+          "expr": "NULLIF(list_transform([lower(trim(regexp_replace(regexp_replace(regexp_replace(trim(territory), '\\s*(,\\s*)?відповідно\\s+до.*$', '', 'i'), '^територія(\\s+|$)', '', 'i'), '\\s+', ' ', 'g')))], lambda t: array_to_string(list_transform(string_split(t, ' '), lambda w, i: CASE WHEN (i = 1 AND w NOT IN ('м.', 'с.', 'смт', 'смт.', 'сіл', 'міст', 'міста', 'села', 'селища')) OR regexp_matches(w, '(ськ|цьк|зьк)(ої|ого|ий|а|е|ій|их|им|і)\\W*$') OR (i > 1 AND string_split(t, ' ')[i - 1] IN ('м.', 'смт', 'с.', 'смт.', 'міста', 'село', 'селища')) THEN upper(left(w, 1)) || substr(w, 2) ELSE w END), ' '))[1], '')",
+          "label": {
+            "uk": "Територія",
+            "en": "Territory"
+          }
+        },
+        {
+          "key": "register_keeper",
+          "expr": "CASE WHEN register_keeper ILIKE 'НАЦІОНАЛЬНА КОМІСІЯ%ЕНЕРГЕТИКИ%' THEN 'НКРЕКП' ELSE trim(register_keeper) END",
+          "label": {
+            "uk": "Реєстр веде",
+            "en": "Register kept by"
+          }
+        }
+      ],
+      "where": "TRY_CAST(json_extract_string(number, '$') AS INT) IS NOT NULL"
+    }
+  },
+  {
+    "id": "amcu-state-aid-register",
+    "name": "AMCU — State Aid Register (aid programs, grantors, recipients, amounts)",
+    "name_uk": "Державна допомога бізнесу — реєстр АМКУ",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "government",
+    "subcategory": "state aid / subsidies",
+    "website": "https://data.gov.ua/dataset/3e94bcf7-68d6-4248-905d-37b43f7c4464",
+    "docs_url": "https://pdd.amc.gov.ua/",
+    "license": "CC BY 4.0 (data.gov.ua)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which companies receive subsidies, tax breaks or guarantees from the state or local councils, from whom, how much and under which AMCU decision — spot subsidized competitors and programs you could apply to.",
+    "business_value_uk": "Хто отримує субсидії, пільги чи гарантії від держави й рад, скільки й на якій підставі — субсидовані конкуренти й програми для вас.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (new XLSX snapshot a few times a year)",
+    "tags": [
+      "amcu",
+      "state-aid",
+      "subsidies",
+      "grants",
+      "competition"
+    ],
+    "notes": "The recipe takes the last XLSX resource (latest snapshot). Row 2 of the XLSX repeats the column labels in Ukrainian, so one record is a header echo (portal_url = 'Посилання на Портал'); filter it out downstream. The live registry is on the State Aid Portal (pdd.amc.gov.ua, see amcu-state-aid-portal-registry, geo-blocked from outside Ukraine).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3e94bcf7-68d6-4248-905d-37b43f7c4464",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "transform": {
+        "keep": [
+          "number",
+          "RDDNumber",
+          "nameOfProgram",
+          "theOneWhoProvidesStateAid",
+          "EDRPOU",
+          "oneWhoReceivesStateAid",
+          "EDRPOU_2",
+          "region",
+          "formsOfProvision",
+          "theAmountOfStateAid",
+          "decisionNumber",
+          "dateOfDecision",
+          "dateOfCommencement",
+          "dateCompleted",
+          "linkToTheDecision",
+          "linkToThePortal"
+        ],
+        "rename": {
+          "number": "portal_id",
+          "RDDNumber": "registry_number",
+          "nameOfProgram": "programme",
+          "theOneWhoProvidesStateAid": "grantor",
+          "EDRPOU": "grantor_edrpou",
+          "oneWhoReceivesStateAid": "recipient",
+          "EDRPOU_2": "recipient_edrpou",
+          "formsOfProvision": "aid_form",
+          "theAmountOfStateAid": "amount_uah",
+          "decisionNumber": "amcu_decision_number",
+          "dateOfDecision": "amcu_decision_date",
+          "dateOfCommencement": "aid_start",
+          "dateCompleted": "aid_end",
+          "linkToTheDecision": "decision_url",
+          "linkToThePortal": "portal_url"
+        }
+      }
+    },
+    "sample_fields": [
+      "registry_number",
+      "programme",
+      "grantor",
+      "grantor_edrpou",
+      "recipient",
+      "recipient_edrpou",
+      "region",
+      "aid_form",
+      "amount_uah",
+      "amcu_decision_number"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "recipient",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(recipient), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "grantor",
+        "expr": "'Надавач: ' || (trim(regexp_replace(grantor, '\\s+', ' ', 'g')))",
+        "label": {
+          "uk": "Надавач",
+          "en": "Granted by"
+        }
+      },
+      "value": {
+        "key": "amount_uah",
+        "expr": "TRY_CAST(json_extract_string(amount_uah, '$') AS DOUBLE)",
+        "label": {
+          "uk": "Сума допомоги",
+          "en": "Aid amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "amcu_decision_date",
+        "expr": "TRY_CAST(amcu_decision_date AS TIMESTAMP)",
+        "label": {
+          "uk": "Рішення АМКУ",
+          "en": "AMCU decision"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "programme",
+          "expr": "trim(regexp_replace(programme, '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Програма",
+            "en": "Program"
+          }
+        },
+        {
+          "key": "region",
+          "expr": "trim(region)",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "aid_form",
+          "expr": "trim(aid_form)",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        }
+      ],
+      "link": {
+        "key": "decision_url",
+        "label": {
+          "uk": "Рішення",
+          "en": "Decision"
+        },
+        "format": "link"
+      },
+      "where": "TRY_CAST(amcu_decision_date AS TIMESTAMP) IS NOT NULL",
+      "order_by": "TRY_CAST(amcu_decision_date AS TIMESTAMP) DESC, TRY_CAST(json_extract_string(amount_uah, '$') AS DOUBLE) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nazk-politdata-parties",
+    "name": "NAZK POLITDATA — registry of political parties (with leaders and addresses)",
+    "name_uk": "Політичні партії — реєстр НАЗК",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "government",
+    "subcategory": "party finance / parties",
+    "website": "https://politdata.nazk.gov.ua/",
+    "docs_url": "https://politdata.nazk.gov.ua/swagger/api/",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official list of every registered party with its EDRPOU code, leader and registered address — the join key for tracing which companies fund or supply which party.",
+    "business_value_uk": "Офіційний список партій із кодом ЄДРПОУ, лідером і адресою — ключ, щоб простежити, які компанії фінансують чи обслуговують партію.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (portal of party reports)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "parties",
+      "pep"
+    ],
+    "notes": "Official public API v2 (POST, DataTable request). Page size above the documented 100 is accepted, so one call returns all parties; nested regional_offices are dropped here.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://politdata.nazk.gov.ua/api/v2/parties",
+      "body": {
+        "pager": {
+          "page": 1,
+          "size": 500
+        }
+      },
+      "records_path": "results.list",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "code",
+          "name",
+          "is_active",
+          "web_site_url",
+          "email",
+          "phone",
+          "created_at",
+          "updated_at",
+          "head_info.head_last_name",
+          "head_info.head_first_name",
+          "head_info.head_middle_name",
+          "register_address.post_index",
+          "register_address.region",
+          "register_address.district",
+          "register_address.city",
+          "register_address.street",
+          "register_address.building",
+          "actual_address_same_register"
+        ],
+        "rename": {
+          "code": "edrpou",
+          "head_info.head_last_name": "head_last_name",
+          "head_info.head_first_name": "head_first_name",
+          "head_info.head_middle_name": "head_middle_name",
+          "register_address.post_index": "post_index",
+          "register_address.region": "region",
+          "register_address.district": "district",
+          "register_address.city": "city",
+          "register_address.street": "street",
+          "register_address.building": "building"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "edrpou",
+      "name",
+      "is_active",
+      "head_last_name",
+      "region",
+      "updated_at"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "list_transform([regexp_replace(trim(regexp_replace(regexp_replace(name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "NULLIF(trim(coalesce(city, region)), '')",
+        "label": {
+          "uk": "Осідок",
+          "en": "Registered address"
+        }
+      },
+      "date": {
+        "key": "updated_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "is_active",
+        "expr": "CASE WHEN is_active THEN 'active' ELSE 'inactive' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "inactive": {
+            "uk": "Не діє",
+            "en": "Inactive"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "head_last_name",
+          "expr": "list_transform([trim(regexp_replace(NULLIF(trim(regexp_replace(coalesce(trim(head_last_name), '') || ' ' || coalesce(trim(head_first_name), '') || ' ' || coalesce(trim(head_middle_name), ''), '\\s+', ' ', 'g')), ''), '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1]",
+          "label": {
+            "uk": "Керівник",
+            "en": "Leader"
+          }
+        },
+        {
+          "key": "created_at",
+          "label": {
+            "uk": "У реєстрі з",
+            "en": "Registered since"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "web_site_url",
+        "expr": "NULLIF(trim(web_site_url), '')",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "order_by": "updated_at DESC"
+    }
+  },
+  {
+    "id": "nazk-politdata-quarterly-reports",
+    "name": "NAZK POLITDATA — quarterly party finance reports with income/spending totals",
+    "name_uk": "Квартальні звіти партій: надходження і витрати",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "government",
+    "subcategory": "party finance / quarterly reports",
+    "website": "https://politdata.nazk.gov.ua/quarter-reports",
+    "docs_url": "https://politdata.nazk.gov.ua/swagger/api/",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How much each party and regional branch raised (from companies vs individuals), received from the state budget and spent each quarter — a leading indicator of campaign spending on ads, printing and events.",
+    "business_value_uk": "Скільки партії та осередки зібрали, отримали з бюджету й витратили за квартал — ранній сигнал про витрати на рекламу, друк і заходи.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "quarterly filings (deadline 40 days after quarter end), trickle daily",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "donations",
+      "campaign-spending"
+    ],
+    "notes": "List = the portal's own DataTable endpoint /api/v1/quarter-reports/list (newest 1000 of ~3,800 reports, the server cap). The newest 300 are expanded with GET /api/v2/party/report/{id} to pull the public_summary totals; older rows keep list fields only.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://politdata.nazk.gov.ua/api/v1/quarter-reports/list",
+      "body": {
+        "order": {
+          "signed_date": "desc"
+        },
+        "pager": {
+          "page": 1,
+          "size": 1000
+        }
+      },
+      "records_path": "results.list",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://politdata.nazk.gov.ua/api/v2/party/report/{id}",
+        "records_path": "results",
+        "max": 300,
+        "concurrency": 4,
+        "merge": true
+      },
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "party_id",
+          "party_name",
+          "year",
+          "quarter",
+          "report_type_text",
+          "signed_date",
+          "conclusion_state_text",
+          "is_party_office",
+          "employees_by_employment_contract",
+          "employees_by_civil_contract",
+          "public_summary.receipts.monetary_contributions.sum",
+          "public_summary.receipts.monetary_contributions.sum_legal_entities",
+          "public_summary.receipts.monetary_contributions.sum_natural_persons",
+          "public_summary.receipts.monetary_contributions.legal_entity_contributors",
+          "public_summary.receipts.monetary_contributions.natural_person_contributors",
+          "public_summary.receipts.other_contributions.sum",
+          "public_summary.receipts.state_budget_funding.sum",
+          "public_summary.receipts.other_receipts.sum",
+          "public_summary.expenses.payments_separate_budget_account.sum",
+          "public_summary.expenses.payments_other_accounts.sum",
+          "public_summary.expenses.refunds_of_inflows.sum",
+          "public_summary.expenses.other_refunds_and_transfers.sum",
+          "public_summary.property_and_intangible.cash.sum",
+          "public_summary.property_and_intangible.real_estate.sum",
+          "public_summary.property_and_intangible.vehicles.sum",
+          "public_summary.financial_obligations.end_period_remaining_sum",
+          "public_summary.employment.employment_contract_sum",
+          "public_summary.regional_office_reports.submitted_reports_count"
+        ],
+        "rename": {
+          "public_summary.receipts.monetary_contributions.sum": "in_monetary_contributions_uah",
+          "public_summary.receipts.monetary_contributions.sum_legal_entities": "in_monetary_contributions_legal_entities_uah",
+          "public_summary.receipts.monetary_contributions.sum_natural_persons": "in_monetary_contributions_natural_persons_uah",
+          "public_summary.receipts.monetary_contributions.legal_entity_contributors": "in_monetary_contributions_legal_entity_contributors",
+          "public_summary.receipts.monetary_contributions.natural_person_contributors": "in_monetary_contributions_natural_person_contributors",
+          "public_summary.receipts.other_contributions.sum": "in_other_contributions_uah",
+          "public_summary.receipts.state_budget_funding.sum": "in_state_budget_funding_uah",
+          "public_summary.receipts.other_receipts.sum": "in_other_in_sum",
+          "public_summary.expenses.payments_separate_budget_account.sum": "out_payments_separate_budget_account_uah",
+          "public_summary.expenses.payments_other_accounts.sum": "out_payments_other_accounts_uah",
+          "public_summary.expenses.refunds_of_inflows.sum": "out_refunds_of_inflows_uah",
+          "public_summary.expenses.other_refunds_and_transfers.sum": "out_other_refunds_and_transfers_uah",
+          "public_summary.property_and_intangible.cash.sum": "assets_cash_uah",
+          "public_summary.property_and_intangible.real_estate.sum": "assets_real_estate_uah",
+          "public_summary.property_and_intangible.vehicles.sum": "assets_vehicles_uah",
+          "public_summary.financial_obligations.end_period_remaining_sum": "end_period_remaining_sum",
+          "public_summary.employment.employment_contract_sum": "employment_contract_sum",
+          "public_summary.regional_office_reports.submitted_reports_count": "regional_submitted_reports_count"
+        }
+      }
+    },
+    "sample_fields": [
+      "party_name",
+      "year",
+      "quarter",
+      "signed_date",
+      "in_monetary_contributions_uah",
+      "in_state_budget_funding_uah",
+      "out_payments_other_accounts_uah"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "party_name",
+        "expr": "list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "quarter",
+        "expr": "'Звіт за ' || quarter || ' квартал ' || year || ' року'",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        }
+      },
+      "value": {
+        "key": "in_monetary_contributions_uah",
+        "label": {
+          "uk": "Грошові внески за квартал",
+          "en": "Cash donations in the quarter"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "signed_date",
+        "expr": "coalesce(try_strptime(signed_date, '%d.%m.%Y'), TRY_CAST(signed_date AS TIMESTAMP))",
+        "label": {
+          "uk": "Підписано",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "end_period_remaining_sum",
+          "label": {
+            "uk": "Залишок на кінець кварталу",
+            "en": "Balance at quarter end"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "in_state_budget_funding_uah",
+          "expr": "NULLIF(in_state_budget_funding_uah, 0)",
+          "label": {
+            "uk": "Держфінансування",
+            "en": "State funding"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "assets_real_estate_uah",
+          "expr": "NULLIF(assets_real_estate_uah, 0)",
+          "label": {
+            "uk": "Нерухомість",
+            "en": "Real estate"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "in_monetary_contributions_uah IS NOT NULL",
+      "order_by": "year DESC, quarter DESC, in_monetary_contributions_uah DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "politdata-party-donations",
+    "name": "Party finance — private monetary donations to parties (donor, EDRPOU, amount, date)",
+    "name_uk": "Грошові внески партіям",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every declared cash donation to a party or branch: donor name and company code, amount and date — shows which businesses fund which politicians; a basis for PEP checks.",
+    "business_value_uk": "Кожен задекларований грошовий внесок: донор, код компанії, сума й дата — видно, який бізнес фінансує політиків; база для перевірки PEP.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "donations",
+      "donors"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward. donor_birth_date is only filled for some individual donors.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/5_private_contributions.xlsx"
+    },
+    "sample_fields": [
+      "donor_name",
+      "donor_edrpou",
+      "donor_type",
+      "donation_date",
+      "donation_sum",
+      "party_main_name",
+      "report_year",
+      "report_period"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "donor_name",
+        "expr": "CASE WHEN donor_type ILIKE 'Юрид%' OR donor_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(donor_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(donor_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Для партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "donation_sum",
+        "label": {
+          "uk": "Внесок",
+          "en": "Donation"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "donation_date",
+        "label": {
+          "uk": "Дата внеску",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "donor_type",
+          "label": {
+            "uk": "Хто вніс",
+            "en": "Donor type"
+          }
+        },
+        {
+          "key": "donor_location",
+          "expr": "NULLIF(NULLIF(trim(split_part(donor_location, ',', 1)), '[не визначено]'), '')",
+          "label": {
+            "uk": "Звідки",
+            "en": "From"
+          }
+        }
+      ],
+      "where": "donation_sum > 0",
+      "order_by": "donation_date DESC, donation_sum DESC"
+    }
+  },
+  {
+    "id": "politdata-party-in-kind-donations",
+    "name": "Party finance — in-kind donations to parties (goods, services, free premises)",
+    "name_uk": "Негрошові внески партіям",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Companies that gave parties free services, goods, advertising or premises — often media, printing and property firms — with declared value.",
+    "business_value_uk": "Хто дарував партіям послуги, товари, рекламу чи приміщення і на яку суму — здебільшого медіа, друкарні та власники нерухомості.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "donations",
+      "in-kind"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/6_in_kind_donations.xlsx"
+    },
+    "sample_fields": [
+      "donation_type",
+      "donor_name",
+      "donor_edrpou",
+      "donation_date",
+      "donation_contract_price",
+      "party_main_name"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "donor_name",
+        "expr": "CASE WHEN donor_type ILIKE 'Юрид%' OR donor_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(donor_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(donor_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Для партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "donation_contract_price",
+        "label": {
+          "uk": "Вартість внеску",
+          "en": "Value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "donation_date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "donation_type",
+          "expr": "upper(left(trim(regexp_replace(donation_type, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(donation_type, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Що передали",
+            "en": "What was given"
+          }
+        },
+        {
+          "key": "donor_location",
+          "expr": "NULLIF(NULLIF(trim(split_part(donor_location, ',', 1)), '[не визначено]'), '')",
+          "label": {
+            "uk": "Звідки",
+            "en": "From"
+          }
+        }
+      ],
+      "order_by": "donation_date DESC, donation_contract_price DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "politdata-party-state-funding-transactions",
+    "name": "Party finance — state budget funding payments received by parties",
+    "name_uk": "Бюджетні виплати партіям",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Budget money actually transferred to parliamentary parties, per payment and bank — the public subsidy side of party finance.",
+    "business_value_uk": "Бюджетні гроші, фактично перераховані парламентським партіям, з розбивкою за платежами й банками — державна частина партійних фінансів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "state-funding",
+      "budget"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/7_state_funding_transactions.xlsx"
+    },
+    "sample_fields": [
+      "state_funding_form",
+      "bank_name",
+      "transaction_date",
+      "transaction_sum",
+      "party_main_name",
+      "report_year"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "party_main_name",
+        "expr": "list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]"
+      },
+      "value": {
+        "key": "transaction_sum",
+        "label": {
+          "uk": "Отримано з бюджету",
+          "en": "Received from the budget"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "transaction_date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "report_period",
+          "expr": "report_period || ' ' || report_year",
+          "label": {
+            "uk": "Звітний період",
+            "en": "Reporting period"
+          }
+        },
+        {
+          "key": "refund_sum",
+          "expr": "NULLIF(refund_sum, 0)",
+          "label": {
+            "uk": "Повернуто",
+            "en": "Refunded"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "order_by": "transaction_date DESC, transaction_sum DESC"
+    }
+  },
+  {
+    "id": "politdata-party-public-funds-spending",
+    "name": "Party finance — spending of state funding (payee, EDRPOU, purpose, amount)",
+    "name_uk": "Витрати партій з бюджетних коштів",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who parties pay with taxpayer money — payee company and code, purpose and amount — a lead list of suppliers (media, printing, rent, consulting) winning political budgets.",
+    "business_value_uk": "Кому партії платять бюджетні кошти: отримувач, код, призначення й сума — готовий список постачальників медіа, друку, оренди й консалтингу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "spending",
+      "suppliers",
+      "state-funding"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.1_expenditures_public_funding.xlsx"
+    },
+    "sample_fields": [
+      "payment_date",
+      "recipient_name",
+      "recipient_EDRPOU",
+      "payment_purpose2",
+      "amount",
+      "party_main_name"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "recipient_name",
+        "expr": "CASE WHEN recipient_type ILIKE 'Юрид%' OR recipient_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(recipient_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(recipient_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Від партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "label": {
+          "uk": "Сплачено",
+          "en": "Paid"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "payment_date",
+        "label": {
+          "uk": "Дата платежу",
+          "en": "Payment date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "payment_purpose2",
+          "expr": "NULLIF(trim(regexp_replace(regexp_replace(coalesce(NULLIF(trim(payment_purpose2), ''), payment_purpose), '\\*+\\s*(р\\.|року|рік)?', '', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "За що",
+            "en": "Purpose"
+          }
+        },
+        {
+          "key": "recipient_type",
+          "label": {
+            "uk": "Отримувач",
+            "en": "Recipient type"
+          }
+        }
+      ],
+      "where": "amount > 0",
+      "order_by": "payment_date DESC, amount DESC"
+    }
+  },
+  {
+    "id": "politdata-party-private-funds-spending",
+    "name": "Party finance — spending from private-donation accounts (payee, EDRPOU, purpose, amount)",
+    "name_uk": "Витрати партій з приватних коштів",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The bulk of party spending: every payment from donation accounts with the payee company and purpose — map the political advertising, printing and events market.",
+    "business_value_uk": "Основна частина партійних витрат: кожен платіж із рахунків пожертв з отримувачем і призначенням — карта ринку політреклами, друку й заходів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "spending",
+      "suppliers",
+      "advertising"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward. The source XLSX is ~35 MB; only the first 50,000 rows are loaded per fetch.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.2_expenditures_private_funds.xlsx"
+    },
+    "sample_fields": [
+      "payment_date",
+      "recipient_name",
+      "recipient_EDRPOU",
+      "payment_purpose2",
+      "amount",
+      "party_main_name"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "recipient_name",
+        "expr": "CASE WHEN recipient_type ILIKE 'Юрид%' OR recipient_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(recipient_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(recipient_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Від партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "label": {
+          "uk": "Сплачено",
+          "en": "Paid"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "payment_date",
+        "label": {
+          "uk": "Дата платежу",
+          "en": "Payment date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "payment_purpose2",
+          "expr": "NULLIF(trim(regexp_replace(regexp_replace(coalesce(NULLIF(trim(payment_purpose2), ''), payment_purpose), '\\*+\\s*(р\\.|року|рік)?', '', 'g'), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "За що",
+            "en": "Purpose"
+          }
+        },
+        {
+          "key": "recipient_type",
+          "label": {
+            "uk": "Отримувач",
+            "en": "Recipient type"
+          }
+        }
+      ],
+      "where": "amount > 0",
+      "order_by": "payment_date DESC, amount DESC"
+    }
+  },
+  {
+    "id": "politdata-party-liabilities",
+    "name": "Party finance — parties' financial obligations and creditors",
+    "name_uk": "Борги політичних партій",
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who parties owe money to (landlords, telecoms, tax office, lenders) and how much is unpaid — counterparty risk if you supply a party.",
+    "business_value_uk": "Кому і скільки винні партії — орендодавцям, телекомам, податковій, кредиторам; оцініть ризик, перш ніж ставати їхнім постачальником.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "elections",
+      "liabilities",
+      "creditors"
+    ],
+    "notes": "Community mirror that flattens every quarterly party report from the official NAZK POLITDATA API v2 into one table per report section; covers 2021 Q3 onward.",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/10_liabilities.xlsx"
+    },
+    "sample_fields": [
+      "obligation_type",
+      "reason",
+      "name",
+      "edrpou",
+      "obligations_sum",
+      "amount_not_yet_paid",
+      "party_main_name"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN type ILIKE 'Юрид%' OR type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Борг партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія-боржник",
+          "en": "Debtor party"
+        }
+      },
+      "value": {
+        "key": "obligations_sum",
+        "label": {
+          "uk": "Сума зобов'язання",
+          "en": "Amount owed"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "date_of_occurrence",
+        "label": {
+          "uk": "Виникло",
+          "en": "Arose on"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "amount_not_yet_paid",
+        "expr": "CASE WHEN amount_not_yet_paid IS NULL THEN NULL WHEN amount_not_yet_paid <= 0 THEN 'paid' WHEN amount_not_yet_paid < obligations_sum THEN 'partial' ELSE 'unpaid' END",
+        "label": {
+          "uk": "Оплата",
+          "en": "Payment"
+        },
+        "format": "badge",
+        "map": {
+          "paid": {
+            "uk": "Сплачено",
+            "en": "Paid"
+          },
+          "partial": {
+            "uk": "Сплачено частково",
+            "en": "Partly paid"
+          },
+          "unpaid": {
+            "uk": "Не сплачено",
+            "en": "Unpaid"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "amount_not_yet_paid",
+          "label": {
+            "uk": "Ще не сплачено",
+            "en": "Still unpaid"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0,
+          "expr": "CASE WHEN amount_not_yet_paid > 0 AND amount_not_yet_paid <> obligations_sum THEN amount_not_yet_paid END"
+        },
+        {
+          "key": "obligation_type",
+          "expr": "upper(left(trim(regexp_replace(obligation_type, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(obligation_type, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Вид",
+            "en": "Type"
+          }
+        }
+      ],
+      "where": "obligations_sum > 0",
+      "order_by": "date_of_occurrence DESC, obligations_sum DESC"
+    }
+  },
+  {
+    "id": "nazk-party-state-funding",
+    "name": "NAZK — state funding allocated and transferred to political parties",
+    "name_uk": "Держфінансування партій: план і виплати",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "government",
+    "subcategory": "party finance / state funding",
+    "website": "https://data.gov.ua/dataset/87c747c5-0de9-4ffe-af49-f762ffa6a0d2",
+    "docs_url": "https://data.gov.ua/dataset/87c747c5-0de9-4ffe-af49-f762ffa6a0d2",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The approved annual budget subsidy per parliamentary party and how much has been paid out by quarter.",
+    "business_value_uk": "Затверджена річна бюджетна дотація кожній парламентській партії та скільки з неї вже виплачено поквартально.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "party-finance",
+      "state-funding",
+      "nazk",
+      "budget"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/87c747c5-0de9-4ffe-af49-f762ffa6a0d2/resource/cf4d1c10-6615-443c-aaa4-c0e475874477/download/politicalpartyfunding.csv",
+      "key": [
+        "partyId",
+        "fundingYear"
+      ]
+    },
+    "sample_fields": [
+      "partyId",
+      "partyName",
+      "fundingYear",
+      "approvedAmountPart1",
+      "approvedAmountPart2",
+      "transferredQ1",
+      "transferredTotalYTD"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "partyName",
+        "expr": "list_transform([regexp_replace(trim(regexp_replace(regexp_replace(partyName, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]"
+      },
+      "value": {
+        "key": "transferredTotalYTD",
+        "expr": "TRY_CAST(transferredTotalYTD AS DOUBLE) * 1000",
+        "label": {
+          "uk": "Перераховано з початку року",
+          "en": "Transferred year to date"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "approvedAmountPart2",
+          "expr": "(coalesce(TRY_CAST(approvedAmountPart1 AS DOUBLE), 0) + coalesce(TRY_CAST(approvedAmountPart2 AS DOUBLE), 0)) * 1000",
+          "label": {
+            "uk": "Затверджено на рік",
+            "en": "Approved for the year"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "fundingYear",
+          "label": {
+            "uk": "Рік фінансування",
+            "en": "Funding year"
+          }
+        }
+      ],
+      "order_by": "TRY_CAST(transferredTotalYTD AS DOUBLE) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nazk-party-reporting-violation-summons",
+    "name": "NAZK — summons of party officials over reporting violations",
+    "name_uk": "Виклики партійців до НАЗК через звітність",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "government",
+    "subcategory": "party finance / enforcement",
+    "website": "https://data.gov.ua/dataset/f9041ef6-a6b6-4246-9e39-851b12962e20",
+    "docs_url": "https://data.gov.ua/dataset/f9041ef6-a6b6-4246-9e39-851b12962e20",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which parties and branch officials NAZK called in to draw up offense reports for bad financial reporting — a red flag before you contract with or donate to a party.",
+    "business_value_uk": "Які партії та керівників осередків НАЗК викликало для складання протоколів через звітність — тривожний сигнал перед угодою чи внеском.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "party-finance",
+      "nazk",
+      "enforcement",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/f9041ef6-a6b6-4246-9e39-851b12962e20/resource/f46e8bde-49c9-4af8-bec2-c803066bda15/download/partycalls.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "partyName",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(partyName, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Партія ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "date": {
+        "key": "callDate",
+        "expr": "TRY_CAST(callDate AS DATE)",
+        "label": {
+          "uk": "Дата виклику",
+          "en": "Summoned on"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "position",
+          "expr": "upper(left(trim(regexp_replace(position, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(position, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Посада",
+            "en": "Position"
+          }
+        },
+        {
+          "key": "reportingPeriod",
+          "label": {
+            "uk": "Звіт за",
+            "en": "Report for"
+          }
+        },
+        {
+          "key": "verificationResult",
+          "expr": "CASE WHEN NULLIF(trim(verificationResult), '') IS NULL THEN NULL WHEN verificationResult LIKE '%212-21%' AND verificationResult LIKE '%188-46%' THEN 'Порушено порядок звітування і не виконано вимоги НАЗК' WHEN verificationResult LIKE '%212-21%' THEN 'Порушено порядок подання звіту партії' WHEN verificationResult LIKE '%212-15%' THEN 'Порушено правила фінансування партії' WHEN verificationResult LIKE '%188-46%' THEN 'Не виконано законні вимоги НАЗК' ELSE upper(left(trim(regexp_replace(verificationResult, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(verificationResult, '\\s+', ' ', 'g')), 2) END",
+          "label": {
+            "uk": "Результат",
+            "en": "Outcome"
+          }
+        }
+      ],
+      "where": "TRY_CAST(callDate AS DATE) IS NOT NULL",
+      "order_by": "TRY_CAST(callDate AS DATE) DESC"
+    }
+  },
+  {
+    "id": "nazk-declaration-full-checks",
+    "name": "NAZK — results of full checks of officials' asset declarations",
+    "name_uk": "Повні перевірки декларацій посадовців — НАЗК",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "PEP screening / declaration checks",
+    "website": "https://data.gov.ua/dataset/144a7349-4349-4211-9a5a-d58e98558673",
+    "docs_url": "https://data.gov.ua/dataset/144a7349-4349-4211-9a5a-d58e98558673",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Officials whose asset declarations NAZK fully audited and what it found (false data, unjustified assets) — an enhanced-due-diligence signal on PEPs you deal with.",
+    "business_value_uk": "Посадовці, чиї декларації НАЗК перевірило повністю, і що знайдено — неправдиві дані чи необґрунтовані активи; сигнал для перевірки PEP.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "pep",
+      "declarations",
+      "nazk",
+      "kyc",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/144a7349-4349-4211-9a5a-d58e98558673/resource/3a529103-375b-4dab-8384-7f16b961e359/download/declarationcheck.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "familyName",
+        "expr": "NULLIF(trim(regexp_replace(coalesce(trim(familyName), '') || ' ' || coalesce(trim(name), '') || ' ' || coalesce(trim(additionalName), ''), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "positionCategory",
+        "label": {
+          "uk": "Категорія посади",
+          "en": "Position category"
+        },
+        "expr": "list_transform([trim(positionCategory)], lambda x: CASE WHEN x = '' OR x = 'Інші' THEN NULL WHEN x ILIKE 'Особи, посади яких належать до посад державної служби%' THEN 'Держслужбовець категорії «А» або «Б»' WHEN x ILIKE 'Особи, посади яких ч.1 ст.14%' THEN 'Посадовець місцевого самоврядування (1–3 категорії)' WHEN x ILIKE 'Керівник, заступник керівника державного органу, юрисдикція яких поширюється на всю%' THEN 'Керівник центрального держоргану або заступник' WHEN x ILIKE 'Керівник%державного органу%однієї або кількох областей%' THEN 'Керівник обласного держоргану або заступник' WHEN x ILIKE 'Керівник державного органу%районів%' THEN 'Керівник районного чи міського держоргану' WHEN x ILIKE 'Член Національної ради України з питань телебачення%' THEN 'Член національної комісії-регулятора' WHEN x ILIKE 'Президент України, Прем%' THEN 'Президент, прем’єр-міністр, міністр або заступник міністра' WHEN length(x) > 80 THEN left(x, 77) || '…' ELSE x END)[1]"
+      },
+      "meta": [
+        {
+          "key": "reportingPeriod",
+          "expr": "NULLIF(trim(reportingPeriod), '') || ' рік'",
+          "label": {
+            "uk": "Декларація за",
+            "en": "Declaration for"
+          }
+        },
+        {
+          "key": "result",
+          "expr": "NULLIF(upper(left(trim(regexp_replace(replace(result, ',', '; '), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(replace(result, ',', '; '), '\\s+', ' ', 'g')), 2), '')",
+          "label": {
+            "uk": "Результат",
+            "en": "Outcome"
+          }
+        },
+        {
+          "key": "measures",
+          "expr": "NULLIF(upper(left(trim(regexp_replace(measures, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(measures, '\\s+', ' ', 'g')), 2), '')",
+          "label": {
+            "uk": "Вжиті заходи",
+            "en": "Action taken"
+          }
+        }
+      ],
+      "link": {
+        "key": "resultUrl",
+        "expr": "NULLIF(trim(resultUrl), '')",
+        "label": {
+          "uk": "Висновок",
+          "en": "Conclusion"
+        },
+        "format": "link"
+      },
+      "where": "NULLIF(trim(familyName), '') IS NOT NULL",
+      "order_by": "completionYear DESC, TRY_CAST(uid AS INT) DESC"
+    }
+  },
+  {
+    "id": "nazk-admin-offence-protocols",
+    "name": "NAZK — administrative offense reports (conflict of interest, declarations, party finance)",
+    "name_uk": "Протоколи НАЗК щодо посадовців",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "PEP screening / corruption offences",
+    "website": "https://data.gov.ua/dataset/348c50ea-c4e0-44a7-b722-97f07f1cc7ea",
+    "docs_url": "https://data.gov.ua/dataset/348c50ea-c4e0-44a7-b722-97f07f1cc7ea",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Officials and party functionaries charged by NAZK for conflicts of interest, late declarations or party-finance breaches, with the court case number — adverse-media screening without the media.",
+    "business_value_uk": "Посадовці й партійці з протоколами НАЗК за конфлікт інтересів, запізнілі декларації чи порушення в партфінансах — із номером судової справи.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "pep",
+      "corruption",
+      "nazk",
+      "conflict-of-interest",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/348c50ea-c4e0-44a7-b722-97f07f1cc7ea/resource/73bec5e4-8008-42f2-839d-f232768f3939/download/protocols.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "personFamilyName",
+        "expr": "NULLIF(trim(regexp_replace(coalesce(trim(personFamilyName), '') || ' ' || coalesce(trim(personName), '') || ' ' || coalesce(trim(personAdditionalName), ''), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "personPositionCategory",
+        "label": {
+          "uk": "Категорія посади",
+          "en": "Position category"
+        },
+        "expr": "list_transform([trim(personPositionCategory)], lambda x: CASE WHEN x = '' OR x = 'Інші' THEN NULL WHEN x ILIKE 'Особи, посади яких належать до посад державної служби%' THEN 'Держслужбовець категорії «А» або «Б»' WHEN x ILIKE 'Особи, посади яких ч.1 ст.14%' THEN 'Посадовець місцевого самоврядування (1–3 категорії)' WHEN x ILIKE 'Керівник, заступник керівника державного органу, юрисдикція яких поширюється на всю%' THEN 'Керівник центрального держоргану або заступник' WHEN x ILIKE 'Керівник%державного органу%однієї або кількох областей%' THEN 'Керівник обласного держоргану або заступник' WHEN x ILIKE 'Керівник державного органу%районів%' THEN 'Керівник районного чи міського держоргану' WHEN x ILIKE 'Член Національної ради України з питань телебачення%' THEN 'Член національної комісії-регулятора' WHEN x ILIKE 'Президент України, Прем%' THEN 'Президент, прем’єр-міністр, міністр або заступник міністра' WHEN length(x) > 80 THEN left(x, 77) || '…' ELSE x END)[1]"
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Протокол складено",
+          "en": "Report date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "article",
+          "expr": "upper(left(trim(regexp_replace(regexp_replace(article, '^\\s*ст\\.\\s*[\\d-]+\\.?\\s*', ''), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_replace(article, '^\\s*ст\\.\\s*[\\d-]+\\.?\\s*', ''), '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Порушення",
+            "en": "Offense"
+          }
+        },
+        {
+          "key": "article_no",
+          "expr": "NULLIF(regexp_extract(article, '^\\s*(ст\\.\\s*[\\d-]+)', 1), '')",
+          "label": {
+            "uk": "Стаття КУпАП",
+            "en": "Code article"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(personFamilyName), '') IS NOT NULL",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "nazk-conflict-of-interest-conclusions",
+    "name": "NAZK — reasoned conclusions on conflicts of interest and corruption-related offences",
+    "name_uk": "Конфлікт інтересів посадовців — висновки НАЗК",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "PEP screening / conflict of interest",
+    "website": "https://data.gov.ua/dataset/b20fbfc3-c0f1-4630-9707-c8dc71c6bd7c",
+    "docs_url": "https://data.gov.ua/dataset/b20fbfc3-c0f1-4630-9707-c8dc71c6bd7c",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Officials NAZK found in a conflict of interest and where the case was sent (police, NABU, court) — flags public counterparties whose decisions may be challenged.",
+    "business_value_uk": "Посадовці з підтвердженим конфліктом інтересів і куди передано справу (поліція, НАБУ, суд) — їхні рішення щодо вас можуть оскаржити.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "pep",
+      "conflict-of-interest",
+      "nazk",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/b20fbfc3-c0f1-4630-9707-c8dc71c6bd7c/resource/5b6f4585-b8c8-40b0-a892-018758d03705/download/conclusions.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "personFamilyName",
+        "expr": "coalesce(NULLIF(trim(regexp_replace(coalesce(trim(personFamilyName), '') || ' ' || coalesce(trim(personName), '') || ' ' || coalesce(trim(personAdditionalName), ''), '\\s+', ' ', 'g')), ''), trim(personPosition))"
+      },
+      "subtitle": {
+        "key": "personPosition",
+        "expr": "CASE WHEN NULLIF(trim(regexp_replace(coalesce(trim(personFamilyName), '') || ' ' || coalesce(trim(personName), '') || ' ' || coalesce(trim(personAdditionalName), ''), '\\s+', ' ', 'g')), '') IS NOT NULL THEN trim(personPosition) END",
+        "label": {
+          "uk": "Посада",
+          "en": "Position"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Дата висновку",
+          "en": "Conclusion date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "legalQualification",
+          "label": {
+            "uk": "Кваліфікація",
+            "en": "Legal qualification"
+          }
+        },
+        {
+          "key": "forwardedTo",
+          "label": {
+            "uk": "Передано до",
+            "en": "Forwarded to"
+          }
+        }
+      ],
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "nazk-transparency-register-lobbyists",
+    "name": "NAZK Transparency Register — registered lobbyists and their latest reports",
+    "name_uk": "Лобісти — реєстр прозорості НАЗК",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "government",
+    "subcategory": "lobbying / influence",
+    "website": "https://transparency.nazk.gov.ua/",
+    "docs_url": "https://transparency.nazk.gov.ua/",
+    "license": "Public register (Law of Ukraine on Lobbying)",
+    "license_uk": "Публічний реєстр",
+    "business_value": "Every company, association and person registered to lobby the Ukrainian state since the 2025 lobbying law, with its latest half-year report — see who is shaping rules in your sector.",
+    "business_value_uk": "Компанії, асоціації й особи, зареєстровані як лобісти за законом 2025 року, та їхні піврічні звіти — хто впливає на правила у вашій галузі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (half-year reports)",
+    "tags": [
+      "lobbying",
+      "influence",
+      "nazk",
+      "transparency-register",
+      "government-relations"
+    ],
+    "notes": "Undocumented JSON used by the register's own web app (/api/v1/public/allsubjects). subjectType 1 = individual, 2 = legal entity. Per-subject and per-report details (/public/subject?id=, /public/report?id= with clients, lobbying spheres and fund ranges) return double-encoded JSON strings and are not expanded here.",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://transparency.nazk.gov.ua/api/v1/public/allsubjects",
+      "key": [
+        "guid"
+      ]
+    },
+    "sample_fields": [
+      "guid",
+      "subjectType",
+      "name",
+      "edrpou",
+      "isActive",
+      "status",
+      "periodYear",
+      "periodHalfYear",
+      "reportGuid",
+      "submissionDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN subjectType = 2 THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE list_transform([trim(regexp_replace(name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1] END"
+      },
+      "date": {
+        "key": "submissionDate",
+        "label": {
+          "uk": "Звіт подано",
+          "en": "Report filed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "subjectType",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "1": {
+            "uk": "Фізична особа",
+            "en": "Individual"
+          },
+          "2": {
+            "uk": "Юридична особа",
+            "en": "Legal entity"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "periodYear",
+          "expr": "CASE periodHalfYear WHEN 1 THEN 'I півріччя ' WHEN 2 THEN 'II півріччя ' ELSE '' END || periodYear",
+          "label": {
+            "uk": "Звітний період",
+            "en": "Reporting period"
+          }
+        }
+      ],
+      "where": "isActive AND NULLIF(trim(name), '') IS NOT NULL",
+      "order_by": "submissionDate DESC"
+    }
+  },
+  {
+    "id": "opensanctions-ua-rada",
+    "name": "OpenSanctions — current and former members of the Verkhovna Rada (PEP list)",
+    "name_uk": "OpenSanctions — народні депутати (PEP)",
+    "publisher": "OpenSanctions (from Verkhovna Rada data)",
+    "publisher_uk": "OpenSanctions (за даними Верховної Ради)",
+    "category": "legal",
+    "subcategory": "PEP screening",
+    "website": "https://www.opensanctions.org/datasets/ua_rada/",
+    "docs_url": "https://www.opensanctions.org/docs/bulk/",
+    "license": "CC BY-NC 4.0 (commercial use needs an OpenSanctions license)",
+    "license_uk": "CC BY-NC 4.0 (для бізнесу — ліцензія OpenSanctions)",
+    "business_value": "Ready-made PEP screening list of Ukrainian MPs across convocations, deduplicated with Wikidata IDs — plug into KYC to flag politicians among clients, owners and counterparties.",
+    "business_value_uk": "Готовий PEP-список депутатів усіх скликань без дублів, з ідентифікаторами Wikidata — для KYC-перевірки клієнтів, власників і контрагентів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "OpenSanctions re-crawl every few days",
+    "tags": [
+      "pep",
+      "kyc",
+      "rada",
+      "mps",
+      "opensanctions",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.opensanctions.org/datasets/latest/ua_rada/targets.simple.csv",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "schema",
+      "name",
+      "aliases",
+      "birth_date",
+      "countries",
+      "dataset",
+      "first_seen",
+      "last_change"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name"
+      },
+      "subtitle": {
+        "key": "dataset",
+        "expr": "'Народний депутат України (чинний або колишній)'",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        }
+      },
+      "date": {
+        "key": "last_change",
+        "label": {
+          "uk": "Запис оновлено",
+          "en": "Record updated"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "aliases",
+          "expr": "NULLIF(trim(aliases), '')",
+          "label": {
+            "uk": "Інші написання",
+            "en": "Other spellings"
+          }
+        },
+        {
+          "key": "first_seen",
+          "label": {
+            "uk": "У базі з",
+            "en": "Listed since"
+          },
+          "format": "date",
+          "expr": "CASE WHEN CAST(first_seen AS DATE) <> CAST(last_change AS DATE) THEN first_seen END"
+        }
+      ],
+      "link": {
+        "key": "id",
+        "expr": "'https://www.opensanctions.org/entities/' || id || '/'",
+        "label": {
+          "uk": "OpenSanctions",
+          "en": "OpenSanctions"
+        },
+        "format": "link"
+      },
+      "where": "NULLIF(trim(name), '') IS NOT NULL",
+      "order_by": "last_change DESC, name ASC"
+    }
+  },
+  {
+    "id": "amcu-telegram-posts",
+    "name": "Antimonopoly Committee (AMCU) — Telegram posts",
+    "name_uk": "АМКУ в Telegram",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "legal",
+    "subcategory": "competition / official channel",
+    "website": "https://t.me/amcugovua",
+    "docs_url": "https://t.me/s/amcugovua",
+    "license": "Public channel; public web preview",
+    "license_uk": "Публічний канал Telegram",
+    "business_value": "Same-day notice of AMCU fines, merger approvals, meeting agendas and procurement-complaint rulings — the live competition-enforcement feed while amcu.gov.ua is blocked abroad.",
+    "business_value_uk": "Штрафи, дозволи на злиття, засідання й рішення за скаргами в закупівлях — у день публікації, навіть коли сайт АМКУ закритий з-за кордону.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "several posts per day on working days",
+    "tags": [
+      "telegram",
+      "official",
+      "amcu",
+      "antitrust",
+      "mergers",
+      "fines"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/amcugovua",
+      "selectors": {
+        "rows": ".tgme_widget_message_wrap",
+        "fields": {
+          "post": {
+            "css": ".tgme_widget_message",
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public preview (t.me/s/<channel>) shows the latest ~16-20 posts; history accumulates in the lake by post id. Posts link to amcu.gov.ua/news/... pages (e.g. 'Інформація про рішення АМКУ <date>'), which are Akamai-geo-blocked from the US but open in the EU/UA.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "text",
+        "expr": "NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(text, 'https?://\\S+', '', 'g'), '📌?\\s*Детальніше за посиланням\\s*[-–—:]*', '', 'g'), '\\s+', ' ', 'g')), '')"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "TRY_CAST(views AS INT)",
+          "label": {
+            "uk": "Переглядів",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Допис",
+          "en": "Post"
+        },
+        "format": "link"
+      },
+      "where": "NULLIF(trim(text), '') IS NOT NULL",
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "amcu-concentration-permit-notices",
+    "name": "AMCU — merger control: concentration and concerted-action permit notices",
+    "name_uk": "АМКУ — заяви на злиття та поглинання",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "legal",
+    "subcategory": "competition / merger control",
+    "website": "https://amcu.gov.ua/napryami/kontrol-za-koncentraciyami-ta-uzgodzhenimi-diyami/dozvil-na-koncentraciyu",
+    "docs_url": "https://amcu.gov.ua/napryami/kontrol-za-koncentraciyami-ta-uzgodzhenimi-diyami",
+    "license": "Public information (Law 'On access to public information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Early M&A signal: who is filing to buy whom (e.g. Kyivstar/GigaCloud, Jan 2026) weeks before the deal closes — competitor consolidation, supplier changes, market exits.",
+    "business_value_uk": "Ранній сигнал про M&A: хто кого купує, ще за тижні до закриття угоди — консолідація конкурентів, зміна постачальників, вихід із ринку.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several notices per week",
+    "status": "geo-blocked",
+    "tags": [
+      "amcu",
+      "mergers",
+      "m&a",
+      "concentration",
+      "antitrust"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://amcu.gov.ua/napryami/kontrol-za-koncentraciyami-ta-uzgodzhenimi-diyami/dozvil-na-koncentraciyu",
+      "selectors": {
+        "rows": "main a[href*='/news/'], main a[href*='/npas/']",
+        "fields": {
+          "text": {
+            "html": false
+          },
+          "title": {
+            "attr": "title"
+          },
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "text",
+      "link"
+    ],
+    "notes": "amcu.gov.ua answers 403 (Akamai 'Access Denied') to non-Ukrainian IPs; the Wayback Machine had no capture to confirm the markup, so the selectors are a best guess (collect every news/npas link on the page). Verify from an EU/UA runner. Live alternative: amcu-telegram-posts; decisions themselves land in amcu-decisions-list-2026. First full pull from the US development host (2026-09-26) was refused: RecipeError: amcu-concentration-permit-notices: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "amcu-state-aid-portal-registry",
+    "name": "AMCU State Aid Portal — live registry of state aid cases",
+    "name_uk": "Портал державної допомоги — реєстр",
+    "publisher": "Antimonopoly Committee of Ukraine (AMCU)",
+    "publisher_uk": "Антимонопольний комітет України",
+    "category": "government",
+    "subcategory": "state aid / subsidies",
+    "website": "https://pdd.amc.gov.ua/portal/registry/registryofstateaid",
+    "docs_url": "https://pdd.amc.gov.ua/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Live version of the state-aid register: every subsidy, tax break or municipal support notified to AMCU, with grantor, recipient and status — fresher than the periodic data.gov.ua XLSX.",
+    "business_value_uk": "Живий реєстр держдопомоги: субсидії, пільги й місцева підтримка з надавачем, отримувачем і статусом — свіжіший за періодичні вивантаження.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (as notifications are filed)",
+    "status": "geo-blocked",
+    "tags": [
+      "amcu",
+      "state-aid",
+      "subsidies",
+      "competition"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://pdd.amc.gov.ua/portal/registry/registryofstateaid",
+      "selectors": {
+        "rows": "table tbody tr",
+        "fields": {
+          "number": "td:nth-child(1)",
+          "programme": "td:nth-child(2)",
+          "grantor": "td:nth-child(3)",
+          "recipient": "td:nth-child(4)",
+          "status": "td:nth-child(5)",
+          "link": {
+            "css": "a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "number",
+      "programme",
+      "grantor",
+      "recipient",
+      "status",
+      "link"
+    ],
+    "notes": "pdd.amc.gov.ua returns 403 to US IPs, so the table layout is unverified (column order is a guess). Detail pages follow /portal/registry/registryofstateaid/details/<id> (seen in the data.gov.ua XLSX 'linkToThePortal' column). The verified bulk source is amcu-state-aid-register. First full pull from the US development host (2026-09-26) was refused: RecipeError: amcu-state-aid-portal-registry: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "dataocean-pep-register",
+    "name": "PEP.ORG.UA register of politically exposed persons (via Data Ocean API)",
+    "name_uk": "PEP.ORG.UA — публічні діячі та їхні зв'язки",
+    "publisher": "Anti-Corruption Action Centre (AntAC) / Data Ocean",
+    "publisher_uk": "Центр протидії корупції, Data Ocean",
+    "category": "legal",
+    "subcategory": "PEP screening",
+    "website": "https://dataocean.us/pep/",
+    "docs_url": "https://antac.org.ua/en/news/data-ocean-became-technical-partner-of-antac-project-pep-org-ua/",
+    "license": "Commercial (paid API; free for investigative journalists and state agencies on request)",
+    "license_uk": "Платний API",
+    "business_value": "The most complete Ukrainian PEP database — officials, their relatives and business associates with linked companies — the standard KYC/AML screen for banks, fintechs and anyone onboarding counterparties.",
+    "business_value_uk": "Найповніша база українських PEP — посадовці, їхні родичі й бізнес-партнери з пов'язаними компаніями; стандарт KYC/AML для банків і фінтехів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "needs-key",
+    "auth": {
+      "type": "paid-key",
+      "env": "DATAOCEAN_TOKEN",
+      "header": "Authorization",
+      "prefix": "DataOcean ",
+      "signup_url": "https://dp.dataocean.us/"
+    },
+    "tags": [
+      "pep",
+      "kyc",
+      "aml",
+      "compliance",
+      "relatives",
+      "associates"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dp.dataocean.us/api/pep/",
+      "params": {
+        "page_size": "100"
+      },
+      "records_path": "results",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "next",
+        "max_pages": 50
+      },
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "fullname",
+      "last_job_title",
+      "last_employer",
+      "is_pep",
+      "pep_type",
+      "is_dead",
+      "updated_at"
+    ],
+    "notes": "Token from the profile page after registering at dp.dataocean.us. Endpoint path, the 'DataOcean <token>' header prefix and the DRF-style {results, next} paging are best guesses from Data Ocean's documentation; the host timed out from this US machine (likely geo-restricted) so nothing was verified. pep.org.ua itself no longer serves open-data dumps (redirects to a placeholder)."
+  },
+  {
+    "id": "opensanctions-api-ukraine-peps",
+    "name": "OpenSanctions API — politically exposed persons linked to Ukraine",
+    "name_uk": "OpenSanctions — публічні діячі України",
+    "publisher": "OpenSanctions",
+    "publisher_uk": "OpenSanctions",
+    "category": "legal",
+    "subcategory": "PEP screening",
+    "website": "https://www.opensanctions.org/datasets/peps/",
+    "docs_url": "https://api.opensanctions.org/",
+    "license": "CC BY-NC 4.0 data; API use needs a (commercial or free non-commercial) key",
+    "license_uk": "CC BY-NC 4.0, потрібен ключ API",
+    "business_value": "Up to 9,500 PEP profiles tied to Ukraine (MPs, ministers, judges, SOE heads, relatives) merged from Wikidata and national sources, with positions and dates — one call for a KYC watch-list.",
+    "business_value_uk": "До 9 500 пов'язаних з Україною PEP — депутати, судді, керівники держкомпаній, родичі — з посадами й датами: KYC-список одним запитом.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "OPENSANCTIONS_API_KEY",
+      "header": "Authorization",
+      "prefix": "ApiKey ",
+      "signup_url": "https://www.opensanctions.org/api/"
+    },
+    "tags": [
+      "pep",
+      "kyc",
+      "aml",
+      "opensanctions",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.opensanctions.org/search/peps",
+      "params": {
+        "countries": "ua",
+        "topics": "role.pep",
+        "schema": "Person"
+      },
+      "records_path": "results",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 500,
+        "max_pages": 19
+      },
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "id",
+          "caption",
+          "schema",
+          "datasets",
+          "first_seen",
+          "last_seen",
+          "last_change",
+          "target",
+          "properties.name",
+          "properties.position",
+          "properties.birthDate",
+          "properties.country",
+          "properties.topics",
+          "properties.wikidataId"
+        ],
+        "rename": {
+          "properties.name": "name",
+          "properties.position": "position",
+          "properties.birthDate": "birth_date",
+          "properties.country": "country",
+          "properties.topics": "topics",
+          "properties.wikidataId": "wikidata_id"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "caption",
+      "position",
+      "country",
+      "datasets",
+      "last_change"
+    ],
+    "notes": "Verified: the endpoint answers 401 'No API key provided' without a key; parameters (countries, topics, schema, limit ≤ 500, offset ≤ 9499) are from the live /openapi.json. The key-free bulk alternative for MPs is opensanctions-ua-rada."
+  },
+  {
+    "id": "inspections-gov-ua-planned-inspections",
+    "name": "Inspection Portal — planned state inspections of businesses",
+    "name_uk": "Інспекційний портал — планові перевірки бізнесу",
+    "publisher": "State Regulatory Service of Ukraine (DRS)",
+    "publisher_uk": "Державна регуляторна служба України",
+    "category": "legal",
+    "subcategory": "state supervision",
+    "website": "https://inspections.gov.ua/",
+    "docs_url": "https://inspections.gov.ua/inspection/all-planned",
+    "license": "Public information (closed under martial law)",
+    "license_uk": "Публічна інформація (закрита на час воєнного стану)",
+    "business_value": "The single register of which regulator inspects which company and when — before the war it was the one place to check your own inspection schedule.",
+    "business_value_uk": "Єдиний реєстр того, який орган і коли перевірятиме компанію — до війни саме тут можна було побачити власний графік перевірок.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "closed to the public since 2022 (martial law)",
+    "status": "docs-only",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "drs"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://inspections.gov.ua/inspection/all-planned",
+      "selectors": {
+        "rows": "table tbody tr",
+        "fields": {
+          "business": "td:nth-child(1)",
+          "edrpou": "td:nth-child(2)",
+          "regulator": "td:nth-child(3)",
+          "start_date": "td:nth-child(4)",
+          "link": {
+            "css": "a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "notes": "Access is restricted to regulator staff under martial law (Cabinet resolution 303 limits routine inspections); the host does not even answer from outside Ukraine. Kept as docs-only for when it reopens. Use the per-regulator 2026 plans instead: dsp-labour-inspection-plan-2026, dls-drug-regulator-inspection-plan-2026, dsbt-transport-safety-inspection-plan-2026, geonadra-subsoil-inspection-plan-2026, dps-tax-audit-plan-schedule-2026, and the index dtkt-inspection-plans-2026-index."
+  },
+  {
+    "id": "dsp-labour-inspection-plan-2026",
+    "name": "State Labor Service (Derzhpratsi) — annual inspection plan 2026",
+    "name_uk": "Держпраці — план перевірок на 2026 рік",
+    "publisher": "State Labor Service of Ukraine (Derzhpratsi)",
+    "publisher_uk": "Державна служба України з питань праці",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://dsp.gov.ua/",
+    "docs_url": "https://dsp.gov.ua/wp-content/uploads/2025/01/nakaz-196-25a-vid-26.11.2025.pdf",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "18,000+ companies Derzhpratsi will inspect in 2026 (occupational safety, mining, industrial hazards) with risk level and start date — check whether you or a supplier is on it.",
+    "business_value_uk": "Понад 18 тис. компаній, які Держпраці перевірить у 2026 році, з рівнем ризику й датою — з'ясуйте, чи є у списку ви або ваш постачальник.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "labour",
+      "occupational-safety"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://dsp.gov.ua/wp-content/uploads/2025/01/richnyj-plan-2026-na-sajt.xlsx",
+      "header_row": 10,
+      "key": [
+        "№"
+      ],
+      "transform": {
+        "keep": [
+          "№",
+          "Найменування суб’єкта господарювання",
+          "Сфера державного нагляду (контролю)",
+          "Ступінь ризику",
+          "Дата початку здійснення заходу",
+          "Строк здійснення заходу"
+        ],
+        "rename": {
+          "№": "row_no",
+          "Найменування суб’єкта господарювання": "business_name",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "supervision_area",
+      "risk_level",
+      "start_date",
+      "duration_days"
+    ],
+    "notes": "Approved by order 196-25а of 26.11.2025. The file has no EDRPOU column — match on name. Next year's plan gets a new file URL (published late November). The sheet ends with 2-3 footnote/signature rows (empty business_name, text in row_no); filter on business_name IS NOT NULL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "(try_strptime(start_date, '%d.%m.%Y') >= current_date) DESC, abs(date_diff('day', current_date, CAST(try_strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "dsp-labour-inspection-plan-2027",
+    "name": "State Labor Service (Derzhpratsi) — annual inspection plan 2027",
+    "name_uk": "Держпраці — план перевірок на 2027 рік",
+    "publisher": "State Labour Service of Ukraine (Держпраці)",
+    "publisher_uk": "Державна служба України з питань праці",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://dsp.gov.ua/",
+    "docs_url": "https://dsp.gov.ua/wp-content/uploads/nakaz-perevirky-2027.pdf",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "8,300+ organisations Derzhpratsi will inspect in 2027, with EDRPOU, risk level and start date — check whether you or a supplier is on it.",
+    "business_value_uk": "Понад 8 300 організацій, які Держпраці перевірить у 2027 році, з кодом ЄДРПОУ, рівнем ризику й датою — з'ясуйте, чи є у списку ви або ваш постачальник.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2027",
+      "risk",
+      "labour",
+      "occupational-safety"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://dsp.gov.ua/wp-content/uploads/sajt-plan-perevirky-2027.xlsx",
+      "header_row": 10,
+      "key": [
+        "№"
+      ],
+      "transform": {
+        "keep": [
+          "№",
+          "Найменування суб’єкта господарювання",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи – підприємця (серія (за наявності) та номер паспорта*)",
+          "Ступінь ризику",
+          "Дата початку здійснення заходу",
+          "Строк здійснення заходу"
+        ],
+        "rename": {
+          "№": "row_no",
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи – підприємця (серія (за наявності) та номер паспорта*)": "edrpou",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "risk_level",
+      "start_date",
+      "duration_days"
+    ],
+    "notes": "Approved by order 271-26а of 30.11.2026 (uploaded 30.11.2026, found via the dsp.gov.ua WordPress media search). Unlike the 2026 file this one has an EDRPOU column but NO supervision-area column, so the area cannot be told apart (safety / hygiene / employment). 8,310 rows, start dates dd.mm.yyyy strings. Pulled 2026-12-24.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "(try_strptime(start_date, '%d.%m.%Y') >= current_date) DESC, abs(date_diff('day', current_date, CAST(try_strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "dls-drug-regulator-inspection-plan-2026",
+    "name": "State Service on Medicines and Drugs Control (DLS) — annual inspection plan 2026",
+    "name_uk": "Держлікслужба — план перевірок на 2026 рік",
+    "publisher": "State Service of Ukraine on Medicines and Drugs Control (Derzhlikosluzhba)",
+    "publisher_uk": "Державна служба України з лікарських засобів та контролю за наркотиками",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://www.dls.gov.ua/",
+    "docs_url": "https://www.dls.gov.ua/state_supervision/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "887 pharmacies, manufacturers and wholesalers DLS will inspect in 2026, with EDRPOU, risk level and start date — pharma compliance planning and competitor watch.",
+    "business_value_uk": "887 аптек, фармвиробників і дистриб'юторів під перевіркою у 2026 році, з ЄДРПОУ, ризиком і датою — для комплаєнсу й аналізу конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "pharma",
+      "health"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.dls.gov.ua/wp-content/uploads/2025/12/%D0%9F%D0%BB%D0%B0%D0%BD-2026-%D0%BD%D0%B0-%D1%81%D0%B0%D0%B9%D1%82.xlsx",
+      "header_row": 4,
+      "key": [
+        "№"
+      ],
+      "transform": {
+        "rename": {
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№": "row_no",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи – підприємця (серія (за наявності) та номер паспорта*)": "edrpou",
+          "Сфера державного нагляду і контролю": "supervision_area"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "supervision_area",
+      "risk_level",
+      "start_date",
+      "duration_days"
+    ],
+    "notes": "Approved by DLS order 1820-25 of 28.11.2025.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "(try_strptime(start_date, '%d.%m.%Y') >= current_date) DESC, abs(date_diff('day', current_date, CAST(try_strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "dsbt-transport-safety-inspection-plan-2026",
+    "name": "State Service for Transport Safety (Ukrtransbezpeka) — annual inspection plan 2026",
+    "name_uk": "Укртрансбезпека — план перевірок на 2026 рік",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Державна служба України з безпеки на транспорті",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://dsbt.gov.ua/",
+    "docs_url": "https://dsbt.gov.ua/biznesu/derazhavnyi-kontrol-sub-iektiv-hospodariuvannia/richni-plany-zdiisnennia-zakhodiv-derzhavnoho-nahliadu-kontroliu-derzhavnoi-sluzhby-ukrainy-z-bezpeky-na-transporti",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "1,397 carriers, dangerous-goods shippers and transport operators due for a 2026 safety inspection, with EDRPOU, address, risk and start date — logistics compliance and partner vetting.",
+    "business_value_uk": "1 397 перевізників і операторів небезпечних вантажів, яких перевірять у 2026 році, з ЄДРПОУ й датою — для перевірки логістичних партнерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "transport",
+      "logistics"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://dsbt.gov.ua/images/orders/order_1967_17_11_2025/Dodatok_do_nakazu.xlsx",
+      "header_row": 12,
+      "key": [
+        "№"
+      ],
+      "transform": {
+        "rename": {
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№": "row_no",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи – підприємця (серія (за наявності) та номер паспорта*)": "edrpou",
+          "Місцезнаходження (місце провадження господарської діяльності) суб'єкта господарювання або його відокремлених підрозділів**": "address"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "address",
+      "supervision_area",
+      "risk_level",
+      "start_date"
+    ],
+    "notes": "Annex to Ukrtransbezpeka order 1967 of 17.11.2025. The sheet ends with 2-3 footnote/signature rows (empty business_name, text in row_no); filter on business_name IS NOT NULL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        },
+        {
+          "key": "address",
+          "expr": "trim(regexp_replace(regexp_replace(address, '^Україна,\\s*\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        }
+      ],
+      "order_by": "(try_strptime(start_date, '%d.%m.%Y') >= current_date) DESC, abs(date_diff('day', current_date, CAST(try_strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "dsbt-transport-safety-inspection-plan-2027",
+    "name": "State Service for Transport Safety (Ukrtransbezpeka) — annual inspection plan 2027",
+    "name_uk": "Укртрансбезпека — план перевірок на 2027 рік",
+    "publisher": "State Service of Ukraine for Transport Safety (Укртрансбезпека)",
+    "publisher_uk": "Державна служба України з безпеки на транспорті",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://dsbt.gov.ua/",
+    "docs_url": "https://dsbt.gov.ua/biznesu/derazhavnyi-kontrol-sub-iektiv-hospodariuvannia/richni-plany-zdiisnennia-zakhodiv-derzhavnoho-nahliadu-kontroliu-derzhavnoi-sluzhby-ukrainy-z-bezpeky-na-transporti",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "About 1,100 carriers and transport operators due for a 2027 safety inspection, with EDRPOU, address, risk and start date — logistics compliance and partner vetting.",
+    "business_value_uk": "Близько 1 100 перевізників і транспортних операторів, яких перевірять у 2027 році, з ЄДРПОУ й датою — для перевірки логістичних партнерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2027",
+      "risk",
+      "transport",
+      "logistics"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://dsbt.gov.ua/images/orders/orders_2026/2256_17_11_2026/dodatok.xlsx",
+      "header_row": 12,
+      "key": [
+        "№"
+      ],
+      "transform": {
+        "rename": {
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days",
+          "Сфера державного нагляду і контролю": "supervision_area",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№": "row_no",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи – підприємця (серія (за наявності) та номер паспорта*)": "edrpou",
+          "Місце провадження господарської діяльності суб'єкта господарювання або його відокремлених підрозділів**": "address"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "address",
+      "supervision_area",
+      "risk_level",
+      "start_date"
+    ],
+    "notes": "Annex to Ukrtransbezpeka order 2256 of 17.11.2026, linked from the annual-plans page (docs_url). Column headers differ from 2026: the area column is 'Сфера державного нагляду і контролю' and the address column 'Місце провадження…'. The sheet ends with 2-3 footnote/signature rows (empty business_name, text in row_no); filter on business_name IS NOT NULL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        },
+        {
+          "key": "address",
+          "expr": "trim(regexp_replace(regexp_replace(address, '^Україна,\\s*\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        }
+      ],
+      "order_by": "(try_strptime(start_date, '%d.%m.%Y') >= current_date) DESC, abs(date_diff('day', current_date, CAST(try_strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "geonadra-subsoil-inspection-plan-2026",
+    "name": "State Service of Geology and Subsoil — annual inspection plan 2026",
+    "name_uk": "Держгеонадра — план перевірок на 2026 рік",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://www.geo.gov.ua/",
+    "docs_url": "https://www.geo.gov.ua/wp-content/uploads/2025/11/nakaz-417-vid-19.11.2025.doc",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "793 subsoil-license holders (quarries, sand, gas, mineral water) Geonadra will inspect in 2026 — license-risk signal for extractive businesses and their buyers.",
+    "business_value_uk": "793 надрокористувачі — кар'єри, пісок, газ, мінеральна вода — під перевіркою у 2026 році: ризик для ліцензій видобувників і їхніх покупців.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "subsoil",
+      "mining",
+      "licences"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.geo.gov.ua/wp-content/uploads/2025/11/nakaz-417-vid-19.11.2025-dodatok.xlsx",
+      "header_row": 9,
+      "key": [
+        "№ з/п"
+      ],
+      "transform": {
+        "drop": [
+          "Місцезнаходження (місце провадження господарської діяльності) суб'єкта господарювання або його відокремлених підрозділів (інформація не відображена у звязку з введенням в Україні воєнного стану)"
+        ],
+        "rename": {
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№ з/п": "row_no",
+          "Найменування суб'єкта господарювання": "business_name",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи - підприємця (серія (за наявності) та номер паспорта)": "edrpou"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "supervision_area",
+      "risk_level",
+      "start_date",
+      "duration_days"
+    ],
+    "notes": "Annex to Geonadra order 417 of 19.11.2025. EDRPOU codes are stored as numbers, so leading zeros are lost (pad to 8 digits); the address column is withheld under martial law and dropped. The sheet ends with 2-3 footnote/signature rows (empty business_name, text in row_no); filter on business_name IS NOT NULL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "start_date",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "(start_date >= current_date) DESC, abs(date_diff('day', current_date, CAST(start_date AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "geonadra-subsoil-inspection-plan-2027",
+    "name": "State Service of Geology and Subsoil — annual inspection plan 2027",
+    "name_uk": "Держгеонадра — план перевірок на 2027 рік",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Держгеонадра)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://www.geo.gov.ua/",
+    "docs_url": "https://www.geo.gov.ua/wp-content/uploads/2026/11/nakaz-616-vid-19.11.2026-dodatok.xlsx",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "772 subsoil-licence holders (quarries, sand, gas, mineral water) Geonadra will inspect in 2027 — licence-risk signal for extractive businesses and their buyers.",
+    "business_value_uk": "772 надрокористувачі — кар'єри, пісок, газ, мінеральна вода — під перевіркою у 2027 році: ризик для ліцензій видобувників і їхніх покупців.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2027",
+      "risk",
+      "subsoil",
+      "mining",
+      "licences"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.geo.gov.ua/wp-content/uploads/2026/11/nakaz-616-vid-19.11.2026-dodatok.xlsx",
+      "header_row": 9,
+      "key": [
+        "№ з/п"
+      ],
+      "transform": {
+        "drop": [
+          "Місцезнаходження (місце провадження господарської діяльності) суб'єкта господарювання або його відокремлених підрозділів (інформація не відображена у звязку з введенням в Україні воєнного стану)"
+        ],
+        "rename": {
+          "Найменування суб’єкта господарювання": "business_name",
+          "Ступінь ризику": "risk_level",
+          "Дата початку здійснення заходу": "start_date",
+          "Строк здійснення заходу": "duration_days",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№ з/п": "row_no",
+          "Найменування суб'єкта господарювання": "business_name",
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи - підприємця (серія (за наявності) та номер паспорта)": "edrpou"
+        }
+      }
+    },
+    "sample_fields": [
+      "row_no",
+      "business_name",
+      "edrpou",
+      "supervision_area",
+      "risk_level",
+      "start_date",
+      "duration_days"
+    ],
+    "notes": "Annex to Geonadra order 616 of 19.11.2026 (the sheet header misprints the year as 2025; the title says 'на 2027 рік'). Same layout as the 2026 file: EDRPOU codes stored as numbers (leading zeros lost, pad to 8 digits), start dates are real dates, address column withheld under martial law and dropped. The sheet ends with footnote/signature rows; filter on business_name IS NOT NULL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "business_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(business_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "supervision_area",
+        "expr": "trim(regexp_replace(supervision_area, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Сфера нагляду",
+          "en": "Area"
+        }
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "start_date",
+        "label": {
+          "uk": "Початок перевірки",
+          "en": "Inspection starts"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "risk_level",
+        "expr": "trim(risk_level)",
+        "label": {
+          "uk": "Ризик",
+          "en": "Risk"
+        },
+        "format": "badge",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Тривалість",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "order_by": "(start_date >= current_date) DESC, abs(date_diff('day', current_date, CAST(start_date AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "dps-tax-audit-plan-schedule-2026",
+    "name": "State Tax Service — 2026 schedule of documentary tax audits (Section I, legal entities)",
+    "name_uk": "ДПС — план податкових перевірок на 2026 рік",
+    "publisher": "State Tax Service of Ukraine (ДПС)",
+    "publisher_uk": "Державна податкова служба України",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://tax.gov.ua/diyalnist-/plani-ta-zviti-roboti-/1024987.html",
+    "docs_url": "https://services.dtkt.ua/catalogues/audit_gov/187-plan-grafik-perevirok-dpsu-na-2026-rik",
+    "license": "Public information (Tax Code art. 77.3)",
+    "license_uk": "Публічна інформація",
+    "business_value": "The ~4,700 companies the tax service will audit in 2026 and in which month — the most-searched inspection list in Ukraine.",
+    "business_value_uk": "Близько 4 700 компаній, які податкова перевірить у 2026 році, із місяцем перевірки — найпопулярніший список перевірок у країні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan (published by 25 December), updated several times a year",
+    "status": "geo-blocked",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "tax",
+      "audits",
+      "dps"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.tax.gov.ua/data/material/000/886/1024987/plan_na_sayt_06_2026.xlsx",
+      "header_row": 2
+    },
+    "notes": "tax.gov.ua is Akamai-geo-blocked (403) from the US, so header_row is unverified. Section files as of the 26.06.2026 update: plan_na_sayt_06_2026.xlsx (I, legal entities), Rozdil_III_062026.xlsx (III, individuals/FOPs), Rozdil_IV_062026.xlsx (IV, payroll taxes); section structure dictionary at tax.gov.ua/data/files/253907.xlsx. File names change with every update, so re-point the URL from the 1024987.html page. First full pull from the US development host (2026-09-26) was refused: RecipeError: dps-tax-audit-plan-schedule-2026: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "dtkt-inspection-plans-2026-index",
+    "name": "Debet-Kredit — index of 2026 inspection plans by regulator",
+    "name_uk": "Дебет-Кредит — плани перевірок на 2026 рік",
+    "publisher": "Debet-Kredit (dtkt.ua), compiled from regulators' orders",
+    "publisher_uk": "«Дебет-Кредит» (за наказами органів нагляду)",
+    "category": "legal",
+    "subcategory": "state supervision / inspection plans",
+    "website": "https://services.dtkt.ua/catalogues/audit_gov/179-plani-perevirok-na-2026-rik",
+    "docs_url": "https://services.dtkt.ua/catalogues/audit_gov",
+    "license": "Publisher's website (facts from public orders)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "One table of every regulator's 2026 inspection plan — approving order, number of businesses and a direct link to the file — to find which watchdogs may knock this year.",
+    "business_value_uk": "Плани перевірок усіх контролерів на 2026 рік в одній таблиці: наказ, кількість підприємств і файл — дізнайтеся, хто може прийти цього року.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "updated when regulators publish or amend plans",
+    "tags": [
+      "inspections",
+      "state-supervision",
+      "compliance",
+      "2026",
+      "risk",
+      "index"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://services.dtkt.ua/catalogues/audit_gov/179-plani-perevirok-na-2026-rik",
+      "selectors": {
+        "rows": "table:nth-of-type(1) tr",
+        "skip": 1,
+        "fields": {
+          "regulator": "td:nth-child(1)",
+          "approving_order": "td:nth-child(2)",
+          "plan_link": {
+            "css": "td:nth-child(3) a",
+            "attr": "href"
+          },
+          "businesses_planned": "td:nth-child(4)",
+          "order_link": {
+            "css": "td:nth-child(2) a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "regulator"
+      ]
+    },
+    "sample_fields": [
+      "regulator",
+      "approving_order",
+      "businesses_planned",
+      "plan_link",
+      "order_link"
+    ],
+    "notes": "Third-party compilation by a Ukrainian accounting publisher; links point to the regulators' own files (PDF, DOCX or XLSX). The comprehensive DRS plan it links (storage.dtkt.ua/.../394.xls, ~32k inspections) is legacy .xls and not parsed here.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "regulator",
+        "label": {
+          "uk": "Орган нагляду",
+          "en": "Regulator"
+        }
+      },
+      "value": {
+        "key": "businesses_planned",
+        "expr": "TRY_CAST(regexp_replace(businesses_planned, '\\D', '', 'g') AS INT)",
+        "label": {
+          "uk": "Перевірок у плані",
+          "en": "Planned inspections"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "approving_order",
+          "expr": "NULLIF(trim(regexp_replace(regexp_replace(approving_order, 'New!*', '', 'g'), '^\\s*[–-]\\s*$', '')), '')",
+          "label": {
+            "uk": "Затверджено",
+            "en": "Approved by"
+          }
+        }
+      ],
+      "link": {
+        "key": "plan_link",
+        "expr": "coalesce(NULLIF(plan_link, ''), NULLIF(order_link, ''))",
+        "label": {
+          "uk": "План",
+          "en": "Plan"
+        },
+        "format": "link"
+      },
+      "where": "NULLIF(trim(regulator), '') IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_replace(businesses_planned, '\\D', '', 'g') AS INT) DESC NULLS LAST",
+      "limit": 30
+    }
+  },
+  {
+    "id": "rada-mp-assistants-skl9",
+    "name": "Verkhovna Rada — assistants-consultants of MPs (9th convocation)",
+    "name_uk": "Помічники народних депутатів IX скликання",
+    "publisher": "Verkhovna Rada of Ukraine (Apparatus)",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "PEP screening",
+    "website": "https://data.rada.gov.ua/open/data/mps-skl9",
+    "docs_url": "https://data.rada.gov.ua/ogd/mps/skl9/meta.json",
+    "license": "CC BY 4.0 (Rada open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Names of ~4,300 MP assistants linked to each MP — 'close associates' for PEP/KYC screening and a map of who works for whom in parliament.",
+    "business_value_uk": "Близько 4 300 помічників із прив'язкою до депутатів — «близькі особи» для PEP/KYC-перевірки й карта того, хто на кого працює в Раді.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "pep",
+      "kyc",
+      "rada",
+      "associates",
+      "mps"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.rada.gov.ua/ogd/mps/skl9/mp-assistants.csv",
+      "encoding": "utf-8",
+      "key": [
+        "mp_id",
+        "assistant_fullname"
+      ]
+    },
+    "sample_fields": [
+      "mp_id",
+      "assistant_fullname",
+      "assistant_type_id"
+    ],
+    "notes": "mp_id joins to rada-mps-skl9 (id). assistant_type_id: 1 = civil-service status, 2 = fixed-term full-time contract, 3 = part-time contract (dictionary: mp-assistant_dict.csv).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "assistant_fullname",
+        "expr": "trim(assistant_fullname)"
+      },
+      "subtitle": {
+        "key": "mp_id",
+        "expr": "'Депутат: ' || ((SELECT any_value(p.full_name) FROM t_rada_mp_posts_skl9 p WHERE p.mp_id = t_rada_mp_assistants_skl9.mp_id))",
+        "label": {
+          "uk": "Помічник депутата",
+          "en": "Assistant to MP"
+        }
+      },
+      "meta": [
+        {
+          "key": "assistant_type_id",
+          "label": {
+            "uk": "Умови роботи",
+            "en": "Terms"
+          },
+          "map": {
+            "1": {
+              "uk": "Держслужбовець",
+              "en": "Civil servant"
+            },
+            "2": {
+              "uk": "Штатний, на постійній основі",
+              "en": "Full-time staff"
+            },
+            "3": {
+              "uk": "За сумісництвом",
+              "en": "Part-time"
+            },
+            "4": {
+              "uk": "На громадських засадах",
+              "en": "Volunteer"
+            }
+          }
+        }
+      ],
+      "where": "NULLIF(trim(assistant_fullname), '') IS NOT NULL",
+      "order_by": "assistant_fullname COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "rada-mp-posts-skl9",
+    "name": "Verkhovna Rada — MPs' posts in factions, committees and delegations (9th convocation)",
+    "name_uk": "Депутати IX скликання: посади у фракціях і комітетах",
+    "publisher": "Verkhovna Rada of Ukraine (Apparatus)",
+    "publisher_uk": "Апарат Верховної Ради України",
+    "category": "legal",
+    "subcategory": "PEP screening",
+    "website": "https://data.rada.gov.ua/open/data/mps-skl9",
+    "docs_url": "https://data.rada.gov.ua/ogd/mps/skl9/meta.json",
+    "license": "CC BY 4.0 (Rada open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who chairs or sits on which committee and faction — tells an industry which MPs shape its laws, and adds role detail to PEP screening.",
+    "business_value_uk": "Хто очолює комітети й фракції або входить до них — видно, які депутати пишуть закони для вашої галузі; уточнює посади для PEP-перевірки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "pep",
+      "rada",
+      "committees",
+      "factions",
+      "lobbying"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.rada.gov.ua/ogd/mps/skl9/mp-posts_full.csv",
+      "encoding": "utf-8"
+    },
+    "sample_fields": [
+      "mp_id",
+      "full_name",
+      "post_name",
+      "unit_name",
+      "post_title"
+    ],
+    "notes": "One row per MP x post (committee chair/member, faction member, inter-parliamentary group...). No stable post id, so records are keyed by a hash of the row.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "full_name",
+        "expr": "trim(full_name)"
+      },
+      "subtitle": {
+        "key": "post_title",
+        "expr": "trim(regexp_replace(post_title, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Посада",
+          "en": "Position"
+        }
+      },
+      "meta": [],
+      "where": "NULLIF(trim(full_name), '') IS NOT NULL",
+      "order_by": "CASE WHEN post_name ILIKE 'Голова Комітету%' THEN 0 WHEN post_name ILIKE '%аступник голови Комітету%' THEN 1 WHEN post_name ILIKE 'Голова%фракції%' THEN 2 WHEN post_name ILIKE 'Голова%' THEN 3 ELSE 4 END ASC, full_name COLLATE uk ASC"
+    }
+  },
+  {
+    "id": "nazk-anticorruption-orders",
+    "name": "NAZK — orders (prypysy) issued to officials for anti-corruption violations",
+    "name_uk": "Приписи НАЗК посадовцям",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "PEP screening / enforcement",
+    "website": "https://data.gov.ua/dataset/7c95f0eb-dba1-4cef-9bc2-b712f01d80f6",
+    "docs_url": "https://data.gov.ua/dataset/7c95f0eb-dba1-4cef-9bc2-b712f01d80f6",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Named officials (mayors, deputy heads, SOE managers) ordered by NAZK to fix conflicts of interest, and whom it concerned — a red flag before contracting with that authority.",
+    "business_value_uk": "Мери, заступники голів і керівники держкомпаній, яким НАЗК приписало усунути конфлікт інтересів, — тривожний знак перед контрактом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "nazk",
+      "conflict-of-interest",
+      "pep",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/7c95f0eb-dba1-4cef-9bc2-b712f01d80f6/resource/826300f6-9247-4195-82be-cc75f917bf49/download/orders.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "date",
+      "recipientFamilyName",
+      "recipientPosition",
+      "violationEssence",
+      "lawArticle"
+    ],
+    "notes": "The upstream header misspells one column as 'ffectedPersonPosition'. Semicolon-delimited.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "violationEssence",
+        "expr": "upper(left(trim(regexp_replace(\"Суть порушення\", '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(\"Суть порушення\", '\\s+', ' ', 'g')), 2)"
+      },
+      "subtitle": {
+        "key": "recipientPosition",
+        "expr": "'Кому: ' || (trim(\"Посада особи, якій внесено припис\"))",
+        "label": {
+          "uk": "Кому внесено",
+          "en": "Issued to"
+        }
+      },
+      "date": {
+        "key": "date",
+        "expr": "try_strptime(\"Дата\", '%d.%m.%Y')",
+        "label": {
+          "uk": "Дата припису",
+          "en": "Order date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "recipientFamilyName",
+          "expr": "NULLIF(trim(\"ПІБ особи, якій внесено припис\"), '')",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        },
+        {
+          "key": "ffectedPersonPosition",
+          "expr": "NULLIF(trim(\"ПІБ та посада особи, стосовно якої внесено припис\"), '')",
+          "label": {
+            "uk": "Щодо посадовця",
+            "en": "Concerning"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(\"Суть порушення\"), '') IS NOT NULL",
+      "order_by": "try_strptime(\"Дата\", '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "nazk-declaration-completeness-control",
+    "name": "NAZK — results of completeness control of officials' asset declarations",
+    "name_uk": "Неповні декларації посадовців — контроль НАЗК",
+    "publisher": "National Agency on Corruption Prevention (NAZK)",
+    "publisher_uk": "Національне агентство з питань запобігання корупції",
+    "category": "legal",
+    "subcategory": "PEP screening / enforcement",
+    "website": "https://data.gov.ua/dataset/87c17ea4-13ba-4657-838b-02dc683498e0",
+    "docs_url": "https://data.gov.ua/dataset/87c17ea4-13ba-4657-838b-02dc683498e0",
+    "license": "CC BY 4.0 (NAZK open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Officials whose declarations NAZK found incomplete or false, with the undeclared amount and sanction (criminal referral, fine) — adverse-media signal for PEP due diligence.",
+    "business_value_uk": "Посадовці з неповними чи неправдивими деклараціями, сума незадекларованого й санкція (кримінальне провадження, штраф) — для перевірки PEP.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "nazk",
+      "declarations",
+      "pep",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/87c17ea4-13ba-4657-838b-02dc683498e0/resource/5ae6525f-5ee2-4904-87ed-a6335fe04e23/download/completenesscontrol.csv"
+    },
+    "sample_fields": [
+      "declarationUid",
+      "familyName",
+      "position",
+      "reportingPeriod",
+      "result",
+      "violationAmount",
+      "sanctions"
+    ],
+    "notes": "Rows for officials whose declarations were removed from the public register (security services, military) have empty names and uid, so records are keyed by a hash of the row.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "familyName",
+        "expr": "NULLIF(trim(regexp_replace(coalesce(trim(familyName), '') || ' ' || coalesce(trim(name), '') || ' ' || coalesce(trim(additionalName), ''), '\\s+', ' ', 'g')), '')"
+      },
+      "subtitle": {
+        "key": "position",
+        "expr": "trim(position)",
+        "label": {
+          "uk": "Посада",
+          "en": "Position"
+        }
+      },
+      "value": {
+        "key": "violationAmount",
+        "expr": "NULLIF(TRY_CAST(violationAmount AS DOUBLE), 0)",
+        "label": {
+          "uk": "Сума недостовірних відомостей",
+          "en": "Misstated amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "result",
+        "expr": "trim(result)",
+        "label": {
+          "uk": "Результат",
+          "en": "Outcome"
+        },
+        "format": "badge",
+        "map": {
+          "встановлено порушення": {
+            "uk": "Порушення встановлено",
+            "en": "Violation found"
+          },
+          "не встановлено порушень": {
+            "uk": "Порушень немає",
+            "en": "No violation"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "reportingPeriod",
+          "expr": "NULLIF(trim(reportingPeriod), '') || ' рік'",
+          "label": {
+            "uk": "Декларація за",
+            "en": "Declaration for"
+          }
+        },
+        {
+          "key": "sanctions",
+          "expr": "NULLIF(upper(left(trim(regexp_replace(sanctions, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(sanctions, '\\s+', ' ', 'g')), 2), '')",
+          "label": {
+            "uk": "Вжиті заходи",
+            "en": "Action taken"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(familyName), '') IS NOT NULL",
+      "order_by": "reportingPeriod DESC, TRY_CAST(violationAmount AS DOUBLE) DESC NULLS LAST"
+    }
+  },
+  {
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "id": "politdata-party-improper-donations",
+    "name": "Party finance — donations flagged as improper and returned/transferred to the budget",
+    "name_uk": "Незаконні внески партіям, які повернули",
+    "business_value": "Donations parties had to return or hand to the state because the donor was barred or over the cap — names companies and people caught breaking party-finance rules.",
+    "business_value_uk": "Внески, які партії мусили повернути чи віддати в бюджет через заборону або перевищення ліміту, — поіменно компанії й люди-порушники.",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "donations",
+      "violations"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/9.3_false_donations_info.xlsx"
+    },
+    "notes": "Section 9.3 of the quarterly party reports (monetary contributions received in breach of the law), flattened across all reports since 2021 Q3.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "donor_name",
+        "expr": "CASE WHEN donor_type ILIKE 'Юрид%' OR donor_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(donor_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(donor_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Для партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "amount",
+        "label": {
+          "uk": "Сума внеску",
+          "en": "Amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "receiving_date",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "returning_reason",
+          "expr": "CASE WHEN returning_reason ILIKE '%державного бюджету%' THEN 'Перераховано до держбюджету' WHEN returning_reason ILIKE '%неналежний платник%' THEN 'Неналежний платник' WHEN returning_reason ILIKE '%ідентифік%' OR returning_reason ILIKE '%неповн%дан%' THEN 'Не вдалося встановити платника' WHEN returning_reason ILIKE '%помилков%' THEN 'Помилкове надходження' WHEN returning_reason ILIKE '%рішенням Голови%' THEN 'За рішенням голови партії' WHEN returning_reason ILIKE '%Повернення грошових внесків%' OR returning_reason ILIKE '%оплаченого як%внесок%' THEN 'Повернення внеску' END",
+          "label": {
+            "uk": "Причина",
+            "en": "Reason"
+          }
+        },
+        {
+          "key": "returning_sum",
+          "expr": "CASE WHEN returning_sum > 0 AND returning_sum < amount THEN returning_sum END",
+          "label": {
+            "uk": "Повернуто частково",
+            "en": "Partly returned"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "returning_date",
+          "label": {
+            "uk": "Дата повернення",
+            "en": "Returned on"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "receiving_date DESC, amount DESC"
+    }
+  },
+  {
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "id": "politdata-party-other-income",
+    "name": "Party finance — other income of parties (not donations or state funding)",
+    "name_uk": "Інші надходження партій",
+    "business_value": "Parties' other receipts (bank interest, refunds, payments from companies, transfers between branches) — reveal business relationships beyond formal donations.",
+    "business_value_uk": "Інші надходження партій — відсотки, повернення, платежі компаній, перекази між осередками — розкривають бізнес-зв'язки поза внесками.",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "income"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/8_other_income.xlsx"
+    },
+    "notes": "Section 8 of the quarterly party reports, flattened across all reports since 2021 Q3.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "sender_name",
+        "expr": "CASE WHEN sender_type ILIKE 'Юрид%' OR sender_type ILIKE 'Партій%' THEN regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(sender_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g') ELSE regexp_replace(list_transform([trim(regexp_replace(sender_name, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1], '\\s+(фоп|Фоп)$', ' (ФОП)') END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]], lambda p: 'Для партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "value": {
+        "key": "income_sum",
+        "label": {
+          "uk": "Надійшло",
+          "en": "Received"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "income_date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "income_type",
+          "expr": "CASE WHEN income_type ILIKE '%з одного рахунку%' THEN 'Переказ між рахунками партії' WHEN income_type ILIKE '%місцевої організації%з рахунків політичної партії%' THEN 'Від центрального офісу партії' WHEN income_type ILIKE '%з рахунків її місцевих організацій%' THEN 'Від місцевих осередків' WHEN income_type ILIKE '%застава%' THEN 'Повернута виборча застава' WHEN income_type ILIKE '%соціального страхування%' THEN 'Від фонду соцстрахування' WHEN income_type ILIKE '%відсот%' THEN 'Відсотки банку' WHEN income_type ILIKE '%законної діяльності%' THEN 'Дохід від діяльності партії' WHEN income_type ILIKE '%повернул%' OR income_type ILIKE '%помилков%' THEN 'Повернення коштів' ELSE 'Інше' END",
+          "label": {
+            "uk": "Вид надходження",
+            "en": "Income type"
+          }
+        },
+        {
+          "key": "income_description",
+          "expr": "NULLIF(trim(regexp_replace(income_description, '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Призначення",
+            "en": "Description"
+          }
+        }
+      ],
+      "where": "income_sum > 0",
+      "order_by": "income_date DESC, income_sum DESC"
+    }
+  },
+  {
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "id": "politdata-party-reports-index",
+    "name": "Party finance — which quarterly reports each party and branch filed, by period",
+    "name_uk": "Хто з партій подає звіти",
+    "business_value": "One row per party or regional branch with the report id filed for each quarter since 2020 — gaps show parties that stopped reporting, a first check before any deal with a party-linked entity.",
+    "business_value_uk": "Звіти кожної партії й осередку поквартально з 2020 року — прогалини видають тих, хто перестав звітувати; перша перевірка перед угодою.",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "reports"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/0_reports_per_period_per_party.xlsx"
+    },
+    "notes": "Wide pivot: a column per reporting period ('2025, 2 квартал', ...) holding the report id (joins to report_id in the other politdata-party-* tables); new period columns appear as quarters pass. Empty cell = no report filed.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "legal_entity_name",
+        "expr": "CASE WHEN officeType = 'Центральний офіс' THEN list_transform([regexp_replace(trim(regexp_replace(regexp_replace(legal_entity_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1] ELSE trim(regexp_replace(legal_entity_name, '\\s+', ' ', 'g')) END"
+      },
+      "subtitle": {
+        "key": "party_main_name",
+        "expr": "list_transform([CASE WHEN officeType <> 'Центральний офіс' THEN list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1] END], lambda p: 'Осередок партії ' || CASE WHEN p LIKE '%«%' OR p LIKE '%\"%' THEN p ELSE '«' || p || '»' END)[1]",
+        "label": {
+          "uk": "Партія",
+          "en": "Party"
+        }
+      },
+      "badge": {
+        "key": "2026, 2 квартал",
+        "expr": "CASE WHEN NULLIF(CAST(\"2026, 2 квартал\" AS VARCHAR), '') IS NOT NULL THEN 'filed' ELSE 'missing' END",
+        "label": {
+          "uk": "Звіт за II квартал 2026",
+          "en": "Q2 2026 report"
+        },
+        "format": "badge",
+        "map": {
+          "filed": {
+            "uk": "Звіт за II кв. 2026 подано",
+            "en": "Q2 2026 report filed"
+          },
+          "missing": {
+            "uk": "Звіту за II кв. 2026 немає",
+            "en": "No Q2 2026 report"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "officeType",
+          "label": {
+            "uk": "Рівень",
+            "en": "Level"
+          }
+        },
+        {
+          "key": "filed",
+          "expr": "len(list_filter(string_split(concat_ws('|', *COLUMNS('^20\\d\\d, ')), '|'), lambda x: trim(x) <> ''))",
+          "label": {
+            "uk": "Звітів подано з 2020 року",
+            "en": "Reports filed since 2020"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "NULLIF(trim(legal_entity_name), '') IS NOT NULL",
+      "order_by": "(officeType = 'Центральний офіс') DESC, (NULLIF(CAST(\"2026, 2 квартал\" AS VARCHAR), '') IS NOT NULL) ASC, legal_entity_name ASC"
+    }
+  },
+  {
+    "publisher": "POLITDATA weekly mirror (D. Khryshchanovych, from NAZK POLITDATA API v2)",
+    "publisher_uk": "НАЗК (ПОЛІТДАТА), щотижнева копія",
+    "category": "government",
+    "subcategory": "party finance",
+    "website": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk",
+    "docs_url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/blob/main/docs/data_dictionary.md",
+    "license": "CC BY 4.0 (source: NAZK POLITDATA)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly (Monday GitHub Actions rebuild from the NAZK API)",
+    "id": "politdata-party-real-estate",
+    "name": "Party finance — real estate owned or used by parties",
+    "name_uk": "Нерухомість політичних партій",
+    "business_value": "Offices and property parties own or rent, with owner and value — shows which landlords and developers host political parties.",
+    "business_value_uk": "Офіси й нерухомість, якими партії володіють чи користуються, з власником і вартістю — які орендодавці й девелопери приймають політиків.",
+    "tags": [
+      "party-finance",
+      "politdata",
+      "nazk",
+      "real-estate"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://github.com/DanilaKhryshchanovych/politdata2.0_parties_nazk/releases/latest/download/3.1_property_objects.xlsx"
+    },
+    "notes": "Section 3.1 of the quarterly party reports, flattened across all reports since 2021 Q3.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "object_type",
+        "expr": "upper(left(trim(regexp_replace(object_type, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(object_type, '\\s+', ' ', 'g')), 2)"
+      },
+      "subtitle": {
+        "key": "object_location",
+        "expr": "trim(regexp_replace(regexp_replace(object_location, '^(Україна,\\s*)?\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "value": {
+        "key": "object_price",
+        "expr": "NULLIF(object_price, 0)",
+        "label": {
+          "uk": "Вартість",
+          "en": "Value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "object_date_of_acquisition_of_the_right",
+        "label": {
+          "uk": "Право з",
+          "en": "Held since"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "party_main_name",
+          "expr": "list_transform([regexp_replace(trim(regexp_replace(regexp_replace(party_main_name, '^\\s*політичн\\S+\\s+парті\\S+\\s*', '', 'i'), '\\s+', ' ', 'g')), '^[«\"“„]', '')], lambda t: CASE WHEN length(t) - length(replace(t, '»', '')) > length(t) - length(replace(t, '«', '')) OR (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN regexp_replace(t, '[»\"”]$', '') ELSE t END)[1]",
+          "label": {
+            "uk": "Партія",
+            "en": "Party"
+          }
+        },
+        {
+          "key": "object_area",
+          "expr": "NULLIF(object_area, 0)",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "object_type_of_use",
+          "expr": "upper(left(trim(regexp_replace(object_type_of_use, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(object_type_of_use, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Право",
+            "en": "Right"
+          }
+        }
+      ],
+      "order_by": "object_date_of_acquisition_of_the_right DESC NULLS LAST, object_price DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nbu-bank-ownership-structure-filings",
+    "name": "NBU — bank ownership structure filings (index with links to ownership charts)",
+    "name_uk": "НБУ — структури власності банків",
+    "publisher": "National Bank of Ukraine (NBU)",
+    "publisher_uk": "Національний банк України",
+    "category": "finance",
+    "subcategory": "ownership / market power",
+    "website": "https://bank.gov.ua/ua/supervision/registration/shareholders",
+    "docs_url": "https://data.gov.ua/dataset/0b058ca7-4b5a-4de6-ae48-21225ca7b499",
+    "license": "CC BY 4.0 (NBU open data)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every ownership-structure disclosure each bank filed (date, status, link to the ultimate-owner chart) — see who really controls your bank or a competitor's lender, and when control changed.",
+    "business_value_uk": "Усі подані банками структури власності з датою, статусом і схемою кінцевих власників — хто насправді контролює банк і коли це змінилося.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily regeneration (new filing within 5 business days of an ownership change)",
+    "tags": [
+      "banks",
+      "ownership",
+      "beneficial-owners",
+      "nbu",
+      "market-power"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://bank.gov.ua/admin_uploads/datagovua/export_banks_shareholders_schema.xlsx",
+      "key": [
+        "BankCodeMFO",
+        "DateSubmissionInformation"
+      ],
+      "transform": {
+        "rename": {
+          "BankCodeMFO": "bank_mfo",
+          "ShortName": "bank_name",
+          "BankNamesHistory": "bank_names_history",
+          "DateSubmissionInformation": "as_of_date",
+          "Position": "bank_status",
+          "landingPage": "ownership_chart_url"
+        }
+      }
+    },
+    "sample_fields": [
+      "bank_mfo",
+      "bank_name",
+      "as_of_date",
+      "bank_status",
+      "ownership_chart_url"
+    ],
+    "notes": "The data.gov.ua dataset is flagged 'no longer updated', but the underlying bank.gov.ua export is regenerated daily (Last-Modified is current). Row 2 repeats the column labels in Ukrainian (one junk record, bank_mfo = 'Код банку (МФО)'). The ownership charts themselves are PDFs and are not parsed.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "bank_name",
+        "expr": "trim(bank_name)"
+      },
+      "date": {
+        "key": "as_of_date",
+        "expr": "try_strptime(as_of_date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Станом на",
+          "en": "As of"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "bank_status",
+        "expr": "trim(bank_status)",
+        "label": {
+          "uk": "Стан банку",
+          "en": "Bank status"
+        },
+        "format": "badge",
+        "map": {
+          "Платоспроможний": {
+            "uk": "Працює",
+            "en": "Operating"
+          },
+          "Ліквідація": {
+            "uk": "Ліквідується",
+            "en": "In liquidation"
+          },
+          "Виключений з реєстру": {
+            "uk": "Виключений з реєстру",
+            "en": "Removed from register"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "bank_names_history",
+          "expr": "NULLIF(trim(bank_names_history), '')",
+          "label": {
+            "uk": "Попередні назви",
+            "en": "Former names"
+          }
+        }
+      ],
+      "link": {
+        "key": "ownership_chart_url",
+        "label": {
+          "uk": "Схема власності",
+          "en": "Ownership chart"
+        },
+        "format": "link"
+      },
+      "where": "try_strptime(as_of_date, '%d.%m.%Y') IS NOT NULL",
+      "order_by": "try_strptime(as_of_date, '%d.%m.%Y') DESC"
+    }
+  }
+]

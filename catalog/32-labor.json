@@ -1,0 +1,3195 @@
+[
+  {
+    "id": "ukrstat-sdmx-enterprise-labour-monthly",
+    "name": "Ukrstat enterprise labor survey — monthly wages by region and KVED section (last 12 months)",
+    "name_uk": "Держстат — зарплати й кількість працівників за регіонами",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "labour-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/obstezhennya-pidpryyemstv-z-pytan-statystyky-pratsi",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official average monthly wage per region × KVED section, month by month — the payroll benchmark for pricing a job offer in a given region and industry.",
+    "business_value_uk": "Середня зарплата щомісяця по областях і секціях КВЕД — орієнтир, скільки пропонувати кандидату в конкретному регіоні й галузі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~day 20, 1-2 month lag)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "wages",
+      "salary",
+      "regions",
+      "kved"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_ENTERPRISE_LABOR_STATISTICS/+/*.*.*.*.*.*.M",
+      "params": {
+        "lastNObservations": "12",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BASE",
+        "NACE",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BASE",
+      "NACE",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Monthly slice of DF_ENTERPRISE_LABOR_STATISTICS (key ...M): AVG_MTH_SALARY_UAH (average nominal wage of a full-time employee, UAH), AVG_SALARY_UAH, WAGE_FUND_EMPL, WAGE_FUND_ALL_EMPL, REG_WKRS_AVG_NUM (average headcount) and HW_EMP (hours worked) by REGION (KATOTTG code, UA00000000000000000 = Ukraine) and NACE section (_T = all activities). The attributes=... parameter strips the multi-KB methodological notes the API repeats on every row (57 MB → ~4 MB). Verified 2026-09-26: 28,921 rows in ~70 s; the newest month (2026-M07, national avg wage 30,461 UAH) is published for Ukraine-level NACE rows only at first, the oblast detail arrives a month later (full oblast × NACE through 2026-M06). Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "MAP {'UA00':'Україна','UA01':'АР Крим','UA05':'Вінницька обл.','UA07':'Волинська обл.','UA12':'Дніпропетровська обл.','UA14':'Донецька обл.','UA18':'Житомирська обл.','UA21':'Закарпатська обл.','UA23':'Запорізька обл.','UA26':'Івано-Франківська обл.','UA32':'Київська обл.','UA35':'Кіровоградська обл.','UA44':'Луганська обл.','UA46':'Львівська обл.','UA48':'Миколаївська обл.','UA51':'Одеська обл.','UA53':'Полтавська обл.','UA56':'Рівненська обл.','UA59':'Сумська обл.','UA61':'Тернопільська обл.','UA63':'Харківська обл.','UA65':'Херсонська обл.','UA68':'Хмельницька обл.','UA71':'Черкаська обл.','UA73':'Чернівецька обл.','UA74':'Чернігівська обл.','UA80':'Київ','UA85':'Севастополь'}[left(REGION,4)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average salary"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "workers",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_monthly s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_monthly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_monthly.NACE AND s.INDICATOR = 'REG_WKRS_AVG_NUM')",
+          "label": {
+            "uk": "Штатних працівників",
+            "en": "Employees"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        },
+        {
+          "key": "hours",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_monthly s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_monthly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_monthly.NACE AND s.INDICATOR = 'HW_EMP')",
+          "label": {
+            "uk": "Годин за місяць",
+            "en": "Hours a month"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'AVG_MTH_SALARY_UAH' AND NACE = '_T' AND OBS_VALUE <> '' AND REGION LIKE 'UA__0000000000%' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_enterprise_labour_monthly s WHERE s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.NACE = '_T' AND s.REGION <> 'UA00000000000000000' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-enterprise-labour-quarterly",
+    "name": "Ukrstat enterprise labor survey — quarterly wages, hourly pay, hires, dismissals, headcount, part-time and unpaid leave",
+    "name_uk": "Держстат — зарплати, найм і звільнення за галузями",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "labour-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/obstezhennya-pidpryyemstv-z-pytan-statystyky-pratsi",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Quarterly average and hourly wages, hiring and firing rates, staff turnover, women's share and part-time/unpaid-leave counts by region and sector — shows which regions and industries are shedding or absorbing workers and at what pay.",
+    "business_value_uk": "Зарплата середня й погодинна, найм і звільнення, плинність, частка жінок, неповна зайнятість — які регіони й галузі набирають чи скорочують.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "wages",
+      "hourly-wage",
+      "hiring",
+      "turnover",
+      "headcount",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_ENTERPRISE_LABOR_STATISTICS/+/*.*.*.*.*.*.Q",
+      "params": {
+        "lastNObservations": "3",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BASE",
+        "NACE",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BASE",
+      "NACE",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Quarterly slice of DF_ENTERPRISE_LABOR_STATISTICS (key ...Q): AVG_MTH_SALARY_UAH and AVG_SALARY_HRS_UAH (hourly wage), EARN_EMP_RECR_NR/SH (hired), EARN_EMP_DISM_NR/SH (dismissed, with reasons), EARN_EMP_WOM_SH (women's share), REG_WKRS_AVG_NUM, NREG_WKRS_CIV_LEG_AVG_NUM / NREG_WKRS_EXT_SEC_AVG_NUM (civil-law contractors, external part-timers), WAGE_FUND_EMPL_SH (wage-fund structure), EMP_NUM_PRT_TME_ECN_REAS (part-time for economic reasons), EMP_NUM_UNP_LVE (unpaid leave), HW_EMP, by sex, oblast and NACE. The wage-band distribution (EMP_SHR_PAID_50_PERC, BREAKDOWN_CATEGORY=WAGE_LIMITS) and labour-cost indices (LCI_*) stop at 2021-Q4. Last 3 quarters (~41.5k rows / 6 MB; newest quarter 2026-Q2 is partial on first release); 4 quarters (~55k rows) would overflow the 50k max_records cap. The server is slow on this slice: verified 2026-09-26 at ~470 s with one RemoteProtocolError retry. Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NACE",
+        "expr": "MAP {'_T':'Усі галузі','A':'Сільське господарство','B':'Добувна промисловість','C':'Переробна промисловість','D':'Енергетика','E':'Водопостачання й відходи','F':'Будівництво','G':'Торгівля','H':'Транспорт і склади','I':'Готелі та ресторани','J':'ІТ і зв’язок','K':'Фінанси і страхування','L':'Нерухомість','M':'Професійні послуги','N':'Адмінпослуги','O':'Держуправління й оборона','P':'Освіта','Q':'Охорона здоров’я','R':'Мистецтво, спорт, розваги','S':'Інші послуги'}[NACE]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average salary"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "hired",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_quarterly s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_quarterly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_quarterly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_quarterly.NACE AND s.INDICATOR = 'EARN_EMP_RECR_SH')",
+          "label": {
+            "uk": "Прийнято за квартал",
+            "en": "Hired in quarter"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "left",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_quarterly s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_quarterly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_quarterly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_quarterly.NACE AND s.INDICATOR = 'EARN_EMP_DISM_SH')",
+          "label": {
+            "uk": "Звільнилося",
+            "en": "Left"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "workers",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_quarterly s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_quarterly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_quarterly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_quarterly.NACE AND s.INDICATOR = 'REG_WKRS_AVG_NUM' AND s.BREAKDOWN = '_T')",
+          "label": {
+            "uk": "Працівників",
+            "en": "Employees"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'AVG_MTH_SALARY_UAH' AND BREAKDOWN = '_T' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> '' AND NACE IN ('_T','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_enterprise_labour_quarterly s WHERE s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.REGION = 'UA00000000000000000' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-enterprise-labour-annual",
+    "name": "Ukrstat enterprise labor survey — annual wages by sex, year-end headcount, collective agreements and leave",
+    "name_uk": "Держстат — річні зарплати за галузями: жінки й чоловіки",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "labour-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/obstezhennya-pidpryyemstv-z-pytan-statystyky-pratsi",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Annual average wage for men and women, year-end headcount, part-time hires, parental leave and collective-agreement coverage by region × KVED — the yearly benchmark for pay equity, staffing levels and how unionized a sector is.",
+    "business_value_uk": "Зарплата чоловіків і жінок, чисельність на кінець року, декретні відпустки й колективні договори — річний орієнтир рівності оплати й штату.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "wages",
+      "gender-pay",
+      "headcount",
+      "collective-agreements",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_ENTERPRISE_LABOR_STATISTICS/+/*.*.*.*.*.*.A",
+      "params": {
+        "lastNObservations": "3",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BASE",
+        "NACE",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BASE",
+      "NACE",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Annual slice of DF_ENTERPRISE_LABOR_STATISTICS (key ...A): AVG_MTH_SALARY_UAH by sex (2025 Ukraine: 25,946 UAH; women 22,223, men 30,593), EARN_EMP_REG_NR_END (regular employees at year end, thousands), REG_WKRS_AVG_NUM, EARN_EMP_RECR_PTW_NR (part-time recruits), EARN_EMP_PL_NR / EARN_EMP_LPCH_NR (parental / maternity leave), EARN_CA_NR (registered collective agreements) and EARN_PER_CA_NR (persons covered), by REGION and NACE. Real-wage index and the men/women wage ratio stop at 2021. Hourly wages, women's share and the wage-band distribution are in the quarterly slice (ukrstat-sdmx-enterprise-labour-quarterly), not here. Verified 2026-09-26: 16,606 rows / 2.4 MB in ~9 s, years 2024-2025 (plus 2021 for discontinued series). Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NACE",
+        "expr": "MAP {'_T':'Усі галузі','A':'Сільське господарство','B':'Добувна промисловість','C':'Переробна промисловість','D':'Енергетика','E':'Водопостачання й відходи','F':'Будівництво','G':'Торгівля','H':'Транспорт і склади','I':'Готелі та ресторани','J':'ІТ і зв’язок','K':'Фінанси і страхування','L':'Нерухомість','M':'Професійні послуги','N':'Адмінпослуги','O':'Держуправління й оборона','P':'Освіта','Q':'Охорона здоров’я','R':'Мистецтво, спорт, розваги','S':'Інші послуги'}[NACE]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Середня зарплата",
+          "en": "Average salary"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "women",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_annual s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_annual.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_annual.NACE AND s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.BREAKDOWN = 'F')",
+          "label": {
+            "uk": "Жінки",
+            "en": "Women"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "men",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_annual s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_annual.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_annual.NACE AND s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.BREAKDOWN = 'M')",
+          "label": {
+            "uk": "Чоловіки",
+            "en": "Men"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "gap",
+          "expr": "round(((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_annual s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_annual.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_annual.NACE AND s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.BREAKDOWN = 'F') / NULLIF((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_enterprise_labour_annual s WHERE s.REGION = t_ukrstat_sdmx_enterprise_labour_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_enterprise_labour_annual.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_enterprise_labour_annual.NACE AND s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.BREAKDOWN = 'M'), 0) - 1) * 100, 1)",
+          "label": {
+            "uk": "Жінки проти чоловіків",
+            "en": "Women vs men"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'AVG_MTH_SALARY_UAH' AND BREAKDOWN = '_T' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> '' AND NACE IN ('_T','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S') AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_enterprise_labour_annual s WHERE s.INDICATOR = 'AVG_MTH_SALARY_UAH' AND s.REGION = 'UA00000000000000000' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-labour-force-annual",
+    "name": "Ukrstat Labor Force Survey — annual employment, unemployment, working hours (pre-war baseline 2019-2021)",
+    "name_uk": "Держстат — зайнятість і безробіття за регіонами",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "labour-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/obstezhennya-robochoyi-syly-richna",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The last official ILO-method employment, unemployment and working-hours structure by region, age, sex and urban/rural — the pre-invasion baseline for sizing a local workforce, and the series to watch for the survey's restart.",
+    "business_value_uk": "Остання офіційна статистика зайнятості й безробіття за методикою МОП по областях, віку та статі — база для оцінки місцевих кадрів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (suspended under martial law; latest year 2021)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "unemployment",
+      "employment",
+      "working-hours",
+      "lfs"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_LABOR_FORCE_A/+/*",
+      "params": {
+        "lastNObservations": "3",
+        "attributes": "SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "AGE_GROUP",
+        "GENDER",
+        "TERRAIN_TYPE",
+        "UNITS_OF_MEASURE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "AGE_GROUP",
+      "GENDER",
+      "TERRAIN_TYPE",
+      "UNITS_OF_MEASURE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Ukrstat suspended the Labour Force Survey in 2022, so the newest TIME_PERIOD is 2021 (checked 2026-09-25: 2019-2021, ~20.7k rows); the quarterly flow DF_LABOR_FORCE_Q likewise ends at 2021-Q4 and is not catalogued separately. DF_LABOR_FORCE_A: annual LFS with breakdowns (AVG_ACT_DURATION_WORK_WEEK, employment by economic activity, status, education). As in the quarterly flow, UNITS_OF_MEASURE is a dimension, so the attribute filter is SCALE,UPDATED,NEXT_UPDATE; without it the server streams ~25 MB of repeated notes and dropped the connection. Probed 2026-09-25: ~20.7k rows / 3.1 MB in 12 s. Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "MAP {'UA00':'Україна','UA01':'АР Крим','UA05':'Вінницька обл.','UA07':'Волинська обл.','UA12':'Дніпропетровська обл.','UA14':'Донецька обл.','UA18':'Житомирська обл.','UA21':'Закарпатська обл.','UA23':'Запорізька обл.','UA26':'Івано-Франківська обл.','UA32':'Київська обл.','UA35':'Кіровоградська обл.','UA44':'Луганська обл.','UA46':'Львівська обл.','UA48':'Миколаївська обл.','UA51':'Одеська обл.','UA53':'Полтавська обл.','UA56':'Рівненська обл.','UA59':'Сумська обл.','UA61':'Тернопільська обл.','UA63':'Харківська обл.','UA65':'Херсонська обл.','UA68':'Хмельницька обл.','UA71':'Черкаська обл.','UA73':'Чернівецька обл.','UA74':'Чернігівська обл.','UA80':'Київ','UA85':'Севастополь'}[left(REGION,4)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Безробіття",
+          "en": "Unemployment"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "employment",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_labour_force_annual s WHERE s.REGION = t_ukrstat_sdmx_labour_force_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_labour_force_annual.TIME_PERIOD AND s.BREAKDOWN_CATEGORY = '_T' AND s.GENDER = '_T' AND s.TERRAIN_TYPE = '_T' AND s.AGE_GROUP = 'Y15_70' AND s.INDICATOR = 'EMPL_POPUL_PERC')",
+          "label": {
+            "uk": "Зайнятість",
+            "en": "Employment rate"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "force",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_labour_force_annual s WHERE s.REGION = t_ukrstat_sdmx_labour_force_annual.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_labour_force_annual.TIME_PERIOD AND s.BREAKDOWN_CATEGORY = '_T' AND s.GENDER = '_T' AND s.TERRAIN_TYPE = '_T' AND s.AGE_GROUP = 'Y15_70' AND s.INDICATOR = 'LABOUR_FORCE')",
+          "label": {
+            "uk": "Робоча сила",
+            "en": "Labor force"
+          },
+          "format": "number",
+          "unit": "тис. осіб",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'UNEMPL_POPUL_PERC' AND BREAKDOWN_CATEGORY = '_T' AND GENDER = '_T' AND TERRAIN_TYPE = '_T' AND AGE_GROUP = 'Y15_70' AND OBS_VALUE <> '' AND REGION LIKE 'UA__0000000000%' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_labour_force_annual s WHERE s.INDICATOR = 'UNEMPL_POPUL_PERC' AND s.AGE_GROUP = 'Y15_70' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-wage-arrears-monthly",
+    "name": "Ukrstat wage arrears by region and KVED — direct SDMX feed (last 12 months)",
+    "name_uk": "Держстат — борги із зарплати за регіонами",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://stat.gov.ua/uk/datasets/stan-vyplaty-zarobitnoyi-platy",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Unpaid-wage debt by region and sector for the past year as structured rows — an early distress signal for counterparties, suppliers and regional demand.",
+    "business_value_uk": "Борги із зарплати за областями й галузями за останній рік — ранній сигнал проблем у контрагентів, постачальників і регіонального попиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "wages",
+      "arrears",
+      "distress"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SALARY_PAYMENT_STATUS/+/*",
+      "params": {
+        "lastNObservations": "12",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "NACE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Straight from stat.gov.ua rather than the data.gov.ua mirror (ukrstat-wage-arrears, which is one SDMX-JSON blob per series and sits behind Cloudflare). ARR_WGS = arrears in thousand UAH (UNITS_OF_MEASURE 1090, SCALE 3); also economically-active vs bankrupt-enterprise splits. Probed 2026-09-25: ~9.3k rows / 1.2 MB, latest 2026-M08. Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "MAP {'UA00':'Україна','UA01':'АР Крим','UA05':'Вінницька обл.','UA07':'Волинська обл.','UA12':'Дніпропетровська обл.','UA14':'Донецька обл.','UA18':'Житомирська обл.','UA21':'Закарпатська обл.','UA23':'Запорізька обл.','UA26':'Івано-Франківська обл.','UA32':'Київська обл.','UA35':'Кіровоградська обл.','UA44':'Луганська обл.','UA46':'Львівська обл.','UA48':'Миколаївська обл.','UA51':'Одеська обл.','UA53':'Полтавська обл.','UA56':'Рівненська обл.','UA59':'Сумська обл.','UA61':'Тернопільська обл.','UA63':'Харківська обл.','UA65':'Херсонська обл.','UA68':'Хмельницька обл.','UA71':'Черкаська обл.','UA73':'Чернівецька обл.','UA74':'Чернігівська обл.','UA80':'Київ','UA85':'Севастополь'}[left(REGION,4)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) / 1000, 1)",
+        "label": {
+          "uk": "Борг із зарплати",
+          "en": "Wage arrears"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "people",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_wage_arrears_monthly s WHERE s.REGION = t_ukrstat_sdmx_wage_arrears_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_wage_arrears_monthly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_wage_arrears_monthly.NACE AND s.INDICATOR = 'ARR_WGS_PY_EMP_NONPAY')",
+          "label": {
+            "uk": "Працівників без зарплати",
+            "en": "Unpaid employees"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        },
+        {
+          "key": "per",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_wage_arrears_monthly s WHERE s.REGION = t_ukrstat_sdmx_wage_arrears_monthly.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_wage_arrears_monthly.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_wage_arrears_monthly.NACE AND s.INDICATOR = 'ARR_WGS_PY_REGEMP_COST')",
+          "label": {
+            "uk": "Борг на одного",
+            "en": "Per employee"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'ARR_WGS' AND NACE = '_T' AND OBS_VALUE <> '' AND REGION LIKE 'UA__0000000000%' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_wage_arrears_monthly s WHERE s.INDICATOR = 'ARR_WGS' AND s.NACE = '_T' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-working-conditions",
+    "name": "Ukrstat working conditions — staff in harmful conditions and compensations by sector",
+    "name_uk": "Держстат — шкідливі умови праці за галузями",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "occupational-safety",
+    "website": "https://stat.gov.ua/uk/datasets/umovy-pratsi-na-pidpryyemstvakh",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Share of workers exposed to harmful factors and the compensations employers pay, by sector and region — benchmarks safety obligations and hazard-pay costs.",
+    "business_value_uk": "Частка працівників у шкідливих умовах і компенсації, які їм платять, — орієнтир для витрат на охорону праці та доплати.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "working-conditions",
+      "occupational-safety",
+      "compensation"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_WORKING_CONDITIONS_ENTERPRISES/+/*",
+      "params": {
+        "lastNObservations": "3",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "NACE",
+        "TYPE_BENEFITS_COMP",
+        "HARMFUL_PROD_FACTOR",
+        "GENDER",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "NACE",
+      "TYPE_BENEFITS_COMP",
+      "HARMFUL_PROD_FACTOR",
+      "GENDER",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "DF_WORKING_CONDITIONS_ENTERPRISES: ENTR_SHARE_EMP_HARMFUL etc. by harmful production factor, benefit/compensation type and sex. Probed 2026-09-25: ~4.4k rows / 0.7 MB. Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NACE",
+        "expr": "MAP {'_T':'Усі галузі','05':'Вугледобування','19':'Нафтопереробка','20':'Хімічна промисловість','21':'Фармацевтика','26':'Електроніка','27':'Електрообладнання','28':'Машинобудування','61':'Телекомунікації','86':'Охорона здоров’я','A01_X_A017':'Сільське господарство','B':'Добувна промисловість','B-E':'Промисловість','C':'Переробна промисловість','C10-C12':'Харчова промисловість','C13-C15':'Легка промисловість','C16-C18':'Деревообробка й поліграфія','C22_C23':'Пластмаси, скло, будматеріали','C24_C25':'Металургія','C29_C30':'Виробництво транспорту','C31-C33':'Меблі й ремонт машин','D':'Енергетика','E':'Водопостачання й відходи','F':'Будівництво','H':'Транспорт і склади'}[NACE]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Працюють у шкідливих умовах",
+          "en": "In harmful conditions"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "people",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_working_conditions s WHERE s.REGION = t_ukrstat_sdmx_working_conditions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_working_conditions.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_working_conditions.NACE AND s.INDICATOR = 'NUM_EMP_HARMFUL_COND' AND s.GENDER = '_T')",
+          "label": {
+            "uk": "Працівників",
+            "en": "Employees"
+          },
+          "format": "number",
+          "unit": "тис.",
+          "digits": 1
+        },
+        {
+          "key": "firms",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_working_conditions s WHERE s.REGION = t_ukrstat_sdmx_working_conditions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_working_conditions.TIME_PERIOD AND s.NACE = t_ukrstat_sdmx_working_conditions.NACE AND s.INDICATOR = 'ENTR_SHARE_EMP_HARMFUL')",
+          "label": {
+            "uk": "Підприємств із такими умовами",
+            "en": "Firms affected"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'SHARE_EMP_HARMFUL_COND' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_working_conditions s WHERE s.INDICATOR = 'SHARE_EMP_HARMFUL_COND' AND s.REGION = 'UA00000000000000000' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 25
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-workplace-injuries",
+    "name": "Ukrstat workplace injuries — accident victims, fatalities and lost workdays by sector",
+    "name_uk": "Держстат — травматизм на виробництві",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "labor",
+    "subcategory": "occupational-safety",
+    "website": "https://stat.gov.ua/uk/datasets/travmatyzm-na-vyrobnytstvi",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Injury and fatality rates per sector and region — input for safety budgets, insurance pricing and supplier due diligence.",
+    "business_value_uk": "Рівень травм і смертей на виробництві за галузями й областями — для бюджету охорони праці, страхування та перевірки постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "labor",
+      "injuries",
+      "occupational-safety"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_WORKPLACE_TRAUMATISM/+/*",
+      "params": {
+        "lastNObservations": "5",
+        "attributes": "UNITS_OF_MEASURE,SCALE,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION",
+          "NOTES_DS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS",
+          "NOTES_TS[uk,en]",
+          "NOTES_OBS",
+          "NOTES_OBS[uk,en]",
+          "TERRITORIAL_COVERAGE",
+          "TERRITORIAL_COVERAGE[uk,en]",
+          "FREQUENCIES",
+          "FREQUENCIES[uk,en]",
+          "DSS_TYPE",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS",
+          "DYNAMICS[uk,en]",
+          "MAIN_INDICATORS",
+          "MAIN_INDICATORS[uk,en]"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "DF_WORKPLACE_TRAUMATISM: victims of accidents, fatalities, days of temporary incapacity (DUR_TMP_INCP_VICT_ACD) by economic activity and region. Probed 2026-09-25: ~1.6k rows / 0.2 MB, years 2018-2022 (Ukrstat publishes with a multi-year lag during martial law). Series with no observation in the window (e.g. occupied territories) come back as rows with blank TIME_PERIOD and OBS_VALUE. The CSV connector stores cells as text: cast with TRY_CAST(OBS_VALUE AS DOUBLE); blank OBS_VALUE = missing observation. Codes decode via the DSD at .../sdmx/3.0/structure/datastructure/SSSU/.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "MAP {'_T':'Усі галузі','A':'Сільське господарство','B':'Добувна промисловість','C':'Переробна промисловість','D':'Енергетика','E':'Водопостачання й відходи','F':'Будівництво','G':'Торгівля','H':'Транспорт і склади','I':'Готелі та ресторани','J':'ІТ і зв’язок','K':'Фінанси і страхування','L':'Нерухомість','M':'Професійні послуги','N':'Адмінпослуги','O':'Держуправління й оборона','P':'Освіта','Q':'Охорона здоров’я','R':'Мистецтво, спорт, розваги','S':'Інші послуги'}[BREAKDOWN]",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Потерпілих на виробництві",
+          "en": "Injured at work"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "days",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_workplace_injuries s WHERE s.REGION = t_ukrstat_sdmx_workplace_injuries.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_workplace_injuries.TIME_PERIOD AND s.BREAKDOWN = t_ukrstat_sdmx_workplace_injuries.BREAKDOWN AND s.INDICATOR = 'DUR_TMP_INCP_VICT_ACD')",
+          "label": {
+            "uk": "Днів лікарняних",
+            "en": "Sick days"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'VICT_ACD_RLT_PRD' AND BREAKDOWN_CATEGORY = 'ECON_ACT' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_workplace_injuries s WHERE s.INDICATOR = 'VICT_ACD_RLT_PRD' AND s.BREAKDOWN_CATEGORY = 'ECON_ACT' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 20
+    }
+  },
+  {
+    "id": "dcz-vacancies-newest-all-sources",
+    "name": "State Employment Service — newest vacancies across Ukrainian job boards (live)",
+    "name_uk": "Центр зайнятості — нові вакансії з усіх сайтів",
+    "publisher": "State Employment Service of Ukraine (DCZ)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://www.dcz.gov.ua/job",
+    "docs_url": "https://www.dcz.gov.ua/job",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "A rolling stream of the newest job ads (DCZ plus robota.ua and other boards the state portal aggregates) with employer, city KATOTTG code, sector and offered pay — live hiring demand and pay offers.",
+    "business_value_uk": "Потік свіжих вакансій з роботодавцем, містом, галуззю й зарплатою — хто наймає просто зараз і скільки пропонує.",
+    "refresh_seconds": 600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "vacancies",
+      "jobs",
+      "salaries",
+      "dcz",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dczworknowbot.dcz.gov.ua:334/api/vac/getnowfind",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "search": "",
+        "otrasl": "",
+        "cityid": "",
+        "page": 1,
+        "salary": "",
+        "workcondsm": "",
+        "sortColumn": "",
+        "sortOrder": "DESC"
+      },
+      "records_path": "data",
+      "key": [
+        "id0"
+      ],
+      "transform": {
+        "drop": [
+          "description",
+          "contact"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id0",
+      "reg_date",
+      "regionname",
+      "cityid",
+      "cityname",
+      "companyname",
+      "vacname",
+      "salary",
+      "currency",
+      "branchnname",
+      "workcondsm",
+      "source",
+      "vac_url"
+    ],
+    "notes": "Undocumented JSON API behind dcz.gov.ua/job (host found in the site's Angular bundle as vacancyApiUrl). POST body mirrors the site's search form: search (keyword), otrasl (branch id), cityid (KATOTTG prefix: 4 chars = oblast, 7 = raion, 10 = hromada), salary, workcondsm. The server returns a fixed 10 rows per call newest first ({status,total,currentPage,totalPages,data}); page lives in the body, which the recipe cannot increment, so a 600 s poll builds history in the records table (key id0). 'description' (HTML with inline base64 images, ~10 KB each) and 'contact' are dropped. Sibling collections with the same body: /vacancies/dcz (DCZ-registered), /vacancies/sort (all 227k), /vacancies/vpo (IDP-friendly), /vacancies/vacveteran. Verified 2026-09-25: total 363 new today, sources rabota.ua + dcz.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "vacname"
+      },
+      "subtitle": {
+        "key": "companyname",
+        "expr": "concat_ws(' · ', NULLIF(trim(companyname), ''), NULLIF(trim(cityname), ''))",
+        "label": {
+          "uk": "Роботодавець",
+          "en": "Employer"
+        }
+      },
+      "value": {
+        "key": "salary",
+        "label": {
+          "uk": "Зарплата",
+          "en": "Salary"
+        },
+        "format": "money",
+        "unit": "₴/міс",
+        "digits": 0
+      },
+      "date": {
+        "key": "reg_date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "branchnname",
+          "expr": "upper(left(branchnname,1)) || substr(branchnname,2)",
+          "label": {
+            "uk": "Сфера",
+            "en": "Field"
+          }
+        },
+        {
+          "key": "workcond",
+          "expr": "CASE workcond WHEN 'Повна' THEN 'повна' WHEN 'Неповна' THEN 'неповна' ELSE lower(workcond) END",
+          "label": {
+            "uk": "Зайнятість",
+            "en": "Schedule"
+          }
+        },
+        {
+          "key": "source",
+          "label": {
+            "uk": "Джерело",
+            "en": "Source"
+          }
+        }
+      ],
+      "link": {
+        "key": "vac_url",
+        "format": "link",
+        "label": {
+          "uk": "Відкрити вакансію",
+          "en": "Open vacancy"
+        }
+      },
+      "where": "vacname IS NOT NULL",
+      "order_by": "reg_date"
+    }
+  },
+  {
+    "id": "dcz-vacancies-count-all-sources",
+    "name": "State Employment Service — open vacancy count (all sources)",
+    "name_uk": "Центр зайнятості — кількість вакансій на всіх сайтах",
+    "publisher": "State Employment Service of Ukraine (DCZ)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://www.dcz.gov.ua/job",
+    "docs_url": "https://www.dcz.gov.ua/job",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Total open vacancies on the state jobs portal (DCZ plus aggregated boards) — a daily national hiring-demand gauge.",
+    "business_value_uk": "Загальна кількість відкритих вакансій на державному порталі — щоденний індикатор попиту на працівників по країні.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "vacancies",
+      "dcz",
+      "indicator"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dczworknowbot.dcz.gov.ua:334/api/vac/getallcount",
+      "records_path": ""
+    },
+    "sample_fields": [
+      "status",
+      "count"
+    ],
+    "notes": "GET https://dczworknowbot.dcz.gov.ua:334/api/vac/getallcount returns one object {status, count}. No key, so every distinct count becomes a new row in the records table: the history of counts is the time series (use first_seen). Verified 2026-09-25 (all sources 226,982; DCZ-registered 54,413).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "count",
+        "expr": "'Актуальних вакансій в Україні (усі сайти)'"
+      },
+      "value": {
+        "key": "count",
+        "label": {
+          "uk": "вакансій",
+          "en": "vacancies"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "where": "count IS NOT NULL"
+    }
+  },
+  {
+    "id": "dcz-vacancies-count-registered",
+    "name": "State Employment Service — open vacancy count (registered with employment centers)",
+    "name_uk": "Центр зайнятості — кількість зареєстрованих вакансій",
+    "publisher": "State Employment Service of Ukraine (DCZ)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://www.dcz.gov.ua/job",
+    "docs_url": "https://www.dcz.gov.ua/job",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Vacancies employers formally filed with employment centers — the official demand series behind DCZ statistics, tracked daily.",
+    "business_value_uk": "Вакансії, які роботодавці офіційно подали до центрів зайнятості, — офіційний щоденний ряд попиту на працю.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "vacancies",
+      "dcz",
+      "indicator"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dczworknowbot.dcz.gov.ua:334/api/vac/getdczcount",
+      "records_path": ""
+    },
+    "sample_fields": [
+      "status",
+      "count"
+    ],
+    "notes": "GET https://dczworknowbot.dcz.gov.ua:334/api/vac/getdczcount returns one object {status, count}. No key, so every distinct count becomes a new row in the records table: the history of counts is the time series (use first_seen). Verified 2026-09-25 (all sources 226,982; DCZ-registered 54,413).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "count",
+        "expr": "'Вакансій, зареєстрованих у центрах зайнятості'"
+      },
+      "value": {
+        "key": "count",
+        "label": {
+          "uk": "вакансій",
+          "en": "vacancies"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "where": "count IS NOT NULL"
+    }
+  },
+  {
+    "id": "dcz-foreign-worker-permit-decisions",
+    "name": "State Employment Service — decisions on permits to employ foreigners (by date)",
+    "name_uk": "Центр зайнятості — дозволи на працевлаштування іноземців",
+    "publisher": "State Employment Service of Ukraine (DCZ)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "foreign-workers",
+    "website": "https://www.dcz.gov.ua/employer",
+    "docs_url": "https://www.dcz.gov.ua/employer",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Which companies (by EDRPOU) are getting, extending or losing permits to hire foreign workers — reveals who imports labor and in which regions.",
+    "business_value_uk": "Які компанії отримують, продовжують чи втрачають дозволи на працю іноземців — видно, хто завозить робочу силу і в які регіони.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "every working day",
+    "status": "docs-only",
+    "tags": [
+      "foreign-workers",
+      "work-permits",
+      "employers",
+      "edrpou",
+      "dcz"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.dcz.gov.ua/PortalApi/api/ProjectRegisterDecision/2026-09-24/",
+      "records_path": "Items"
+    },
+    "sample_fields": [
+      "CzName",
+      "DateRegDocPack",
+      "Decision",
+      "Edrpou",
+      "FirmName",
+      "Number",
+      "ProjectDate",
+      "ProjectNumber",
+      "Reason",
+      "StatementType",
+      "ValidityPeriod"
+    ],
+    "notes": "JSON API behind the 'Реєстр рішень' page for employers (component app-dcz-employer-reestr-foreign). The date is a path segment (YYYY-MM-DD, returns the decisions of that register day: 216 rows for 2026-09-24, 74 for 2026-09-25); the path without a date is 404 and 'latest' returns nothing. The recipe engine cannot roll the date forward, so the recipe is pinned to 2026-09-24 as a working sample and the entry is parked as docs-only until a date-templating connector exists. Contains company names and EDRPOU codes only (no worker names). The pinned recipe was verified 2026-09-25 in a throwaway catalog: 216 rows with typed columns."
+  },
+  {
+    "id": "dou-jobs-vacancies-rss",
+    "name": "DOU Jobs — newest IT vacancies (RSS)",
+    "name_uk": "DOU — нові IT-вакансії",
+    "publisher": "DOU.ua",
+    "publisher_uk": "DOU",
+    "category": "labor",
+    "subcategory": "it-vacancies",
+    "website": "https://jobs.dou.ua/",
+    "docs_url": "https://jobs.dou.ua/vacancies/feeds/",
+    "license": "Site terms; link back to jobs.dou.ua",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The 50 newest vacancies on Ukraine's main IT job board with company, salary band and remote flag in the title — live tech-hiring demand and pay offers.",
+    "business_value_uk": "50 найсвіжіших IT-вакансій із компанією, вилкою зарплати та позначкою віддаленої роботи — живий попит на технічних фахівців.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "it",
+      "vacancies",
+      "jobs",
+      "salaries",
+      "rss",
+      "dou"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://jobs.dou.ua/vacancies/feeds/",
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Title format: '<role> в <company>, $1500–1800, віддалено'. Filters: ?category=Python, ?city=Київ, ?remote, ?exp=1-3. 50 items per call, so poll often to build history. Verified 2026-09-25 (300 KB).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "coalesce(NULLIF(regexp_extract(title, '^(.*?) в ', 1), ''), title)"
+      },
+      "subtitle": {
+        "key": "company",
+        "expr": "NULLIF(regexp_extract(title, '^.*? в (.*)$', 1), '')",
+        "label": {
+          "uk": "Компанія й умови",
+          "en": "Company and terms"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "format": "link",
+        "label": {
+          "uk": "На DOU",
+          "en": "On DOU"
+        }
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "published_at"
+    }
+  },
+  {
+    "id": "djinni-jobs-rss",
+    "name": "Djinni — newest tech and office vacancies (RSS)",
+    "name_uk": "Djinni — нові вакансії",
+    "publisher": "Djinni",
+    "publisher_uk": "Djinni",
+    "category": "labor",
+    "subcategory": "it-vacancies",
+    "website": "https://djinni.co/jobs/",
+    "docs_url": "https://djinni.co/jobs/rss/",
+    "license": "Site terms; link back to djinni.co",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The 100 newest roles on Djinni (tech plus sales, finance and support in tech firms) with category tags — shows which skills companies are hiring for right now.",
+    "business_value_uk": "Сотня нових вакансій у техкомпаніях, зокрема в продажах, фінансах і підтримці, — які навички роботодавці шукають саме зараз.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "it",
+      "vacancies",
+      "jobs",
+      "rss",
+      "djinni"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://djinni.co/jobs/rss/",
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published",
+      "published_at",
+      "summary",
+      "tags"
+    ],
+    "notes": "100 items per call; ?primary_keyword=Python (etc.) filters. Salary is not in the feed; Djinni's /salaries/ page renders charts as images, so no structured salary feed exists. Home page 302s to login for bots, the RSS is public. Verified 2026-09-25 (570 KB).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "tags",
+        "expr": "NULLIF(array_to_string(tags, ', '), '')",
+        "label": {
+          "uk": "Напрям",
+          "en": "Field"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "format": "link",
+        "label": {
+          "uk": "На Djinni",
+          "en": "On Djinni"
+        }
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "published_at"
+    }
+  },
+  {
+    "id": "dou-it-salary-survey-2026-june",
+    "name": "DOU IT salary survey — raw anonymous responses, June 2026",
+    "name_uk": "DOU — зарплати в IT, опитування червня 2026",
+    "publisher": "DOU.ua (devua/csv on GitHub)",
+    "publisher_uk": "DOU",
+    "category": "labor",
+    "subcategory": "it-salaries",
+    "website": "https://jobs.dou.ua/salaries/",
+    "docs_url": "https://github.com/devua/csv/tree/master/salaries",
+    "license": "Published by DOU for reuse with attribution",
+    "license_uk": "Відкриті дані (з посиланням на DOU)",
+    "business_value": "Thousands of individual IT pay responses by role, seniority, language, domain (incl. DefTech), company size and city — the most granular salary benchmark for hiring tech staff in Ukraine.",
+    "business_value_uk": "Тисячі анонімних відповідей про зарплати в IT за роллю, рівнем, містом і розміром компанії — найдетальніший орієнтир для найму.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "twice a year (June and December waves)",
+    "tags": [
+      "it",
+      "salaries",
+      "survey",
+      "dou",
+      "github"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/devua/csv/master/salaries/2026_june_raw.csv",
+      "encoding": "utf-8"
+    },
+    "sample_fields": [
+      "Submittedat",
+      "Ваша основна зайнятість зараз",
+      "ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ",
+      "Категорії",
+      "Title_clean",
+      "Посади",
+      "Основна мова програмування",
+      "Загальний стаж роботи за нинішньою ІТ-спеціальністю",
+      "Знання англійської мови",
+      "Де ви зараз живете?"
+    ],
+    "notes": "One row per anonymous respondent, income in USD/month before tax. File name changes each wave: list https://api.github.com/repos/devua/csv/contents/salaries and bump the URL to the newest *_raw.csv (Dec 2026 expected ~January). Earlier waves 2011-2025 sit in the same folder. No natural key, so rows are hashed. Verified 2026-09-25: 14,361 responses; income column 'ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ'.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Посади",
+        "expr": "CASE WHEN replace(trim(regexp_replace(\"Посади\", '\\s*\\(.*$', '')), '  ', ' / ') ILIKE '%' || trim(regexp_replace(Title_clean, '\\s*\\(.*$', '')) || '%' THEN replace(trim(regexp_replace(\"Посади\", '\\s*\\(.*$', '')), '  ', ' / ') ELSE replace(trim(regexp_replace(\"Посади\", '\\s*\\(.*$', '')), '  ', ' / ') || ', ' || trim(regexp_replace(Title_clean, '\\s*\\(.*$', '')) END",
+        "label": {
+          "uk": "Посада",
+          "en": "Role"
+        }
+      },
+      "value": {
+        "key": "median",
+        "expr": "(SELECT median(TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE)) FROM t_dou_it_salary_survey_2026_june s WHERE s.\"Посади\" = t_dou_it_salary_survey_2026_june.\"Посади\" AND s.Title_clean = t_dou_it_salary_survey_2026_june.Title_clean AND \"Ваша основна зайнятість зараз\" = 'Працюю в ІТ-сфері / DefTech' AND TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) > 0)",
+        "label": {
+          "uk": "Медіанний дохід",
+          "en": "Median income"
+        },
+        "format": "money",
+        "unit": "$/міс",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "range",
+          "expr": "(SELECT CAST(round(quantile_cont(TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE), 0.25)) AS INT) || '–' || CAST(round(quantile_cont(TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE), 0.75)) AS INT) || ' $' FROM t_dou_it_salary_survey_2026_june s WHERE s.\"Посади\" = t_dou_it_salary_survey_2026_june.\"Посади\" AND s.Title_clean = t_dou_it_salary_survey_2026_june.Title_clean AND \"Ваша основна зайнятість зараз\" = 'Працюю в ІТ-сфері / DefTech' AND TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) > 0)",
+          "label": {
+            "uk": "Половина заробляє",
+            "en": "Middle half earns"
+          }
+        },
+        {
+          "key": "n",
+          "expr": "(SELECT count(*) FROM t_dou_it_salary_survey_2026_june s WHERE s.\"Посади\" = t_dou_it_salary_survey_2026_june.\"Посади\" AND s.Title_clean = t_dou_it_salary_survey_2026_june.Title_clean AND \"Ваша основна зайнятість зараз\" = 'Працюю в ІТ-сфері / DefTech' AND TRY_CAST(s.\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) > 0)",
+          "label": {
+            "uk": "Відповідей",
+            "en": "Responses"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "rowid IN (SELECT min(rowid) FROM t_dou_it_salary_survey_2026_june WHERE \"Ваша основна зайнятість зараз\" = 'Працюю в ІТ-сфері / DefTech' AND TRY_CAST(\"ЗАРПЛАТА СУМАРНИЙ ДОХІД в ІТ\" AS DOUBLE) > 0 GROUP BY \"Посади\", Title_clean HAVING count(*) >= 50)",
+      "order_by": "\"value\"",
+      "limit": 15
+    }
+  },
+  {
+    "id": "work-ua-salary-by-sector",
+    "name": "Work.ua — average salary and vacancy/resume counts by sector (weekly)",
+    "name_uk": "Work.ua — зарплати, вакансії й резюме за сферами",
+    "publisher": "Work.ua",
+    "publisher_uk": "Work.ua",
+    "category": "labor",
+    "subcategory": "salaries",
+    "website": "https://www.work.ua/salary/",
+    "docs_url": "https://www.work.ua/salary/",
+    "license": "Site terms; cite work.ua",
+    "license_uk": "Умови використання сайту",
+    "business_value": "What employers offer versus what candidates ask, and how many vacancies compete for how many résumés, in 29 sectors on Ukraine's largest job board — spot where hiring is tight.",
+    "business_value_uk": "Скільки пропонують роботодавці й просять кандидати у 29 сферах та скільки резюме на вакансію — видно, де найняти найважче.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "salaries",
+      "vacancies",
+      "resumes",
+      "sectors",
+      "work.ua"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.work.ua/salary/",
+      "headers": {
+        "Accept-Language": "uk-UA,uk;q=0.9"
+      },
+      "selectors": {
+        "rows": "div.hidden-xs > div.row",
+        "skip": 1,
+        "fields": {
+          "sector": "div.col-sm-4",
+          "avg_salary_vacancies": "div.col-sm-2:nth-child(2)",
+          "vacancies": "div.col-sm-2:nth-child(3)",
+          "avg_salary_resumes": "div.col-sm-2:nth-child(4)",
+          "resumes": "div.col-sm-2:nth-child(5)",
+          "jobs_link": {
+            "css": "div.col-sm-2:nth-child(3) a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "sector"
+      ]
+    },
+    "sample_fields": [
+      "sector",
+      "avg_salary_vacancies",
+      "vacancies",
+      "avg_salary_resumes",
+      "resumes",
+      "jobs_link"
+    ],
+    "notes": "Values are display text ('35 111 грн', '5 122'): strip spaces/'грн' and cast. Snapshot table (key = sector): each weekly refresh overwrites; history is in the records table via last_seen. City pages follow /salary-kyiv/, /salary-lviv/ etc. with the same markup. The /jobs/ search and /jobs/rss/ answer 403 (Cloudflare challenge) to bots, /salary/ does not. Verified 2026-09-25: 29 sectors + total row. Answers only from Ukraine: 403 to a Swiss host since 2026-12-24, 200 to a Ukrainian one (2026-12-25).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN trim(sector) = 'Середня зарплата' THEN 'Усі сфери, у середньому' ELSE regexp_replace(regexp_replace(sector, '([\\x{0400}-\\x{04FF}])i', '\\1і', 'g'), 'i([\\x{0400}-\\x{04FF}])', 'і\\1', 'g') END",
+        "label": {
+          "uk": "Сфера",
+          "en": "Field"
+        }
+      },
+      "value": {
+        "key": "avg_salary_vacancies",
+        "expr": "TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS BIGINT)",
+        "label": {
+          "uk": "Пропонують у вакансіях",
+          "en": "Offered in vacancies"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "avg_salary_resumes",
+          "expr": "TRY_CAST(regexp_replace(avg_salary_resumes, '[^0-9]', '', 'g') AS BIGINT)",
+          "label": {
+            "uk": "Хочуть кандидати",
+            "en": "Candidates ask"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "vacancies",
+          "expr": "coalesce(CAST(TRY_CAST(regexp_replace(vacancies, '[^0-9]', '', 'g') AS BIGINT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Вакансій",
+            "en": "Vacancies"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "ratio",
+          "expr": "coalesce(CAST(round(TRY_CAST(regexp_replace(resumes, '[^0-9]', '', 'g') AS BIGINT) / NULLIF(TRY_CAST(regexp_replace(vacancies, '[^0-9]', '', 'g') AS BIGINT), 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Резюме на вакансію",
+            "en": "Résumés per vacancy"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS BIGINT) > 0",
+      "order_by": "(trim(sector) = 'Середня зарплата') DESC, TRY_CAST(regexp_replace(avg_salary_vacancies, '[^0-9]', '', 'g') AS BIGINT) DESC",
+      "limit": 30
+    },
+    "status": "geo-blocked"
+  },
+  {
+    "id": "robota-ua-vacancy-search",
+    "name": "robota.ua — vacancy search API",
+    "name_uk": "robota.ua — пошук вакансій",
+    "publisher": "robota.ua",
+    "publisher_uk": "robota.ua",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://robota.ua/",
+    "docs_url": "https://robota.ua/",
+    "license": "Site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Vacancies from one of Ukraine's two largest job boards with city, salary and company — hiring demand and pay offers by region.",
+    "business_value_uk": "Вакансії з одного з двох найбільших сайтів пошуку роботи з містом, зарплатою й компанією — попит і оплата праці по регіонах.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "continuous",
+    "status": "geo-blocked",
+    "tags": [
+      "vacancies",
+      "jobs",
+      "salaries",
+      "robota.ua"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.robota.ua/vacancy/search",
+      "params": {
+        "keyWords": "",
+        "regionId": "0",
+        "count": "100",
+        "sortBy": "Date"
+      },
+      "records_path": "documents",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 2
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "companyName",
+      "cityName",
+      "salary",
+      "salaryFrom",
+      "salaryTo",
+      "date",
+      "rubrics"
+    ],
+    "notes": "robota.ua, api.robota.ua and the GraphQL host dracula.robota.ua all answer 403 'Attention Required | Cloudflare' from a US IP (checked 2026-09-25), consistent with a country block. Endpoint and field names come from the public API the site's own SPA used; re-verify from an EU/UA host. Many robota.ua ads also flow into dcz-vacancies-newest-all-sources (source = 'rabota.ua'). First full pull from the US development host (2026-09-26) was refused: RecipeError: robota-ua-vacancy-search: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "jooble-ukraine-jobs-api",
+    "name": "Jooble — job search API (Ukraine)",
+    "name_uk": "Jooble — пошук вакансій в Україні",
+    "publisher": "Jooble",
+    "publisher_uk": "Jooble",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://ua.jooble.org/",
+    "docs_url": "https://jooble.org/api/about",
+    "license": "Jooble API terms (free key)",
+    "license_uk": "Публічний API (безкоштовний ключ)",
+    "business_value": "Kyiv-built job aggregator covering most Ukrainian boards in one query — vacancy volume, salary snippets and employers for any keyword and city.",
+    "business_value_uk": "Агрегатор більшості українських сайтів вакансій — обсяг пропозицій, зарплати й роботодавці за будь-яким запитом і містом.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "continuous",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "JOOBLE_API_KEY",
+      "signup_url": "https://jooble.org/api/about"
+    },
+    "tags": [
+      "vacancies",
+      "jobs",
+      "aggregator",
+      "jooble"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://ua.jooble.org/api/${JOOBLE_API_KEY}",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "keywords": "",
+        "location": "Україна",
+        "page": 1,
+        "ResultOnPage": 100
+      },
+      "records_path": "jobs",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "location",
+      "snippet",
+      "salary",
+      "source",
+      "type",
+      "link",
+      "company",
+      "updated"
+    ],
+    "notes": "Documented REST API: POST JSON {keywords, location, radius, salary, page, ResultOnPage} to /api/<key>; response {totalCount, jobs[]}. The key is free from the form on jooble.org/api/about. jooble.org and ua.jooble.org answered 403 (Cloudflare challenge) from this US scout, so the recipe is untested."
+  },
+  {
+    "id": "pfu-average-wage-for-contributions",
+    "name": "Pension Fund — average wage in Ukraine on which the single social contribution was paid (monthly)",
+    "name_uk": "Пенсійний фонд — середня зарплата, з якої сплачено ЄСВ",
+    "publisher": "Pension Fund of Ukraine",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "labor",
+    "subcategory": "wages",
+    "website": "https://www.pfu.gov.ua/statystyka/pokazniki-serednoyi-zarobitnoyi-plat/",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/pokazniki-serednoyi-zarobitnoyi-plat/",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "The official average insured wage used to cap and index social contributions (the single social contribution) and pensions — needed for payroll-tax ceilings and HR budgeting.",
+    "business_value_uk": "Офіційна середня зарплата, від якої рахують максимум ЄСВ та індексацію пенсій, — потрібна для планування фонду оплати праці.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly approval of monthly values",
+    "tags": [
+      "wages",
+      "esv",
+      "social-contribution",
+      "pfu"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.pfu.gov.ua/2179262-pokaznyk-serednoyi-zarobitnoyi-platy-za-2026-rik/",
+      "selectors": {
+        "rows": "table tr",
+        "skip": 1,
+        "fields": {
+          "approved_on": "td:nth-child(1)",
+          "avg_wage_text": "td:nth-child(2)",
+          "period": "td:nth-child(3)"
+        }
+      },
+      "key": [
+        "period"
+      ]
+    },
+    "sample_fields": [
+      "approved_on",
+      "avg_wage_text",
+      "period"
+    ],
+    "notes": "One post per year (URL has a numeric id; the 2027 post will be listed under /statystyka/pokazniki-serednoyi-zarobitnoyi-plat/). Amount is text like '21 876 гривні 06 копійок'; months not yet approved have an empty amount. Verified 2026-09-25: Jan-Jun 2026 approved (21,876.06 → 28,169.69 UAH).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "period",
+        "expr": "upper(substr(trim(regexp_replace(regexp_replace(period, '^за\\s+', ''), '\\s+року$', '')), 1, 1)) || substr(trim(regexp_replace(regexp_replace(period, '^за\\s+', ''), '\\s+року$', '')), 2)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "avg_wage_text",
+        "expr": "TRY_CAST(regexp_replace(regexp_extract(avg_wage_text, '^([0-9 ]+)', 1), ' ', '', 'g') AS DOUBLE) + coalesce(TRY_CAST(regexp_extract(avg_wage_text, '([0-9]+)\\s+копій', 1) AS DOUBLE), 0) / 100",
+        "label": {
+          "uk": "Середня зарплата, з якої сплачено внески",
+          "en": "Average wage with contributions paid"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "approved_on",
+          "expr": "strptime(approved_on, '%d.%m.%Y')",
+          "label": {
+            "uk": "Затверджено",
+            "en": "Approved"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "trim(coalesce(avg_wage_text, '')) <> ''",
+      "order_by": "rowid",
+      "limit": 12
+    }
+  },
+  {
+    "id": "pfu-insured-workers-by-oblast-kved",
+    "name": "Pension Fund register — employed insured persons by region × KVED section (latest month)",
+    "name_uk": "Пенсійний фонд — працівники за галузями та регіонами",
+    "publisher": "Pension Fund of Ukraine (Register of insured persons)",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "labor",
+    "subcategory": "employment",
+    "website": "https://www.pfu.gov.ua/statystyka/zvitnist-za-danymy-reyestru-zastrahovanyh-osib/",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/zvitnist-za-danymy-reyestru-zastrahovanyh-osib/",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Headcount of formally employed workers in every region by KVED section from social-contribution filings — the most complete regional employment map since the Labor Force Survey was suspended.",
+    "business_value_uk": "Кількість офіційно працевлаштованих у кожній області за КВЕД — найповніша карта регіональної зайнятості на сьогодні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~2 month lag",
+    "tags": [
+      "employment",
+      "regions",
+      "kved",
+      "pfu",
+      "insured-persons"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.pfu.gov.ua/2180384-zagalnyj-sklad-pratsyuyuchyh-osib-za-vydamy-ekonomichnoyi-diyalnosti-zo_kved-za-traven-2026-roku/",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "key": [
+        "REG"
+      ]
+    },
+    "sample_fields": [
+      "REG",
+      "NAME_REG",
+      "A",
+      "B",
+      "C",
+      "G",
+      "O",
+      "P",
+      "Q",
+      "U"
+    ],
+    "notes": "Table header row is REG, NAME_REG, then KVED sections A..U; values are persons. Each month is a new WordPress post with a numeric-id URL (this recipe points at the May 2026 post, published 2026-07-20); the category feed 302-redirects to the home page and wp-json is locked, so bump the URL from the listing page each month. Sibling monthly posts: prof_kved, prof_kat, prof_vik (professional composition) and the register summary. Verified 2026-09-25.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_REG",
+        "expr": "CASE WHEN NAME_REG ILIKE 'м.%київ%' THEN 'Київ' ELSE NAME_REG END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "coalesce(TRY_CAST(A AS BIGINT), 0) + coalesce(TRY_CAST(B AS BIGINT), 0) + coalesce(TRY_CAST(C AS BIGINT), 0) + coalesce(TRY_CAST(D AS BIGINT), 0) + coalesce(TRY_CAST(E AS BIGINT), 0) + coalesce(TRY_CAST(F AS BIGINT), 0) + coalesce(TRY_CAST(G AS BIGINT), 0) + coalesce(TRY_CAST(H AS BIGINT), 0) + coalesce(TRY_CAST(I AS BIGINT), 0) + coalesce(TRY_CAST(J AS BIGINT), 0) + coalesce(TRY_CAST(K AS BIGINT), 0) + coalesce(TRY_CAST(L AS BIGINT), 0) + coalesce(TRY_CAST(M AS BIGINT), 0) + coalesce(TRY_CAST(N AS BIGINT), 0) + coalesce(TRY_CAST(O AS BIGINT), 0) + coalesce(TRY_CAST(P AS BIGINT), 0) + coalesce(TRY_CAST(Q AS BIGINT), 0) + coalesce(TRY_CAST(R AS BIGINT), 0) + coalesce(TRY_CAST(S AS BIGINT), 0) + coalesce(TRY_CAST(T AS BIGINT), 0) + coalesce(TRY_CAST(U AS BIGINT), 0)",
+        "label": {
+          "uk": "Застрахованих працівників",
+          "en": "Insured workers"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "G",
+          "expr": "TRY_CAST(G AS BIGINT)",
+          "label": {
+            "uk": "Торгівля",
+            "en": "Trade"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "C",
+          "expr": "TRY_CAST(C AS BIGINT)",
+          "label": {
+            "uk": "Промисловість",
+            "en": "Manufacturing"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "A",
+          "expr": "TRY_CAST(A AS BIGINT)",
+          "label": {
+            "uk": "Сільське господарство",
+            "en": "Agriculture"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "NAME_REG IS NOT NULL",
+      "order_by": "\"value\"",
+      "limit": 26
+    }
+  },
+  {
+    "id": "world-bank-ukraine-labour-indicators",
+    "name": "World Bank WDI — Ukraine labor indicators (participation, youth unemployment, sector shares)",
+    "name_uk": "Світовий банк — показники ринку праці України",
+    "publisher": "World Bank (ILO modeled estimates)",
+    "publisher_uk": "Світовий банк (оцінки МОП)",
+    "category": "labor",
+    "subcategory": "statistics",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898581",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Long-run participation, female participation, youth unemployment, vulnerable employment and agriculture/industry/services job shares — comparable context for investors and workforce planning.",
+    "business_value_uk": "Довгі ряди участі в робочій силі, безробіття молоді та зайнятості за секторами — порівнянний контекст для інвесторів і HR.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "a few times a year",
+    "tags": [
+      "world-bank",
+      "wdi",
+      "participation",
+      "youth-unemployment"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/SL.TLF.CACT.ZS;SL.TLF.CACT.FE.ZS;SL.UEM.1524.ZS;SL.EMP.TOTL.SP.ZS;SL.TLF.TOTL.IN;SL.EMP.VULN.ZS;SL.AGR.EMPL.ZS;SL.IND.EMPL.ZS;SL.SRV.EMPL.ZS;SL.EMP.SELF.ZS",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "2000",
+        "date": "1991:2026"
+      },
+      "records_path": "1",
+      "key": [
+        "indicator_id",
+        "date"
+      ],
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "country.id",
+          "countryiso3code",
+          "unit",
+          "obs_status"
+        ],
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.value": "country"
+        }
+      }
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "country",
+      "date",
+      "value",
+      "decimal"
+    ],
+    "notes": "Complements world-bank-ukraine-indicators (which already carries SL.UEM.TOTL.ZS); multi-indicator calls need source=2. Recent years can be null until ILO modelled estimates are published. Verified 2026-09-25 (lastupdated 2026-07-13).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_id",
+        "expr": "coalesce(MAP {'SL.UEM.1524.ZS':'Безробіття серед молоді 15–24 років, %','SL.TLF.CACT.ZS':'Участь у робочій силі, %','SL.TLF.CACT.FE.ZS':'Участь жінок у робочій силі, %','SL.EMP.TOTL.SP.ZS':'Зайнятих серед населення 15+, %','SL.TLF.TOTL.IN':'Робоча сила, млн осіб','SL.EMP.SELF.ZS':'Самозайняті, % зайнятих','SL.EMP.VULN.ZS':'Вразлива зайнятість, % зайнятих','SL.AGR.EMPL.ZS':'Зайняті в сільському господарстві, %','SL.IND.EMPL.ZS':'Зайняті в промисловості, %','SL.SRV.EMPL.ZS':'Зайняті в послугах, %'}[indicator_id], indicator_name)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "subtitle": {
+        "key": "date",
+        "expr": "date || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "round(CASE WHEN indicator_id = 'SL.TLF.TOTL.IN' THEN value / 1e6 ELSE value END, 1)",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "(SELECT round(CASE WHEN s.indicator_id = 'SL.TLF.TOTL.IN' THEN s.value / 1e6 ELSE s.value END, 1) FROM t_world_bank_ukraine_labour_indicators s WHERE s.indicator_id = t_world_bank_ukraine_labour_indicators.indicator_id AND TRY_CAST(s.date AS INT) = TRY_CAST(t_world_bank_ukraine_labour_indicators.date AS INT) - 5)",
+          "label": {
+            "uk": "П’ятьма роками раніше",
+            "en": "Five years earlier"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "value IS NOT NULL AND date = (SELECT max(s.date) FROM t_world_bank_ukraine_labour_indicators s WHERE s.indicator_id = t_world_bank_ukraine_labour_indicators.indicator_id AND s.value IS NOT NULL)",
+      "order_by": "list_position(['SL.TLF.TOTL.IN','SL.TLF.CACT.ZS','SL.TLF.CACT.FE.ZS','SL.EMP.TOTL.SP.ZS','SL.UEM.1524.ZS','SL.EMP.SELF.ZS','SL.EMP.VULN.ZS','SL.SRV.EMPL.ZS','SL.IND.EMPL.ZS','SL.AGR.EMPL.ZS'], indicator_id) ASC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "zus-poland-foreign-insured-by-citizenship",
+    "name": "ZUS (Poland) — foreigners insured by citizenship and province, incl. Ukrainians (monthly)",
+    "name_uk": "ZUS — іноземці, що офіційно працюють у Польщі",
+    "publisher": "Zakład Ubezpieczeń Społecznych (Poland)",
+    "publisher_uk": "Управління соціального страхування Польщі (ZUS)",
+    "category": "labor",
+    "subcategory": "labour-migration",
+    "website": "https://psz.zus.pl/",
+    "docs_url": "https://www.zus.pl/baza-wiedzy/statystyka/opracowania-tematyczne/cudzoziemcy",
+    "license": "Public statistics, cite ZUS",
+    "license_uk": "Відкрита статистика (з посиланням на ZUS)",
+    "business_value": "How many Ukrainians work legally in Poland, by province (909k insured in July 2026) — the size of the labor drain Ukrainian employers compete with.",
+    "business_value_uk": "Скільки українців легально працює в Польщі за воєводствами — масштаб відтоку кадрів, з яким конкурують наші роботодавці.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "labour-migration",
+      "poland",
+      "ukrainians-abroad",
+      "zus"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://psz.zus.pl/documents/493365/11322385/PL_Obywatele+cudzoziemscy+zg%C5%82oszeni+do+ubezpiecze%C5%84_spo%C5%82ecznych_wg_wojew%C3%B3dztw_07_2026.xlsx/a6d08129-7aa5-468f-c5c9-e5ae8b564a4c?t=1787313278200",
+      "sheet": 0,
+      "header_row": 4,
+      "key": [
+        "Obywatelstwo"
+      ],
+      "transform": {
+        "drop": [
+          "col_19"
+        ],
+        "rename": {
+          "Liczba ubezpieczonych ogółem\n(osoby fizyczne) \nOsoba fizyczna - ubezpieczony występujący tylko raz - bez względu na liczbę kodów tytułów, z jakimi jest ubezpieczony. Osoba ta zliczana jest na podstawie najniższego z posiadanych kodów tytułu ubezpieczenia.": "Liczba ubezpieczonych ogółem"
+        }
+      }
+    },
+    "sample_fields": [
+      "Obywatelstwo",
+      "Liczba ubezpieczonych ogółem",
+      "Liczba ubezpieczonych w województwie mazowieckim",
+      "Liczba ubezpieczonych w województwie dolnośląskim"
+    ],
+    "notes": "Sheet 'Ubezpieczeni', header on row 5 (header_row 4): citizenship then totals per voivodeship; filter Obywatelstwo = 'UKRAIŃSKIE'. '-' = zero/suppressed. Each month is a new file with a document-id URL (this one = July 2026); bump from the psz.zus.pl foreigners page. Verified 2026-09-26: 208 citizenship rows (first row = all foreigners, 1,351,169; voivodeship columns mix numbers and '-' so they land as JSON); UKRAIŃSKIE = 909,055 insured in July 2026.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Obywatelstwo",
+        "expr": "MAP {'UKRAIŃSKIE':'Українці','BIAŁORUSKIE':'Білоруси','INDYJSKIE':'Індійці','KOLUMBIJSKIE':'Колумбійці','GRUZIŃSKIE':'Грузини','FILIPIŃSKIE':'Філіппінці','MOŁDAWSKIE':'Молдовани','NEPALSKIE':'Непальці','WIETNAMSKIE':'В’єтнамці','ROSYJSKIE':'Росіяни','TURECKIE':'Турки','UZBECKIE':'Узбеки','RUMUŃSKIE':'Румуни','BANGLADESKIE':'Бангладешці','INDONEZYJSKIE':'Індонезійці'}[Obywatelstwo]",
+        "label": {
+          "uk": "Громадянство",
+          "en": "Citizenship"
+        }
+      },
+      "value": {
+        "key": "Liczba ubezpieczonych ogółem",
+        "label": {
+          "uk": "Офіційно працюють у Польщі",
+          "en": "Insured in Poland"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(\"Liczba ubezpieczonych ogółem\" * 100.0 / NULLIF((SELECT max(s.\"Liczba ubezpieczonych ogółem\") FROM t_zus_poland_foreign_insured_by_citizenship s WHERE s.Obywatelstwo LIKE 'Ogółem%'), 0), 1)",
+          "label": {
+            "uk": "Частка серед іноземців",
+            "en": "Share of foreigners"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "maz",
+          "expr": "TRY_CAST(\"Liczba ubezpieczonych w województwie mazowieckim\"->>'$' AS BIGINT)",
+          "label": {
+            "uk": "Мазовецьке (Варшава)",
+            "en": "Masovia (Warsaw)"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "Obywatelstwo IN ('UKRAIŃSKIE','BIAŁORUSKIE','INDYJSKIE','KOLUMBIJSKIE','GRUZIŃSKIE','FILIPIŃSKIE','MOŁDAWSKIE','NEPALSKIE','WIETNAMSKIE','ROSYJSKIE','TURECKIE','UZBECKIE','RUMUŃSKIE','BANGLADESKIE','INDONEZYJSKIE')",
+      "order_by": "\"Liczba ubezpieczonych ogółem\"",
+      "limit": 15
+    }
+  },
+  {
+    "id": "dcz-registered-unemployed-and-vacancies-by-oblast",
+    "name": "State Employment Service — registered job-seekers, services and vacancies by region (monthly, YTD)",
+    "name_uk": "Центр зайнятості — безробітні й вакансії за регіонами",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/434e95fe-4814-4ce5-9849-acb55b337880",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=434e95fe-4814-4ce5-9849-acb55b337880",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Registered job-seekers, placements, training referrals and vacancies per region — the official picture of how easy it is to hire in each region.",
+    "business_value_uk": "Шукачі роботи, працевлаштування, навчання й вакансії по областях — наскільки легко найняти людей у кожному регіоні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "434e95fe-4814-4ce5-9849-acb55b337880",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "регіон"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ],
+        "rename": {
+          "Чисельність осіб, які отримували послуги Державної служби зайнятості": "served_total",
+          "з них,  безробітні": "served_unemployed",
+          "Чисельність осіб, які отримали роботу": "found_job",
+          "Чисельність безробітних, \nякі проходили професійне навчання": "trained_unemployed",
+          "Чисельність осіб, які отримали ваучер на навчання": "training_vouchers",
+          "Чисельність осіб, \nякі брали участь у громадських та інших роботах тимчасового характеру": "public_temp_works",
+          "Здійснено направлень для участі у суспільно корисних роботах": "community_work_referrals",
+          "Кількість вакансій усього, одиниць": "vacancies_total",
+          "з них, кількість вакансій за формою №3-ПН, одиниць": "vacancies_form_3pn"
+        }
+      },
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "регіон",
+      "served_total",
+      "served_unemployed",
+      "found_job",
+      "trained_unemployed",
+      "training_vouchers",
+      "public_temp_works",
+      "community_work_referrals",
+      "vacancies_total",
+      "vacancies_form_3pn"
+    ],
+    "notes": "Sheet 'Services', 25 oblasts + Kyiv + national total (Jan-Jul 2026: 432,832 served, 181,194 found jobs, 273,346 vacancies). Ukrainian headers are renamed to short English column names; unmatched headers (if DCZ rewords them) pass through unchanged. Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "регіон",
+        "expr": "CASE WHEN \"регіон\" IN ('Україна', 'Усього') THEN 'Україна' WHEN \"регіон\" ILIKE 'м.%київ%' THEN 'Київ' ELSE \"регіон\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "served_unemployed",
+        "label": {
+          "uk": "Мали статус безробітного",
+          "en": "Registered unemployed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "found_job",
+          "label": {
+            "uk": "Знайшли роботу",
+            "en": "Found a job"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "vacancies_total",
+          "label": {
+            "uk": "Вакансій",
+            "en": "Vacancies"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "trained_unemployed",
+          "label": {
+            "uk": "Пройшли навчання",
+            "en": "Trained"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"регіон\" IS NOT NULL AND served_unemployed IS NOT NULL",
+      "order_by": "(\"регіон\" IN ('Україна', 'Усього')) DESC, served_unemployed DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "dcz-unemployed-vs-vacancies-by-profession",
+    "name": "State Employment Service — registered unemployed vs vacancies by profession, with shortage/surplus (monthly, YTD)",
+    "name_uk": "Центр зайнятості — дефіцит і надлишок кадрів за професіями",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/ce566a1f-4c70-4f5b-958e-78c57e640e77",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=ce566a1f-4c70-4f5b-958e-78c57e640e77",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Per-profession count of job-seekers versus open vacancies, with the computed shortage — shows which trades are hard to hire for and where candidates are plentiful.",
+    "business_value_uk": "Скільки шукачів і вакансій припадає на кожну професію — видно, кого важко знайти, а де кандидатів із запасом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "ce566a1f-4c70-4f5b-958e-78c57e640e77",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "код професії",
+        "назва професії"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ],
+        "rename": {
+          "Чисельність безробітних, які отримували послуги у звітному періоді, осіб": "unemployed_period",
+          "Кількість вакансій \nза період, \nодиниць": "vacancies_period",
+          "Дефіцит вакансій (-), дефіцит кадрів (+) \nза період": "balance_period",
+          "Чисельність безробітних \nна кінець періоду, \nосіб": "unemployed_end",
+          "Кількість вакансій \nна кінець періоду, \nодиниць": "vacancies_end",
+          "Дефіцит вакансій (-), дефіцит кадрів (+) \nна кінець періоду": "balance_end"
+        }
+      },
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "назва професії",
+      "код професії",
+      "unemployed_period",
+      "vacancies_period",
+      "balance_period",
+      "unemployed_end",
+      "vacancies_end",
+      "balance_end"
+    ],
+    "notes": "~5.9k profession rows (Classifier of Professions codes, e.g. 0102.1; first row 'Усього'/'NA' is the total). balance_* = vacancies minus job-seekers: negative = surplus of candidates, positive = staff shortage. Headers renamed to English; balance/vacancy columns arrive as text, cast with TRY_CAST. Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "назва професії",
+        "expr": "upper(left(trim(\"назва професії\"),1)) || substr(trim(\"назва професії\"),2)",
+        "label": {
+          "uk": "Професія",
+          "en": "Occupation"
+        }
+      },
+      "value": {
+        "key": "vacancies_end",
+        "expr": "TRY_CAST(vacancies_end->>'$' AS BIGINT)",
+        "label": {
+          "uk": "Вакансій",
+          "en": "Vacancies"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "unemployed_end",
+          "label": {
+            "uk": "Безробітних",
+            "en": "Unemployed"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "balance_end",
+          "expr": "TRY_CAST(balance_end->>'$' AS BIGINT)",
+          "label": {
+            "uk": "Дефіцит (+) / надлишок (−)",
+            "en": "Shortage (+) / surplus (−)"
+          },
+          "format": "change",
+          "digits": 0
+        }
+      ],
+      "where": "trim(\"назва професії\") <> 'Усього' AND TRY_CAST(vacancies_end->>'$' AS BIGINT) > 0",
+      "order_by": "TRY_CAST(vacancies_end->>'$' AS BIGINT)",
+      "limit": 15
+    }
+  },
+  {
+    "id": "dcz-unemployment-benefit-recipients-by-oblast",
+    "name": "State Employment Service — unemployment-benefit recipients by region (monthly, YTD)",
+    "name_uk": "Центр зайнятості — отримувачі допомоги по безробіттю",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/caf61a8f-dec6-46ae-b6c1-baac392ba7dd",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=caf61a8f-dec6-46ae-b6c1-baac392ba7dd",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many people draw unemployment benefit in each region — a proxy for idle local labor and for household income pressure on consumer demand.",
+    "business_value_uk": "Скільки людей отримує допомогу з безробіття в кожній області — показник вільних рук і тиску на споживчий попит.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "caf61a8f-dec6-46ae-b6c1-baac392ba7dd",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "регіон"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ]
+      },
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "регіон",
+      "Чисельність безробітних, які отримували допомогу по безробіттю"
+    ],
+    "notes": "Sheet 'Unemployment benefits', two columns (Jan-Jul 2026 national total 168,007). Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "регіон",
+        "expr": "CASE WHEN \"регіон\" IN ('Україна', 'Усього') THEN 'Україна' WHEN \"регіон\" ILIKE 'м.%київ%' THEN 'Київ' ELSE \"регіон\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "benefit",
+        "expr": "\"Чисельність безробітних, які отримували допомогу по безробіттю протягом звітного періоду\"",
+        "label": {
+          "uk": "Отримували допомогу по безробіттю",
+          "en": "Received unemployment benefit"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "\"регіон\" IS NOT NULL",
+      "order_by": "(\"регіон\" IN ('Україна', 'Усього')) DESC, \"Чисельність безробітних, які отримували допомогу по безробіттю протягом звітного періоду\" DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "dcz-vacancies-by-sector-and-oblast",
+    "name": "State Employment Service — registered vacancies by KVED section and region (end of month)",
+    "name_uk": "Центр зайнятості — вакансії за галузями та регіонами",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Open vacancies filed with employment centers per region and industry — where employers in your sector are competing for the same workers.",
+    "business_value_uk": "Вакансії центрів зайнятості за галузями й областями — де роботодавці вашої сфери змагаються за тих самих працівників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7a018f22-0e26-4698-ae4c-1b29981803bc",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "регіон"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ]
+      },
+      "sheet": 1,
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "регіон",
+      "Кількість вакансій на кінець періоду",
+      "переробна промисловість",
+      "оптова та роздрібна торгівля; ремонт автотранспортних засобів і мотоциклів",
+      "будівництво",
+      "освіта"
+    ],
+    "notes": "Sheet 2 of 3 ('Vacancies') of the 'unemployed and vacancies by characteristics' workbook: end-of-period vacancies by 19 KVED sections (June 2026 national total 63,242). This package lags the others by a month. Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "регіон",
+        "expr": "CASE WHEN \"регіон\" IN ('Україна', 'Усього') THEN 'Україна' WHEN \"регіон\" ILIKE 'м.%київ%' THEN 'Київ' ELSE \"регіон\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "\"Кількість вакансій на кінець періоду\"",
+        "label": {
+          "uk": "Вакансій",
+          "en": "Vacancies"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "c",
+          "expr": "\"переробна промисловість\"",
+          "label": {
+            "uk": "Промисловість",
+            "en": "Manufacturing"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "g",
+          "expr": "\"оптова та роздрібна торгівля; ремонт автотранспортних засобів і мотоциклів\"",
+          "label": {
+            "uk": "Торгівля",
+            "en": "Trade"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "p",
+          "expr": "\"освіта\"",
+          "label": {
+            "uk": "Освіта",
+            "en": "Education"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"регіон\" IS NOT NULL",
+      "order_by": "(\"регіон\" IN ('Україна', 'Усього')) DESC, \"Кількість вакансій на кінець періоду\" DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "dcz-unemployed-by-previous-sector-and-oblast",
+    "name": "State Employment Service — registered unemployed by previous industry and region (end of month)",
+    "name_uk": "Центр зайнятості — безробітні за попередньою галуззю",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Job-seekers per region grouped by the industry they last worked in — the pool of already-experienced candidates for your sector.",
+    "business_value_uk": "Безробітні за галуззю, де працювали востаннє, — резерв кандидатів із досвідом саме у вашій сфері в кожній області.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7a018f22-0e26-4698-ae4c-1b29981803bc",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "регіон"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ]
+      },
+      "sheet": 0,
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "регіон",
+      "Чисельність безробітних на кінець періоду",
+      "з них, особи, які раніше працювали",
+      "переробна промисловість",
+      "оптова та роздрібна торгівля; ремонт автотранспортних засобів і мотоциклів"
+    ],
+    "notes": "Sheet 1 of 3 ('Unemployed ') of the characteristics workbook (June 2026 national total 93,081). Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "регіон",
+        "expr": "CASE WHEN \"регіон\" IN ('Україна', 'Усього') THEN 'Україна' WHEN \"регіон\" ILIKE 'м.%київ%' THEN 'Київ' ELSE \"регіон\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "\"Чисельність безробітних на кінець періоду\"",
+        "label": {
+          "uk": "Безробітних",
+          "en": "Unemployed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "g",
+          "expr": "\"оптова та роздрібна торгівля; ремонт автотранспортних засобів і мотоциклів\"",
+          "label": {
+            "uk": "З торгівлі",
+            "en": "From trade"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "o",
+          "expr": "\"державне управління й оборона;\nобов'язкове соціальне страхування\"",
+          "label": {
+            "uk": "З держуправління",
+            "en": "From public sector"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "c",
+          "expr": "\"переробна промисловість\"",
+          "label": {
+            "uk": "З промисловості",
+            "en": "From manufacturing"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"регіон\" IS NOT NULL",
+      "order_by": "(\"регіон\" IN ('Україна', 'Усього')) DESC, \"Чисельність безробітних на кінець періоду\" DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "dcz-unemployed-by-category-and-oblast",
+    "name": "State Employment Service — registered unemployed by category: internally displaced people, veterans, disabled, youth, women, rural (end of month)",
+    "name_uk": "Центр зайнятості — безробітні переселенці, ветерани, молодь",
+    "publisher": "State Employment Service of Ukraine (via data.gov.ua)",
+    "publisher_uk": "Державний центр зайнятості",
+    "category": "labor",
+    "subcategory": "employment-service",
+    "website": "https://data.gov.ua/dataset/7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=7a018f22-0e26-4698-ae4c-1b29981803bc",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many internally displaced people, veterans, people with disabilities and under-35s are looking for work in each region — targets for hiring subsidies and quota compliance.",
+    "business_value_uk": "Скільки ВПО, ветеранів, людей з інвалідністю та молоді шукають роботу по областях — для компенсацій за найм і виконання квот.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~12th, year-to-date cumulative)",
+    "tags": [
+      "dcz",
+      "unemployment",
+      "vacancies",
+      "regions",
+      "labor"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7a018f22-0e26-4698-ae4c-1b29981803bc",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "key": [
+        "регіон"
+      ],
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_3",
+          "col_4",
+          "col_5",
+          "col_6",
+          "col_7",
+          "col_8",
+          "col_9",
+          "col_10",
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30"
+        ]
+      },
+      "sheet": 2,
+      "period": {
+        "from": "resource_name"
+      }
+    },
+    "sample_fields": [
+      "регіон",
+      "Чисельність безробітних на кінець періоду",
+      "внутрішньо переміщені особи",
+      "учасники бойових дій",
+      "особи з інвалідністю",
+      "молодь у віці до 35 років",
+      "жінки"
+    ],
+    "notes": "Sheet 3 of 3 ('Unemployed by categories'); June 2026: 93,081 unemployed, 19,890 IDPs, 3,831 combat veterans. Row 0 of the sheet is an English header, row 1 Ukrainian (header_row 1); the first data row is the national total ('Україна'/'Усього'). One XLSX per month is appended to the package (format xlsx, index -1 = newest); the monthly file is cumulative from January. Probed 2026-09-25 via direct download (data.gov.ua answered 200 that time; it intermittently serves a Cloudflare 429 challenge to non-UA IPs).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "регіон",
+        "expr": "CASE WHEN \"регіон\" IN ('Україна', 'Усього') THEN 'Україна' WHEN \"регіон\" ILIKE 'м.%київ%' THEN 'Київ' ELSE \"регіон\" || ' обл.' END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "\"Чисельність безробітних на кінець періоду\"",
+        "label": {
+          "uk": "Безробітних",
+          "en": "Unemployed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "idp",
+          "expr": "\"внутрішньо переміщені особи\"",
+          "label": {
+            "uk": "Переселенці",
+            "en": "Internally displaced people"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "vet",
+          "expr": "\"учасники бойових дій\"",
+          "label": {
+            "uk": "Учасники бойових дій",
+            "en": "Combat veterans"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "young",
+          "expr": "\"молодь у віці до 35 років\"",
+          "label": {
+            "uk": "Молодь до 35",
+            "en": "Under 35"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"регіон\" IS NOT NULL",
+      "order_by": "(\"регіон\" IN ('Україна', 'Усього')) DESC, \"Чисельність безробітних на кінець періоду\" DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "minfin-index-minimum-wage-history",
+    "name": "Minfin index — statutory minimum wage history (monthly and hourly)",
+    "name_uk": "Мінфін — історія мінімальної зарплати",
+    "publisher": "Minfin.com.ua (aggregator of budget-law figures)",
+    "publisher_uk": "Мінфін (minfin.com.ua)",
+    "category": "labor",
+    "subcategory": "social-standards",
+    "website": "https://index.minfin.com.ua/ua/labour/",
+    "docs_url": "https://index.minfin.com.ua/ua/labour/salary/min/",
+    "license": "Site terms; cite index.minfin.com.ua",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Every statutory monthly and hourly minimum wage with the date it took effect — the legal pay floor and the base for minimum social contributions (ESV), sick pay and many fines.",
+    "business_value_uk": "Усі розміри мінімалки, місячної й погодинної, з датами — законна нижня межа оплати та база для мінімального ЄСВ і лікарняних.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on each budget-law change (usually 1 January)",
+    "tags": [
+      "minimum-wage",
+      "hourly-wage",
+      "social-standards",
+      "minfin"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/labour/salary/min/",
+      "selectors": {
+        "rows": "table.line tr",
+        "skip": 2,
+        "fields": {
+          "period": "td:nth-child(1)",
+          "monthly_uah": "td:nth-child(2)",
+          "monthly_change_uah": "td:nth-child(3)",
+          "monthly_change_pct": "td:nth-child(4)",
+          "hourly_uah": "td:nth-child(5)",
+          "hourly_change_uah": "td:nth-child(6)",
+          "hourly_change_pct": "td:nth-child(7)"
+        }
+      },
+      "key": [
+        "period"
+      ]
+    },
+    "sample_fields": [
+      "period",
+      "monthly_uah",
+      "monthly_change_uah",
+      "monthly_change_pct",
+      "hourly_uah",
+      "hourly_change_uah",
+      "hourly_change_pct"
+    ],
+    "notes": "period is raw cell text: 'з01.01.2026' for the current level, 'з01.01.2025по31.12.2025' for closed periods. Hourly values use a decimal comma ('52,00'). Complements ilostat-ukraine-minimum-wage (annual) and minfin-index-living-wage (subsistence minimum). Verified 2026-09-25: 8,647 UAH / 52.00 UAH per hour from 01.01.2026.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "period",
+        "expr": "'З ' || TRY_CAST(substr(regexp_extract(period, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1),1,2) AS INT) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][TRY_CAST(substr(regexp_extract(period, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1),4,2) AS INT)] || ' ' || substr(regexp_extract(period, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1),7,4)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "subtitle": {
+        "key": "until",
+        "expr": "CASE WHEN NULLIF(regexp_extract(period, 'по\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '') IS NULL THEN 'діє зараз' ELSE 'до ' || TRY_CAST(substr(NULLIF(regexp_extract(period, 'по\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), ''),1,2) AS INT) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][TRY_CAST(substr(NULLIF(regexp_extract(period, 'по\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), ''),4,2) AS INT)] || ' ' || substr(NULLIF(regexp_extract(period, 'по\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), ''),7,4) END",
+        "label": {
+          "uk": "Діяла",
+          "en": "In force"
+        }
+      },
+      "value": {
+        "key": "monthly_uah",
+        "expr": "TRY_CAST(monthly_uah AS DOUBLE)",
+        "label": {
+          "uk": "Мінімальна зарплата",
+          "en": "Minimum wage"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "hourly_uah",
+          "expr": "TRY_CAST(replace(hourly_uah, ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "За годину",
+            "en": "Per hour"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "monthly_change_pct",
+          "expr": "TRY_CAST(replace(monthly_change_pct, '%', '') AS DOUBLE)",
+          "label": {
+            "uk": "Зростання",
+            "en": "Increase"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "regexp_extract(period, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1) <> '' AND TRY_CAST(monthly_uah AS DOUBLE) > 0",
+      "order_by": "strptime(regexp_extract(period, 'з\\s*([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})', 1), '%d.%m.%Y')",
+      "limit": 12
+    }
+  },
+  {
+    "id": "pfu-insured-register-summary",
+    "name": "Pension Fund register — insured persons, people with payroll accruals and total wage fund (latest month)",
+    "name_uk": "Пенсійний фонд — застраховані особи та фонд оплати праці",
+    "publisher": "Pension Fund of Ukraine (Register of insured persons)",
+    "publisher_uk": "Пенсійний фонд України",
+    "category": "labor",
+    "subcategory": "employment",
+    "website": "https://www.pfu.gov.ua/statystyka/zvitnist-za-danymy-reyestru-zastrahovanyh-osib/",
+    "docs_url": "https://www.pfu.gov.ua/statystyka/zvitnist-za-danymy-reyestru-zastrahovanyh-osib/",
+    "license": "Public government information",
+    "license_uk": "Публічна інформація",
+    "business_value": "How many people received a formal salary this month and the national payroll fund (≈UAH 300 billion) — the headline size of formal employment and wage demand.",
+    "business_value_uk": "Скільки людей щомісяця отримують офіційну зарплату і який загальний фонд оплати праці — масштаб легальної зайнятості та попиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~2 month lag",
+    "tags": [
+      "employment",
+      "payroll",
+      "wage-fund",
+      "pfu",
+      "insured-persons"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.pfu.gov.ua/2180396-uzagalneni-dani-reyestru-zastrahovanyh-osib-derzhavnogo-reyestru-zagalnoobov-yazkovogo-derzhavnogo-sotsialnogo-strahuvannya-za-traven-2026-roku/",
+      "selectors": {
+        "rows": "table tr:nth-child(-n+16)",
+        "skip": 4,
+        "fields": {
+          "item": "td:nth-child(1)",
+          "indicator": "td:nth-child(2)",
+          "value": "td:nth-child(3)"
+        }
+      },
+      "key": [
+        "item"
+      ]
+    },
+    "sample_fields": [
+      "item",
+      "indicator",
+      "value"
+    ],
+    "notes": "12 indicator rows: insured persons (47.99M), with payroll accruals (1.2: 9.34M), unemployment/accident/sick-pay recipients, total wage fund and contribution base (mln UAH, '300,271.04'). Values use comma thousands separators; 'nuII' = no value. URL pinned to the May 2026 post (published 2026-07-20); each month is a new numeric-id post on the listing page, so bump it monthly. Verified 2026-09-25.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "item",
+        "expr": "MAP {'1.':'Застраховані особи (усього карток)','1.1.':'Отримують пенсію','1.2.':'Мають нараховану зарплату','1.4.':'Отримують допомогу по безробіттю','1.5.':'Отримують виплати через травму на виробництві','1.6.':'Отримують лікарняні','2.':'Фонд оплати праці, млн ₴','2.1.':'Зарплата, з якої нараховано внески, млн ₴'}[trim(item)]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(replace(value, ',', '') AS DOUBLE)",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "trim(item) IN ('1.','1.1.','1.2.','1.4.','1.5.','1.6.','2.','2.1.') AND TRY_CAST(replace(value, ',', '') AS DOUBLE) IS NOT NULL",
+      "order_by": "rowid ASC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "olx-ua-jobs-offers",
+    "name": "OLX.ua Jobs — newest job ads (public listing API)",
+    "name_uk": "OLX Робота — нові оголошення про роботу",
+    "publisher": "OLX Ukraine",
+    "publisher_uk": "OLX",
+    "category": "labor",
+    "subcategory": "vacancies",
+    "website": "https://www.olx.ua/uk/rabota/",
+    "docs_url": "https://www.olx.ua/uk/rabota/",
+    "license": "Site terms",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Blue-collar and small-business hiring on the country's largest classifieds site — pay offers for drivers, sales staff, cooks and builders by city.",
+    "business_value_uk": "Найм робітників і малого бізнесу на найбільшому сайті оголошень — зарплати водіїв, продавців, кухарів і будівельників по містах.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "continuous",
+    "status": "geo-blocked",
+    "tags": [
+      "vacancies",
+      "jobs",
+      "blue-collar",
+      "olx"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.olx.ua/api/v1/offers/",
+      "params": {
+        "category_id": "6",
+        "sort_by": "created_at:desc"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 50,
+        "max_pages": 2
+      },
+      "transform": {
+        "drop": [
+          "photos",
+          "contact",
+          "user",
+          "promotion",
+          "delivery",
+          "safedeal",
+          "shop",
+          "partner"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "url",
+      "title",
+      "created_time",
+      "params",
+      "location",
+      "category"
+    ],
+    "notes": "category_id 6 = 'Робота'. The listing endpoint /api/v1/offers/ is what the OLX web app calls; it answered 403 with an edge 'ERROR' page from this US IP (2026-09-25), consistent with a geo/edge block, so the recipe is untested. Salary sits inside params[] (key 'salary'). 'user' and 'contact' blocks are dropped so no poster personal data is stored. First full pull from the US development host (2026-09-26) was refused: RecipeError: olx-ua-jobs-offers: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  }
+]

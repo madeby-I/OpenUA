@@ -1,0 +1,1562 @@
+{
+  "id": "tenders",
+  "title": {
+    "uk": "Тендери",
+    "en": "Tenders"
+  },
+  "summary": {
+    "uk": "Хто що купує за бюджетні гроші, аукціони і приватизація",
+    "en": "Who buys what with public money, auctions and privatization"
+  },
+  "icon": "gavel",
+  "also": ["realestate-rebuild-tenders", "health-medical-tenders", "realestate-land-auctions", "business-grants-who"],
+  "order": 30,
+  "categories": [
+    "procurement"
+  ],
+  "ask": [
+    {
+      "uk": "Які найбільші тендери відкриті зараз?",
+      "en": "What are the biggest open tenders right now?"
+    },
+    {
+      "uk": "Що держава продає на аукціонах цього тижня?",
+      "en": "What is the state selling at auction this week?"
+    }
+  ],
+  "views": [
+    {
+      "id": "latest-tenders",
+      "title": {
+        "uk": "Нові тендери",
+        "en": "Latest tenders"
+      },
+      "summary": {
+        "uk": "Що держава купує просто зараз",
+        "en": "What the state is buying right now"
+      },
+      "size": "l",
+      "sources": [
+        "prozorro-portal-active-tenders",
+        "prozorro-tenders-latest"
+      ],
+      "headline": {
+        "sql": "SELECT max(amount) AS biggest FROM (SELECT value.amount AS amount FROM t_prozorro_portal_active_tenders WHERE title IS NOT NULL AND tenderPeriod.endDate > now() AND coalesce(value.currency, 'UAH') = 'UAH' UNION ALL SELECT value.amount FROM t_prozorro_tenders_latest WHERE status = 'active.tendering' AND tenderPeriod.endDate > now() AND coalesce(value.currency, 'UAH') = 'UAH')",
+        "as_of": "live",
+        "value": {
+          "key": "biggest",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Найбільший із нових відкритих тендерів",
+          "en": "Biggest of the newest open tenders"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Across the 200 newest notices"
+          },
+          "sql": "SELECT median(value.amount) AS typical, 100.0 * count(*) FILTER (WHERE value.amount >= 1000000) / nullif(count(*), 0) AS big_share, 100.0 * count(*) FILTER (WHERE tenderPeriod.endDate <= now() + INTERVAL 5 DAY) / nullif(count(*), 0) AS soon_share FROM t_prozorro_portal_active_tenders WHERE title IS NOT NULL AND tenderPeriod.endDate > now() AND coalesce(value.currency, 'UAH') = 'UAH' AND value.amount > 0",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "typical",
+              "label": {
+                "uk": "Типовий бюджет",
+                "en": "Typical budget"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "big_share",
+              "label": {
+                "uk": "Тендерів від 1 млн ₴",
+                "en": "Tenders from ₴1 million"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "soon_share",
+              "label": {
+                "uk": "Закриваються за 5 днів",
+                "en": "Close within 5 days"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найбільші відкриті тендери",
+            "en": "Biggest open tenders"
+          },
+          "note": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Among the 200 newest notices"
+          },
+          "sql": "SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(title, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(procuringEntity.name, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, value.amount AS amount, CASE WHEN strftime(tenderPeriod.endDate AT TIME ZONE 'Europe/Kyiv', '%H:%M') = '00:00' THEN tenderPeriod.endDate - INTERVAL 1 MINUTE ELSE tenderPeriod.endDate END AS deadline, list_transform([replace(trim(regexp_replace(regexp_replace(coalesce(nullif(regexp_extract(procuringEntity.address.locality, '(^|[\\s,/])(місто|село|селище міського типу|селище|смт\\.?|с-ще|с\\.|c\\.|м\\.)\\s*([^,/]+)', 3, 'i'), ''), regexp_replace(procuringEntity.address.locality, '^.*[,/]\\s*', '')), '\\s*\\([^)]*\\)\\s*$', ''), '\\s+', ' ', 'g'), ' ,.;'), 'Одесса', 'Одеса')], lambda s: CASE WHEN regexp_matches(s, '[А-Яа-яІіЇїЄєҐґA-Za-z]') THEN CASE WHEN s = upper(s) THEN array_to_string(list_transform(string_split(lower(s), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') ELSE s END END)[1] AS city, 'https://prozorro.gov.ua/tender/' || tenderID AS url FROM t_prozorro_portal_active_tenders WHERE title IS NOT NULL AND tenderPeriod.endDate > now() AND coalesce(value.currency, 'UAH') = 'UAH' AND value.amount > 0 QUALIFY row_number() OVER (PARTITION BY lower(trim(title)) ORDER BY value.amount DESC) = 1 ORDER BY value.amount DESC, tenderPeriod.endDate",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Submit by"
+                },
+                "format": "datetime"
+              },
+              {
+                "key": "city",
+                "label": {
+                  "uk": "Місто",
+                  "en": "City"
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Встигніть подати",
+            "en": "Closing soon"
+          },
+          "note": {
+            "uk": "Серед 200 найновіших оголошень",
+            "en": "Among the 200 newest notices"
+          },
+          "sql": "SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(title, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(procuringEntity.name, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, value.amount AS amount, CASE WHEN strftime(tenderPeriod.endDate AT TIME ZONE 'Europe/Kyiv', '%H:%M') = '00:00' THEN tenderPeriod.endDate - INTERVAL 1 MINUTE ELSE tenderPeriod.endDate END AS deadline, list_transform([replace(trim(regexp_replace(regexp_replace(coalesce(nullif(regexp_extract(procuringEntity.address.locality, '(^|[\\s,/])(місто|село|селище міського типу|селище|смт\\.?|с-ще|с\\.|c\\.|м\\.)\\s*([^,/]+)', 3, 'i'), ''), regexp_replace(procuringEntity.address.locality, '^.*[,/]\\s*', '')), '\\s*\\([^)]*\\)\\s*$', ''), '\\s+', ' ', 'g'), ' ,.;'), 'Одесса', 'Одеса')], lambda s: CASE WHEN regexp_matches(s, '[А-Яа-яІіЇїЄєҐґA-Za-z]') THEN CASE WHEN s = upper(s) THEN array_to_string(list_transform(string_split(lower(s), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') ELSE s END END)[1] AS city, 'https://prozorro.gov.ua/tender/' || tenderID AS url FROM t_prozorro_portal_active_tenders WHERE title IS NOT NULL AND tenderPeriod.endDate > now() AND coalesce(value.currency, 'UAH') = 'UAH' AND value.amount > 0 AND tenderPeriod.endDate > now() + INTERVAL 1 DAY ORDER BY tenderPeriod.endDate, value.amount DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Submit by"
+                },
+                "format": "datetime"
+              },
+              {
+                "key": "city",
+                "label": {
+                  "uk": "Місто",
+                  "en": "City"
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Щойно оновлені",
+            "en": "Just updated"
+          },
+          "sql": "SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(title, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(procuringEntity.name, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, coalesce(aw.value.amount, value.amount) AS amount, status, dateModified AS updated, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(aw.suppliers[1].name, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS winner, CASE WHEN status IN ('active.tendering', 'active.enquiries') AND tenderPeriod.endDate > now() THEN CASE WHEN strftime(tenderPeriod.endDate AT TIME ZONE 'Europe/Kyiv', '%H:%M') = '00:00' THEN tenderPeriod.endDate - INTERVAL 1 MINUTE ELSE tenderPeriod.endDate END END AS deadline, 'https://prozorro.gov.ua/tender/' || tenderID AS url FROM (SELECT *, list_filter(awards, lambda a: a.status = 'active')[1] AS aw FROM t_prozorro_tenders_latest) WHERE title IS NOT NULL AND tenderID IS NOT NULL AND coalesce(procurementMethodType, '') <> 'reporting' AND status NOT IN ('cancelled', 'unsuccessful') ORDER BY dateModified DESC",
+          "as_of": "updated",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "date": {
+              "key": "updated",
+              "format": "ago"
+            },
+            "badge": {
+              "key": "status",
+              "map": {
+                "active.enquiries": {
+                  "uk": "Уточнення",
+                  "en": "Clarifications"
+                },
+                "active.tendering": {
+                  "uk": "Приймає пропозиції",
+                  "en": "Accepting bids"
+                },
+                "active.pre-qualification": {
+                  "uk": "Перевірка учасників",
+                  "en": "Pre-qualification"
+                },
+                "active.pre-qualification.stand-still": {
+                  "uk": "Перевірка учасників",
+                  "en": "Pre-qualification"
+                },
+                "active.auction": {
+                  "uk": "Аукціон",
+                  "en": "Auction"
+                },
+                "active.qualification": {
+                  "uk": "Визначення переможця",
+                  "en": "Choosing winner"
+                },
+                "active.awarded": {
+                  "uk": "Є переможець",
+                  "en": "Winner chosen"
+                },
+                "active": {
+                  "uk": "Активний",
+                  "en": "Active"
+                },
+                "complete": {
+                  "uk": "Завершено",
+                  "en": "Completed"
+                },
+                "active.qualification.stand-still": {
+                  "uk": "Визначення переможця",
+                  "en": "Choosing winner"
+                },
+                "active.stage2.pending": {
+                  "uk": "Другий етап",
+                  "en": "Second stage"
+                },
+                "active.stage2.waiting": {
+                  "uk": "Другий етап",
+                  "en": "Second stage"
+                }
+              }
+            },
+            "link": "url",
+            "meta": [
+              {
+                "key": "winner",
+                "label": {
+                  "uk": "Переможець",
+                  "en": "Winner"
+                }
+              },
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Submit by"
+                },
+                "format": "datetime"
+              }
+            ]
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які найбільші тендери відкриті зараз?",
+          "en": "What are the biggest open tenders right now?"
+        },
+        {
+          "uk": "Хто цього тижня купує паливо?",
+          "en": "Who is buying fuel this week?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-by-region-kind",
+      "title": {
+        "uk": "Тендери за областями і видами",
+        "en": "Tenders by region and kind"
+      },
+      "summary": {
+        "uk": "Скільки тендерів зараз приймають пропозиції в кожній області і на ремонт, будівництво, пальне, продукти",
+        "en": "How many tenders accept bids now in each region, and for repairs, building, fuel, food"
+      },
+      "size": "m",
+      "sources": [
+        "prozorro-portal-open-tenders-by-region",
+        "prozorro-portal-open-tenders-by-kind"
+      ],
+      "headline": {
+        "sql": "SELECT sum(total) AS n FROM t_prozorro_portal_open_tenders_by_region",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Щонайменше стільки тендерів приймають пропозиції",
+          "en": "At least this many tenders are taking bids"
+        }
+      },
+      "blocks": [
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Відкриті тендери за областями",
+            "en": "Open tenders by region"
+          },
+          "note": {
+            "uk": "Prozorro рахує до 1 000, тож 1 000 означає «1 000 або більше»",
+            "en": "Prozorro counts up to 1,000, so 1,000 means \"1,000 or more\""
+          },
+          "sql": "WITH r(id, name, name_en) AS (VALUES ('vinnytsia', 'Вінницька область', 'Vinnytsia region'), ('volyn', 'Волинська область', 'Volyn region'), ('dnipropetrovsk', 'Дніпропетровська область', 'Dnipropetrovsk region'), ('donetsk', 'Донецька область', 'Donetsk region'), ('zhytomyr', 'Житомирська область', 'Zhytomyr region'), ('zakarpattia', 'Закарпатська область', 'Zakarpattia region'), ('zaporizhzhia', 'Запорізька область', 'Zaporizhzhia region'), ('ivano-frankivsk', 'Івано-Франківська область', 'Ivano-Frankivsk region'), ('kyiv-region', 'Київська область', 'Kyiv region'), ('kirovohrad', 'Кіровоградська область', 'Kirovohrad region'), ('luhansk', 'Луганська область', 'Luhansk region'), ('lviv', 'Львівська область', 'Lviv region'), ('mykolaiv', 'Миколаївська область', 'Mykolaiv region'), ('odesa', 'Одеська область', 'Odesa region'), ('poltava', 'Полтавська область', 'Poltava region'), ('rivne', 'Рівненська область', 'Rivne region'), ('sumy', 'Сумська область', 'Sumy region'), ('ternopil', 'Тернопільська область', 'Ternopil region'), ('kharkiv', 'Харківська область', 'Kharkiv region'), ('kherson', 'Херсонська область', 'Kherson region'), ('khmelnytskyi', 'Хмельницька область', 'Khmelnytskyi region'), ('cherkasy', 'Черкаська область', 'Cherkasy region'), ('chernivtsi', 'Чернівецька область', 'Chernivtsi region'), ('chernihiv', 'Чернігівська область', 'Chernihiv region'), ('kyiv', 'Київ', 'Kyiv city')) SELECT r.name, r.name_en AS name__en, '#/v/region-' || r.id AS page, t.total AS open FROM t_prozorro_portal_open_tenders_by_region t JOIN r ON r.id = t.region ORDER BY open DESC, r.name",
+          "as_of": "live",
+          "limit": 25,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "open",
+              "label": {
+                "uk": "Тендерів",
+                "en": "Tenders"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Відкриті тендери за видами",
+            "en": "Open tenders by kind"
+          },
+          "note": {
+            "uk": "Один тендер може бути у двох видах",
+            "en": "One tender can be in two kinds"
+          },
+          "sql": "WITH k(id, name, name_en) AS (VALUES ('repair', 'Ремонт', 'Repairs'), ('construction', 'Будівництво', 'Construction'), ('electricity', 'Електроенергія', 'Electricity'), ('fuel', 'Бензин і пальне', 'Petrol and fuel'), ('food', 'Продукти харчування', 'Food'), ('medicines', 'Ліки', 'Medicines'), ('security', 'Охорона', 'Security'), ('waste', 'Вивезення сміття', 'Waste removal'), ('transport', 'Перевезення', 'Transport'), ('software', 'Програми', 'Software'), ('cleaning', 'Прибирання', 'Cleaning'), ('furniture', 'Меблі', 'Furniture')) SELECT k.name, k.name_en AS name__en, t.total AS open FROM t_prozorro_portal_open_tenders_by_kind t JOIN k ON k.id = t.kind ORDER BY open DESC, k.name",
+          "as_of": "live",
+          "limit": 20,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Що купують",
+                "en": "What is bought"
+              }
+            },
+            {
+              "key": "open",
+              "label": {
+                "uk": "Тендерів",
+                "en": "Tenders"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найновіші: ремонт",
+            "en": "Newest: repairs"
+          },
+          "sql": "SELECT d.title AS title, d.procuringEntity.name AS buyer, TRY_CAST(d.value.amount AS DOUBLE) AS amount, d.tenderPeriod.endDate AS deadline, 'https://prozorro.gov.ua/tender/' || d.tenderID AS url FROM (SELECT unnest(data) AS d FROM t_prozorro_portal_open_tenders_by_kind WHERE kind = 'repair') WHERE d.title IS NOT NULL ORDER BY d.noticePublicationDate DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴",
+              "label": {
+                "uk": "Очікувана вартість",
+                "en": "Expected value"
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Пропозиції до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найновіші: будівництво",
+            "en": "Newest: construction"
+          },
+          "sql": "SELECT d.title AS title, d.procuringEntity.name AS buyer, TRY_CAST(d.value.amount AS DOUBLE) AS amount, d.tenderPeriod.endDate AS deadline, 'https://prozorro.gov.ua/tender/' || d.tenderID AS url FROM (SELECT unnest(data) AS d FROM t_prozorro_portal_open_tenders_by_kind WHERE kind = 'construction') WHERE d.title IS NOT NULL ORDER BY d.noticePublicationDate DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴",
+              "label": {
+                "uk": "Очікувана вартість",
+                "en": "Expected value"
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Пропозиції до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найновіші: пальне",
+            "en": "Newest: fuel"
+          },
+          "sql": "SELECT d.title AS title, d.procuringEntity.name AS buyer, TRY_CAST(d.value.amount AS DOUBLE) AS amount, d.tenderPeriod.endDate AS deadline, 'https://prozorro.gov.ua/tender/' || d.tenderID AS url FROM (SELECT unnest(data) AS d FROM t_prozorro_portal_open_tenders_by_kind WHERE kind = 'fuel') WHERE d.title IS NOT NULL ORDER BY d.noticePublicationDate DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴",
+              "label": {
+                "uk": "Очікувана вартість",
+                "en": "Expected value"
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Пропозиції до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які тендери на ремонт відкриті у Львівській області?",
+          "en": "Which repair tenders are open in Lviv region?"
+        },
+        {
+          "uk": "Скільки тендерів на будівництво зараз?",
+          "en": "How many building tenders are open now?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-privatisation",
+      "title": {
+        "uk": "Мала приватизація",
+        "en": "Small privatization"
+      },
+      "summary": {
+        "uk": "Державні й комунальні будівлі на продаж",
+        "en": "State and municipal buildings for sale"
+      },
+      "size": "m",
+      "sources": [
+        "prozorro-sale-small-privatization-active"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS lots FROM t_prozorro_sale_small_privatization_active WHERE status = 'active_tendering' AND tenderPeriod.endDate > now() AND value.amount > 0",
+        "as_of": "live",
+        "value": {
+          "key": "lots",
+          "format": "number"
+        },
+        "caption": {
+          "uk": "Лотів приймають заявки",
+          "en": "Lots open for bids"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Приймають заявки",
+            "en": "Open for bids"
+          },
+          "sql": "SELECT median(value.amount) AS typical, count(*) FILTER (WHERE ownershipType = 'state') AS state_lots, count(*) FILTER (WHERE ownershipType = 'municipal') AS municipal_lots, nullif(count(*) FILTER (WHERE ownershipType IS DISTINCT FROM 'state' AND ownershipType IS DISTINCT FROM 'municipal'), 0) AS other_lots, count(*) FILTER (WHERE sellingMethod LIKE '%-dutch') AS dutch_lots FROM t_prozorro_sale_small_privatization_active WHERE status = 'active_tendering' AND tenderPeriod.endDate > now() AND value.amount > 0",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "typical",
+              "label": {
+                "uk": "Типова стартова ціна",
+                "en": "Typical starting price"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "state_lots",
+              "label": {
+                "uk": "Лотів державного майна",
+                "en": "State property lots"
+              },
+              "format": "number"
+            },
+            {
+              "key": "municipal_lots",
+              "label": {
+                "uk": "Лотів комунального майна",
+                "en": "Municipal property lots"
+              },
+              "format": "number"
+            },
+            {
+              "key": "other_lots",
+              "label": {
+                "uk": "Лотів іншої форми власності",
+                "en": "Other ownership lots"
+              },
+              "format": "number"
+            },
+            {
+              "key": "dutch_lots",
+              "label": {
+                "uk": "Зі зниженням ціни",
+                "en": "Price-drop auctions"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Заявки закриваються першими",
+            "en": "Bids close first"
+          },
+          "sql": "SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title.uk_UA, '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, concat_ws(' · ', nullif(trim(regexp_replace(regexp_replace(items[1].address.region.uk_UA, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), ''), list_transform([replace(trim(regexp_replace(coalesce(nullif(regexp_extract(items[1].address.locality.uk_UA, '(^|[\\s,/])(місто|село|селище|смт\\.?|с-ще|с\\.|c\\.|м\\.)\\s*([^,/]+)', 3, 'i'), ''), regexp_replace(items[1].address.locality.uk_UA, '^.*[,/]\\s*', '')), '\\s+', ' ', 'g'), ' ,.;'), 'Одесса', 'Одеса')], lambda s: CASE WHEN regexp_matches(s, '[А-Яа-яІіЇїЄєҐґA-Za-z]') THEN CASE WHEN s = upper(s) THEN array_to_string(list_transform(string_split(lower(s), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') ELSE s END END)[1]) AS place, value.amount AS price, tenderPeriod.endDate AS deadline, ownershipType AS ownership, sellingMethod AS method, 'https://prozorro.sale/auction/' || auctionId AS url FROM t_prozorro_sale_small_privatization_active WHERE status = 'active_tendering' AND tenderPeriod.endDate > now() AND value.amount > 0 ORDER BY tenderPeriod.endDate, value.amount",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {
+              "key": "price",
+              "format": "money",
+              "unit": "₴"
+            },
+            "badge": {
+              "key": "method",
+              "map": {
+                "smallPrivatization-english": {
+                  "uk": "Аукціон",
+                  "en": "Auction"
+                },
+                "smallPrivatization-dutch": {
+                  "uk": "Зі зниженням ціни",
+                  "en": "Price-drop auction"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Заявки до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              },
+              {
+                "key": "ownership",
+                "label": {
+                  "uk": "Власність",
+                  "en": "Ownership"
+                },
+                "map": {
+                  "state": {
+                    "uk": "Державна",
+                    "en": "State"
+                  },
+                  "municipal": {
+                    "uk": "Комунальна",
+                    "en": "Municipal"
+                  },
+                  "compatible": {
+                    "uk": "Інша",
+                    "en": "Other"
+                  }
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше лотів",
+            "en": "Where most lots are"
+          },
+          "sql": "SELECT nullif(trim(regexp_replace(regexp_replace(items[1].address.region.uk_UA, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, count(*) AS lots FROM t_prozorro_sale_small_privatization_active WHERE status = 'active_tendering' AND tenderPeriod.endDate > now() AND value.amount > 0 AND items[1].address.region.uk_UA IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "lots",
+              "label": {
+                "uk": "Лотів",
+                "en": "Lots"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найдешевші об'єкти",
+            "en": "Cheapest lots"
+          },
+          "sql": "SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title.uk_UA, '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, concat_ws(' · ', nullif(trim(regexp_replace(regexp_replace(items[1].address.region.uk_UA, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), ''), list_transform([replace(trim(regexp_replace(coalesce(nullif(regexp_extract(items[1].address.locality.uk_UA, '(^|[\\s,/])(місто|село|селище|смт\\.?|с-ще|с\\.|c\\.|м\\.)\\s*([^,/]+)', 3, 'i'), ''), regexp_replace(items[1].address.locality.uk_UA, '^.*[,/]\\s*', '')), '\\s+', ' ', 'g'), ' ,.;'), 'Одесса', 'Одеса')], lambda s: CASE WHEN regexp_matches(s, '[А-Яа-яІіЇїЄєҐґA-Za-z]') THEN CASE WHEN s = upper(s) THEN array_to_string(list_transform(string_split(lower(s), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') ELSE s END END)[1]) AS place, value.amount AS price, tenderPeriod.endDate AS deadline, ownershipType AS ownership, sellingMethod AS method, 'https://prozorro.sale/auction/' || auctionId AS url FROM t_prozorro_sale_small_privatization_active WHERE status = 'active_tendering' AND tenderPeriod.endDate > now() AND value.amount > 0 ORDER BY value.amount, tenderPeriod.endDate",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {
+              "key": "price",
+              "format": "money",
+              "unit": "₴",
+              "label": {
+                "uk": "Стартова ціна",
+                "en": "Starting price"
+              }
+            },
+            "badge": {
+              "key": "method",
+              "map": {
+                "smallPrivatization-english": {
+                  "uk": "Аукціон",
+                  "en": "Auction"
+                },
+                "smallPrivatization-dutch": {
+                  "uk": "Зі зниженням ціни",
+                  "en": "Price-drop auction"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Заявки до",
+                  "en": "Bids until"
+                },
+                "format": "date"
+              },
+              {
+                "key": "ownership",
+                "label": {
+                  "uk": "Власність",
+                  "en": "Ownership"
+                },
+                "map": {
+                  "state": {
+                    "uk": "Державна",
+                    "en": "State"
+                  },
+                  "municipal": {
+                    "uk": "Комунальна",
+                    "en": "Municipal"
+                  },
+                  "compatible": {
+                    "uk": "Інша",
+                    "en": "Other"
+                  }
+                }
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які державні будівлі продаються в моїй області?",
+          "en": "Which state buildings are for sale in my region?"
+        },
+        {
+          "uk": "Що можна купити на приватизації дешевше за мільйон гривень?",
+          "en": "What can I buy through privatization for under a million hryvnias?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-winners",
+      "title": {
+        "uk": "Хто виграє тендери",
+        "en": "Who wins tenders"
+      },
+      "summary": {
+        "uk": "Переможці торгів і найбільші угоди тижня",
+        "en": "Tender winners and the week's biggest deals"
+      },
+      "size": "s",
+      "sources": [
+        "prozorro-tenders-latest"
+      ],
+      "headline": {
+        "sql": "WITH t AS (SELECT json_extract_string(data, '$.title') AS title, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.tenderID') AS tid, json_extract_string(data, '$.status') AS status, json_extract_string(data, '$.procurementMethodType') AS method, TRY_CAST(json_extract_string(data, '$.value.amount') AS DOUBLE) AS expected, unnest(from_json(json_extract(data, '$.awards'), '[{\"status\":\"VARCHAR\",\"date\":\"VARCHAR\",\"value\":{\"amount\":\"DOUBLE\",\"currency\":\"VARCHAR\"},\"suppliers\":[{\"name\":\"VARCHAR\",\"scale\":\"VARCHAR\"}]}]')) AS aw FROM records WHERE source_id = 'prozorro-tenders-latest' AND json_extract(data, '$.awards') IS NOT NULL), w AS (SELECT DISTINCT title, buyer, tid, method, expected, aw.value.amount AS amount, aw.suppliers[1].name AS winner, aw.suppliers[1].scale AS scale, CASE WHEN regexp_matches(aw.date, '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(aw.date AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(aw.date AS TIMESTAMP) END AS won_at FROM t WHERE aw.status = 'active' AND status NOT IN ('cancelled', 'unsuccessful') AND aw.value.amount > 0 AND coalesce(aw.value.currency, 'UAH') = 'UAH' AND aw.suppliers[1].name IS NOT NULL AND tid IS NOT NULL), w7 AS (SELECT * FROM w WHERE won_at >= (now() AT TIME ZONE 'UTC') - INTERVAL 7 DAY) SELECT max(amount) AS biggest FROM w7 WHERE method NOT IN ('reporting', 'negotiation', 'negotiation.quick')",
+        "as_of": "live",
+        "value": {
+          "key": "biggest",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Найбільша свіжа перемога в торгах",
+          "en": "Biggest recent competitive win"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "За 7 днів",
+            "en": "Past 7 days"
+          },
+          "note": {
+            "uk": "Вибірка зі стрічки Prozorro, а не всі закупівлі країни",
+            "en": "A sample of the Prozorro feed, not every purchase in the country"
+          },
+          "sql": "WITH t AS (SELECT json_extract_string(data, '$.title') AS title, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.tenderID') AS tid, json_extract_string(data, '$.status') AS status, json_extract_string(data, '$.procurementMethodType') AS method, TRY_CAST(json_extract_string(data, '$.value.amount') AS DOUBLE) AS expected, unnest(from_json(json_extract(data, '$.awards'), '[{\"status\":\"VARCHAR\",\"date\":\"VARCHAR\",\"value\":{\"amount\":\"DOUBLE\",\"currency\":\"VARCHAR\"},\"suppliers\":[{\"name\":\"VARCHAR\",\"scale\":\"VARCHAR\"}]}]')) AS aw FROM records WHERE source_id = 'prozorro-tenders-latest' AND json_extract(data, '$.awards') IS NOT NULL), w AS (SELECT DISTINCT title, buyer, tid, method, expected, aw.value.amount AS amount, aw.suppliers[1].name AS winner, aw.suppliers[1].scale AS scale, CASE WHEN regexp_matches(aw.date, '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(aw.date AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(aw.date AS TIMESTAMP) END AS won_at FROM t WHERE aw.status = 'active' AND status NOT IN ('cancelled', 'unsuccessful') AND aw.value.amount > 0 AND coalesce(aw.value.currency, 'UAH') = 'UAH' AND aw.suppliers[1].name IS NOT NULL AND tid IS NOT NULL), w7 AS (SELECT * FROM w WHERE won_at >= (now() AT TIME ZONE 'UTC') - INTERVAL 7 DAY) SELECT (SELECT count(*) FROM w7) AS wins, (SELECT count(DISTINCT winner) FROM w7) AS companies, (SELECT sum(amount) FROM w7) AS total, (SELECT 100.0 * count(*) FILTER (WHERE scale IN ('micro', 'sme')) / nullif(count(*) FILTER (WHERE scale IN ('micro', 'sme', 'mid', 'large')), 0) FROM w7) AS small_share, (SELECT 100.0 * (1 - sum(awarded) / nullif(sum(expected), 0)) FROM (SELECT tid, max(expected) AS expected, sum(amount) AS awarded FROM w7 WHERE method NOT IN ('reporting', 'negotiation', 'negotiation.quick') AND expected > 0 GROUP BY tid) WHERE awarded <= expected) AS savings",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума угод",
+                "en": "Deal value"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "wins",
+              "label": {
+                "uk": "Угод",
+                "en": "Deals"
+              },
+              "format": "number"
+            },
+            {
+              "key": "small_share",
+              "label": {
+                "uk": "Частка малого бізнесу",
+                "en": "Small business share"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "savings",
+              "label": {
+                "uk": "Знижка від очікуваної ціни",
+                "en": "Discount from expected price"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Свіжі перемоги в торгах",
+            "en": "Latest competitive wins"
+          },
+          "sql": "WITH t AS (SELECT json_extract_string(data, '$.title') AS title, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.tenderID') AS tid, json_extract_string(data, '$.status') AS status, json_extract_string(data, '$.procurementMethodType') AS method, TRY_CAST(json_extract_string(data, '$.value.amount') AS DOUBLE) AS expected, unnest(from_json(json_extract(data, '$.awards'), '[{\"status\":\"VARCHAR\",\"date\":\"VARCHAR\",\"value\":{\"amount\":\"DOUBLE\",\"currency\":\"VARCHAR\"},\"suppliers\":[{\"name\":\"VARCHAR\",\"scale\":\"VARCHAR\"}]}]')) AS aw FROM records WHERE source_id = 'prozorro-tenders-latest' AND json_extract(data, '$.awards') IS NOT NULL), w AS (SELECT DISTINCT title, buyer, tid, method, expected, aw.value.amount AS amount, aw.suppliers[1].name AS winner, aw.suppliers[1].scale AS scale, CASE WHEN regexp_matches(aw.date, '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(aw.date AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(aw.date AS TIMESTAMP) END AS won_at FROM t WHERE aw.status = 'active' AND status NOT IN ('cancelled', 'unsuccessful') AND aw.value.amount > 0 AND coalesce(aw.value.currency, 'UAH') = 'UAH' AND aw.suppliers[1].name IS NOT NULL AND tid IS NOT NULL), w7 AS (SELECT * FROM w WHERE won_at >= (now() AT TIME ZONE 'UTC') - INTERVAL 7 DAY) SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(title, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(winner, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS supplier, amount, won_at, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, CASE WHEN method NOT IN ('reporting', 'negotiation', 'negotiation.quick') AND expected > 0 AND amount <= expected * 0.995 THEN 100.0 * (1 - amount / expected) END AS saved, 'https://prozorro.gov.ua/tender/' || tid AS url FROM w7 WHERE title IS NOT NULL AND method NOT IN ('reporting', 'negotiation', 'negotiation.quick') ORDER BY won_at DESC",
+          "as_of": "won_at",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "supplier",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "date": {
+              "key": "won_at",
+              "format": "ago"
+            },
+            "meta": [
+              {
+                "key": "buyer",
+                "label": {
+                  "uk": "Замовник",
+                  "en": "Buyer"
+                }
+              },
+              {
+                "key": "saved",
+                "label": {
+                  "uk": "Знижка",
+                  "en": "Discount"
+                },
+                "format": "percent",
+                "digits": 0
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найбільші угоди тижня",
+            "en": "Biggest deals this week"
+          },
+          "sql": "WITH t AS (SELECT json_extract_string(data, '$.title') AS title, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.tenderID') AS tid, json_extract_string(data, '$.status') AS status, json_extract_string(data, '$.procurementMethodType') AS method, TRY_CAST(json_extract_string(data, '$.value.amount') AS DOUBLE) AS expected, unnest(from_json(json_extract(data, '$.awards'), '[{\"status\":\"VARCHAR\",\"date\":\"VARCHAR\",\"value\":{\"amount\":\"DOUBLE\",\"currency\":\"VARCHAR\"},\"suppliers\":[{\"name\":\"VARCHAR\",\"scale\":\"VARCHAR\"}]}]')) AS aw FROM records WHERE source_id = 'prozorro-tenders-latest' AND json_extract(data, '$.awards') IS NOT NULL), w AS (SELECT DISTINCT title, buyer, tid, method, expected, aw.value.amount AS amount, aw.suppliers[1].name AS winner, aw.suppliers[1].scale AS scale, CASE WHEN regexp_matches(aw.date, '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(aw.date AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(aw.date AS TIMESTAMP) END AS won_at FROM t WHERE aw.status = 'active' AND status NOT IN ('cancelled', 'unsuccessful') AND aw.value.amount > 0 AND coalesce(aw.value.currency, 'UAH') = 'UAH' AND aw.suppliers[1].name IS NOT NULL AND tid IS NOT NULL), w7 AS (SELECT * FROM w WHERE won_at >= (now() AT TIME ZONE 'UTC') - INTERVAL 7 DAY) SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(title, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(winner, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS supplier, amount, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, CASE WHEN method NOT IN ('reporting', 'negotiation', 'negotiation.quick') AND expected > 0 AND amount <= expected * 0.995 THEN 100.0 * (1 - amount / expected) END AS saved, CASE WHEN method = 'reporting' THEN 'direct' WHEN method IN ('negotiation', 'negotiation.quick') THEN 'negotiation' ELSE 'tender' END AS kind, 'https://prozorro.gov.ua/tender/' || tid AS url FROM w7 WHERE title IS NOT NULL ORDER BY amount DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "supplier",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "badge": {
+              "key": "kind",
+              "map": {
+                "tender": {
+                  "uk": "Торги",
+                  "en": "Tender"
+                },
+                "direct": {
+                  "uk": "Прямий договір",
+                  "en": "Direct contract"
+                },
+                "negotiation": {
+                  "uk": "Переговорна процедура",
+                  "en": "Negotiated procedure"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "buyer",
+                "label": {
+                  "uk": "Замовник",
+                  "en": "Buyer"
+                }
+              },
+              {
+                "key": "saved",
+                "label": {
+                  "uk": "Знижка",
+                  "en": "Discount"
+                },
+                "format": "percent",
+                "digits": 0
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які компанії цього тижня виграли найбільше тендерів?",
+          "en": "Which companies won the most tenders this week?"
+        },
+        {
+          "uk": "Скільки замовники зекономили на конкурентних торгах?",
+          "en": "How much did buyers save in competitive tenders?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-plans",
+      "title": {
+        "uk": "Плани закупівель",
+        "en": "Procurement plans"
+      },
+      "summary": {
+        "uk": "Що замовники збираються купити",
+        "en": "What buyers are going to purchase"
+      },
+      "size": "s",
+      "sources": [
+        "prozorro-plans-latest"
+      ],
+      "headline": {
+        "sql": "WITH p AS (SELECT json_extract_string(data, '$.planID') AS plan_id, coalesce(json_extract_string(data, '$.budget.description'), json_extract_string(data, '$.items[0].description'), json_extract_string(data, '$.classification.description')) AS what, json_extract_string(data, '$.classification.description') AS category, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.procuringEntity.address.region') AS region, json_extract_string(data, '$.tender.procurementMethodType') AS method, json_extract_string(data, '$.status') AS status, TRY_CAST(json_extract_string(data, '$.budget.amount') AS DOUBLE) AS amount, json_extract_string(data, '$.budget.currency') AS currency, CASE WHEN regexp_matches(json_extract_string(data, '$.datePublished'), '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMP) END AS published FROM records WHERE source_id = 'prozorro-plans-latest'), pp AS (SELECT * FROM p WHERE amount > 0 AND coalesce(currency, 'UAH') = 'UAH' AND status IN ('scheduled', 'complete') AND plan_id IS NOT NULL AND published >= (now() AT TIME ZONE 'UTC') - INTERVAL 14 DAY) SELECT max(amount) AS biggest FROM pp",
+        "as_of": "live",
+        "value": {
+          "key": "biggest",
+          "format": "money",
+          "unit": "₴"
+        },
+        "caption": {
+          "uk": "Найбільша запланована закупівля",
+          "en": "Biggest planned purchase"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "За 2 тижні",
+            "en": "Past 2 weeks"
+          },
+          "note": {
+            "uk": "Вибірка зі стрічки Prozorro. Прямі договори укладають без конкурсу, подати пропозицію не можна",
+            "en": "A sample of the Prozorro feed. Direct contracts skip competition, so there is no bid to submit"
+          },
+          "sql": "WITH p AS (SELECT json_extract_string(data, '$.planID') AS plan_id, coalesce(json_extract_string(data, '$.budget.description'), json_extract_string(data, '$.items[0].description'), json_extract_string(data, '$.classification.description')) AS what, json_extract_string(data, '$.classification.description') AS category, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.procuringEntity.address.region') AS region, json_extract_string(data, '$.tender.procurementMethodType') AS method, json_extract_string(data, '$.status') AS status, TRY_CAST(json_extract_string(data, '$.budget.amount') AS DOUBLE) AS amount, json_extract_string(data, '$.budget.currency') AS currency, CASE WHEN regexp_matches(json_extract_string(data, '$.datePublished'), '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMP) END AS published FROM records WHERE source_id = 'prozorro-plans-latest'), pp AS (SELECT * FROM p WHERE amount > 0 AND coalesce(currency, 'UAH') = 'UAH' AND status IN ('scheduled', 'complete') AND plan_id IS NOT NULL AND published >= (now() AT TIME ZONE 'UTC') - INTERVAL 14 DAY) SELECT sum(amount) AS total, count(*) AS plans, count(*) FILTER (WHERE method NOT IN ('reporting', 'negotiation', 'negotiation.quick')) AS competitive, count(*) FILTER (WHERE method IN ('reporting', 'negotiation', 'negotiation.quick')) AS direct FROM pp",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума планів",
+                "en": "Planned value"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "plans",
+              "label": {
+                "uk": "Планів",
+                "en": "Plans"
+              },
+              "format": "number"
+            },
+            {
+              "key": "competitive",
+              "label": {
+                "uk": "Через торги",
+                "en": "Via tender"
+              },
+              "format": "number"
+            },
+            {
+              "key": "direct",
+              "label": {
+                "uk": "Прямі договори",
+                "en": "Direct contracts"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Найбільші плани",
+            "en": "Biggest plans"
+          },
+          "sql": "WITH p AS (SELECT json_extract_string(data, '$.planID') AS plan_id, coalesce(json_extract_string(data, '$.budget.description'), json_extract_string(data, '$.items[0].description'), json_extract_string(data, '$.classification.description')) AS what, json_extract_string(data, '$.classification.description') AS category, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.procuringEntity.address.region') AS region, json_extract_string(data, '$.tender.procurementMethodType') AS method, json_extract_string(data, '$.status') AS status, TRY_CAST(json_extract_string(data, '$.budget.amount') AS DOUBLE) AS amount, json_extract_string(data, '$.budget.currency') AS currency, CASE WHEN regexp_matches(json_extract_string(data, '$.datePublished'), '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMP) END AS published FROM records WHERE source_id = 'prozorro-plans-latest'), pp AS (SELECT * FROM p WHERE amount > 0 AND coalesce(currency, 'UAH') = 'UAH' AND status IN ('scheduled', 'complete') AND plan_id IS NOT NULL AND published >= (now() AT TIME ZONE 'UTC') - INTERVAL 14 DAY) SELECT coalesce(list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(what, '\\s+', ' ', 'g'), '\\s*(№\\s*)?_{2,}.*$', ''), '(код\\s+)?(згідно\\s+)?(з\\s+)?(основн\\S*\\s+)?(словник\\S*\\s+)?національного\\s+класифікатора(\\s+України)?\\s*', '', 'gi'), '(код\\s+)?згідно\\s+(з\\s+)?(основн\\S*\\s+)?словник\\S*\\s*', '', 'gi'), '\\s*\\(?\\s*CP\\.[A-Z]{2}\\.[0-9.]*[0-9]\\s*\\)?', '', 'g'), '([^\\s(\\[])\\s*[\\(\\[][^\\)\\]]*(ДК|НК)\\s*0\\d\\d[^\\)\\]]*[\\)\\]]?', '\\1', 'gi'), '((за|згідно( з)?)\\s+)?(код(ом)?\\s+)?(за\\s+)?ДК\\s*(0\\d\\d)?\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*', '', 'gi'), '(код\\s+)?(за\\s+)?НК\\s*0\\d\\d\\s*[:;\\-]?\\s*20\\d\\d\\s*[:\\-–—]?\\s*\\d*\\s*', '', 'gi'), '[«“\\\"]?Єдин\\S*\\s+закупівельн\\S*\\s+словник\\S*[»”\\\"]?\\s*[:\\-–—]?\\s*', '', 'gi'), '^\\s*,\\s*', ''), '\\(?\\bCPV\\b\\)?\\s*:?\\s*', '', 'g'), '^[^\\s_]*\\d[^\\s_]*_(\\d{8}-\\d)', '\\1'), '^(.{5,}?[^\\s«(\\\"“])[\\s,]*(за\\s+)?(код(ом)?\\s+)?(ДК\\s+)?\\b\\d{8}-\\d\\b.*$', '\\1', 'i'), '(\\s*(за\\s+)?(кодом|код)\\s*)?\\b\\d{8}-\\d\\b\\s*[:\\-–—]?\\s*', ' ', 'gi'), '(\\d)\\s*\\([а-яіїєґ'' ]+\\)', '\\1', 'g'), '\\s*\\(\\d+(\\.\\d+)*\\)\\s*\\.?\\s*$', ''), '\\s*\\([^()]*$', ''), '^([^()]*)\\)', '\\1'), '^\\s*\\d{1,2}\\.\\s+', ''), '^[\\s\\-–—:;,.]+', ''), '\\s*[,;:\\-–—]\\s*$', ''), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'), '\\(\\s+', '(', 'g'), '^\\s*«([^«»]*)»?\\s*\\.?\\s*', '\\1 '), '^\\s*\"([^\"]*)\"?\\s*\\.?\\s*', '\\1 '), '^\\s*\\(([^()]*)\\)\\s*$', '\\1'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1], list_transform([trim(regexp_replace(what, '\\s+', ' ', 'g'))], lambda s: CASE WHEN s = '' THEN NULL WHEN length(s) > 100 THEN upper(left(s, 1)) || substr(regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', ''), 2) || '…' ELSE upper(left(s, 1)) || substr(s, 2) || repeat(')', greatest(0, length(s) - length(replace(s, '(', '')) - length(s) + length(replace(s, ')', '')))) END)[1]) AS title, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer, 'ТОВАРИСТВ[ОА] З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'gi'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'gi'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'gi'), 'АКЦІОНЕРНЕ ТОВАРИСТВО|АКЦІОНЕРНОГО ТОВАРИСТВА', 'АТ', 'gi'), 'ДЕРЖАВНА УСТАНОВА', 'ДУ', 'gi'), 'ФІЗИЧНА ОСОБА[ -]+ПІДПРИЄМЕЦЬ', 'ФОП', 'gi'), 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО', 'КНП', 'gi'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'gi'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'gi'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'gi'), '^Ukraine''s defen[cs]e-industrial complex$', 'Оборонно-промисловий комплекс України', 'i'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 70 THEN regexp_replace(left(s, 70), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END)[1] AS buyer, amount, method, nullif(trim(regexp_replace(regexp_replace(region, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, CASE WHEN status = 'complete' AND method = 'reporting' THEN 'direct' ELSE status END AS status, published, 'https://prozorro.gov.ua/plan/' || plan_id AS url FROM (SELECT * FROM pp QUALIFY row_number() OVER (PARTITION BY buyer, what ORDER BY amount DESC) = 1) ORDER BY amount DESC",
+          "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {
+              "key": "amount",
+              "format": "money",
+              "unit": "₴"
+            },
+            "badge": {
+              "key": "status",
+              "map": {
+                "scheduled": {
+                  "uk": "Ще не оголошено",
+                  "en": "Not announced yet"
+                },
+                "complete": {
+                  "uk": "Тендер оголошено",
+                  "en": "Tender announced"
+                },
+                "direct": {
+                  "uk": "Договір уже укладено",
+                  "en": "Contract already signed"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "method",
+                "label": {
+                  "uk": "Спосіб",
+                  "en": "Method"
+                },
+                "map": {
+                  "aboveThreshold": {
+                    "uk": "Відкриті торги",
+                    "en": "Open tender"
+                  },
+                  "aboveThresholdUA": {
+                    "uk": "Відкриті торги",
+                    "en": "Open tender"
+                  },
+                  "aboveThresholdEU": {
+                    "uk": "Відкриті торги з публікацією англійською",
+                    "en": "Open tender, English-language publication"
+                  },
+                  "belowThreshold": {
+                    "uk": "Спрощена закупівля",
+                    "en": "Simplified procurement"
+                  },
+                  "priceQuotation": {
+                    "uk": "Запит ціни (Prozorro Market)",
+                    "en": "Price quotation (Prozorro Market)"
+                  },
+                  "competitiveOrdering": {
+                    "uk": "Відбір з каталогу",
+                    "en": "Catalog ordering"
+                  },
+                  "requestForProposal": {
+                    "uk": "Запит пропозицій",
+                    "en": "Request for proposals"
+                  },
+                  "reporting": {
+                    "uk": "Прямий договір",
+                    "en": "Direct contract"
+                  },
+                  "negotiation": {
+                    "uk": "Переговорна процедура",
+                    "en": "Negotiated procedure"
+                  },
+                  "negotiation.quick": {
+                    "uk": "Переговорна процедура (скорочена)",
+                    "en": "Negotiated procedure (shortened)"
+                  },
+                  "closeFrameworkAgreementSelectionUA": {
+                    "uk": "Відбір за рамковою угодою",
+                    "en": "Framework agreement call-off"
+                  },
+                  "competitiveDialogueUA": {
+                    "uk": "Конкурентний діалог",
+                    "en": "Competitive dialogue"
+                  },
+                  "esco": {
+                    "uk": "Енергосервіс",
+                    "en": "Energy service (ESCO)"
+                  },
+                  "centralizedProcurement": {
+                    "uk": "Через централізовану закупівлю",
+                    "en": "Via central purchasing body"
+                  }
+                }
+              },
+              {
+                "key": "region",
+                "label": {
+                  "uk": "Регіон",
+                  "en": "Region"
+                }
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Що планують купувати",
+            "en": "What they plan to buy"
+          },
+          "sql": "WITH p AS (SELECT json_extract_string(data, '$.planID') AS plan_id, coalesce(json_extract_string(data, '$.budget.description'), json_extract_string(data, '$.items[0].description'), json_extract_string(data, '$.classification.description')) AS what, json_extract_string(data, '$.classification.description') AS category, json_extract_string(data, '$.procuringEntity.name') AS buyer, json_extract_string(data, '$.procuringEntity.address.region') AS region, json_extract_string(data, '$.tender.procurementMethodType') AS method, json_extract_string(data, '$.status') AS status, TRY_CAST(json_extract_string(data, '$.budget.amount') AS DOUBLE) AS amount, json_extract_string(data, '$.budget.currency') AS currency, CASE WHEN regexp_matches(json_extract_string(data, '$.datePublished'), '[+-][0-9][0-9]:?[0-9][0-9]$') THEN TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMPTZ) AT TIME ZONE 'UTC' ELSE TRY_CAST(json_extract_string(data, '$.datePublished') AS TIMESTAMP) END AS published FROM records WHERE source_id = 'prozorro-plans-latest'), pp AS (SELECT * FROM p WHERE amount > 0 AND coalesce(currency, 'UAH') = 'UAH' AND status IN ('scheduled', 'complete') AND plan_id IS NOT NULL AND published >= (now() AT TIME ZONE 'UTC') - INTERVAL 14 DAY) SELECT category, sum(amount) AS total FROM pp WHERE category IS NOT NULL GROUP BY 1 ORDER BY 2 DESC",
+          "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "category",
+              "label": {
+                "uk": "Категорія",
+                "en": "Category"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які школи й лікарні планують купувати продукти?",
+          "en": "Which schools and hospitals plan to buy food?"
+        },
+        {
+          "uk": "Хто планує ремонтні роботи в моїй області?",
+          "en": "Who is planning repair works in my region?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-international",
+      "title": {
+        "uk": "Міжнародні тендери",
+        "en": "International tenders"
+      },
+      "summary": {
+        "uk": "Закупівлі донорів і банків розвитку в Україні",
+        "en": "Donor and development-bank tenders in Ukraine"
+      },
+      "size": "m",
+      "sources": [
+        "worldbank-procurement-notices-ukraine",
+        "ebrd-procurement-notices",
+        "ted-notices-ukraine-performance",
+        "worldbank-ukraine-contract-awards"
+      ],
+      "headline": {
+        "sql": "WITH calls AS (SELECT 'wb' AS funder, bid_description AS title, contact_organization AS org, CAST(submission_deadline_date AS DATE) AS deadline, 'https://projects.worldbank.org/en/projects-operations/procurement-detail/' || id AS url FROM t_worldbank_procurement_notices_ukraine WHERE notice_type <> 'Contract Award' AND bid_description IS NOT NULL UNION ALL SELECT 'ebrd', regexp_replace(regexp_replace(title, '^Ukraine:\\s*', ''), '\\s*Ð\\S*', '', 'g'), regexp_replace(trim(regexp_extract(search_text, '^\\[([^,\\]]+)', 1)), '^[A-Z0-9]{2,6}\\s*-\\s*', ''), CAST(try_strptime(left(closing_date, 10), '%d/%m/%Y') AS DATE), 'https://ecepp.ebrd.com/delta/' || link FROM t_ebrd_procurement_notices WHERE title LIKE 'Ukraine:%' AND current_state = 'Open' UNION ALL SELECT 'eu', regexp_replace(regexp_replace(\"notice-title\".eng, '^[^–]+–\\s*', ''), '[0-9]{6,}\\s*[-–]\\s*', '', 'g'), coalesce(\"buyer-name\".eng[1], \"buyer-name\".deu[1], \"buyer-name\".fra[1]), TRY_CAST(left(\"deadline-receipt-tender-date-lot\"[1], 10) AS DATE), 'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\" FROM t_ted_notices_ukraine_performance WHERE \"notice-type\" = 'cn-standard'), open_calls AS (SELECT * FROM calls WHERE deadline >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) AND title IS NOT NULL QUALIFY row_number() OVER (PARTITION BY funder, lower(title), deadline ORDER BY url) = 1) SELECT count(*) AS open_calls FROM open_calls",
+        "as_of": "live",
+        "value": {
+          "key": "open_calls",
+          "format": "number"
+        },
+        "caption": {
+          "uk": "Міжнародних тендерів приймають заявки",
+          "en": "International tenders open for bids"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Відкрито зараз",
+            "en": "Open now"
+          },
+          "sql": "WITH calls AS (SELECT 'wb' AS funder, bid_description AS title, contact_organization AS org, CAST(submission_deadline_date AS DATE) AS deadline, 'https://projects.worldbank.org/en/projects-operations/procurement-detail/' || id AS url FROM t_worldbank_procurement_notices_ukraine WHERE notice_type <> 'Contract Award' AND bid_description IS NOT NULL UNION ALL SELECT 'ebrd', regexp_replace(regexp_replace(title, '^Ukraine:\\s*', ''), '\\s*Ð\\S*', '', 'g'), regexp_replace(trim(regexp_extract(search_text, '^\\[([^,\\]]+)', 1)), '^[A-Z0-9]{2,6}\\s*-\\s*', ''), CAST(try_strptime(left(closing_date, 10), '%d/%m/%Y') AS DATE), 'https://ecepp.ebrd.com/delta/' || link FROM t_ebrd_procurement_notices WHERE title LIKE 'Ukraine:%' AND current_state = 'Open' UNION ALL SELECT 'eu', regexp_replace(regexp_replace(\"notice-title\".eng, '^[^–]+–\\s*', ''), '[0-9]{6,}\\s*[-–]\\s*', '', 'g'), coalesce(\"buyer-name\".eng[1], \"buyer-name\".deu[1], \"buyer-name\".fra[1]), TRY_CAST(left(\"deadline-receipt-tender-date-lot\"[1], 10) AS DATE), 'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\" FROM t_ted_notices_ukraine_performance WHERE \"notice-type\" = 'cn-standard'), open_calls AS (SELECT * FROM calls WHERE deadline >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) AND title IS NOT NULL QUALIFY row_number() OVER (PARTITION BY funder, lower(title), deadline ORDER BY url) = 1) SELECT count(*) FILTER (WHERE funder = 'wb') AS wb, count(*) FILTER (WHERE funder = 'ebrd') AS ebrd, count(*) FILTER (WHERE funder = 'undp') AS undp, count(*) FILTER (WHERE funder = 'eu') AS eu FROM open_calls",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "wb",
+              "label": {
+                "uk": "Світовий банк",
+                "en": "World Bank"
+              },
+              "format": "number"
+            },
+            {
+              "key": "ebrd",
+              "label": {
+                "uk": "ЄБРР",
+                "en": "EBRD"
+              },
+              "format": "number"
+            },
+            {
+              "key": "undp",
+              "label": {
+                "uk": "ПРООН",
+                "en": "UNDP"
+              },
+              "format": "number"
+            },
+            {
+              "key": "eu",
+              "label": {
+                "uk": "ЄС (TED)",
+                "en": "EU (TED)"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Закриваються найближчим часом",
+            "en": "Closing soonest"
+          },
+          "sql": "WITH calls AS (SELECT 'wb' AS funder, bid_description AS title, contact_organization AS org, CAST(submission_deadline_date AS DATE) AS deadline, 'https://projects.worldbank.org/en/projects-operations/procurement-detail/' || id AS url FROM t_worldbank_procurement_notices_ukraine WHERE notice_type <> 'Contract Award' AND bid_description IS NOT NULL UNION ALL SELECT 'ebrd', regexp_replace(regexp_replace(title, '^Ukraine:\\s*', ''), '\\s*Ð\\S*', '', 'g'), regexp_replace(trim(regexp_extract(search_text, '^\\[([^,\\]]+)', 1)), '^[A-Z0-9]{2,6}\\s*-\\s*', ''), CAST(try_strptime(left(closing_date, 10), '%d/%m/%Y') AS DATE), 'https://ecepp.ebrd.com/delta/' || link FROM t_ebrd_procurement_notices WHERE title LIKE 'Ukraine:%' AND current_state = 'Open' UNION ALL SELECT 'eu', regexp_replace(regexp_replace(\"notice-title\".eng, '^[^–]+–\\s*', ''), '[0-9]{6,}\\s*[-–]\\s*', '', 'g'), coalesce(\"buyer-name\".eng[1], \"buyer-name\".deu[1], \"buyer-name\".fra[1]), TRY_CAST(left(\"deadline-receipt-tender-date-lot\"[1], 10) AS DATE), 'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\" FROM t_ted_notices_ukraine_performance WHERE \"notice-type\" = 'cn-standard'), open_calls AS (SELECT * FROM calls WHERE deadline >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) AND title IS NOT NULL QUALIFY row_number() OVER (PARTITION BY funder, lower(title), deadline ORDER BY url) = 1) SELECT funder, list_transform([trim(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, list_transform([trim(regexp_replace(regexp_replace(org, '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 90 THEN regexp_replace(left(s, 90), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS org, deadline, url FROM open_calls ORDER BY deadline, funder",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "org",
+            "badge": {
+              "key": "funder",
+              "map": {
+                "wb": {
+                  "uk": "Світовий банк",
+                  "en": "World Bank"
+                },
+                "ebrd": {
+                  "uk": "ЄБРР",
+                  "en": "EBRD"
+                },
+                "undp": {
+                  "uk": "ПРООН",
+                  "en": "UNDP"
+                },
+                "eu": {
+                  "uk": "ЄС (TED)",
+                  "en": "EU (TED)"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Submit by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Великі проєкти ЄБРР і Світового банку",
+            "en": "Large EBRD and World Bank projects"
+          },
+          "sql": "WITH calls AS (SELECT 'wb' AS funder, bid_description AS title, contact_organization AS org, CAST(submission_deadline_date AS DATE) AS deadline, 'https://projects.worldbank.org/en/projects-operations/procurement-detail/' || id AS url FROM t_worldbank_procurement_notices_ukraine WHERE notice_type <> 'Contract Award' AND bid_description IS NOT NULL UNION ALL SELECT 'ebrd', regexp_replace(regexp_replace(title, '^Ukraine:\\s*', ''), '\\s*Ð\\S*', '', 'g'), regexp_replace(trim(regexp_extract(search_text, '^\\[([^,\\]]+)', 1)), '^[A-Z0-9]{2,6}\\s*-\\s*', ''), CAST(try_strptime(left(closing_date, 10), '%d/%m/%Y') AS DATE), 'https://ecepp.ebrd.com/delta/' || link FROM t_ebrd_procurement_notices WHERE title LIKE 'Ukraine:%' AND current_state = 'Open' UNION ALL SELECT 'eu', regexp_replace(regexp_replace(\"notice-title\".eng, '^[^–]+–\\s*', ''), '[0-9]{6,}\\s*[-–]\\s*', '', 'g'), coalesce(\"buyer-name\".eng[1], \"buyer-name\".deu[1], \"buyer-name\".fra[1]), TRY_CAST(left(\"deadline-receipt-tender-date-lot\"[1], 10) AS DATE), 'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\" FROM t_ted_notices_ukraine_performance WHERE \"notice-type\" = 'cn-standard'), open_calls AS (SELECT * FROM calls WHERE deadline >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) AND title IS NOT NULL QUALIFY row_number() OVER (PARTITION BY funder, lower(title), deadline ORDER BY url) = 1) SELECT funder, list_transform([trim(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, list_transform([trim(regexp_replace(regexp_replace(org, '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 90 THEN regexp_replace(left(s, 90), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS org, deadline, url FROM open_calls WHERE funder IN ('ebrd', 'wb') ORDER BY deadline DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "org",
+            "badge": {
+              "key": "funder",
+              "map": {
+                "wb": {
+                  "uk": "Світовий банк",
+                  "en": "World Bank"
+                },
+                "ebrd": {
+                  "uk": "ЄБРР",
+                  "en": "EBRD"
+                },
+                "undp": {
+                  "uk": "ПРООН",
+                  "en": "UNDP"
+                },
+                "eu": {
+                  "uk": "ЄС (TED)",
+                  "en": "EU (TED)"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Submit by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Хто виграв контракти Світового банку",
+            "en": "Who won World Bank contracts"
+          },
+          "note": {
+            "uk": "Підписані за 12 місяців",
+            "en": "Signed in the last 12 months"
+          },
+          "sql": "SELECT trim(regexp_replace(regexp_replace(regexp_replace(supplier, '\\s*\\([^)]*\\)\\s*$', ''), '\"', '', 'g'), '\\s+', ' ', 'g')) AS supplier, sum(supplier_contract_amount_usd) AS total FROM t_worldbank_ukraine_contract_awards WHERE supplier IS NOT NULL AND supplier_contract_amount_usd > 0 AND try_strptime(contract_signing_date, '%d-%b-%Y') >= (now() AT TIME ZONE 'UTC') - INTERVAL 365 DAY GROUP BY 1 ORDER BY 2 DESC",
+          "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "supplier",
+              "label": {
+                "uk": "Постачальник",
+                "en": "Supplier"
+              }
+            },
+            {
+              "key": "total",
+              "label": {
+                "uk": "Сума",
+                "en": "Total"
+              },
+              "format": "money",
+              "unit": "$"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які тендери Світового банку зараз відкриті для українських компаній?",
+          "en": "Which World Bank tenders are open to Ukrainian companies now?"
+        },
+        {
+          "uk": "Що закуповує ПРООН в Україні цього місяця?",
+          "en": "What is UNDP buying in Ukraine this month?"
+        }
+      ]
+    },
+    {
+      "id": "tenders-asset-sales",
+      "title": {
+        "uk": "Майно з торгів",
+        "en": "Assets at auction"
+      },
+      "summary": {
+        "uk": "Арештоване, банкрутне й банківське майно",
+        "en": "Seized, bankrupt and bank-owned assets"
+      },
+      "size": "m",
+      "sources": [
+        "setam-seized-property-auctions",
+        "prozorro-sale-active-auctions",
+        "dgf-asset-sales-real-estate",
+        "dgf-asset-sales-vehicles"
+      ],
+      "headline": {
+        "sql": "SELECT (SELECT count(*) FROM t_setam_seized_property_auctions WHERE link LIKE '/auction/%' AND TRY_CAST(regexp_replace(start_price_uah, '[^0-9.]', '', 'g') AS DOUBLE) >= 20000 AND TRY(make_date(TRY_CAST(split_part(trim(start_date), ' ', 3) AS INTEGER), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(start_date), ' ', 2))), TRY_CAST(split_part(trim(start_date), ' ', 1) AS INTEGER))) >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE)) + (SELECT count(DISTINCT (title.uk_UA, value.amount)) FROM t_prozorro_sale_active_auctions WHERE status = 'active_tendering' AND regexp_matches(sellingMethod, '^(bankRuptcy|armaProperty|commercialSell|basicSell)-') AND tenderPeriod.endDate > now() AND value.amount >= 20000 AND auctionId IS NOT NULL) AS lots",
+        "as_of": "live",
+        "value": {
+          "key": "lots",
+          "format": "number"
+        },
+        "caption": {
+          "uk": "Лотів від 20 тис. ₴ чекають покупців",
+          "en": "Lots from ₴20 thousand awaiting buyers"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "СЕТАМ: найближчі торги",
+            "en": "SETAM: next auctions"
+          },
+          "note": {
+            "uk": "Арештоване й іпотечне майно, яке продають виконавці",
+            "en": "Seized and mortgaged property sold by enforcement officers"
+          },
+          "sql": "WITH s AS (SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, nullif(trim(regexp_replace(regexp_replace(region, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, TRY(make_date(TRY_CAST(split_part(trim(start_date), ' ', 3) AS INTEGER), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(start_date), ' ', 2))), TRY_CAST(split_part(trim(start_date), ' ', 1) AS INTEGER))) AS auction_day, TRY_CAST(regexp_replace(start_price_uah, '[^0-9.]', '', 'g') AS DOUBLE) AS price, TRY_CAST(regexp_replace(guarantee_uah, '[^0-9.]', '', 'g') AS DOUBLE) AS deposit, 'https://setam.net.ua' || link AS url FROM t_setam_seized_property_auctions WHERE title IS NOT NULL AND link LIKE '/auction/%') SELECT regexp_replace(title, '^\\s*іпотека\\.\\s*', '', 'i') AS title, region, price, auction_day, deposit, url FROM s WHERE auction_day >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) ORDER BY auction_day, price DESC",
+          "as_of": "live",
+          "stale_by": "auction_day",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "region",
+            "value": {
+              "key": "price",
+              "format": "money",
+              "unit": "₴"
+            },
+            "meta": [
+              {
+                "key": "auction_day",
+                "label": {
+                  "uk": "Торги",
+                  "en": "Auction"
+                },
+                "format": "date"
+              },
+              {
+                "key": "deposit",
+                "label": {
+                  "uk": "Гарантійний внесок",
+                  "en": "Deposit"
+                },
+                "format": "money",
+                "unit": "₴"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Банкрутства й держмайно",
+            "en": "Bankruptcies and public property"
+          },
+          "note": {
+            "uk": "Лоти від 20 тис. ₴",
+            "en": "Lots from ₴20 thousand"
+          },
+          "sql": "WITH z AS (SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(CASE WHEN regexp_matches(title.uk_UA, '^\\s*(Про проведення|Проведення)', 'i') AND nullif(trim(items[1].description.uk_UA), '') IS NOT NULL THEN upper(left(trim(items[1].description.uk_UA), 1)) || substr(trim(items[1].description.uk_UA), 2) WHEN length(title.uk_UA) < 40 AND description.uk_UA IS NOT NULL THEN title.uk_UA || ': ' || description.uk_UA ELSE title.uk_UA END, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, nullif(trim(regexp_replace(regexp_replace(items[1].address.region.uk_UA, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, value.amount AS price, tenderPeriod.endDate AS deadline, split_part(sellingMethod, '-', 1) AS kind, 'https://prozorro.sale/auction/' || auctionId AS url, nullif(trim(items[1].classification.description.uk_UA), '') AS what FROM t_prozorro_sale_active_auctions WHERE status = 'active_tendering' AND regexp_matches(sellingMethod, '^(bankRuptcy|armaProperty|commercialSell|basicSell)-') AND tenderPeriod.endDate > now() AND value.amount >= 20000 AND auctionId IS NOT NULL QUALIFY row_number() OVER (PARTITION BY title.uk_UA, value.amount ORDER BY tenderPeriod.endDate) = 1) SELECT coalesce(title, what) AS title, region, price, deadline, kind, url FROM z QUALIFY row_number() OVER (PARTITION BY title, price ORDER BY deadline) = 1 ORDER BY deadline, price DESC",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "region",
+            "value": {
+              "key": "price",
+              "format": "money",
+              "unit": "₴"
+            },
+            "badge": {
+              "key": "kind",
+              "map": {
+                "bankRuptcy": {
+                  "uk": "Банкрутство",
+                  "en": "Bankruptcy"
+                },
+                "armaProperty": {
+                  "uk": "Активи АРМА",
+                  "en": "ARMA seized assets"
+                },
+                "commercialSell": {
+                  "uk": "Комерційний продаж",
+                  "en": "Commercial sale"
+                },
+                "basicSell": {
+                  "uk": "Продаж держмайна",
+                  "en": "Public property sale"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Заявки до",
+                  "en": "Bids until"
+                },
+                "format": "datetime"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Майно банків, що ліквідуються",
+            "en": "Assets of banks in liquidation"
+          },
+          "sql": "WITH d AS (SELECT 'realty' AS kind, list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, TRY_CAST(replace(regexp_replace(price, '[^0-9.,]', '', 'g'), ',', '.') AS DOUBLE) AS price, link AS url FROM t_dgf_asset_sales_real_estate WHERE title IS NOT NULL UNION ALL SELECT 'vehicle', list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1], TRY_CAST(replace(regexp_replace(price, '[^0-9.,]', '', 'g'), ',', '.') AS DOUBLE), link FROM t_dgf_asset_sales_vehicles WHERE title IS NOT NULL) SELECT kind, title, price, url FROM (SELECT *, row_number() OVER (PARTITION BY kind ORDER BY lot_no DESC) AS rk FROM (SELECT *, TRY_CAST(regexp_extract(url, '([0-9]+)$', 1) AS BIGINT) AS lot_no FROM d WHERE price > 0 QUALIFY row_number() OVER (PARTITION BY kind, left(regexp_replace(title, '[0-9.,]+', '#', 'g'), 40) ORDER BY lot_no DESC) = 1)) WHERE rk <= 3 ORDER BY rk, kind",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "value": {
+              "key": "price",
+              "format": "money",
+              "unit": "₴"
+            },
+            "badge": {
+              "key": "kind",
+              "map": {
+                "realty": {
+                  "uk": "Нерухомість",
+                  "en": "Real estate"
+                },
+                "vehicle": {
+                  "uk": "Транспорт",
+                  "en": "Vehicles"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше лотів",
+            "en": "Where most lots are"
+          },
+          "sql": "WITH s AS (SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, nullif(trim(regexp_replace(regexp_replace(region, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, TRY(make_date(TRY_CAST(split_part(trim(start_date), ' ', 3) AS INTEGER), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(start_date), ' ', 2))), TRY_CAST(split_part(trim(start_date), ' ', 1) AS INTEGER))) AS auction_day, TRY_CAST(regexp_replace(start_price_uah, '[^0-9.]', '', 'g') AS DOUBLE) AS price, TRY_CAST(regexp_replace(guarantee_uah, '[^0-9.]', '', 'g') AS DOUBLE) AS deposit, 'https://setam.net.ua' || link AS url FROM t_setam_seized_property_auctions WHERE title IS NOT NULL AND link LIKE '/auction/%') , z AS (SELECT list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(CASE WHEN regexp_matches(title.uk_UA, '^\\s*(Про проведення|Проведення)', 'i') AND nullif(trim(items[1].description.uk_UA), '') IS NOT NULL THEN upper(left(trim(items[1].description.uk_UA), 1)) || substr(trim(items[1].description.uk_UA), 2) WHEN length(title.uk_UA) < 40 AND description.uk_UA IS NOT NULL THEN title.uk_UA || ': ' || description.uk_UA ELSE title.uk_UA END, '\\s*,?\\s*([Кк]адастровий номер|кад\\.\\s*номер|К/Н|КН|РНОНМ|РНМ|[Рр]еєстраційний номер( об.єкта)?( нерухомого майна)?|номер державної реєстрації|[Дд]ержавний номер|д\\.\\s*н\\.(\\s*з\\.)?|[Нн]омер кузова|кузов|[Нн]омер шасі|[Зз]аводський номер|[Ііі]нвентарний номер|інв\\.|VIN|IMO|[Кк]од ЄДРПОУ|ЄДРПОУ|[Іі]дентифікаційний код|[Кк]од УКТ ЗЕД)\\s*[:№]?\\s*[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*\\d[A-Za-zА-ЯІЇЄҐа-яіїєґ0-9:./\\-]*', '', 'g'), '\\d{10}:\\d{2}:\\d{3}:\\d{4}', '', 'g'), ',?\\s*(у\\s+)?справ[аіи]\\s*№\\s*[0-9/.\\-]+', '', 'gi'), '\\s*[,;]\\s*\\)', ')', 'g'), '\\(\\s*[,;]\\s*', '(', 'g'), '\\(\\s*\\)', '', 'g'), '\\s+([,.;)])', '\\1', 'g'), ',\\s*,', ',', 'g'), '\\s+', ' ', 'g'), '«\\s+', '«', 'g'))], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 100 THEN regexp_replace(left(s, 100), '[\\s,.;:\\-–(«]+[^\\s]*$', '') || '…' ELSE s END, 2))[1] AS title, nullif(trim(regexp_replace(regexp_replace(items[1].address.region.uk_UA, '\\s*обл\\.?\\s*$', ' область'), '^\\s*(м\\.|місто)\\s*', '')), '') AS region, value.amount AS price, tenderPeriod.endDate AS deadline, split_part(sellingMethod, '-', 1) AS kind, 'https://prozorro.sale/auction/' || auctionId AS url FROM t_prozorro_sale_active_auctions WHERE status = 'active_tendering' AND regexp_matches(sellingMethod, '^(bankRuptcy|armaProperty|commercialSell|basicSell)-') AND tenderPeriod.endDate > now() AND value.amount >= 20000 AND auctionId IS NOT NULL QUALIFY row_number() OVER (PARTITION BY title.uk_UA, value.amount ORDER BY tenderPeriod.endDate) = 1) SELECT region, count(*) AS lots FROM (SELECT region FROM s WHERE auction_day >= CAST(now() AT TIME ZONE 'Europe/Kyiv' AS DATE) UNION ALL SELECT region FROM z) WHERE region IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "lots",
+              "label": {
+                "uk": "Лотів",
+                "en": "Lots"
+              },
+              "format": "number"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які квартири в Києві продаються на торгах СЕТАМ?",
+          "en": "Which Kyiv apartments are up for SETAM auctions?"
+        },
+        {
+          "uk": "Де купити авто з торгів банків дешевше за ринок?",
+          "en": "Where can I buy a car from bank auctions below market price?"
+        }
+      ]
+    }
+  ]
+}

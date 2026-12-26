@@ -1,0 +1,222 @@
+[
+  {
+    "id": "pfts-shares-quotes",
+    "name": "PFTS Stock Exchange — listed shares: latest deal-day price and best bid/ask",
+    "name_uk": "Акції на біржі ПФТС — ціни угод і пропозиції",
+    "publisher": "PFTS Stock Exchange",
+    "publisher_uk": "Фондова біржа ПФТС",
+    "category": "finance",
+    "subcategory": "capital-markets",
+    "website": "https://pfts.ua/trade-info/markets/bid",
+    "docs_url": "https://pfts.org.ua/tabdata/bs/lotsize-stat.html",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі",
+    "business_value": "Every Ukrainian and foreign share listed on PFTS with the date and price of its latest deal day and the best bid and ask — what a stake in Raiffeisen Bank, Ukrtelecom, MHP or Apple actually changes hands for in hryvnia.",
+    "business_value_uk": "Усі акції на біржі ПФТС — українські й іноземні: коли й почім їх востаннє купували, найкращі ціни купівлі й продажу в гривні.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (trading days)",
+    "tags": [
+      "stocks",
+      "shares",
+      "quotes",
+      "pfts",
+      "capital-markets"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://webdata.pfts.ua/sitedata/rest/ua/list-lotsize/2099-12-31/show/lvl0-lvl1-lvl2-cs-sfi-",
+      "records_path": "items",
+      "key": [
+        "ticker"
+      ],
+      "expand": {
+        "url": "https://webdata.pfts.ua/sitedata/rest/ua/moreinformation/{ticker}",
+        "max": 200,
+        "concurrency": 3,
+        "merge": true
+      },
+      "transform": {
+        "keep": [
+          "ticker",
+          "isin",
+          "classcode",
+          "name",
+          "emitentname",
+          "industryname",
+          "listdate",
+          "lotsize",
+          "facevalue",
+          "facecurrency",
+          "currency",
+          "state",
+          "dealdate",
+          "dealprice",
+          "quotedate",
+          "maxbidprice",
+          "maxbidsize",
+          "minaskprice",
+          "minasksize",
+          "capitalization",
+          "issuesize"
+        ]
+      }
+    },
+    "sample_fields": [
+      "ticker",
+      "name",
+      "classcode",
+      "dealdate",
+      "dealprice",
+      "maxbidprice",
+      "minaskprice",
+      "quotedate",
+      "capitalization"
+    ],
+    "notes": "Undocumented REST behind the pfts.org.ua/tabdata widgets (same host as pfts-index-latest). The list call ua/list-lotsize/{date}/show/{classes} returns the exchange list as of {date}; a future date (2099-12-31) clamps to today's list. Classes: cs = Ukrainian common shares (39), sfi = foreign shares and ETFs traded in UAH (56). Each ticker is expanded with ua/moreinformation/{ticker}: issuer, latest deal day (dealdate dd.mm.yyyy) and a deal price that day (dealprice, UAH; on 2026-09-25 it matched the day's lowest deal, so it is not strictly the last deal), best bid/ask on quotedate, capitalization. ~95 detail calls per pull, concurrency 3, once a day. pfts.ua robots.txt disallows /tabdata on pfts.ua itself; webdata.pfts.ua has no robots.txt. Verified 2026-09-28.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "company",
+        "expr": "(SELECT CASE WHEN n = upper(n) AND length(n) > 4 THEN array_to_string(list_transform(string_split(lower(n), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE n END FROM (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(split_part(name, ' - ', 1), '[\"«»“”]|\\s*\\(.*\\)\\s*$', '', 'g'), '\\s+', ' ', 'g'), '^\\s*((ДПАТ|ПАТ|ПРАТ|ПрАТ|АТ|АБ|АКБ|АКЦІОНЕРНЕ ТОВАРИСТВО|ЗНВКІФ|ЗНКІФ|THE)\\s+)+', '', 'i'), '[,\\s&]+(INC\\.?|INCORPORATED|CORPORATION|CORP\\.?|COMPANY|CO\\.?|PLC|S\\.A\\.|SE|AG|N\\.V\\.|U\\.S\\.A\\.|LIMITED|PUBLIC COMPANY LIMITED|HOLDINGS?|GROUP)([\\s,]|$).*$', '', 'i')) AS n))",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "value": {
+        "key": "dealprice",
+        "label": {
+          "uk": "Ціна угоди",
+          "en": "Deal price"
+        },
+        "format": "money",
+        "unit": "₴"
+      },
+      "date": {
+        "key": "deal_day",
+        "expr": "TRY_STRPTIME(dealdate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Дата угоди",
+          "en": "Deal date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "minaskprice",
+          "label": {
+            "uk": "Продають по",
+            "en": "Asking price"
+          },
+          "format": "money",
+          "unit": "₴"
+        }
+      ],
+      "where": "TRY_STRPTIME(dealdate, '%d.%m.%Y') >= current_date - INTERVAL 365 DAY",
+      "order_by": "TRY_STRPTIME(dealdate, '%d.%m.%Y') DESC NULLS LAST, capitalization DESC NULLS LAST",
+      "limit": 20
+    }
+  },
+  {
+    "id": "pfts-trading-results",
+    "name": "PFTS Stock Exchange — trading results by security, latest trading day",
+    "name_uk": "Біржа ПФТС — підсумки торгів за день",
+    "publisher": "PFTS Stock Exchange",
+    "publisher_uk": "Фондова біржа ПФТС",
+    "category": "finance",
+    "subcategory": "capital-markets",
+    "website": "https://pfts.ua/trade-info/trade-results",
+    "docs_url": "https://pfts.org.ua/tabdata/bs/security-period-result.html",
+    "license": "Exchange public data, attribution required",
+    "license_uk": "Публічні дані біржі",
+    "business_value": "What changed hands on PFTS on the latest trading day, security by security: turnover in hryvnia, number of shares and deals, opening and closing prices on the order book — every day is kept, so volumes and price moves build up over time.",
+    "business_value_uk": "Що купували й продавали на ПФТС за останній торговий день: обіг у гривні, кількість паперів і угод по кожній акції та облігації.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (trading days, final after 17:15)",
+    "tags": [
+      "stocks",
+      "shares",
+      "bonds",
+      "turnover",
+      "pfts",
+      "capital-markets"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://webdata.pfts.ua/sitedata/rest/result/2026-11-20/2099-12-31/security/*",
+      "key": [
+        "tradedate",
+        "ticker"
+      ],
+      "transform": {
+        "drop": [
+          "id"
+        ]
+      }
+    },
+    "sample_fields": [
+      "tradedate",
+      "ticker",
+      "security_amount",
+      "security_quantity",
+      "security_contracts",
+      "openprice",
+      "closeprice",
+      "currencyid"
+    ],
+    "notes": "Undocumented REST behind pfts.org.ua/tabdata/bs/security-period-result.html: result/{from}/{to}/security/{ticker|*}. A future end date (…/2099-12-31) clamps to the latest trading day. Since 2026-12-24 the pull asks for everything from 2026-11-20 on (~1,300 rows a month, grows slowly) so a gap in pulls never leaves holes in the 30-day turnover on the stock-market page; the typed table therefore holds many days (the display filters to the latest). Recipes have no rolling-date placeholder yet; move the start date forward now and then. security_* = all deals (market + negotiated + repo); market_* = order book with open/high/low/close; *_variation is the % change of turnover, not of price. Average price = security_amount / security_quantity. Tickers: letters = shares (see pfts-shares-quotes), digits = OVDP ISIN tail, O* corporate bonds, IF* funds, XS* eurobonds, USDUAH/EURUAH = currency swaps. Verified 2026-09-28.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "company",
+        "expr": "(SELECT (SELECT CASE WHEN n = upper(n) AND length(n) > 4 THEN array_to_string(list_transform(string_split(lower(n), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE n END FROM (SELECT trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(split_part(q.name, ' - ', 1), '[\"«»“”]|\\s*\\(.*\\)\\s*$', '', 'g'), '\\s+', ' ', 'g'), '^\\s*((ДПАТ|ПАТ|ПРАТ|ПрАТ|АТ|АБ|АКБ|АКЦІОНЕРНЕ ТОВАРИСТВО|ЗНВКІФ|ЗНКІФ|THE)\\s+)+', '', 'i'), '[,\\s&]+(INC\\.?|INCORPORATED|CORPORATION|CORP\\.?|COMPANY|CO\\.?|PLC|S\\.A\\.|SE|AG|N\\.V\\.|U\\.S\\.A\\.|LIMITED|PUBLIC COMPANY LIMITED|HOLDINGS?|GROUP)([\\s,]|$).*$', '', 'i')) AS n)) FROM t_pfts_shares_quotes q WHERE q.ticker = t_pfts_trading_results.ticker LIMIT 1)",
+        "label": {
+          "uk": "Компанія",
+          "en": "Company"
+        }
+      },
+      "value": {
+        "key": "security_amount",
+        "label": {
+          "uk": "Обіг",
+          "en": "Turnover"
+        },
+        "format": "money",
+        "unit": "₴"
+      },
+      "date": {
+        "key": "trade_day",
+        "expr": "TRY_STRPTIME(tradedate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Торги",
+          "en": "Trading day"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "avg_price",
+          "expr": "security_amount / nullif(security_quantity, 0)",
+          "label": {
+            "uk": "Середня ціна",
+            "en": "Average price"
+          },
+          "format": "money",
+          "unit": "₴"
+        },
+        {
+          "key": "security_contracts",
+          "label": {
+            "uk": "Угод",
+            "en": "Deals"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "ticker IN (SELECT ticker FROM t_pfts_shares_quotes) AND security_amount > 0 AND TRY_STRPTIME(tradedate, '%d.%m.%Y') = (SELECT max(TRY_STRPTIME(tradedate, '%d.%m.%Y')) FROM t_pfts_trading_results)",
+      "order_by": "security_amount DESC",
+      "limit": 20
+    }
+  }
+]

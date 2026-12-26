@@ -1,0 +1,1046 @@
+{
+  "sources": [
+    {
+      "id": "nbu-exchange-rates",
+      "name": "NBU official exchange rates",
+      "name_uk": "Офіційний курс гривні НБУ",
+      "publisher": "National Bank of Ukraine",
+      "publisher_uk": "Національний банк України",
+      "category": "finance",
+      "subcategory": "currency",
+      "website": "https://bank.gov.ua/",
+      "docs_url": "https://bank.gov.ua/ua/open-data/api-dev",
+      "license": "Open data (bank.gov.ua)",
+      "license_uk": "Відкриті дані",
+      "business_value": "The official UAH rate for every currency, the reference for contracts, customs and accounting.",
+      "business_value_uk": "Офіційний курс гривні до всіх валют — основа для договорів, митниці й бухобліку.",
+      "refresh_seconds": 3600,
+      "upstream_refresh": "daily (published ~16:00 Kyiv for the next day)",
+      "tags": [
+        "currency",
+        "uah",
+        "nbu",
+        "macro"
+      ],
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange",
+        "params": {
+          "json": ""
+        },
+        "key": [
+          "r030"
+        ]
+      },
+      "sample_fields": [
+        "r030",
+        "txt",
+        "rate",
+        "cc",
+        "exchangedate"
+      ],
+      "display": {
+        "kind": "table",
+        "title": {
+          "key": "currency",
+          "expr": "CASE \"cc\" WHEN 'USD' THEN 'Долар США' WHEN 'EUR' THEN 'Євро' WHEN 'PLN' THEN 'Польський злотий' WHEN 'GBP' THEN 'Фунт стерлінгів' WHEN 'CHF' THEN 'Швейцарський франк' WHEN 'CNY' THEN 'Китайський юань' WHEN 'TRY' THEN '10 турецьких лір' WHEN 'CZK' THEN 'Чеська крона' WHEN 'JPY' THEN '100 японських єн' WHEN 'CAD' THEN 'Канадський долар' WHEN 'AUD' THEN 'Австралійський долар' WHEN 'SEK' THEN 'Шведська крона' WHEN 'NOK' THEN 'Норвезька крона' WHEN 'DKK' THEN 'Данська крона' WHEN 'HUF' THEN '100 угорських форинтів' WHEN 'RON' THEN 'Румунський лей' WHEN 'MDL' THEN 'Молдовський лей' WHEN 'KZT' THEN '100 казахстанських теньге' WHEN 'GEL' THEN 'Грузинський ларі' WHEN 'AED' THEN 'Дирхам ОАЕ' ELSE \"txt\" END",
+          "label": {
+            "uk": "Валюта",
+            "en": "Currency"
+          },
+          "map": {
+            "Долар США": {
+              "uk": "Долар США",
+              "en": "US dollar"
+            },
+            "Євро": {
+              "uk": "Євро",
+              "en": "Euro"
+            },
+            "Польський злотий": {
+              "uk": "Польський злотий",
+              "en": "Polish zloty"
+            },
+            "Фунт стерлінгів": {
+              "uk": "Фунт стерлінгів",
+              "en": "British pound"
+            },
+            "Швейцарський франк": {
+              "uk": "Швейцарський франк",
+              "en": "Swiss franc"
+            },
+            "Китайський юань": {
+              "uk": "Китайський юань",
+              "en": "Chinese yuan"
+            },
+            "10 турецьких лір": {
+              "uk": "10 турецьких лір",
+              "en": "10 Turkish lira"
+            },
+            "Чеська крона": {
+              "uk": "Чеська крона",
+              "en": "Czech koruna"
+            },
+            "100 японських єн": {
+              "uk": "100 японських єн",
+              "en": "100 Japanese yen"
+            },
+            "Канадський долар": {
+              "uk": "Канадський долар",
+              "en": "Canadian dollar"
+            },
+            "Австралійський долар": {
+              "uk": "Австралійський долар",
+              "en": "Australian dollar"
+            },
+            "Шведська крона": {
+              "uk": "Шведська крона",
+              "en": "Swedish krona"
+            },
+            "Норвезька крона": {
+              "uk": "Норвезька крона",
+              "en": "Norwegian krone"
+            },
+            "Данська крона": {
+              "uk": "Данська крона",
+              "en": "Danish krone"
+            },
+            "100 угорських форинтів": {
+              "uk": "100 угорських форинтів",
+              "en": "100 Hungarian forints"
+            },
+            "Румунський лей": {
+              "uk": "Румунський лей",
+              "en": "Romanian leu"
+            },
+            "Молдовський лей": {
+              "uk": "Молдовський лей",
+              "en": "Moldovan leu"
+            },
+            "100 казахстанських теньге": {
+              "uk": "100 казахстанських теньге",
+              "en": "100 Kazakh tenge"
+            },
+            "Грузинський ларі": {
+              "uk": "Грузинський ларі",
+              "en": "Georgian lari"
+            },
+            "Дирхам ОАЕ": {
+              "uk": "Дирхам ОАЕ",
+              "en": "UAE dirham"
+            }
+          }
+        },
+        "value": {
+          "key": "rate",
+          "expr": "\"rate\" * CASE WHEN \"cc\" IN ('JPY', 'HUF', 'KZT') THEN 100 WHEN \"cc\" = 'TRY' THEN 10 ELSE 1 END",
+          "label": {
+            "uk": "Курс НБУ",
+            "en": "NBU rate"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        "date": {
+          "key": "day",
+          "expr": "TRY_STRPTIME(\"exchangedate\", '%d.%m.%Y')",
+          "label": {
+            "uk": "На дату",
+            "en": "As of date"
+          },
+          "format": "date"
+        },
+        "where": "\"rate\" > 0 AND \"cc\" IN ('USD', 'EUR', 'PLN', 'GBP', 'CHF', 'CNY', 'TRY', 'CZK', 'JPY', 'CAD', 'AUD', 'SEK', 'NOK', 'DKK', 'HUF', 'RON', 'MDL', 'KZT', 'GEL', 'AED')",
+        "order_by": "list_position(['USD', 'EUR', 'PLN', 'GBP', 'CHF', 'CNY', 'TRY', 'CZK', 'JPY', 'CAD', 'AUD', 'SEK', 'NOK', 'DKK', 'HUF', 'RON', 'MDL', 'KZT', 'GEL', 'AED'], \"cc\") ASC",
+        "limit": 20
+      }
+    },
+    {
+      "id": "monobank-currency",
+      "name": "Monobank currency rates",
+      "name_uk": "Курси валют Monobank",
+      "publisher": "Monobank (Universal Bank)",
+      "publisher_uk": "monobank (АТ «Універсал Банк»)",
+      "category": "finance",
+      "subcategory": "currency",
+      "website": "https://monobank.ua/",
+      "docs_url": "https://api.monobank.ua/docs/",
+      "license": "Public API (rate-limited, 1 request per minute)",
+      "license_uk": "Публічний API",
+      "business_value": "Retail buy and sell rates from the largest online-only bank — what your customers actually pay for dollars and euros.",
+      "business_value_uk": "Роздрібні курси купівлі й продажу — скільки насправді платять ваші клієнти за долар і євро.",
+      "refresh_seconds": 900,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "currency",
+        "retail",
+        "bank"
+      ],
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://api.monobank.ua/bank/currency",
+        "key": [
+          "currencyCodeA",
+          "currencyCodeB"
+        ]
+      },
+      "sample_fields": [
+        "currencyCodeA",
+        "currencyCodeB",
+        "date",
+        "rateBuy",
+        "rateSell",
+        "rateCross"
+      ],
+      "display": {
+        "kind": "table",
+        "title": {
+          "key": "currency",
+          "expr": "CASE \"currencyCodeA\" WHEN 840 THEN 'Долар США' WHEN 978 THEN 'Євро' WHEN 985 THEN 'Польський злотий' WHEN 826 THEN 'Фунт стерлінгів' WHEN 756 THEN 'Швейцарський франк' WHEN 156 THEN 'Китайський юань' WHEN 949 THEN '10 турецьких лір' WHEN 203 THEN 'Чеська крона' WHEN 392 THEN '100 японських єн' WHEN 124 THEN 'Канадський долар' WHEN 36 THEN 'Австралійський долар' WHEN 752 THEN 'Шведська крона' WHEN 578 THEN 'Норвезька крона' WHEN 208 THEN 'Данська крона' WHEN 348 THEN '100 угорських форинтів' WHEN 946 THEN 'Румунський лей' WHEN 498 THEN 'Молдовський лей' WHEN 981 THEN 'Грузинський ларі' WHEN 784 THEN 'Дирхам ОАЕ' WHEN 376 THEN 'Ізраїльський шекель' END",
+          "label": {
+            "uk": "Валюта",
+            "en": "Currency"
+          },
+          "map": {
+            "Долар США": {
+              "uk": "Долар США",
+              "en": "US dollar"
+            },
+            "Євро": {
+              "uk": "Євро",
+              "en": "Euro"
+            },
+            "Польський злотий": {
+              "uk": "Польський злотий",
+              "en": "Polish zloty"
+            },
+            "Фунт стерлінгів": {
+              "uk": "Фунт стерлінгів",
+              "en": "British pound"
+            },
+            "Швейцарський франк": {
+              "uk": "Швейцарський франк",
+              "en": "Swiss franc"
+            },
+            "Китайський юань": {
+              "uk": "Китайський юань",
+              "en": "Chinese yuan"
+            },
+            "10 турецьких лір": {
+              "uk": "10 турецьких лір",
+              "en": "10 Turkish lira"
+            },
+            "Чеська крона": {
+              "uk": "Чеська крона",
+              "en": "Czech koruna"
+            },
+            "100 японських єн": {
+              "uk": "100 японських єн",
+              "en": "100 Japanese yen"
+            },
+            "Канадський долар": {
+              "uk": "Канадський долар",
+              "en": "Canadian dollar"
+            },
+            "Австралійський долар": {
+              "uk": "Австралійський долар",
+              "en": "Australian dollar"
+            },
+            "Шведська крона": {
+              "uk": "Шведська крона",
+              "en": "Swedish krona"
+            },
+            "Норвезька крона": {
+              "uk": "Норвезька крона",
+              "en": "Norwegian krone"
+            },
+            "Данська крона": {
+              "uk": "Данська крона",
+              "en": "Danish krone"
+            },
+            "100 угорських форинтів": {
+              "uk": "100 угорських форинтів",
+              "en": "100 Hungarian forints"
+            },
+            "Румунський лей": {
+              "uk": "Румунський лей",
+              "en": "Romanian leu"
+            },
+            "Молдовський лей": {
+              "uk": "Молдовський лей",
+              "en": "Moldovan leu"
+            },
+            "Грузинський ларі": {
+              "uk": "Грузинський ларі",
+              "en": "Georgian lari"
+            },
+            "Дирхам ОАЕ": {
+              "uk": "Дирхам ОАЕ",
+              "en": "UAE dirham"
+            },
+            "Ізраїльський шекель": {
+              "uk": "Ізраїльський шекель",
+              "en": "Israeli shekel"
+            }
+          }
+        },
+        "value": {
+          "key": "buy",
+          "expr": "coalesce(\"rateBuy\", \"rateCross\") * CASE \"currencyCodeA\" WHEN 392 THEN 100 WHEN 348 THEN 100 WHEN 949 THEN 10 ELSE 1 END",
+          "label": {
+            "uk": "Купує",
+            "en": "Buys"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        "meta": [
+          {
+            "key": "sell",
+            "expr": "coalesce(\"rateSell\", \"rateCross\") * CASE \"currencyCodeA\" WHEN 392 THEN 100 WHEN 348 THEN 100 WHEN 949 THEN 10 ELSE 1 END",
+            "label": {
+              "uk": "Продає",
+              "en": "Sells"
+            },
+            "format": "money",
+            "unit": "₴",
+            "digits": 2
+          },
+          {
+            "key": "at",
+            "expr": "make_timestamp(CAST(\"date\" AS BIGINT) * 1000000)",
+            "label": {
+              "uk": "Оновлено",
+              "en": "Updated"
+            },
+            "format": "ago"
+          }
+        ],
+        "where": "\"currencyCodeB\" = 980 AND \"currencyCodeA\" IN (840, 978, 985, 826, 756, 156, 949, 203, 392, 124, 36, 752, 578, 208, 348, 946, 498, 981, 784, 376)",
+        "order_by": "list_position([840, 978, 985, 826, 756, 156, 949, 203, 392, 124, 36, 752, 578, 208, 348, 946, 498, 981, 784, 376], \"currencyCodeA\") ASC",
+        "limit": 20
+      }
+    },
+    {
+      "id": "privatbank-cash-rates",
+      "name": "PrivatBank cash exchange rates",
+      "name_uk": "Готівковий курс ПриватБанку",
+      "publisher": "PrivatBank",
+      "publisher_uk": "ПриватБанк",
+      "category": "finance",
+      "subcategory": "currency",
+      "website": "https://privatbank.ua/",
+      "docs_url": "https://api.privatbank.ua/",
+      "license": "Public API",
+      "license_uk": "Публічний API",
+      "business_value": "Cash USD/EUR rates at the largest bank branch network — the street rate benchmark.",
+      "business_value_uk": "Курс долара й євро в касах найбільшої мережі відділень — орієнтир «вуличного» курсу.",
+      "refresh_seconds": 1800,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "currency",
+        "cash",
+        "bank"
+      ],
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://api.privatbank.ua/p24api/pubinfo",
+        "params": {
+          "exchange": "",
+          "coursid": "5"
+        },
+        "key": [
+          "ccy",
+          "base_ccy"
+        ]
+      },
+      "sample_fields": [
+        "ccy",
+        "base_ccy",
+        "buy",
+        "sale"
+      ],
+      "display": {
+        "kind": "table",
+        "title": {
+          "key": "currency",
+          "expr": "CASE \"ccy\" WHEN 'USD' THEN 'Долар США' WHEN 'EUR' THEN 'Євро' WHEN 'PLN' THEN 'Польський злотий' WHEN 'GBP' THEN 'Фунт стерлінгів' ELSE \"ccy\" END",
+          "label": {
+            "uk": "Валюта",
+            "en": "Currency"
+          },
+          "map": {
+            "Долар США": {
+              "uk": "Долар США",
+              "en": "US dollar"
+            },
+            "Євро": {
+              "uk": "Євро",
+              "en": "Euro"
+            },
+            "Польський злотий": {
+              "uk": "Польський злотий",
+              "en": "Polish zloty"
+            },
+            "Фунт стерлінгів": {
+              "uk": "Фунт стерлінгів",
+              "en": "British pound"
+            }
+          }
+        },
+        "value": {
+          "key": "buy",
+          "expr": "TRY_CAST(\"buy\" AS DOUBLE)",
+          "label": {
+            "uk": "Купує",
+            "en": "Buys"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        "meta": [
+          {
+            "key": "sale",
+            "expr": "TRY_CAST(\"sale\" AS DOUBLE)",
+            "label": {
+              "uk": "Продає",
+              "en": "Sells"
+            },
+            "format": "money",
+            "unit": "₴",
+            "digits": 2
+          },
+          {
+            "key": "_fetched_at",
+            "label": {
+              "uk": "Оновлено",
+              "en": "Updated"
+            },
+            "format": "ago"
+          }
+        ],
+        "where": "\"base_ccy\" = 'UAH'",
+        "order_by": "CASE \"ccy\" WHEN 'USD' THEN 0 WHEN 'EUR' THEN 1 WHEN 'PLN' THEN 2 ELSE 9 END ASC"
+      }
+    },
+    {
+      "id": "prozorro-tenders-latest",
+      "name": "Prozorro — new and updated tenders",
+      "name_uk": "Prozorro — нові й оновлені тендери",
+      "publisher": "Prozorro / Ministry of Economy",
+      "publisher_uk": "ДП «Прозорро»",
+      "category": "procurement",
+      "subcategory": "tenders",
+      "website": "https://prozorro.gov.ua/",
+      "docs_url": "https://prozorro-api-docs.readthedocs.io/",
+      "license": "Open data (CC BY 4.0)",
+      "license_uk": "Відкриті дані (CC BY 4.0)",
+      "business_value": "Every public tender as it changes: who buys what, expected value, deadlines — the sales pipeline for anyone selling to the state.",
+      "business_value_uk": "Кожен державний тендер у момент змін: хто що купує, очікувана вартість і строки — готова воронка продажів державі.",
+      "refresh_seconds": 1800,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "procurement",
+        "tenders",
+        "b2g",
+        "prozorro"
+      ],
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://public.api.openprocurement.org/api/2.5/tenders",
+        "params": {
+          "descending": "1",
+          "limit": "100"
+        },
+        "records_path": "data",
+        "key": [
+          "id"
+        ],
+        "expand": {
+          "url": "https://public.api.openprocurement.org/api/2.5/tenders/{id}",
+          "records_path": "data",
+          "max": 60,
+          "concurrency": 4
+        },
+        "max_records": 200
+      },
+      "sample_fields": [
+        "id",
+        "tenderID",
+        "title",
+        "status",
+        "procurementMethodType",
+        "value.amount",
+        "procuringEntity.name",
+        "dateModified",
+        "tenderPeriod.endDate"
+      ],
+      "display": {
+        "kind": "cards",
+        "title": {
+          "key": "title",
+          "expr": "list_transform([regexp_replace(regexp_replace(coalesce(NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(coalesce(NULLIF(trim(\"title\"), ''), \"items\"[1].\"description\"), '\\s+', ' ', 'g'), '(?i)^[\\s«\\\"]*(код\\s+)?(за\\s+)?(дк\\s*021\\s*:?\\s*2015\\s*)?[-–—:«\\\"\\s]*(код\\s+|\\S*_)?\\d{8}-\\d\\s*[-–—:»\\\"\\s]*', ''), '\\s*\\([^()]*(\\d{8}-\\d|(?i:дк\\s*021))[^()]*\\)', '', 'g'), '(?i)[\\s,;:(–—-]*((згідно|відповідно\\s+до|за)\\s+(з\\s+)?(код\\S*\\s+)?(національного\\s+)?(класифікатор\\S*|дк\\s*021)|\\(?\\s*(код\\s+)?(згідно\\s+)?(з\\s+)?(національного\\s+)?(класифікатор\\S*\\s+україни\\s+)?дк\\s*021|\\(?\\s*код\\s+\\d{8}-\\d|\\(\\s*\\d{8}-\\d).*$', ''), '[\\s,;:–—-]+$', '')), ''), trim(regexp_replace(coalesce(NULLIF(trim(\"title\"), ''), \"items\"[1].\"description\"), '\\s+', ' ', 'g'))), '^([^\"]*)\"$', '\\1'), '^\"([^\"]*)$', '\\1')], lambda s: upper(left(s, 1)) || substr(CASE WHEN length(s) > 160 THEN rtrim(left(s, 159), ' ,;:-') || '…' ELSE s END, 2))[1]"
+        },
+        "subtitle": {
+          "key": "procuringEntity.name",
+          "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(\"procuringEntity\".\"name\" AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')"
+        },
+        "value": {
+          "key": "value.amount",
+          "label": {
+            "uk": "Очікувана вартість",
+            "en": "Expected value"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        "date": {
+          "key": "dateModified",
+          "label": {
+            "uk": "Оновлено",
+            "en": "Updated"
+          },
+          "format": "ago"
+        },
+        "badge": {
+          "key": "status",
+          "format": "badge",
+          "map": {
+            "active.enquiries": {
+              "uk": "Уточнення",
+              "en": "Clarifications"
+            },
+            "active.tendering": {
+              "uk": "Приймає пропозиції",
+              "en": "Accepting bids"
+            },
+            "active.pre-qualification": {
+              "uk": "Перевірка учасників",
+              "en": "Pre-qualification"
+            },
+            "active.pre-qualification.stand-still": {
+              "uk": "Перевірка учасників",
+              "en": "Pre-qualification"
+            },
+            "active.auction": {
+              "uk": "Аукціон",
+              "en": "Auction"
+            },
+            "active.qualification": {
+              "uk": "Визначення переможця",
+              "en": "Choosing winner"
+            },
+            "active.qualification.stand-still": {
+              "uk": "Визначення переможця",
+              "en": "Choosing winner"
+            },
+            "active.awarded": {
+              "uk": "Є переможець",
+              "en": "Winner chosen"
+            },
+            "active": {
+              "uk": "Активний",
+              "en": "Active"
+            },
+            "complete": {
+              "uk": "Завершено",
+              "en": "Completed"
+            },
+            "unsuccessful": {
+              "uk": "Не відбувся",
+              "en": "Failed"
+            },
+            "cancelled": {
+              "uk": "Скасовано",
+              "en": "Canceled"
+            },
+            "active.stage2.pending": {
+              "uk": "Другий етап",
+              "en": "Second stage"
+            },
+            "active.stage2.waiting": {
+              "uk": "Другий етап",
+              "en": "Second stage"
+            }
+          }
+        },
+        "meta": [
+          {
+            "key": "winner",
+            "expr": "regexp_replace(replace(regexp_replace(regexp_replace(regexp_replace(list_reduce([trim(regexp_replace(CAST(replace(list_filter(\"awards\", lambda a: a.\"status\" = 'active')[1].\"suppliers\"[1].\"name\", chr(173), '') AS VARCHAR), '\\s+', ' ', 'g')), 'товариство з обмеженою \\S+=ТОВ', 'товариство з додатковою \\S+=ТДВ', 'приватне акц\\S+ товариство=ПрАТ', 'публ\\S+ акц\\S+ товариство=ПАТ', 'акц\\S+ товариство=АТ', 'комунальне некомерц\\S+ п\\S+=КНП', 'комунальне п.дприємство=КП', '(державне|доч.рнє) п.дприємство=ДП', 'приватне п.дприємство=ПП', '(селянське \\(?)?фермерське\\)? господарство=ФГ', 'приватна ф.рма=ПФ', 'громадська орган.зац.я=ГО', 'державна установа=ДУ', 'ф.зична особа.п.дприємець=ФОП'], lambda acc, pat: regexp_replace(acc, '^' || split_part(pat, '=', 1) || ' ', split_part(pat, '=', 2) || ' ', 'i')), '[“”„«»]', '\"', 'g'), '(^|\\s)\"\\s+([\\p{L}\\d])', '\\1\"\\2', 'g'), '\"([\\p{L}\\d])', '«\\1', 'g'), '\"', '»'), '([^\\s«(])«', '\\1 «', 'g')",
+            "label": {
+              "uk": "Переможець",
+              "en": "Winner"
+            }
+          },
+          {
+            "key": "winning_bid",
+            "expr": "CASE WHEN len(list_filter(\"awards\", lambda a: a.\"status\" = 'active')) = 1 AND round(list_filter(\"awards\", lambda a: a.\"status\" = 'active')[1].\"value\".\"amount\") <> round(\"value\".\"amount\") THEN list_filter(\"awards\", lambda a: a.\"status\" = 'active')[1].\"value\".\"amount\" END",
+            "label": {
+              "uk": "Ціна переможця",
+              "en": "Winning bid"
+            },
+            "format": "money",
+            "unit": "₴",
+            "digits": 0
+          },
+          {
+            "key": "tenderPeriod.endDate",
+            "expr": "CASE WHEN \"status\" IN ('active.enquiries', 'active.tendering') AND \"tenderPeriod\".\"endDate\" > (now() AT TIME ZONE 'UTC') THEN \"tenderPeriod\".\"endDate\" END",
+            "label": {
+              "uk": "Подати до",
+              "en": "Bid by"
+            },
+            "format": "datetime"
+          },
+          {
+            "key": "procuringEntity.address.region",
+            "label": {
+              "uk": "Регіон",
+              "en": "Region"
+            }
+          }
+        ],
+        "link": {
+          "key": "tenderID",
+          "expr": "'https://prozorro.gov.ua/tender/' || \"tenderID\"",
+          "format": "link"
+        },
+        "where": "\"value\".\"amount\" > 0 AND coalesce(\"value\".\"currency\", 'UAH') = 'UAH' AND \"title\" IS NOT NULL",
+        "order_by": "(\"status\" = 'active.tendering') DESC, \"dateModified\" DESC"
+      }
+    },
+    {
+      "id": "datagov-datasets-latest",
+      "name": "data.gov.ua — recently updated datasets",
+      "name_uk": "data.gov.ua — щойно оновлені набори даних",
+      "publisher": "Ministry of Digital Transformation (data.gov.ua, CKAN)",
+      "publisher_uk": "Міністерство цифрової трансформації України",
+      "category": "open-data",
+      "subcategory": "portal",
+      "website": "https://data.gov.ua/",
+      "docs_url": "https://data.gov.ua/pages/api",
+      "license": "CC BY 4.0",
+      "license_uk": "Відкриті дані (CC BY 4.0)",
+      "business_value": "The national open-data portal's freshest datasets with their download links — the index of every other government dataset.",
+      "business_value_uk": "Найсвіжіші набори національного порталу з посиланнями на файли — покажчик усіх інших державних даних.",
+      "refresh_seconds": 21600,
+      "upstream_refresh": "hourly",
+      "tags": [
+        "ckan",
+        "open-data",
+        "government",
+        "index"
+      ],
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://data.gov.ua/api/3/action/package_search",
+        "params": {
+          "sort": "metadata_modified desc",
+          "rows": "100"
+        },
+        "records_path": "result.results",
+        "key": [
+          "id"
+        ]
+      },
+      "sample_fields": [
+        "id",
+        "name",
+        "title",
+        "organization.title",
+        "metadata_modified",
+        "resources"
+      ],
+      "display": {
+        "kind": "cards",
+        "title": {
+          "key": "title"
+        },
+        "subtitle": {
+          "key": "organization.title"
+        },
+        "date": {
+          "key": "metadata_modified",
+          "expr": "TRY_CAST(\"metadata_modified\" AS TIMESTAMP)",
+          "label": {
+            "uk": "Оновлено",
+            "en": "Updated"
+          },
+          "format": "ago"
+        },
+        "meta": [
+          {
+            "key": "update_frequency",
+            "label": {
+              "uk": "Оновлюється",
+              "en": "Updates"
+            },
+            "map": {
+              "more than once a day": {
+                "uk": "кілька разів на день",
+                "en": "several times a day"
+              },
+              "once a day": {
+                "uk": "щодня",
+                "en": "daily"
+              },
+              "once a week": {
+                "uk": "щотижня",
+                "en": "weekly"
+              },
+              "once a month": {
+                "uk": "щомісяця",
+                "en": "monthly"
+              },
+              "once a quarter": {
+                "uk": "щокварталу",
+                "en": "quarterly"
+              },
+              "once a half year": {
+                "uk": "раз на пів року",
+                "en": "twice a year"
+              },
+              "once a year": {
+                "uk": "щороку",
+                "en": "yearly"
+              },
+              "no longer updated": {
+                "uk": "більше не оновлюється",
+                "en": "no longer updated"
+              },
+              "immediately after making changes": {
+                "uk": "одразу після змін",
+                "en": "right after changes"
+              }
+            }
+          },
+          {
+            "key": "num_resources",
+            "label": {
+              "uk": "Файлів",
+              "en": "Files"
+            },
+            "format": "number",
+            "digits": 0
+          }
+        ],
+        "link": {
+          "key": "name",
+          "expr": "'https://data.gov.ua/dataset/' || \"name\"",
+          "format": "link"
+        },
+        "where": "\"title\" IS NOT NULL AND coalesce(\"private\", false) = false",
+        "order_by": "TRY_CAST(\"metadata_modified\" AS TIMESTAMP) DESC"
+      }
+    },
+    {
+      "id": "deepstate-frontline",
+      "name": "DeepStateMap — current front line",
+      "name_uk": "DeepStateMap — актуальна лінія фронту",
+      "publisher": "DeepState UA",
+      "publisher_uk": "DeepState",
+      "category": "security",
+      "subcategory": "war-map",
+      "website": "https://deepstatemap.live/",
+      "docs_url": "https://deepstatemap.live/",
+      "license": "Publicly served JSON; attribution to DeepState",
+      "license_uk": "Вільний доступ, з посиланням на DeepState",
+      "business_value": "Occupied, contested and liberated areas on the map — the basis for logistics, insurance and expansion decisions.",
+      "business_value_uk": "Окуповані, спірні й звільнені території на мапі — основа для рішень щодо логістики, страхування та розширення.",
+      "refresh_seconds": 3600,
+      "upstream_refresh": "daily",
+      "tags": [
+        "war",
+        "map",
+        "geojson",
+        "occupation"
+      ],
+      "recipe": {
+        "kind": "geojson",
+        "url": "https://deepstatemap.live/api/history/last",
+        "records_path": "map.features",
+        "max_records": 5000
+      },
+      "sample_fields": [
+        "name",
+        "_geometry_type",
+        "_lon",
+        "_lat",
+        "fill"
+      ],
+      "notes": "Region-level polygons published by DeepState; no real-time strike locations.",
+      "display": {
+        "kind": "table",
+        "title": {
+          "key": "category",
+          "expr": "CASE t_deepstate_frontline.\"fill\" WHEN '#a52714' THEN 'Окуповані ділянки' WHEN '#0f9d58' THEN 'Звільнені ділянки' WHEN '#bcaaa4' THEN 'Ділянки з невідомим статусом' ELSE CASE WHEN t_deepstate_frontline.\"name\" LIKE 'Напрямок удару%' THEN 'Напрямки ударів' WHEN t_deepstate_frontline.\"name\" LIKE 'Аеродром%' THEN 'Аеродроми ворога' WHEN t_deepstate_frontline.\"_geometry_type\" = 'Point' THEN 'Позначені підрозділи й об''єкти ворога' END END",
+          "label": {
+            "uk": "Що на мапі",
+            "en": "On the map"
+          },
+          "map": {
+            "Позначені підрозділи й об'єкти ворога": {
+              "uk": "Позначені підрозділи й об'єкти ворога",
+              "en": "Marked enemy units and sites"
+            },
+            "Напрямки ударів": {
+              "uk": "Напрямки ударів",
+              "en": "Attack directions"
+            },
+            "Звільнені ділянки": {
+              "uk": "Звільнені ділянки",
+              "en": "Liberated areas"
+            },
+            "Аеродроми ворога": {
+              "uk": "Аеродроми ворога",
+              "en": "Enemy airfields"
+            },
+            "Ділянки з невідомим статусом": {
+              "uk": "Ділянки з невідомим статусом",
+              "en": "Areas with unknown status"
+            },
+            "Окуповані ділянки": {
+              "uk": "Окуповані ділянки",
+              "en": "Occupied areas"
+            }
+          }
+        },
+        "value": {
+          "key": "count",
+          "expr": "(SELECT count(*) FROM t_deepstate_frontline x WHERE CASE x.\"fill\" WHEN '#a52714' THEN 'Окуповані ділянки' WHEN '#0f9d58' THEN 'Звільнені ділянки' WHEN '#bcaaa4' THEN 'Ділянки з невідомим статусом' ELSE CASE WHEN x.\"name\" LIKE 'Напрямок удару%' THEN 'Напрямки ударів' WHEN x.\"name\" LIKE 'Аеродром%' THEN 'Аеродроми ворога' WHEN x.\"_geometry_type\" = 'Point' THEN 'Позначені підрозділи й об''єкти ворога' END END = CASE t_deepstate_frontline.\"fill\" WHEN '#a52714' THEN 'Окуповані ділянки' WHEN '#0f9d58' THEN 'Звільнені ділянки' WHEN '#bcaaa4' THEN 'Ділянки з невідомим статусом' ELSE CASE WHEN t_deepstate_frontline.\"name\" LIKE 'Напрямок удару%' THEN 'Напрямки ударів' WHEN t_deepstate_frontline.\"name\" LIKE 'Аеродром%' THEN 'Аеродроми ворога' WHEN t_deepstate_frontline.\"_geometry_type\" = 'Point' THEN 'Позначені підрозділи й об''єкти ворога' END END)",
+          "label": {
+            "uk": "Об'єктів на мапі",
+            "en": "Map features"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        "date": {
+          "key": "_fetched_at",
+          "label": {
+            "uk": "Оновлено",
+            "en": "Updated"
+          },
+          "format": "ago"
+        },
+        "where": "rowid IN (SELECT min(x.rowid) FROM t_deepstate_frontline x WHERE CASE x.\"fill\" WHEN '#a52714' THEN 'Окуповані ділянки' WHEN '#0f9d58' THEN 'Звільнені ділянки' WHEN '#bcaaa4' THEN 'Ділянки з невідомим статусом' ELSE CASE WHEN x.\"name\" LIKE 'Напрямок удару%' THEN 'Напрямки ударів' WHEN x.\"name\" LIKE 'Аеродром%' THEN 'Аеродроми ворога' WHEN x.\"_geometry_type\" = 'Point' THEN 'Позначені підрозділи й об''єкти ворога' END END IS NOT NULL GROUP BY CASE x.\"fill\" WHEN '#a52714' THEN 'Окуповані ділянки' WHEN '#0f9d58' THEN 'Звільнені ділянки' WHEN '#bcaaa4' THEN 'Ділянки з невідомим статусом' ELSE CASE WHEN x.\"name\" LIKE 'Напрямок удару%' THEN 'Напрямки ударів' WHEN x.\"name\" LIKE 'Аеродром%' THEN 'Аеродроми ворога' WHEN x.\"_geometry_type\" = 'Point' THEN 'Позначені підрозділи й об''єкти ворога' END END)",
+        "order_by": "\"value\" DESC"
+      }
+    },
+    {
+      "id": "rss-ukrainska-pravda",
+      "name": "Ukrainska Pravda — news feed",
+      "name_uk": "Українська правда — стрічка новин",
+      "publisher": "Ukrainska Pravda",
+      "publisher_uk": "Українська правда",
+      "category": "media",
+      "subcategory": "news",
+      "website": "https://www.pravda.com.ua/",
+      "docs_url": "https://www.pravda.com.ua/rss/",
+      "license": "RSS, headlines and summaries",
+      "license_uk": "Заголовки й анонси з посиланням на джерело",
+      "business_value": "The most-read Ukrainian news outlet, minute by minute — regulation, politics, and the events that move markets.",
+      "business_value_uk": "Найчитаніше українське видання щохвилини — регуляторні зміни, політика й події, що рухають ринки.",
+      "refresh_seconds": 900,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "news",
+        "rss",
+        "politics"
+      ],
+      "recipe": {
+        "kind": "rss",
+        "url": "https://www.pravda.com.ua/rss/",
+        "key": [
+          "id"
+        ]
+      },
+      "sample_fields": [
+        "title",
+        "link",
+        "published_at",
+        "summary"
+      ],
+      "display": {
+        "kind": "cards",
+        "title": {
+          "key": "title"
+        },
+        "subtitle": {
+          "key": "author",
+          "expr": "regexp_replace(trim(\"author\"), '\\s*,\\s*', ', ', 'g')"
+        },
+        "date": {
+          "key": "published_at",
+          "label": {
+            "uk": "Опубліковано",
+            "en": "Published"
+          },
+          "format": "ago"
+        },
+        "link": {
+          "key": "link",
+          "format": "link"
+        },
+        "where": "\"title\" IS NOT NULL",
+        "order_by": "\"published_at\" DESC"
+      }
+    },
+    {
+      "id": "rss-ukrinform-latest",
+      "name": "Ukrinform — latest news",
+      "name_uk": "Укрінформ — останні новини",
+      "publisher": "Ukrinform (national news agency)",
+      "publisher_uk": "Укрінформ",
+      "category": "media",
+      "subcategory": "news",
+      "website": "https://www.ukrinform.ua/",
+      "docs_url": "https://www.ukrinform.ua/rss",
+      "license": "RSS, headlines and summaries",
+      "license_uk": "Заголовки й анонси з посиланням на джерело",
+      "business_value": "The state news agency wire — official announcements, ministries, regions, economy — before the press rewrites them.",
+      "business_value_uk": "Стрічка державного агентства: заяви міністерств, новини регіонів та економіки ще до переказів у пресі.",
+      "refresh_seconds": 900,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "news",
+        "rss",
+        "official"
+      ],
+      "recipe": {
+        "kind": "rss",
+        "url": "https://www.ukrinform.ua/rss/block-lastnews",
+        "key": [
+          "id"
+        ]
+      },
+      "sample_fields": [
+        "title",
+        "link",
+        "published_at",
+        "summary"
+      ],
+      "display": {
+        "kind": "cards",
+        "title": {
+          "key": "title"
+        },
+        "date": {
+          "key": "published_at",
+          "label": {
+            "uk": "Опубліковано",
+            "en": "Published"
+          },
+          "format": "ago"
+        },
+        "badge": {
+          "key": "rubric",
+          "expr": "translate(trim(\"tags\"[1]), 'aceiopxACEIOPXHKMTB', 'асеіорхАСЕІОРХНКМТВ')",
+          "format": "badge"
+        },
+        "link": {
+          "key": "link",
+          "format": "link"
+        },
+        "where": "\"title\" IS NOT NULL",
+        "order_by": "\"published_at\" DESC"
+      }
+    },
+    {
+      "id": "alerts-in-ua-active",
+      "name": "alerts.in.ua — active air-raid alerts",
+      "name_uk": "alerts.in.ua — повітряні тривоги зараз",
+      "publisher": "alerts.in.ua (volunteer project on official alert data)",
+      "publisher_uk": "alerts.in.ua",
+      "category": "security",
+      "subcategory": "air-raid-alerts",
+      "website": "https://alerts.in.ua/",
+      "docs_url": "https://devs.alerts.in.ua/",
+      "license": "Free API key on request; non-commercial by default",
+      "license_uk": "Безкоштовний ключ, некомерційне використання",
+      "business_value": "Which regions are under alert right now — for delivery time estimates, shift planning and venue opening hours.",
+      "business_value_uk": "Які області зараз під тривогою — для прогнозу доставки, планування змін і годин роботи закладів.",
+      "refresh_seconds": 120,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "alerts",
+        "air-raid",
+        "realtime",
+        "regions"
+      ],
+      "auth": {
+        "type": "free-key",
+        "env": "ALERTS_IN_UA_TOKEN",
+        "header": "Authorization",
+        "prefix": "Bearer ",
+        "signup_url": "https://devs.alerts.in.ua/"
+      },
+      "status": "needs-key",
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://api.alerts.in.ua/v1/alerts/active.json",
+        "records_path": "alerts",
+        "key": [
+          "id"
+        ]
+      },
+      "sample_fields": [
+        "id",
+        "location_title",
+        "location_type",
+        "alert_type",
+        "started_at",
+        "finished_at"
+      ]
+    },
+    {
+      "id": "ukrainealarm-alerts",
+      "name": "ukrainealarm.com — regional alert status",
+      "name_uk": "ukrainealarm — тривоги по областях",
+      "publisher": "ukrainealarm.com (Ajax Systems + Ministry of Digital Transformation)",
+      "publisher_uk": "Ajax Systems і Мінцифри",
+      "category": "security",
+      "subcategory": "air-raid-alerts",
+      "website": "https://ukrainealarm.com/",
+      "docs_url": "https://api.ukrainealarm.com/swagger/index.html",
+      "license": "Free API key on request",
+      "license_uk": "Безкоштовний ключ за запитом",
+      "business_value": "Official alert state per region with alert types (air, artillery, street fights) — the second, independent alert feed.",
+      "business_value_uk": "Офіційний стан тривог по регіонах із типом загрози — друге, незалежне джерело для звірки.",
+      "refresh_seconds": 120,
+      "upstream_refresh": "realtime",
+      "tags": [
+        "alerts",
+        "air-raid",
+        "realtime",
+        "regions"
+      ],
+      "auth": {
+        "type": "free-key",
+        "env": "UKRAINEALARM_TOKEN",
+        "header": "Authorization",
+        "signup_url": "https://api.ukrainealarm.com/"
+      },
+      "status": "needs-key",
+      "recipe": {
+        "kind": "http_json",
+        "url": "https://api.ukrainealarm.com/api/v3/alerts",
+        "key": [
+          "regionId"
+        ]
+      },
+      "sample_fields": [
+        "regionId",
+        "regionName",
+        "regionType",
+        "activeAlerts",
+        "lastUpdate"
+      ]
+    }
+  ]
+}

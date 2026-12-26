@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+/data/
+*.duckdb
+*.duckdb.wal
+.DS_Store
+node_modules/
+
+# Cloudflare copy: build output and tooling
+cloudflare/dist/
+cloudflare/.wrangler/
+cloudflare/.dev.vars
+.coverage
+coverage.xml
+htmlcov/
+
+# Your own settings, never committed: the Worker config (from wrangler.example.jsonc), local shell settings and
+# the words check_public.py looks for
+cloudflare/wrangler.jsonc
+config.local.sh
+scripts/public_words.txt

@@ -1,0 +1,53 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": 4002,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.512538250268626,
+     50.51108845859685
+    ]
+   },
+   "properties": {
+    "id_object": "ОБ-П-000107",
+    "district": "Оболонський",
+    "address": "просп. Володимира Івасюка,20А",
+    "type_object": "Поштомат",
+    "target_destination": "14",
+    "status_object": "Вільно",
+    "note": null,
+    "objectid": 4002,
+    "energy_max": null,
+    "square": 2,
+    "globalid": "{669AF356-C726-4F18-A79D-2FC32B256431}"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": 4003,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     30.530148016670122,
+     50.4343397302853
+    ]
+   },
+   "properties": {
+    "id_object": "ПЧ-ВД-00008",
+    "district": "Печерський",
+    "address": "бульвар Лесі Українки, 14",
+    "type_object": "Вендинг",
+    "target_destination": "13",
+    "status_object": "Вільно",
+    "note": null,
+    "objectid": 4003,
+    "energy_max": null,
+    "square": 2,
+    "globalid": "{7AA7418F-9FAC-4510-987C-587DE2E9C20F}"
+   }
+  }
+ ]
+}

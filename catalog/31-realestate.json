@@ -1,0 +1,4110 @@
+[
+  {
+    "id": "ukrstat-sdmx-housing-price-index",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "real-estate",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_HOUSING_MARKET/+/*",
+      "params": {
+        "lastNObservations": "8"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE_PERIOD",
+        "REGION",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_TS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "name": "Ukrstat — housing prices: new-build and resale market (quarterly index)",
+    "name_uk": "Держстат — ціни на житло: новобудови і вторинний ринок",
+    "subcategory": "price-index",
+    "website": "https://stat.gov.ua/uk/datasets/zminy-tsin-na-rynku-zhytla",
+    "business_value": "The official quarter-on-quarter and year-on-year housing price index split by new-build vs. resale, flats vs. houses and room count — a benchmark to index rents, value collateral or time a purchase.",
+    "business_value_uk": "Офіційна зміна цін на житло за квартал і рік: новобудови й вторинка, квартири й будинки — орієнтир для індексації оренди й оцінки застави.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (~20th of the second month after the quarter)",
+    "tags": [
+      "housing",
+      "price-index",
+      "sdmx",
+      "ukrstat",
+      "quarterly"
+    ],
+    "sample_fields": [
+      "INDICATOR",
+      "BASE_PERIOD",
+      "REGION",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "SDMX-CSV 2.0, last 8 observations per series (~490 rows, ~200 KB). BREAKDOWN codes: H_1 all housing, H_1_1 primary market, H_1_2 secondary market, H_1_x_1..3 flats / houses / room counts; BASE_PERIOD selects the comparison base (PREV_QUART, CORQUART_PREV_YEAR, BASE_YEAR_2019...). Decode codes via the DSD at .../structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE). Methodology changed in 2026 (see NOTES_OBS).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "MAP {'H_1':'Усе житло','H_1_1':'Новобудови','H_1_2':'Вторинний ринок','H_1_1_1':'Новобудови: однокімнатні','H_1_1_2':'Новобудови: двокімнатні','H_1_1_3':'Новобудови: трикімнатні','H_1_2_1':'Вторинка: однокімнатні','H_1_2_2':'Вторинка: двокімнатні','H_1_2_3':'Вторинка: трикімнатні','H_1_3':'Квартири','H_1_3_1':'Квартири в новобудовах','H_1_3_2':'Квартири на вторинці','H_1_4':'Приватні будинки','H_1_4_1':'Нові будинки','H_1_4_2':'Будинки на вторинці'}[BREAKDOWN]",
+        "label": {
+          "uk": "Ринок",
+          "en": "Market"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Ціни за рік",
+          "en": "Prices, year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "q",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_housing_price_index s WHERE s.REGION = t_ukrstat_sdmx_housing_price_index.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_housing_price_index.TIME_PERIOD AND s.BREAKDOWN = t_ukrstat_sdmx_housing_price_index.BREAKDOWN AND s.BASE_PERIOD = 'PREV_QUART') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "За квартал",
+            "en": "Quarter on quarter"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "BASE_PERIOD = 'CORQUART_PREV_YEAR' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_housing_price_index s WHERE s.BASE_PERIOD = 'CORQUART_PREV_YEAR' AND s.OBS_VALUE <> '')",
+      "order_by": "BREAKDOWN ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-construction-price-index",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "real-estate",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGE_CONSTRUCTION/+/*",
+      "params": {
+        "lastNObservations": "6"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE_PERIOD",
+        "REGION",
+        "CONSTRUCTION_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_TS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "name": "Ukrstat — construction price index by type of construction (monthly/quarterly)",
+    "name_uk": "Держстат — індекси цін у будівництві",
+    "subcategory": "construction-costs",
+    "website": "https://stat.gov.ua/uk/datasets/zminy-tsin-u-budivnytstvi",
+    "business_value": "Official rise in construction costs for housing, non-residential buildings and civil engineering structures — for adjusting contracts and estimates for inflation and budgeting renovations.",
+    "business_value_uk": "Офіційне подорожчання будівництва житла, нежитлових будівель та інженерних споруд — для індексації договорів, кошторисів і бюджету ремонту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~10th)",
+    "tags": [
+      "construction",
+      "costs",
+      "price-index",
+      "sdmx",
+      "ukrstat"
+    ],
+    "sample_fields": [
+      "INDICATOR",
+      "BASE_PERIOD",
+      "REGION",
+      "CONSTRUCTION_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE"
+    ],
+    "notes": "Last 6 observations per series (~450 rows). CONSTRUCTION_TYPE codes (classification of constructions): 00000 total, 01000 buildings, 01011 residential, 01012 non-residential, 02000 engineering structures (02021..02024 sub-types). FREQ M/Q/A with BASE_PERIOD PREV_MONTH, DEC_PREV_YEAR, CORMONTH_PREV_YEAR etc. OBS_VALUE is text: TRY_CAST(OBS_VALUE AS DOUBLE).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "CONSTRUCTION_TYPE",
+        "expr": "MAP {'00000':'Усе будівництво','01000':'Будівлі','01011':'Житлові будинки','01012':'Нежитлові будівлі','02000':'Інженерні споруди','02021':'Дороги й транспортна інфраструктура','02022':'Трубопроводи, зв’язок, електромережі','02023':'Промислові комплекси','02024':'Інші інженерні споруди'}[CONSTRUCTION_TYPE]",
+        "label": {
+          "uk": "Вид будівництва",
+          "en": "Construction type"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Вартість за рік",
+          "en": "Cost, year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "m",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_construction_price_index s WHERE s.REGION = t_ukrstat_sdmx_construction_price_index.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_construction_price_index.TIME_PERIOD AND s.CONSTRUCTION_TYPE = t_ukrstat_sdmx_construction_price_index.CONSTRUCTION_TYPE AND s.BASE_PERIOD = 'PREV_MONTH') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "ytd",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_construction_price_index s WHERE s.REGION = t_ukrstat_sdmx_construction_price_index.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_construction_price_index.TIME_PERIOD AND s.CONSTRUCTION_TYPE = t_ukrstat_sdmx_construction_price_index.CONSTRUCTION_TYPE AND s.BASE_PERIOD = 'DEC_PREV_YEAR') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "З початку року",
+            "en": "Year to date"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND OBS_VALUE <> '' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_construction_price_index s WHERE s.BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND s.OBS_VALUE <> '')",
+      "order_by": "CONSTRUCTION_TYPE ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-construction-output",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "real-estate",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_ECONOM_INDC_SHORT-TERM_CONSTRUCTION_STAT/+/*",
+      "params": {
+        "lastNObservations": "2"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_TS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "name": "Ukrstat — construction output volume and indices by region and type (monthly)",
+    "name_uk": "Держстат — обсяги будівництва за видами робіт",
+    "subcategory": "construction-activity",
+    "website": "https://stat.gov.ua/uk/datasets/ekonomichni-pokaznyky-korotkoterminovoyi-statystyky-budivnytstva",
+    "business_value": "Monthly value of construction work and its real growth by region, building type and new-build vs repair — shows where the construction market is heating up for contractors and materials suppliers.",
+    "business_value_uk": "Обсяг будівельних робіт і реальне зростання по областях і типах споруд — де розігрівається ринок для підрядників і постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (~8th, two months lag)",
+    "tags": [
+      "construction",
+      "output",
+      "regions",
+      "sdmx",
+      "ukrstat",
+      "monthly"
+    ],
+    "sample_fields": [
+      "INDICATOR",
+      "BASE",
+      "REGION",
+      "BREAKDOWN_CATEGORY",
+      "BREAKDOWN",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE"
+    ],
+    "notes": "Last 2 monthly observations per series (~870 rows, ~1.3 MB). INDICATOR: VOL_CONSTR_PRODUCTION (UAH thousands), INDX_CONSTRUCTION_PRODUCTS (index %), STR_VOL_PROD_CONSTR_PRODUCTS (structure %). BREAKDOWN_CATEGORY TYPES_CONSTRUCTION (0 total, 1 buildings, 11 residential, 12 non-residential, 2 engineering) or CHARACTER_CONSTRUCTION (NEW_CONSTRUCTION, RECONSTRUCTION, REPAIR). REGION = KATOTTG oblast codes (UA00000000000000000 = Ukraine).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "BREAKDOWN",
+        "expr": "MAP {'0':'Усе будівництво','1':'Будівлі','11':'Житлові будинки','12':'Нежитлові будівлі','125':'Промислові й складські будівлі','124':'Будівлі транспорту та зв’язку','2':'Інженерні споруди','21':'Транспортна інфраструктура','211':'Дороги й вулиці','214':'Мости, естакади, тунелі','22':'Трубопроводи, зв’язок, електромережі','23':'Промислові комплекси','2302':'Споруди електростанцій','24':'Інші інженерні споруди'}[BREAKDOWN]",
+        "label": {
+          "uk": "Вид будівництва",
+          "en": "Construction type"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,1) AS INT)*3] || ' ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M01' THEN 'січень ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Обсяг робіт",
+          "en": "Work done"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_construction_output s WHERE s.REGION = t_ukrstat_sdmx_construction_output.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_construction_output.TIME_PERIOD AND s.BREAKDOWN = t_ukrstat_sdmx_construction_output.BREAKDOWN AND s.INDICATOR = 'INDX_CONSTRUCTION_PRODUCTS' AND s.BASE = 'UNADJ_CORR_PER_PREV_Y') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'VOL_CONSTR_PRODUCTION' AND REGION = 'UA00000000000000000' AND OBS_VALUE <> '' AND BREAKDOWN IN ('0','1','11','12','125','124','2','21','211','214','22','23','2302','24') AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_construction_output s WHERE s.INDICATOR = 'VOL_CONSTR_PRODUCTION' AND s.REGION = 'UA00000000000000000' AND s.OBS_VALUE <> '')",
+      "order_by": "BREAKDOWN ASC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-housing-starts-completions",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "real-estate",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_BEGINING_COMPLETION_CONSTRUCTION/+/*",
+      "params": {
+        "lastNObservations": "1"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE",
+        "REGION",
+        "BUILDING_TYPE",
+        "TERRAIN_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_TS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "name": "Ukrstat — buildings started and completed: floor area, dwellings commissioned by region (quarterly)",
+    "name_uk": "Держстат — здане та закладене житло за регіонами",
+    "subcategory": "housing-supply",
+    "website": "https://stat.gov.ua/uk/releases/pokaznyky-shchodo-pochatku-ta-zavershennya-budivnytstva",
+    "business_value": "How many square meters of housing and non-residential space were started and put into service in each region, city and hromada — the supply side of every local property market.",
+    "business_value_uk": "Скільки квадратних метрів житла й нежитлових площ почали будувати й ввели в кожній області, місті й громаді — пропозиція місцевого ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "housing",
+      "construction",
+      "completions",
+      "starts",
+      "regions",
+      "sdmx",
+      "ukrstat"
+    ],
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BUILDING_TYPE",
+      "TERRAIN_TYPE",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE"
+    ],
+    "notes": "Latest quarterly observation per series (~2k rows, ~4 MB, 15-25 s; the lake accumulates history because TIME_PERIOD is in the key; lastNObservations=2 doubles size and took 46 s). INDICATOR e.g. AREA_DWELLINGS_RESIDEN_BUILD (m² of dwellings), NUMB_DWELL_PUT_SERV (dwellings commissioned), INTO_SERVICE_RESIDENTIAL_BUILDINGS, AREA_NONRESIDEN_BUILD, RATE_RESIDEN_BUILD. BUILDING_TYPE per the classification of constructions (111 one-dwelling, 112 two+ dwellings, 12x non-residential). REGION covers oblasts and large cities (KATOTTG). For national-only data use the key filter */*/UA00000000000000000/*/*/* in place of '*'.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "MAP {'UA00':'Україна','UA01':'АР Крим','UA05':'Вінницька обл.','UA07':'Волинська обл.','UA12':'Дніпропетровська обл.','UA14':'Донецька обл.','UA18':'Житомирська обл.','UA21':'Закарпатська обл.','UA23':'Запорізька обл.','UA26':'Івано-Франківська обл.','UA32':'Київська обл.','UA35':'Кіровоградська обл.','UA44':'Луганська обл.','UA46':'Львівська обл.','UA48':'Миколаївська обл.','UA51':'Одеська обл.','UA53':'Полтавська обл.','UA56':'Рівненська обл.','UA59':'Сумська обл.','UA61':'Тернопільська обл.','UA63':'Харківська обл.','UA65':'Херсонська обл.','UA68':'Хмельницька обл.','UA71':'Черкаська обл.','UA73':'Чернівецька обл.','UA74':'Чернігівська обл.','UA80':'Київ','UA85':'Севастополь'}[left(REGION,4)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,1) AS INT)*3] || ' ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M01' THEN 'січень ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Здано житла",
+          "en": "Housing completed"
+        },
+        "format": "number",
+        "unit": "м²",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "flats",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_housing_starts_completions s WHERE s.REGION = t_ukrstat_sdmx_housing_starts_completions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_housing_starts_completions.TIME_PERIOD AND s.INDICATOR = 'NUMB_DWELL_PUT_SERV' AND s.BUILDING_TYPE = '11X113')",
+          "label": {
+            "uk": "Квартир",
+            "en": "Dwellings"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "rate",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_housing_starts_completions s WHERE s.REGION = t_ukrstat_sdmx_housing_starts_completions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_housing_starts_completions.TIME_PERIOD AND s.INDICATOR = 'RATE_RESIDEN_BUILD') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "starts",
+          "expr": "(SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_housing_starts_completions s WHERE s.REGION = t_ukrstat_sdmx_housing_starts_completions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_housing_starts_completions.TIME_PERIOD AND s.INDICATOR = 'NUMB_DWELL_RESIDEN_BUILD_STR_BLD' AND s.BUILDING_TYPE = '11X113')",
+          "label": {
+            "uk": "Закладено квартир",
+            "en": "Dwellings started"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "INDICATOR = 'INTO_SERVICE_RESIDENTIAL_BUILDINGS' AND BUILDING_TYPE = '11' AND OBS_VALUE <> '' AND REGION LIKE 'UA__0000000000%' AND TIME_PERIOD = (SELECT max(s.TIME_PERIOD) FROM t_ukrstat_sdmx_housing_starts_completions s WHERE s.INDICATOR = 'INTO_SERVICE_RESIDENTIAL_BUILDINGS' AND s.OBS_VALUE <> '')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+      "limit": 28
+    }
+  },
+  {
+    "id": "lun-stat-newbuild-price-by-city",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/price-ukraine",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "date"
+      ],
+      "transform": {
+        "lookup": {
+          "cityId": {
+            "1": {
+              "city": "Київ",
+              "city_en": "Kyiv"
+            },
+            "103": {
+              "city": "Вінниця",
+              "city_en": "Vinnytsia"
+            },
+            "104": {
+              "city": "Луцьк",
+              "city_en": "Lutsk"
+            },
+            "105": {
+              "city": "Дніпро",
+              "city_en": "Dnipro"
+            },
+            "107": {
+              "city": "Житомир",
+              "city_en": "Zhytomyr"
+            },
+            "108": {
+              "city": "Ужгород",
+              "city_en": "Uzhhorod"
+            },
+            "109": {
+              "city": "Запоріжжя",
+              "city_en": "Zaporizhzhia"
+            },
+            "110": {
+              "city": "Івано-Франківськ",
+              "city_en": "Ivano-Frankivsk"
+            },
+            "111": {
+              "city": "Кропивницький",
+              "city_en": "Kropyvnytskyi"
+            },
+            "113": {
+              "city": "Львів",
+              "city_en": "Lviv"
+            },
+            "114": {
+              "city": "Миколаїв",
+              "city_en": "Mykolaiv"
+            },
+            "115": {
+              "city": "Одеса",
+              "city_en": "Odesa"
+            },
+            "116": {
+              "city": "Полтава",
+              "city_en": "Poltava"
+            },
+            "117": {
+              "city": "Рівне",
+              "city_en": "Rivne"
+            },
+            "118": {
+              "city": "Суми",
+              "city_en": "Sumy"
+            },
+            "119": {
+              "city": "Тернопіль",
+              "city_en": "Ternopil"
+            },
+            "120": {
+              "city": "Харків",
+              "city_en": "Kharkiv"
+            },
+            "121": {
+              "city": "Херсон",
+              "city_en": "Kherson"
+            },
+            "122": {
+              "city": "Хмельницький",
+              "city_en": "Khmelnytskyi"
+            },
+            "123": {
+              "city": "Черкаси",
+              "city_en": "Cherkasy"
+            },
+            "124": {
+              "city": "Чернівці",
+              "city_en": "Chernivtsi"
+            },
+            "125": {
+              "city": "Чернігів",
+              "city_en": "Chernihiv"
+            }
+          }
+        }
+      }
+    },
+    "name": "LUN Statistics — average new-build price per m² in 22 regional centers and their regions",
+    "name_uk": "ЛУН — ціна м² у новобудовах обласних центрів",
+    "subcategory": "new-builds",
+    "website": "https://lun.ua/stat/primary/kyiv",
+    "business_value": "Today's average asking price per square meter in new-build projects for every regional center and its surrounding region, with year-on-year change — the quickest cross-city comparison for developers and investors.",
+    "business_value_uk": "Поточна середня ціна м² у новобудовах кожного обласного центру й області з річною зміною — швидке порівняння міст для девелоперів.",
+    "tags": [
+      "lun",
+      "new-builds",
+      "prices",
+      "cities"
+    ],
+    "sample_fields": [
+      "cityId",
+      "date",
+      "cityAvgUah",
+      "cityAvgUsd",
+      "regionAvgUah",
+      "regionAvgUsd",
+      "cityCount",
+      "cityDiffUsdYear"
+    ],
+    "notes": "22 rows, one snapshot per day (key cityId+date builds a daily history in the lake). LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "cityId",
+        "expr": "MAP {1:'Київ',113:'Львів',115:'Одеса',105:'Дніпро',120:'Харків',103:'Вінниця',104:'Луцьк',107:'Житомир',108:'Ужгород',109:'Запоріжжя',110:'Івано-Франківськ',111:'Кропивницький',114:'Миколаїв',116:'Полтава',117:'Рівне',118:'Суми',119:'Тернопіль',121:'Херсон',122:'Хмельницький',123:'Черкаси',124:'Чернівці',125:'Чернігів'}[cityId]",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "cityAvgUah",
+        "label": {
+          "uk": "Новобудови, ₴ за м²",
+          "en": "New builds, ₴ per m²"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "cityDiffUahYear",
+          "expr": "coalesce(CAST(round(cityDiffUahYear * 100, 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "cityAvgUsd",
+          "expr": "coalesce(CAST(cityAvgUsd AS VARCHAR), '–')",
+          "label": {
+            "uk": "У доларах за м²",
+            "en": "USD per m²"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "regionAvgUah",
+          "expr": "NULLIF(regionAvgUah, 0)",
+          "label": {
+            "uk": "В області, ₴ за м²",
+            "en": "Region, ₴ per m²"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "cityAvgUah > 0",
+      "order_by": "cityAvgUah",
+      "limit": 22
+    }
+  },
+  {
+    "id": "lun-stat-flat-prices-by-city",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/flat-price",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "contractTypeId",
+        "roomCount",
+        "date"
+      ],
+      "transform": {
+        "lookup": {
+          "cityId": {
+            "1": {
+              "city": "Київ",
+              "city_en": "Kyiv"
+            },
+            "103": {
+              "city": "Вінниця",
+              "city_en": "Vinnytsia"
+            },
+            "104": {
+              "city": "Луцьк",
+              "city_en": "Lutsk"
+            },
+            "105": {
+              "city": "Дніпро",
+              "city_en": "Dnipro"
+            },
+            "107": {
+              "city": "Житомир",
+              "city_en": "Zhytomyr"
+            },
+            "108": {
+              "city": "Ужгород",
+              "city_en": "Uzhhorod"
+            },
+            "109": {
+              "city": "Запоріжжя",
+              "city_en": "Zaporizhzhia"
+            },
+            "110": {
+              "city": "Івано-Франківськ",
+              "city_en": "Ivano-Frankivsk"
+            },
+            "111": {
+              "city": "Кропивницький",
+              "city_en": "Kropyvnytskyi"
+            },
+            "113": {
+              "city": "Львів",
+              "city_en": "Lviv"
+            },
+            "114": {
+              "city": "Миколаїв",
+              "city_en": "Mykolaiv"
+            },
+            "115": {
+              "city": "Одеса",
+              "city_en": "Odesa"
+            },
+            "116": {
+              "city": "Полтава",
+              "city_en": "Poltava"
+            },
+            "117": {
+              "city": "Рівне",
+              "city_en": "Rivne"
+            },
+            "118": {
+              "city": "Суми",
+              "city_en": "Sumy"
+            },
+            "119": {
+              "city": "Тернопіль",
+              "city_en": "Ternopil"
+            },
+            "120": {
+              "city": "Харків",
+              "city_en": "Kharkiv"
+            },
+            "121": {
+              "city": "Херсон",
+              "city_en": "Kherson"
+            },
+            "122": {
+              "city": "Хмельницький",
+              "city_en": "Khmelnytskyi"
+            },
+            "123": {
+              "city": "Черкаси",
+              "city_en": "Cherkasy"
+            },
+            "124": {
+              "city": "Чернівці",
+              "city_en": "Chernivtsi"
+            },
+            "125": {
+              "city": "Чернігів",
+              "city_en": "Chernihiv"
+            }
+          }
+        }
+      }
+    },
+    "name": "LUN Statistics — median asking price of apartments for sale and rent by city and room count",
+    "name_uk": "ЛУН — ціни на квартири (продаж і оренда) за містами",
+    "subcategory": "secondary-market",
+    "website": "https://lun.ua/stat/sale/kyiv",
+    "business_value": "Median sale and rent asking prices (total and per m², UAH and USD) for 1–4-room apartments in every regional center, with 1/6/12-month changes — sets rent levels and rental yields city by city.",
+    "business_value_uk": "Ціни продажу й оренди 1–4-кімнатних квартир у гривні й доларі зі зміною за 1, 6 і 12 місяців — рівень оренди й дохідність у кожному місті.",
+    "tags": [
+      "lun",
+      "flats",
+      "rent",
+      "sale",
+      "prices",
+      "cities"
+    ],
+    "sample_fields": [
+      "cityId",
+      "contractTypeId",
+      "roomCount",
+      "date",
+      "count",
+      "median",
+      "medianM2",
+      "medianUsd",
+      "medianUsdM2",
+      "diffM1",
+      "diffYear"
+    ],
+    "notes": "~176 rows per daily snapshot; rows with too few listings carry only the key fields. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "cityId",
+        "expr": "MAP {1:'Київ',113:'Львів',115:'Одеса',105:'Дніпро',120:'Харків',103:'Вінниця',104:'Луцьк',107:'Житомир',108:'Ужгород',109:'Запоріжжя',110:'Івано-Франківськ',111:'Кропивницький',114:'Миколаїв',116:'Полтава',117:'Рівне',118:'Суми',119:'Тернопіль',121:'Херсон',122:'Хмельницький',123:'Черкаси',124:'Чернівці',125:'Чернігів'}[cityId]",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "median",
+        "label": {
+          "uk": "Оренда однокімнатної",
+          "en": "Rent, 1-room apartment"
+        },
+        "format": "money",
+        "unit": "₴/міс",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "rent2",
+          "expr": "coalesce(CAST((SELECT max(s.median) FROM t_lun_stat_flat_prices_by_city s WHERE s.cityId = t_lun_stat_flat_prices_by_city.cityId AND s.contractTypeId = 2 AND s.roomCount = 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Оренда двокімнатної",
+            "en": "Rent, 2-room apartment"
+          },
+          "format": "money",
+          "unit": "₴/міс",
+          "digits": 0
+        },
+        {
+          "key": "sale1",
+          "expr": "coalesce(CAST((SELECT max(s.medianUsd) FROM t_lun_stat_flat_prices_by_city s WHERE s.cityId = t_lun_stat_flat_prices_by_city.cityId AND s.contractTypeId = 1 AND s.roomCount = 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Купівля однокімнатної",
+            "en": "Buy, 1-room apartment"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "m2",
+          "expr": "(SELECT max(s.medianM2) FROM t_lun_stat_flat_prices_by_city s WHERE s.cityId = t_lun_stat_flat_prices_by_city.cityId AND s.contractTypeId = 1)",
+          "label": {
+            "uk": "Продаж, ₴ за м²",
+            "en": "Sale, ₴ per m²"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "contractTypeId = 2 AND roomCount = 1 AND median IS NOT NULL",
+      "order_by": "median",
+      "limit": 22
+    }
+  },
+  {
+    "id": "lun-stat-house-prices-by-city",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/house-price",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "contractTypeId",
+        "regionType",
+        "date"
+      ],
+      "transform": {
+        "lookup": {
+          "cityId": {
+            "1": {
+              "city": "Київ",
+              "city_en": "Kyiv"
+            },
+            "103": {
+              "city": "Вінниця",
+              "city_en": "Vinnytsia"
+            },
+            "104": {
+              "city": "Луцьк",
+              "city_en": "Lutsk"
+            },
+            "105": {
+              "city": "Дніпро",
+              "city_en": "Dnipro"
+            },
+            "107": {
+              "city": "Житомир",
+              "city_en": "Zhytomyr"
+            },
+            "108": {
+              "city": "Ужгород",
+              "city_en": "Uzhhorod"
+            },
+            "109": {
+              "city": "Запоріжжя",
+              "city_en": "Zaporizhzhia"
+            },
+            "110": {
+              "city": "Івано-Франківськ",
+              "city_en": "Ivano-Frankivsk"
+            },
+            "111": {
+              "city": "Кропивницький",
+              "city_en": "Kropyvnytskyi"
+            },
+            "113": {
+              "city": "Львів",
+              "city_en": "Lviv"
+            },
+            "114": {
+              "city": "Миколаїв",
+              "city_en": "Mykolaiv"
+            },
+            "115": {
+              "city": "Одеса",
+              "city_en": "Odesa"
+            },
+            "116": {
+              "city": "Полтава",
+              "city_en": "Poltava"
+            },
+            "117": {
+              "city": "Рівне",
+              "city_en": "Rivne"
+            },
+            "118": {
+              "city": "Суми",
+              "city_en": "Sumy"
+            },
+            "119": {
+              "city": "Тернопіль",
+              "city_en": "Ternopil"
+            },
+            "120": {
+              "city": "Харків",
+              "city_en": "Kharkiv"
+            },
+            "121": {
+              "city": "Херсон",
+              "city_en": "Kherson"
+            },
+            "122": {
+              "city": "Хмельницький",
+              "city_en": "Khmelnytskyi"
+            },
+            "123": {
+              "city": "Черкаси",
+              "city_en": "Cherkasy"
+            },
+            "124": {
+              "city": "Чернівці",
+              "city_en": "Chernivtsi"
+            },
+            "125": {
+              "city": "Чернігів",
+              "city_en": "Chernihiv"
+            }
+          }
+        }
+      }
+    },
+    "name": "LUN Statistics — median asking price of houses for sale and rent by city and region",
+    "name_uk": "ЛУН — ціни на приватні будинки за містами",
+    "subcategory": "houses",
+    "website": "https://lun.ua/stat",
+    "business_value": "Median price, price per m² and typical floor area of houses on the market in each city and its region — the suburban-housing benchmark for builders of cottage towns and for mortgage lenders.",
+    "business_value_uk": "Медіанна ціна, ціна м² і типова площа будинків у продажу — орієнтир для забудовників котеджних містечок та іпотечних кредиторів.",
+    "tags": [
+      "lun",
+      "houses",
+      "prices",
+      "cities"
+    ],
+    "sample_fields": [
+      "cityId",
+      "contractTypeId",
+      "regionType",
+      "date",
+      "count",
+      "median",
+      "medianM2",
+      "medianUsd",
+      "area",
+      "diffUsd"
+    ],
+    "notes": "regionType = city | region. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "cityId",
+        "expr": "CASE regionType WHEN 'city' THEN MAP {1:'Київ',113:'Львів',115:'Одеса',105:'Дніпро',120:'Харків',103:'Вінниця',104:'Луцьк',107:'Житомир',108:'Ужгород',109:'Запоріжжя',110:'Івано-Франківськ',111:'Кропивницький',114:'Миколаїв',116:'Полтава',117:'Рівне',118:'Суми',119:'Тернопіль',121:'Херсон',122:'Хмельницький',123:'Черкаси',124:'Чернівці',125:'Чернігів'}[cityId] ELSE MAP {1:'Київська обл.',113:'Львівська обл.',115:'Одеська обл.',105:'Дніпропетровська обл.',120:'Харківська обл.',103:'Вінницька обл.',104:'Волинська обл.',107:'Житомирська обл.',108:'Закарпатська обл.',109:'Запорізька обл.',110:'Івано-Франківська обл.',111:'Кіровоградська обл.',114:'Миколаївська обл.',116:'Полтавська обл.',117:'Рівненська обл.',118:'Сумська обл.',119:'Тернопільська обл.',121:'Херсонська обл.',122:'Хмельницька обл.',123:'Черкаська обл.',124:'Чернівецька обл.',125:'Чернігівська обл.'}[cityId] END",
+        "label": {
+          "uk": "Місто чи область",
+          "en": "City or region"
+        }
+      },
+      "value": {
+        "key": "median",
+        "label": {
+          "uk": "Ціна будинку",
+          "en": "House price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "medianUsd",
+          "label": {
+            "uk": "У доларах",
+            "en": "In USD"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "area",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 0
+        },
+        {
+          "key": "diff",
+          "expr": "round(diff * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "contractTypeId = 1 AND median IS NOT NULL",
+      "order_by": "median",
+      "limit": 30
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-flat-price-history",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/flat-price-history",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "contractType",
+        "roomCount",
+        "date"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv apartment sale and rent median price history by room count (monthly since 2023)",
+    "name_uk": "ЛУН — Київ: ціни продажу та оренди квартир по місяцях",
+    "subcategory": "secondary-market",
+    "website": "https://lun.ua/stat/rent/kyiv",
+    "business_value": "Three years of monthly median sale and rent prices for Kyiv apartments by room count — trend lines for rent adjustments, buy-to-let decisions and valuation reports.",
+    "business_value_uk": "Три роки щомісячних медіанних цін продажу й оренди за кількістю кімнат — тренди для індексації оренди, купівлі під здачу й оцінки.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "rent",
+      "sale",
+      "history",
+      "prices"
+    ],
+    "sample_fields": [
+      "cityId",
+      "contractType",
+      "roomCount",
+      "date",
+      "medianUah",
+      "medianUsd",
+      "medianM2Usd",
+      "count",
+      "diffM1",
+      "diffYear"
+    ],
+    "notes": "~330 rows (sale + rent; add contractTypeId=1|2 to get one side). Change cityId for another city. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "roomCount",
+        "expr": "(CASE contractType WHEN 1 THEN 'Продаж' ELSE 'Оренда за місяць' END) || ', ' || CASE roomCount WHEN 1 THEN 'однокімнатна' WHEN 2 THEN 'двокімнатна' WHEN 3 THEN 'трикімнатна' WHEN 4 THEN '4+ кімнати' ELSE 'усі квартири' END",
+        "label": {
+          "uk": "Квартира",
+          "en": "Apartment"
+        }
+      },
+      "value": {
+        "key": "medianUah",
+        "label": {
+          "uk": "Медіанна ціна",
+          "en": "Median price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "medianUsd",
+          "label": {
+            "uk": "У доларах",
+            "en": "In USD"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "diffM1",
+          "expr": "round(diffM1 * 100, 1)",
+          "label": {
+            "uk": "За місяць",
+            "en": "Month on month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "diffYear",
+          "expr": "round(diffYear * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "date = (SELECT max(date) FROM t_lun_stat_kyiv_flat_price_history) AND medianUah IS NOT NULL",
+      "order_by": "contractType ASC, roomCount ASC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-asking-vs-deal-prices",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/rieltor",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "contractType",
+        "roomCount",
+        "dateStr"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv asking price vs actual deal price reported by realtors",
+    "name_uk": "ЛУН — Київ: ціна в оголошенні проти ціни угоди",
+    "subcategory": "transactions",
+    "website": "https://lun.ua/stat/sale/kyiv",
+    "business_value": "The gap between listed and closed prices for Kyiv apartments (sale and rent, by rooms) since 2021 — the realistic discount to expect when negotiating a purchase or lease.",
+    "business_value_uk": "Розрив між ціною в оголошенні й ціною угоди з 2021 року — на яку реальну знижку розраховувати, коли торгуєтеся за купівлю чи оренду.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "deal-prices",
+      "discount",
+      "history"
+    ],
+    "sample_fields": [
+      "cityId",
+      "contractType",
+      "roomCount",
+      "dateStr",
+      "price",
+      "dealPrice",
+      "priceUsdM2",
+      "dealPriceUsdM2"
+    ],
+    "notes": "~430 rows, monthly points; deal prices come from a realtor survey run by LUN, not from the property register. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "roomCount",
+        "expr": "(CASE contractType WHEN 1 THEN 'Продаж' ELSE 'Оренда за місяць' END) || ', ' || CASE roomCount WHEN 1 THEN 'однокімнатна' WHEN 2 THEN 'двокімнатна' WHEN 3 THEN 'трикімнатна' WHEN 4 THEN '4+ кімнати' ELSE 'усі квартири' END",
+        "label": {
+          "uk": "Квартира",
+          "en": "Apartment"
+        }
+      },
+      "value": {
+        "key": "dealPrice",
+        "label": {
+          "uk": "Реальна ціна угоди",
+          "en": "Actual deal price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "price",
+          "label": {
+            "uk": "Ціна в оголошенні",
+            "en": "Asking price"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "disc",
+          "expr": "round((dealPrice / NULLIF(price, 0) - 1) * 100, 1)",
+          "label": {
+            "uk": "Торг",
+            "en": "Negotiated discount"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "dealPriceUsd",
+          "label": {
+            "uk": "Угода в доларах",
+            "en": "Deal, USD"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        }
+      ],
+      "where": "dateStr = (SELECT max(dateStr) FROM t_lun_stat_kyiv_asking_vs_deal_prices) AND dealPrice IS NOT NULL",
+      "order_by": "contractType ASC, roomCount ASC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-days-on-market",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/median-exposure",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "contractType",
+        "roomCount",
+        "dateStr"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv median days on market for apartments (sale and rent)",
+    "name_uk": "ЛУН — Київ: як швидко продаються й здаються квартири",
+    "subcategory": "liquidity",
+    "website": "https://lun.ua/stat/rent/kyiv",
+    "business_value": "How many days a Kyiv apartment stays listed before it is taken off the market — a liquidity gauge for landlords pricing a vacancy and for lenders valuing collateral.",
+    "business_value_uk": "Скільки днів квартира висить в оголошеннях до зняття — показник ліквідності для орендодавців і банків, що оцінюють заставу.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "liquidity",
+      "days-on-market"
+    ],
+    "sample_fields": [
+      "cityId",
+      "contractType",
+      "roomCount",
+      "dateStr",
+      "exposure",
+      "count"
+    ],
+    "notes": "exposure = median days; roomCount null = all flats (upstream repeats 2 of ~440 rows). LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "roomCount",
+        "expr": "(CASE contractType WHEN 1 THEN 'Продаж' ELSE 'Оренда' END) || ', ' || CASE roomCount WHEN 1 THEN 'однокімнатна' WHEN 2 THEN 'двокімнатна' WHEN 3 THEN 'трикімнатна' WHEN 4 THEN '4+ кімнати' ELSE 'усі квартири' END",
+        "label": {
+          "uk": "Квартира",
+          "en": "Apartment"
+        }
+      },
+      "value": {
+        "key": "exposure",
+        "label": {
+          "uk": "Днів в оголошенні",
+          "en": "Days listed"
+        },
+        "format": "number",
+        "unit": "дн.",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "count",
+          "label": {
+            "uk": "Оголошень",
+            "en": "Listings"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "dateStr = (SELECT max(dateStr) FROM t_lun_stat_kyiv_days_on_market) AND exposure IS NOT NULL",
+      "order_by": "contractType ASC, roomCount ASC NULLS FIRST",
+      "limit": 10
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-market-by-district",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/market-districts",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "districtId",
+        "contractTypeId",
+        "roomCount",
+        "date"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv median sale and rent prices by district, renovated vs not",
+    "name_uk": "ЛУН — Київ: ціни продажу та оренди за районами",
+    "subcategory": "secondary-market",
+    "website": "https://lun.ua/stat/sale/kyiv",
+    "business_value": "District-level median sale and rent prices for Kyiv apartments, split by renovated vs unrenovated — pinpoints where a refurbishment pays back and which district fits a rent budget.",
+    "business_value_uk": "Ціни продажу й оренди по районах окремо для квартир з ремонтом і без — де ремонт окупається і який район вписується в бюджет оренди.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "districts",
+      "rent",
+      "sale",
+      "renovation"
+    ],
+    "sample_fields": [
+      "cityId",
+      "districtId",
+      "contractTypeId",
+      "roomCount",
+      "median",
+      "medianRenovated",
+      "medianNotRenovated",
+      "medianM2"
+    ],
+    "notes": "districtId 1..10 = Kyiv raions (1 Holosiivskyi, 2 Darnytskyi, 3 Desnianskyi, 4 Dniprovskyi, 5 Obolonskyi, 6 Pecherskyi, 7 Podilskyi, 8 Sviatoshynskyi, 9 Solomianskyi, 10 Shevchenkivskyi). Numbers arrive as strings. date is in the key, so the lake keeps a daily history per district. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "districtName",
+        "expr": "districtName || ' р-н'",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        }
+      },
+      "value": {
+        "key": "medianM2Total",
+        "expr": "TRY_CAST(medianM2Total AS DOUBLE)",
+        "label": {
+          "uk": "Продаж, ₴ за м²",
+          "en": "Sale, ₴ per m²"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "median",
+          "expr": "TRY_CAST(median AS DOUBLE)",
+          "label": {
+            "uk": "Однокімнатна, продаж",
+            "en": "1-room apartment, sale"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "rent1",
+          "expr": "(SELECT max(TRY_CAST(s.median AS DOUBLE)) FROM t_lun_stat_kyiv_market_by_district s WHERE s.districtId = t_lun_stat_kyiv_market_by_district.districtId AND s.date = t_lun_stat_kyiv_market_by_district.date AND s.contractTypeId = 2 AND s.roomCount = 1)",
+          "label": {
+            "uk": "Однокімнатна, оренда",
+            "en": "1-room apartment, rent"
+          },
+          "format": "money",
+          "unit": "₴/міс",
+          "digits": 0
+        },
+        {
+          "key": "diffYear",
+          "expr": "round(TRY_CAST(m2DiffYear AS DOUBLE) * 100, 1)",
+          "label": {
+            "uk": "Ціна м² за рік",
+            "en": "Price per m², year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "contractTypeId = 1 AND roomCount = 1 AND date = (SELECT max(date) FROM t_lun_stat_kyiv_market_by_district)",
+      "order_by": "TRY_CAST(medianM2Total AS DOUBLE)",
+      "limit": 10
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-newbuild-price-by-class",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/price",
+      "records_path": "data.cityClasses",
+      "key": [
+        "cityId",
+        "label",
+        "monthDate"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv new-build price per m² by housing class (economy…elite), monthly history",
+    "name_uk": "ЛУН — Київ: ціна м² у новобудовах за класами",
+    "subcategory": "new-builds",
+    "website": "https://lun.ua/stat/primary/kyiv",
+    "business_value": "Average new-build price per m² in Kyiv for each class (economy, comfort, business, elite) month by month — positions a new project's pricing against its class.",
+    "business_value_uk": "Середня ціна м² у новобудовах економ-, комфорт-, бізнес- та еліт-класу щомісяця — щоб позиціонувати ціну проєкту серед свого класу.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "new-builds",
+      "housing-class",
+      "history"
+    ],
+    "sample_fields": [
+      "cityId",
+      "label",
+      "monthDate",
+      "averageUah",
+      "averageUsd",
+      "count",
+      "diffM1",
+      "diffYear"
+    ],
+    "notes": "The same response also carries regionClasses, cityAvg and regionAvg (Kyiv oblast) — separate records_path values. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "upper(left(label,1)) || substr(label,2) || '-клас'",
+        "label": {
+          "uk": "Клас житла",
+          "en": "Housing class"
+        }
+      },
+      "value": {
+        "key": "averageUah",
+        "label": {
+          "uk": "Ціна м²",
+          "en": "Price per m²"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "averageUsd",
+          "label": {
+            "uk": "У доларах",
+            "en": "In USD"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "diffYear",
+          "expr": "round(diffYear * 100, 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        },
+        {
+          "key": "count",
+          "label": {
+            "uk": "Житлових комплексів",
+            "en": "Residential complexes"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "monthDate = (SELECT max(monthDate) FROM t_lun_stat_kyiv_newbuild_price_by_class) AND averageUah IS NOT NULL",
+      "order_by": "averageUah",
+      "limit": 6
+    }
+  },
+  {
+    "id": "lun-stat-newbuild-sections-by-status",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/sections",
+      "records_path": "data.*",
+      "key": [
+        "_key"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "name": "LUN Statistics — new-build sections on sale, under construction, preparatory and built, by city",
+    "name_uk": "ЛУН — новобудови в продажу та на будівництві за містами",
+    "subcategory": "new-builds",
+    "website": "https://lun.ua/stat",
+    "business_value": "Counts of residential sections that are selling, under construction, in site preparation or finished, for each city and its region — the pipeline of future housing supply.",
+    "business_value_uk": "Кількість секцій у продажу, в будівництві, на підготовці й зданих по кожному місту й області — конвеєр майбутньої пропозиції житла.",
+    "tags": [
+      "lun",
+      "new-builds",
+      "pipeline",
+      "supply",
+      "cities"
+    ],
+    "sample_fields": [
+      "_key",
+      "city.active",
+      "city.under_construct",
+      "city.preparatory_work",
+      "city.built",
+      "region.active",
+      "region.built"
+    ],
+    "notes": "Dict keyed by LUN city id (_key); nested city/region objects are flattened. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "_key",
+        "expr": "MAP {1:'Київ',113:'Львів',115:'Одеса',105:'Дніпро',120:'Харків',103:'Вінниця',104:'Луцьк',107:'Житомир',108:'Ужгород',109:'Запоріжжя',110:'Івано-Франківськ',111:'Кропивницький',114:'Миколаїв',116:'Полтава',117:'Рівне',118:'Суми',119:'Тернопіль',121:'Херсон',122:'Хмельницький',123:'Черкаси',124:'Чернівці',125:'Чернігів'}[TRY_CAST(_key AS INT)]",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "city.active",
+        "expr": "\"city.active\"",
+        "label": {
+          "uk": "Секцій у продажу",
+          "en": "Sections on sale"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "city.under_construct",
+          "expr": "\"city.under_construct\"",
+          "label": {
+            "uk": "Будуються",
+            "en": "Under construction"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "city.built",
+          "expr": "\"city.built\"",
+          "label": {
+            "uk": "Збудовано",
+            "en": "Built"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "region.active",
+          "expr": "\"region.active\"",
+          "label": {
+            "uk": "У продажу в області",
+            "en": "On sale in region"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"city.active\" IS NOT NULL",
+      "order_by": "\"city.active\"",
+      "limit": 22
+    }
+  },
+  {
+    "id": "lun-stat-newbuild-starts-vs-completions",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/starts-vs-ends",
+      "records_path": "data",
+      "key": [
+        "locationId",
+        "year"
+      ]
+    },
+    "name": "LUN Statistics — new-build projects and apartments started vs completed per year, by city",
+    "name_uk": "ЛУН — нові й здані новобудови за роками і містами",
+    "subcategory": "new-builds",
+    "website": "https://lun.ua/stat",
+    "business_value": "Number of residential buildings and apartments that started and finished construction each year per city since 2021 — shows whether developers are delivering or stalling.",
+    "business_value_uk": "Скільки будинків і квартир щороку починають і здають у кожному місті з 2021 — видно, чи забудовники здають об'єкти, чи зупиняються.",
+    "tags": [
+      "lun",
+      "new-builds",
+      "starts",
+      "completions",
+      "supply"
+    ],
+    "sample_fields": [
+      "locationId",
+      "year",
+      "startsCount",
+      "endsCount",
+      "startsFlatsCount",
+      "endsFlatsCount"
+    ],
+    "notes": "Counts arrive as strings. locationId uses LUN city ids; ids ≥ 10000 are oblast aggregates. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "locationId",
+        "expr": "CASE WHEN locationId = 10000 THEN 'Київська обл.' ELSE MAP {1:'Київ',113:'Львів',115:'Одеса',105:'Дніпро',120:'Харків',103:'Вінниця',104:'Луцьк',107:'Житомир',108:'Ужгород',109:'Запоріжжя',110:'Івано-Франківськ',111:'Кропивницький',114:'Миколаїв',116:'Полтава',117:'Рівне',118:'Суми',119:'Тернопіль',121:'Херсон',122:'Хмельницький',123:'Черкаси',124:'Чернівці',125:'Чернігів'}[locationId] END",
+        "label": {
+          "uk": "Місто чи область",
+          "en": "City or region"
+        }
+      },
+      "subtitle": {
+        "key": "year",
+        "expr": "year || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "startsFlatsCount",
+        "expr": "TRY_CAST(startsFlatsCount AS INT)",
+        "label": {
+          "uk": "Квартир почали будувати",
+          "en": "Apartments started"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "endsFlatsCount",
+          "expr": "TRY_CAST(endsFlatsCount AS INT)",
+          "label": {
+            "uk": "Квартир здали",
+            "en": "Apartments completed"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "startsCount",
+          "expr": "TRY_CAST(startsCount AS INT)",
+          "label": {
+            "uk": "Нових будинків",
+            "en": "Buildings started"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "endsCount",
+          "expr": "TRY_CAST(endsCount AS INT)",
+          "label": {
+            "uk": "Зданих будинків",
+            "en": "Buildings completed"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "year = (SELECT max(year) FROM t_lun_stat_newbuild_starts_vs_completions) AND (TRY_CAST(startsFlatsCount AS INT) > 0 OR TRY_CAST(endsFlatsCount AS INT) > 0)",
+      "order_by": "TRY_CAST(startsFlatsCount AS INT)",
+      "limit": 23
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-top-developers",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/developers-ranking",
+      "records_path": "data",
+      "key": [
+        "cityId",
+        "year",
+        "place"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv developer ranking by apartments delivered per year",
+    "name_uk": "ЛУН — рейтинг забудовників Києва за зданими квартирами",
+    "subcategory": "developers",
+    "website": "https://lun.ua/uk/забудовники-києва",
+    "business_value": "Which Kyiv developers actually delivered the most apartments each year — due diligence before buying off-plan, choosing a contractor or lending to a developer.",
+    "business_value_uk": "Хто із забудовників реально здав найбільше квартир щороку — перевірка перед купівлею на котловані, вибором підрядника чи кредитуванням.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "developers",
+      "ranking"
+    ],
+    "sample_fields": [
+      "cityId",
+      "year",
+      "place",
+      "name",
+      "count"
+    ],
+    "notes": "Top-20 per year (~40 rows). LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Забудовник",
+          "en": "Developer"
+        }
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "place || ' місце, ' || year || ' р.'",
+        "label": {
+          "uk": "Рейтинг",
+          "en": "Rank"
+        }
+      },
+      "value": {
+        "key": "count",
+        "label": {
+          "uk": "Зданих квартир",
+          "en": "Apartments completed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "year = (SELECT max(year) FROM t_lun_stat_kyiv_top_developers)",
+      "order_by": "TRY_CAST(place AS INT) ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "lun-stat-kyiv-eoselia-mortgages",
+    "publisher": "LUN (ЛУН) — LUN Statistics",
+    "publisher_uk": "ЛУН",
+    "category": "real-estate",
+    "docs_url": "https://lun.ua/stat",
+    "license": "LUN site terms; cite «ЛУН Статистика» (unofficial public JSON behind lun.ua/stat)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://lun.ua/stat/api/data/eoselya-credits",
+      "records_path": "data.month",
+      "key": [
+        "date"
+      ],
+      "params": {
+        "cityId": "1"
+      }
+    },
+    "name": "LUN Statistics — Kyiv eOselia state-backed mortgages issued per month (count and sum)",
+    "name_uk": "ЛУН — Київ: іпотека «єОселя» по місяцях",
+    "subcategory": "mortgages",
+    "website": "https://lun.ua/stat",
+    "business_value": "Monthly number and volume of subsidized eOselia mortgages in Kyiv since the program started — the main driver of new-build demand and a lead indicator for developers and banks.",
+    "business_value_uk": "Кількість і сума пільгових іпотек щомісяця від старту програми — головний драйвер попиту на новобудови й сигнал для девелоперів і банків.",
+    "tags": [
+      "lun",
+      "kyiv",
+      "mortgage",
+      "eoselia",
+      "yeoselia"
+    ],
+    "sample_fields": [
+      "date",
+      "month",
+      "monthEng",
+      "count",
+      "sum"
+    ],
+    "notes": "sum is in UAH millions (as displayed on lun.ua/stat). Quarterly aggregates are under data.quarter. LUN city ids: 1 Kyiv, 113 Lviv, 115 Odesa, 105 Dnipro, 120 Kharkiv, 103 Vinnytsia, 104 Lutsk, 107 Zhytomyr, 108 Uzhhorod, 109 Zaporizhzhia, 110 Ivano-Frankivsk, 111 Kropyvnytskyi, 114 Mykolaiv, 116 Poltava, 117 Rivne, 118 Sumy, 119 Ternopil, 121 Kherson, 122 Khmelnytskyi, 123 Cherkasy, 124 Chernivtsi, 125 Chernihiv (from lun.ua/stat/assets/constants-*.js). contractTypeId/contractType 1 = sale, 2 = rent. Prices in UAH and USD.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "month",
+        "expr": "upper(left(month,1)) || substr(month,2) || ' ' || left(date, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "sum",
+        "label": {
+          "uk": "Видано кредитів на суму",
+          "en": "Total loan amount"
+        },
+        "format": "money",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "count",
+          "label": {
+            "uk": "Кредитів",
+            "en": "Loans"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "avg",
+          "expr": "round(sum * 1000000 / NULLIF(count, 0), -3)",
+          "label": {
+            "uk": "Середній кредит",
+            "en": "Average loan"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "count IS NOT NULL",
+      "order_by": "date",
+      "limit": 12
+    }
+  },
+  {
+    "id": "minfin-index-construction-price-monthly",
+    "name": "Minfin index — construction works price index by month (2015–)",
+    "name_uk": "Мінфін — подорожчання будівельних робіт по місяцях",
+    "publisher": "Minfin.com.ua (private aggregator of Ukrstat data)",
+    "publisher_uk": "Мінфін (minfin.com.ua)",
+    "category": "real-estate",
+    "subcategory": "construction-costs",
+    "website": "https://index.minfin.com.ua/ua/economy/index/buildprice/",
+    "docs_url": "https://index.minfin.com.ua/ua/economy/index/buildprice/",
+    "license": "Site terms; cite index.minfin.com.ua / Ukrstat",
+    "license_uk": "Умови використання сайту",
+    "business_value": "One row per year with each month's construction price index (previous month = 100) and the annual figure since 2015 — a ready long series for adjusting building contracts.",
+    "business_value_uk": "Індекс цін будівельних робіт до попереднього місяця й за рік з 2015 — готовий довгий ряд для індексації будівельних договорів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (after Ukrstat)",
+    "tags": [
+      "construction",
+      "costs",
+      "price-index",
+      "minfin",
+      "ukrstat"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://index.minfin.com.ua/ua/economy/index/buildprice/",
+      "selectors": {
+        "rows": "div.idx-block-1040.compact-table table.line tr",
+        "skip": 1,
+        "fields": {
+          "year": "th",
+          "m01": "td:nth-child(2)",
+          "m02": "td:nth-child(3)",
+          "m03": "td:nth-child(4)",
+          "m04": "td:nth-child(5)",
+          "m05": "td:nth-child(6)",
+          "m06": "td:nth-child(7)",
+          "m07": "td:nth-child(8)",
+          "m08": "td:nth-child(9)",
+          "m09": "td:nth-child(10)",
+          "m10": "td:nth-child(11)",
+          "m11": "td:nth-child(12)",
+          "m12": "td:nth-child(13)",
+          "year_total": "th:nth-of-type(2)"
+        }
+      },
+      "key": [
+        "year"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "m01",
+      "m06",
+      "m12",
+      "year_total"
+    ],
+    "notes": "Values use a decimal comma ('101,8'); cast in SQL. Sibling pages on the same site: /economy/index/houseprice/ (housing price index, quarterly, many small tables) and /economy/index/realestate/ (price index of real-estate services). The official machine source is ukrstat-sdmx-construction-price-index.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "year || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "subtitle": {
+        "key": "months",
+        "expr": "CASE len(list_filter([m01,m02,m03,m04,m05,m06,m07,m08,m09,m10,m11,m12], lambda x: trim(coalesce(x, '')) <> '')) WHEN 12 THEN 'увесь рік' WHEN 1 THEN 'січень' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][len(list_filter([m01,m02,m03,m04,m05,m06,m07,m08,m09,m10,m11,m12], lambda x: trim(coalesce(x, '')) <> ''))] END",
+        "label": {
+          "uk": "Дані за",
+          "en": "Covers"
+        }
+      },
+      "value": {
+        "key": "year_total",
+        "expr": "round(TRY_CAST(replace(NULLIF(trim(year_total), ''), ',', '.') AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Подорожчання будівництва",
+          "en": "Construction cost growth"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "last",
+          "expr": "round(coalesce(TRY_CAST(replace(NULLIF(trim(m12), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m11), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m10), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m09), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m08), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m07), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m06), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m05), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m04), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m03), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m02), ''), ',', '.') AS DOUBLE), TRY_CAST(replace(NULLIF(trim(m01), ''), ',', '.') AS DOUBLE)) - 100, 1)",
+          "label": {
+            "uk": "Останній місяць",
+            "en": "Latest month"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "TRY_CAST(replace(NULLIF(trim(year_total), ''), ',', '.') AS DOUBLE) IS NOT NULL",
+      "order_by": "year",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dzk-ngo-settlement-land-valuation",
+    "publisher": "State Service of Ukraine for Geodesy, Cartography and Cadastre (Derzhheokadastr)",
+    "publisher_uk": "Держгеокадастр",
+    "category": "real-estate",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e306e6a5-eb59-4bc7-aa3e-fb8f12dd7599",
+        "resource": {
+          "index": -1
+        }
+      },
+      "key": [
+        "katottg_settlement",
+        "settlement",
+        "decision_date",
+        "decision_number"
+      ],
+      "max_records": 50000
+    },
+    "name": "Derzhheokadastr — normative monetary valuation (NGO) of land in settlements, register of indicators",
+    "name_uk": "Держгеокадастр — нормативна оцінка землі в населених пунктах",
+    "subcategory": "land-valuation",
+    "website": "https://data.gov.ua/dataset/e306e6a5-eb59-4bc7-aa3e-fb8f12dd7599",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=e306e6a5-eb59-4bc7-aa3e-fb8f12dd7599",
+    "business_value": "For every village, town and city: when its land was last valued, by whom and when the valuation took effect — the base for land tax and minimum municipal land rent a business will pay.",
+    "business_value_uk": "Коли й ким востаннє оцінювали землю кожного населеного пункту та з якої дати діє оцінка — база земельного податку й мінімальної оренди.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (a new JSON is appended each quarter)",
+    "tags": [
+      "land",
+      "valuation",
+      "ngo",
+      "land-tax",
+      "cadastre",
+      "katottg"
+    ],
+    "sample_fields": [
+      "katottg_settlement",
+      "region",
+      "district",
+      "community",
+      "settlement",
+      "status_settlement",
+      "area_settlement",
+      "population",
+      "decision_date",
+      "decision_number",
+      "effective_date",
+      "appraiser",
+      "cost_of_works"
+    ],
+    "notes": "~29 MB JSON list, ~31k rows (one per settlement valuation — a settlement can have an old and a new valuation, and merged villages share one KATOTTG code, hence the composite key); 75-250 s from the US; resources are appended chronologically, so index -1 takes the newest quarter (name_of_datalist_2026-06-29.json on 2026-09-25). If a non-data file is ever appended last, pin the resource id. The per-m² valuation itself lives in each community's technical documentation, not in this file.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "settlement",
+        "expr": "replace(array_to_string(list_transform(string_split(lower(trim(settlement)), ' '), lambda w: upper(w[1]) || w[2:]), ' '), 'Івано-франк', 'Івано-Франк')"
+      },
+      "subtitle": {
+        "key": "community",
+        "expr": "regexp_replace(upper(left(lower(trim(community)),1)) || substr(lower(trim(community)),2), ' тг$', ' ТГ') || ', ' || replace(array_to_string(list_transform(string_split(lower(trim(region)), ' '), lambda w: upper(w[1]) || w[2:]), ' '), 'Івано-франк', 'Івано-Франк') || ' обл.'"
+      },
+      "value": {
+        "key": "area_settlement",
+        "expr": "TRY_CAST(area_settlement->>'$' AS DOUBLE)",
+        "label": {
+          "uk": "Площа населеного пункту",
+          "en": "Settlement area"
+        },
+        "format": "number",
+        "unit": "га",
+        "digits": 1
+      },
+      "date": {
+        "key": "introduction_dzk_date",
+        "expr": "TRY_CAST(introduction_dzk_date AS TIMESTAMP)",
+        "label": {
+          "uk": "Внесено до кадастру",
+          "en": "Added to cadastre"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status_settlement",
+        "expr": "CASE WHEN lower(trim(status_settlement)) IN ('село','с','c') THEN 'village' WHEN lower(trim(status_settlement)) IN ('селище','с-ще','селще','селище міського типу','смт') THEN 'town' WHEN lower(trim(status_settlement)) IN ('місто','м','m','місто із спец статусом') THEN 'city' WHEN lower(trim(status_settlement)) IN ('х','x') THEN 'hamlet' END",
+        "map": {
+          "village": {
+            "uk": "Село",
+            "en": "Village"
+          },
+          "town": {
+            "uk": "Селище",
+            "en": "Town"
+          },
+          "city": {
+            "uk": "Місто",
+            "en": "City"
+          },
+          "hamlet": {
+            "uk": "Хутір",
+            "en": "Hamlet"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "effective_date",
+          "expr": "TRY_CAST(effective_date->>'$' AS TIMESTAMP)",
+          "label": {
+            "uk": "Нова оцінка діє з",
+            "en": "In force from"
+          },
+          "format": "date"
+        },
+        {
+          "key": "appraiser",
+          "label": {
+            "uk": "Розробник",
+            "en": "Prepared by"
+          }
+        },
+        {
+          "key": "population",
+          "expr": "TRY_CAST(population->>'$' AS DOUBLE)",
+          "label": {
+            "uk": "Населення",
+            "en": "Population"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "settlement IS NOT NULL AND TRY_CAST(introduction_dzk_date AS TIMESTAMP) <= current_date",
+      "order_by": "TRY_CAST(introduction_dzk_date AS TIMESTAMP)"
+    }
+  },
+  {
+    "id": "dzk-ngo-agricultural-land-by-oblast",
+    "publisher": "State Service of Ukraine for Geodesy, Cartography and Cadastre (Derzhheokadastr)",
+    "publisher_uk": "Держгеокадастр",
+    "category": "real-estate",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7c0ce9a3-d90d-40d8-815b-879c0caf5cb9",
+        "resource": {
+          "name_contains": "indicator"
+        }
+      },
+      "key": [
+        "region"
+      ]
+    },
+    "name": "Derzhheokadastr — normative monetary value of 1 ha of farmland by region and land type",
+    "name_uk": "Держгеокадастр — нормативна ціна гектара сільгоспземлі за областями",
+    "subcategory": "land-valuation",
+    "website": "https://data.gov.ua/dataset/7c0ce9a3-d90d-40d8-815b-879c0caf5cb9",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=7c0ce9a3-d90d-40d8-815b-879c0caf5cb9",
+    "business_value": "Official UAH value per hectare of arable land, perennial plantings, hayfields and pastures in each region — the floor for farmland lease payments and the base of land tax outside settlements.",
+    "business_value_uk": "Офіційна вартість гектара ріллі, багаторічних насаджень, сіножатей і пасовищ по областях — нижня межа оренди паїв і база земельного податку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (indexed each January)",
+    "tags": [
+      "land",
+      "farmland",
+      "valuation",
+      "ngo",
+      "lease",
+      "cadastre"
+    ],
+    "sample_fields": [
+      "region",
+      "arableFallow",
+      "perennialPlants",
+      "grassLands",
+      "pasture",
+      "extractionDate",
+      "sourceUrl"
+    ],
+    "notes": "Machine-readable 'indicator.csv' (25 rows: 24 oblasts + Crimea, UAH per ha) extracted from land.gov.ua's XLS; schema in the sibling schema.csv. Older yearly XLS/CSV versions stay in the same dataset.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "arableFallow",
+        "expr": "TRY_CAST(arableFallow AS DOUBLE)",
+        "label": {
+          "uk": "Рілля, ₴ за га",
+          "en": "Arable land, ₴ per ha"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "perennialPlants",
+          "expr": "TRY_CAST(perennialPlants AS DOUBLE)",
+          "label": {
+            "uk": "Сади й виноградники",
+            "en": "Orchards & vineyards"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "grassLands",
+          "expr": "TRY_CAST(grassLands AS DOUBLE)",
+          "label": {
+            "uk": "Сіножаті",
+            "en": "Hayfields"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "pasture",
+          "expr": "TRY_CAST(pasture AS DOUBLE)",
+          "label": {
+            "uk": "Пасовища",
+            "en": "Pastures"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(arableFallow AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(arableFallow AS DOUBLE)",
+      "limit": 25
+    }
+  },
+  {
+    "id": "dzk-land-appraisers-register",
+    "publisher": "State Service of Ukraine for Geodesy, Cartography and Cadastre (Derzhheokadastr)",
+    "publisher_uk": "Держгеокадастр",
+    "category": "real-estate",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9644d6d7-3440-4356-a3dd-73f14cec884d",
+        "resource": {
+          "name_contains": "register"
+        }
+      },
+      "key": [
+        "qualCertNumber",
+        "fullName"
+      ]
+    },
+    "name": "Derzhheokadastr — State register of land appraisers (expert monetary valuation)",
+    "name_uk": "Держгеокадастр — реєстр оцінювачів землі",
+    "subcategory": "land-services",
+    "website": "https://data.gov.ua/dataset/9644d6d7-3440-4356-a3dd-73f14cec884d",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=9644d6d7-3440-4356-a3dd-73f14cec884d",
+    "business_value": "Every certified land appraiser with certificate status — check that the appraiser on a land purchase, privatization or bank-collateral report is actually licensed.",
+    "business_value_uk": "Оцінювачі землі зі статусом сертифіката — переконайтеся, що звіт для купівлі, приватизації чи застави підписав фахівець із чинним допуском.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "land",
+      "appraisers",
+      "valuation",
+      "register",
+      "cadastre"
+    ],
+    "notes": "~0.9 MB CSV, ~2.9k appraisers; column meanings in the sibling schema.csv resource. qualCertSuspensionDate set = certificate suspended.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "fullName"
+      },
+      "subtitle": {
+        "key": "employmentCity",
+        "expr": "coalesce(NULLIF(employmentCity, 'null'), NULLIF(employmentRegion, 'null'))"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN TRY_CAST(qualCertSuspensionDate AS DATE) >= current_date THEN 'valid' ELSE 'suspended' END",
+        "map": {
+          "valid": {
+            "uk": "Свідоцтво чинне",
+            "en": "Certificate valid"
+          },
+          "suspended": {
+            "uk": "Дію зупинено",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "qualCertIssueDate",
+          "expr": "TRY_CAST(qualCertIssueDate AS DATE)",
+          "label": {
+            "uk": "Свідоцтво видано",
+            "en": "Certified on"
+          },
+          "format": "date"
+        },
+        {
+          "key": "qualCertSuspensionDate",
+          "expr": "TRY_CAST(qualCertSuspensionDate AS DATE)",
+          "label": {
+            "uk": "Чинне до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "fullName IS NOT NULL",
+      "order_by": "TRY_CAST(qualCertIssueDate AS DATE)"
+    }
+  },
+  {
+    "id": "dzk-land-surveyors-register",
+    "publisher": "State Service of Ukraine for Geodesy, Cartography and Cadastre (Derzhheokadastr)",
+    "publisher_uk": "Держгеокадастр",
+    "category": "real-estate",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "b1194bf6-7f6c-4010-acb1-5b64b99a021b",
+        "resource": {
+          "name_contains": "register"
+        }
+      },
+      "key": [
+        "certificateNumber",
+        "fullName"
+      ]
+    },
+    "name": "Derzhheokadastr — State register of certified land surveyors (land management engineers)",
+    "name_uk": "Держгеокадастр — реєстр інженерів-землевпорядників",
+    "subcategory": "land-services",
+    "website": "https://data.gov.ua/dataset/b1194bf6-7f6c-4010-acb1-5b64b99a021b",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=b1194bf6-7f6c-4010-acb1-5b64b99a021b",
+    "business_value": "All certified land surveyors with certificate numbers, status and region — find (or vet) the specialist who must sign land-management documentation for a plot allocation, subdivision or change of purpose.",
+    "business_value_uk": "Землевпорядники з номерами сертифікатів, статусом і регіоном — знайдіть чи перевірте фахівця для відведення, поділу або зміни призначення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "land",
+      "surveyors",
+      "register",
+      "cadastre"
+    ],
+    "notes": "~3.9 MB CSV; column meanings in the sibling schema.csv resource. A separate 'no longer updated' copy of this register exists on data.gov.ua (f5e3730e-...), do not use it. ~6.4k rows; the download is slow from the US (~130 s).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "fullName",
+        "expr": "array_to_string(list_transform(string_split(lower(trim(trim(regexp_replace(fullName, '\\(\\s*\\)', '', 'g')))), ' '), lambda w: upper(w[1]) || w[2:]), ' ')"
+      },
+      "subtitle": {
+        "key": "employer",
+        "expr": "coalesce(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(NULLIF(trim(regexp_replace(replace(upper(regexp_replace(employer, '\\s+з\\s+\\d{4}-\\d{2}-\\d{2}.*$', '')), upper(trim(regexp_replace(fullName, '\\(\\s*\\)', '', 'g'))), ''), '\\s+', ' ', 'g')), ''), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), 'Працює самостійно')",
+        "label": {
+          "uk": "Місце роботи",
+          "en": "Workplace"
+        }
+      },
+      "badge": {
+        "key": "certificateStatus",
+        "expr": "CASE WHEN certificateStatus IN ('ДІЮЧИЙ','ПОНОВЛЕНИЙ') THEN 'active' WHEN certificateStatus = 'АНУЛЬОВАНИЙ' THEN 'revoked' WHEN certificateStatus = 'ПРИПИНЕНИЙ' THEN 'terminated' ELSE 'suspended' END",
+        "map": {
+          "active": {
+            "uk": "Сертифікат чинний",
+            "en": "Certificate valid"
+          },
+          "suspended": {
+            "uk": "Дію зупинено",
+            "en": "Suspended"
+          },
+          "revoked": {
+            "uk": "Анульовано",
+            "en": "Revoked"
+          },
+          "terminated": {
+            "uk": "Припинено",
+            "en": "Terminated"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "certificateDate",
+          "label": {
+            "uk": "Сертифікат від",
+            "en": "Certificate issued"
+          },
+          "format": "date"
+        },
+        {
+          "key": "validUntil",
+          "expr": "CASE WHEN certificateStatus IN ('ДІЮЧИЙ','ПОНОВЛЕНИЙ') THEN NULL::DATE END",
+          "label": {
+            "uk": "Чинний до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "changed",
+          "expr": "CASE WHEN NOT (certificateStatus IN ('ДІЮЧИЙ','ПОНОВЛЕНИЙ')) THEN coalesce(TRY_CAST(left(CAST(statusDocumentDate AS VARCHAR), 10) AS DATE), NULL::DATE) END",
+          "label": {
+            "uk": "Статус змінено",
+            "en": "Status changed"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "fullName IS NOT NULL",
+      "order_by": "greatest(certificateDate, coalesce(TRY_CAST(left(CAST(statusDocumentDate AS VARCHAR), 10) AS DATE), certificateDate))"
+    }
+  },
+  {
+    "id": "prozorro-sale-land-sale-active",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "real-estate",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "landSell-english",
+              "landSell-priorityEnglish"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "transform": {
+        "flatten": true
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "items",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "name": "Prozorro.Sale — state and communal land plots for sale (open auctions)",
+    "name_uk": "Prozorro.Продажі — аукціони з продажу державної і комунальної землі",
+    "subcategory": "land-auctions",
+    "business_value": "Land plots that communities and the state are selling right now, with cadastral number, area, purpose, starting price and bid deadline — the primary market for land to build a warehouse, shop or house.",
+    "business_value_uk": "Ділянки, які громади й держава продають зараз, із кадастровим номером, площею, призначенням і стартовою ціною — земля під склад чи магазин.",
+    "tags": [
+      "land",
+      "auctions",
+      "prozorro-sale",
+      "sale"
+    ],
+    "notes": "Newest 100 of ~730 active lots (2026-09: landSell-english 246, landSell-priorityEnglish 487 — the latter gives a lease-holder a pre-emptive right). Land lease auctions are in prozorro-sale-land-rental-active; items[] carry the cadastral number and area.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "(CASE WHEN \"title.uk_UA\" ILIKE '%право оренди%' THEN 'Право оренди ділянки' ELSE 'Земельна ділянка' END) || ' ' || replace(regexp_replace(CAST(round(coalesce(items[1].itemProps.landArea, items[1].quantity), 4) AS VARCHAR), '\\.?0+$', ''), '.', ',') || ' га' || coalesce(' — ' || lower(left(regexp_replace(items[1].additionalClassifications[1].description.uk_UA, '\\s*\\(.*$', ''), 1)) || substr(regexp_replace(items[1].additionalClassifications[1].description.uk_UA, '\\s*\\(.*$', ''), 2), '')"
+      },
+      "subtitle": {
+        "key": "items",
+        "expr": "items[1].address.region.uk_UA"
+      },
+      "value": {
+        "key": "value.amount",
+        "expr": "\"value.amount\"",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "sellingMethod",
+        "map": {
+          "landSell-english": {
+            "uk": "Продаж на аукціоні",
+            "en": "Auction sale"
+          },
+          "landSell-priorityEnglish": {
+            "uk": "З переважним правом орендаря",
+            "en": "With tenant's right of first refusal"
+          },
+          "landArrested-english": {
+            "uk": "Арештоване майно",
+            "en": "Seized property"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "perHa",
+          "expr": "round(\"value.amount\" / NULLIF(coalesce(items[1].itemProps.landArea, items[1].quantity), 0))",
+          "label": {
+            "uk": "За гектар",
+            "en": "Per hectare"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "expr": "\"auctionPeriod.startDate\"",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        },
+        {
+          "key": "seller",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"sellingEntity.name.uk_UA\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i')",
+          "label": {
+            "uk": "Продавець",
+            "en": "Seller"
+          }
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || auctionId",
+        "format": "link",
+        "label": {
+          "uk": "На Prozorro.Продажі",
+          "en": "On Prozorro.Sale"
+        }
+      },
+      "where": "\"title.uk_UA\" IS NOT NULL AND coalesce(items[1].itemProps.landArea, items[1].quantity) > 0",
+      "order_by": "datePublished"
+    }
+  },
+  {
+    "id": "prozorro-sale-arrested-land-active",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "real-estate",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "landArrested-english"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "transform": {
+        "flatten": true
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "items",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "name": "Prozorro.Sale — seized land plots and land lease rights sold by enforcement officers",
+    "name_uk": "Prozorro.Продажі — арештована земля на аукціонах",
+    "subcategory": "distressed-assets",
+    "business_value": "Land and land-lease rights seized from debtors and sold at auction by state and private enforcement officers — discounted plots for investors and farmers.",
+    "business_value_uk": "Ділянки й права оренди, стягнуті з боржників і виставлені виконавцями на аукціон, — земля зі знижкою для інвесторів і фермерів.",
+    "tags": [
+      "land",
+      "auctions",
+      "prozorro-sale",
+      "distressed",
+      "enforcement"
+    ],
+    "notes": "Newest 100 of ~2.2k active lots (2026-09). Titles carry the cadastral number and share of the plot.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "(CASE WHEN \"title.uk_UA\" ILIKE '%право оренди%' THEN 'Право оренди ділянки' ELSE 'Земельна ділянка' END) || ' ' || replace(regexp_replace(CAST(round(coalesce(items[1].itemProps.landArea, items[1].quantity), 4) AS VARCHAR), '\\.?0+$', ''), '.', ',') || ' га' || coalesce(' — ' || lower(left(regexp_replace(items[1].additionalClassifications[1].description.uk_UA, '\\s*\\(.*$', ''), 1)) || substr(regexp_replace(items[1].additionalClassifications[1].description.uk_UA, '\\s*\\(.*$', ''), 2), '')"
+      },
+      "subtitle": {
+        "key": "items",
+        "expr": "items[1].address.region.uk_UA"
+      },
+      "value": {
+        "key": "value.amount",
+        "expr": "\"value.amount\"",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "perHa",
+          "expr": "round(\"value.amount\" / NULLIF(coalesce(items[1].itemProps.landArea, items[1].quantity), 0))",
+          "label": {
+            "uk": "За гектар",
+            "en": "Per hectare"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "expr": "\"auctionPeriod.startDate\"",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        },
+        {
+          "key": "tenderAttempts",
+          "expr": "CASE WHEN tenderAttempts > 1 THEN tenderAttempts || '-га спроба' END",
+          "label": {
+            "uk": "Торги",
+            "en": "Auction"
+          }
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || auctionId",
+        "format": "link",
+        "label": {
+          "uk": "На Prozorro.Продажі",
+          "en": "On Prozorro.Sale"
+        }
+      },
+      "where": "\"title.uk_UA\" IS NOT NULL AND coalesce(items[1].itemProps.landArea, items[1].quantity) > 0",
+      "order_by": "datePublished"
+    }
+  },
+  {
+    "id": "prozorro-sale-state-property-lease-active",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "real-estate",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "legitimatePropertyLease-english",
+              "legitimatePropertyLease-dutch",
+              "legitimatePropertyLease-priorityEnglish"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "transform": {
+        "flatten": true
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "items",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "name": "Prozorro.Sale — lease auctions for state and communal premises",
+    "name_uk": "Prozorro.Продажі — оренда державного та комунального майна",
+    "subcategory": "commercial-lease",
+    "business_value": "Offices, shops, warehouses and basements owned by the state and communities offered for lease, with area, starting monthly rent and term — below-market premises for small businesses.",
+    "business_value_uk": "Державні й комунальні офіси, магазини, склади та підвали в оренду з площею, стартовою ставкою й строком — приміщення дешевше ринку.",
+    "tags": [
+      "lease",
+      "premises",
+      "communal-property",
+      "auctions",
+      "prozorro-sale"
+    ],
+    "notes": "Newest 100 of ~465 active lots (2026-09: english 327, priorityEnglish 109, dutch 29). Required by the 2019 state-property lease law, so every public landlord (incl. Kyiv's communal property department) lists here.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "CASE WHEN (length(trim(\"title.uk_UA\")) < 20 OR NOT regexp_matches(\"title.uk_UA\", '[0-9]')) AND NULLIF(trim(regexp_replace(items[1].description.uk_UA, '\\s+', ' ', 'g')), '') IS NOT NULL THEN upper(left(trim(regexp_replace(items[1].description.uk_UA, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(items[1].description.uk_UA, '\\s+', ' ', 'g')), 2) ELSE \"title.uk_UA\" END"
+      },
+      "subtitle": {
+        "key": "items",
+        "expr": "items[1].address.region.uk_UA"
+      },
+      "value": {
+        "key": "value.amount",
+        "expr": "\"value.amount\"",
+        "label": {
+          "uk": "Стартова плата",
+          "en": "Starting rent"
+        },
+        "format": "money",
+        "unit": "₴/міс",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "sellingMethod",
+        "map": {
+          "legitimatePropertyLease-english": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "legitimatePropertyLease-priorityEnglish": {
+            "uk": "Переважне право орендаря",
+            "en": "Tenant's right of first refusal"
+          },
+          "legitimatePropertyLease-dutch": {
+            "uk": "Аукціон зі зниженням ціни",
+            "en": "Descending-price auction"
+          },
+          "commercialPropertyLease-english": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "items[1].quantity",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "leaseDuration",
+          "label": {
+            "uk": "Строк оренди",
+            "en": "Lease term"
+          }
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "expr": "\"auctionPeriod.startDate\"",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || auctionId",
+        "format": "link",
+        "label": {
+          "uk": "На Prozorro.Продажі",
+          "en": "On Prozorro.Sale"
+        }
+      },
+      "where": "\"title.uk_UA\" IS NOT NULL AND valuePeriod = 'month'",
+      "order_by": "datePublished"
+    }
+  },
+  {
+    "id": "prozorro-sale-commercial-property-lease-active",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "real-estate",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "commercialPropertyLease-english"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "transform": {
+        "flatten": true
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "items",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "name": "Prozorro.Sale — commercial property lease auctions (companies and banks)",
+    "name_uk": "Prozorro.Продажі — оренда комерційного майна",
+    "subcategory": "commercial-lease",
+    "business_value": "Premises offered for lease by state companies and other commercial owners through open auctions, with starting rent and area — extra supply of warehouses, shops and offices.",
+    "business_value_uk": "Приміщення держкомпаній та інших власників на відкритих торгах зі стартовою орендою й площею — додаткові склади, магазини й офіси.",
+    "tags": [
+      "lease",
+      "premises",
+      "commercial",
+      "auctions",
+      "prozorro-sale"
+    ],
+    "notes": "Newest 100 of ~1.7k active lots (2026-09).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "list_transform([trim(regexp_replace(\"title.uk_UA\", '^\\s*(ДОВГОСТРОКОВА ОРЕНДА!)\\s*', ''))], lambda t: CASE WHEN regexp_matches(t, '^[а-яіїєґ]{2}') THEN upper(left(t, 1)) || substr(t, 2) ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "sellingEntity.name.uk_UA",
+        "expr": "concat_ws(' · ', regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"sellingEntity.name.uk_UA\", 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i'), items[1].address.region.uk_UA)",
+        "label": {
+          "uk": "Орендодавець",
+          "en": "Landlord"
+        }
+      },
+      "value": {
+        "key": "value.amount",
+        "expr": "\"value.amount\"",
+        "label": {
+          "uk": "Стартова плата",
+          "en": "Starting rent"
+        },
+        "format": "money",
+        "unit": "₴/міс",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "items[1].quantity",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "м²",
+          "digits": 1
+        },
+        {
+          "key": "leaseDuration",
+          "label": {
+            "uk": "Строк оренди",
+            "en": "Lease term"
+          }
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "expr": "\"auctionPeriod.startDate\"",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || auctionId",
+        "format": "link",
+        "label": {
+          "uk": "На Prozorro.Продажі",
+          "en": "On Prozorro.Sale"
+        }
+      },
+      "where": "\"title.uk_UA\" IS NOT NULL AND valuePeriod = 'month'",
+      "order_by": "datePublished"
+    }
+  },
+  {
+    "id": "domria-kyiv-flats-sale-latest",
+    "publisher": "RIA.com (DIM.RIA, formerly DOM.RIA)",
+    "publisher_uk": "DIM.RIA",
+    "category": "real-estate",
+    "website": "https://dom.ria.com/",
+    "docs_url": "https://dom.ria.com/",
+    "license": "DIM.RIA site terms; cite DIM.RIA (unofficial public JSON behind the site search)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dom.ria.com/searchEngine/",
+      "params": {
+        "category": "1",
+        "realty_type": "2",
+        "operation_type": "1",
+        "state_id": "10",
+        "city_id": "10",
+        "sort": "created_at",
+        "limit": "100",
+        "page": "0"
+      },
+      "records_path": "items",
+      "key": [
+        "realty_id"
+      ],
+      "max_records": 100,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "realty_id",
+          "created_at",
+          "publishing_date",
+          "updated_at",
+          "state_name_uk",
+          "city_name_uk",
+          "district_name_uk",
+          "street_name_uk",
+          "building_number_str",
+          "metro_station_name_uk",
+          "realty_type_name_uk",
+          "advert_type_name_uk",
+          "rooms_count",
+          "total_square_meters",
+          "floor",
+          "floors_count",
+          "wall_type",
+          "price",
+          "currency_type",
+          "priceArr.1",
+          "priceArr.3",
+          "price_total",
+          "newbuild",
+          "user_newbuild_name_uk",
+          "is_commercial",
+          "latitude",
+          "longitude",
+          "beautiful_url"
+        ],
+        "rename": {
+          "priceArr.1": "price_usd_text",
+          "priceArr.3": "price_uah_text"
+        }
+      }
+    },
+    "sample_fields": [
+      "realty_id",
+      "created_at",
+      "district_name_uk",
+      "street_name_uk",
+      "rooms_count",
+      "total_square_meters",
+      "floor",
+      "floors_count",
+      "price",
+      "currency_type",
+      "price_usd_text",
+      "newbuild",
+      "latitude",
+      "longitude"
+    ],
+    "name": "DIM.RIA — newest flats for sale in Kyiv (listing details)",
+    "name_uk": "DIM.RIA — нові оголошення: продаж квартир у Києві",
+    "subcategory": "listings",
+    "business_value": "The 100 newest Kyiv flat-sale listings with district, street, rooms, area, floor, price and coordinates — comparable properties for valuation and a live feed of supply.",
+    "business_value_uk": "Сотня найсвіжіших оголошень із районом, вулицею, кімнатами, площею, поверхом, ціною й координатами — аналоги для оцінки й потік пропозиції.",
+    "tags": [
+      "dimria",
+      "domria",
+      "listings",
+      "kyiv",
+      "flats",
+      "sale"
+    ],
+    "notes": "Unofficial endpoint used by dom.ria.com search (no key). ~47k active Kyiv sale listings; sort=created_at returns newest first. operation_type 1 = sale, 3 = long-term rent; state_id/city_id 10 = Kyiv (ids from https://dom.ria.com/node/api/getStates?langId=4). The keep-list drops seller identifiers (user_id, user_ip, phones) on purpose. Official keyed API: domria-developers-search.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "rooms_count",
+        "expr": "rooms_count || '-кімнатна квартира' || CASE WHEN total_square_meters >= 10 THEN ', ' || replace(regexp_replace(CAST(round(total_square_meters, 1) AS VARCHAR), '\\.0$', ''), '.', ',') || ' м²' ELSE '' END"
+      },
+      "subtitle": {
+        "key": "street_name_uk",
+        "expr": "concat_ws(', ', street_name_uk || coalesce(' ' || NULLIF(building_number_str, ''), ''), NULLIF(district_name_uk, ''))"
+      },
+      "value": {
+        "key": "price_usd_text",
+        "expr": "TRY_CAST(replace(price_usd_text, ' ', '') AS BIGINT)",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "$",
+        "digits": 0
+      },
+      "date": {
+        "key": "publishing_date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "perM2",
+          "expr": "CASE WHEN total_square_meters >= 10 THEN round(TRY_CAST(replace(price_usd_text, ' ', '') AS DOUBLE) / total_square_meters) END",
+          "label": {
+            "uk": "За м²",
+            "en": "Per m²"
+          },
+          "format": "money",
+          "unit": "$",
+          "digits": 0
+        },
+        {
+          "key": "floor",
+          "expr": "floor || ' з ' || floors_count",
+          "label": {
+            "uk": "Поверх",
+            "en": "Floor"
+          }
+        },
+        {
+          "key": "user_newbuild_name_uk",
+          "label": {
+            "uk": "Житловий комплекс",
+            "en": "Residential complex"
+          }
+        }
+      ],
+      "link": {
+        "key": "beautiful_url",
+        "expr": "'https://dom.ria.com/uk/' || beautiful_url",
+        "format": "link",
+        "label": {
+          "uk": "На DIM.RIA",
+          "en": "On DIM.RIA"
+        }
+      },
+      "where": "rooms_count IS NOT NULL AND price_usd_text IS NOT NULL",
+      "order_by": "publishing_date"
+    }
+  },
+  {
+    "id": "domria-kyiv-flats-rent-latest",
+    "publisher": "RIA.com (DIM.RIA, formerly DOM.RIA)",
+    "publisher_uk": "DIM.RIA",
+    "category": "real-estate",
+    "website": "https://dom.ria.com/",
+    "docs_url": "https://dom.ria.com/",
+    "license": "DIM.RIA site terms; cite DIM.RIA (unofficial public JSON behind the site search)",
+    "license_uk": "Умови використання сайту",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://dom.ria.com/searchEngine/",
+      "params": {
+        "category": "1",
+        "realty_type": "2",
+        "operation_type": "3",
+        "state_id": "10",
+        "city_id": "10",
+        "sort": "created_at",
+        "limit": "100",
+        "page": "0"
+      },
+      "records_path": "items",
+      "key": [
+        "realty_id"
+      ],
+      "max_records": 100,
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "realty_id",
+          "created_at",
+          "publishing_date",
+          "updated_at",
+          "state_name_uk",
+          "city_name_uk",
+          "district_name_uk",
+          "street_name_uk",
+          "building_number_str",
+          "metro_station_name_uk",
+          "realty_type_name_uk",
+          "advert_type_name_uk",
+          "rooms_count",
+          "total_square_meters",
+          "floor",
+          "floors_count",
+          "wall_type",
+          "price",
+          "currency_type",
+          "priceArr.1",
+          "priceArr.3",
+          "price_total",
+          "newbuild",
+          "user_newbuild_name_uk",
+          "is_commercial",
+          "latitude",
+          "longitude",
+          "beautiful_url"
+        ],
+        "rename": {
+          "priceArr.1": "price_usd_text",
+          "priceArr.3": "price_uah_text"
+        }
+      }
+    },
+    "sample_fields": [
+      "realty_id",
+      "created_at",
+      "district_name_uk",
+      "street_name_uk",
+      "rooms_count",
+      "total_square_meters",
+      "floor",
+      "floors_count",
+      "price",
+      "currency_type",
+      "price_usd_text",
+      "newbuild",
+      "latitude",
+      "longitude"
+    ],
+    "name": "DIM.RIA — newest long-term flat rentals in Kyiv (listing details)",
+    "name_uk": "DIM.RIA — нові оголошення: оренда квартир у Києві",
+    "subcategory": "listings",
+    "business_value": "The 100 newest Kyiv long-term rental listings with price, rooms, area and location — set rent for a flat, price corporate housing or track rent levels by district.",
+    "business_value_uk": "Сотня нових оголошень з ціною, кімнатами, площею й розташуванням — визначте ставку оренди, оцініть корпоративне житло чи стежте за районами.",
+    "tags": [
+      "dimria",
+      "domria",
+      "listings",
+      "kyiv",
+      "flats",
+      "rent"
+    ],
+    "notes": "Unofficial endpoint used by dom.ria.com search (no key); ~12.5k active Kyiv rentals. Prices are mostly in UAH ('грн'). The keep-list drops seller identifiers on purpose. Official keyed API: domria-developers-search.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "rooms_count",
+        "expr": "rooms_count || '-кімнатна квартира' || CASE WHEN total_square_meters >= 10 THEN ', ' || replace(regexp_replace(CAST(round(total_square_meters, 1) AS VARCHAR), '\\.0$', ''), '.', ',') || ' м²' ELSE '' END"
+      },
+      "subtitle": {
+        "key": "street_name_uk",
+        "expr": "concat_ws(', ', street_name_uk || coalesce(' ' || NULLIF(building_number_str, ''), ''), NULLIF(district_name_uk, ''))"
+      },
+      "value": {
+        "key": "price_uah_text",
+        "expr": "TRY_CAST(replace(price_uah_text, ' ', '') AS BIGINT)",
+        "label": {
+          "uk": "Оренда",
+          "en": "Rent"
+        },
+        "format": "money",
+        "unit": "₴/міс",
+        "digits": 0
+      },
+      "date": {
+        "key": "publishing_date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "floor",
+          "expr": "floor || ' з ' || floors_count",
+          "label": {
+            "uk": "Поверх",
+            "en": "Floor"
+          }
+        },
+        {
+          "key": "user_newbuild_name_uk",
+          "label": {
+            "uk": "Житловий комплекс",
+            "en": "Residential complex"
+          }
+        }
+      ],
+      "link": {
+        "key": "beautiful_url",
+        "expr": "'https://dom.ria.com/uk/' || beautiful_url",
+        "format": "link",
+        "label": {
+          "uk": "На DIM.RIA",
+          "en": "On DIM.RIA"
+        }
+      },
+      "where": "rooms_count IS NOT NULL AND price_uah_text IS NOT NULL",
+      "order_by": "publishing_date"
+    }
+  },
+  {
+    "id": "domria-developers-search",
+    "name": "DIM.RIA Developers API — real-estate listing search (free API key)",
+    "name_uk": "DIM.RIA — пошук оголошень нерухомості",
+    "publisher": "RIA.com (DIM.RIA, formerly DOM.RIA)",
+    "publisher_uk": "DIM.RIA",
+    "category": "real-estate",
+    "subcategory": "listings",
+    "website": "https://developers.ria.com/",
+    "docs_url": "https://github.com/ria-com/auto-ria-rest-api/blob/master/DOM_RIA_API/README.md",
+    "license": "RIA developer terms (attribution link to DIM.RIA required, per-key quota)",
+    "license_uk": "Публічний API (з посиланням на DIM.RIA)",
+    "business_value": "Official search over all DIM.RIA listings — flats, houses, offices, commercial space, land and garages by region, city and characteristics — the sanctioned way to build price monitors and valuation models.",
+    "business_value_uk": "Офіційний пошук по всіх оголошеннях: квартири, будинки, офіси, комерція, земля й гаражі — легальна основа для моніторингу цін і оцінки.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "DOMRIA_API_KEY",
+      "param": "api_key",
+      "signup_url": "https://developers.ria.com/"
+    },
+    "tags": [
+      "dimria",
+      "domria",
+      "listings",
+      "api"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://developers.ria.com/dom/search",
+      "params": {
+        "category": "1",
+        "realty_type": "2",
+        "operation_type": "1",
+        "state_id": "10",
+        "city_id": "10"
+      },
+      "records_path": "items",
+      "max_records": 1000
+    },
+    "sample_fields": [
+      "value (realty id)"
+    ],
+    "notes": "Returns {items:[ids], count}; each id's details come from https://developers.ria.com/dom/info/{id}?api_key=… (swagger: http://swagger.ria.com/ui/?api=dom/apartments). Dictionaries: /dom/states, /dom/cities/{stateId}, /dom/options?category=&realty_type=&operation_type=. The same developers.ria.com key used for AUTORIA_API_KEY works here. Without a key: 403 API_KEY_MISSING (verified 2026-09-25). With the key set, this recipe stores one row per listing id (column value) only: the generic expand step cannot pass the api_key to /dom/info/{id}, so full listing details need a custom connector."
+  },
+  {
+    "id": "olx-real-estate-offers-latest",
+    "name": "OLX.ua — newest real-estate classifieds (public offers API)",
+    "name_uk": "OLX — нові оголошення з нерухомості",
+    "publisher": "OLX Ukraine",
+    "publisher_uk": "OLX",
+    "category": "real-estate",
+    "subcategory": "listings",
+    "website": "https://www.olx.ua/uk/nedvizhimost/",
+    "docs_url": "https://developer.olx.ua/",
+    "license": "OLX site terms (unofficial public endpoint)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Ukraine's largest classifieds board for rentals, flats, houses, commercial space and land — including listings from owners who are not on other portals.",
+    "business_value_uk": "Оренда, квартири, будинки, комерційні площі й земля на найбільшій дошці оголошень — зокрема від власників, яких немає на інших порталах.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "status": "geo-blocked",
+    "tags": [
+      "olx",
+      "listings",
+      "rent",
+      "sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.olx.ua/api/v1/offers/",
+      "params": {
+        "offset": "0",
+        "limit": "50",
+        "category_id": "1",
+        "sort_by": "created_at:desc"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "max_records": 200,
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 50,
+        "max_pages": 4
+      },
+      "transform": {
+        "drop": [
+          "contact",
+          "user",
+          "photos"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "url",
+      "title",
+      "created_time",
+      "params",
+      "location",
+      "category"
+    ],
+    "notes": "CloudFront returns 403 'Request blocked' for every olx.ua URL from the US build machine (verified 2026-09-25); expected to work from the EU. category_id 1 = Нерухомість (sub-categories e.g. flats long-term rent/sale have their own ids — list them via /api/v1/offers/metadata/search-categories/). Seller contact fields are dropped. The keyed partner API is olx-partner-adverts (retail). First full pull from the US development host (2026-09-26) was refused: RecipeError: olx-real-estate-offers-latest: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "kyiv-heritage-sites",
+    "name": "Kyiv — cultural heritage sites and newly identified monuments (ArcGIS GeoJSON)",
+    "name_uk": "Київ — пам'ятки та об'єкти культурної спадщини",
+    "publisher": "Kyiv City State Administration — Department of Cultural Heritage Protection",
+    "publisher_uk": "КМДА — Департамент охорони культурної спадщини",
+    "category": "real-estate",
+    "subcategory": "heritage-restrictions",
+    "website": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/landmarks/MapServer",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/landmarks/MapServer/0",
+    "license": "Kyiv open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every listed or newly identified heritage building in Kyiv with address, status, protection order and zone flags — renovating, rebuilding or buying such a building needs heritage-authority approval, so check before you sign.",
+    "business_value_uk": "Пам'ятки й щойновиявлені об'єкти з адресою, статусом і охоронними зонами — ремонт чи купівля потребує погодження, тож перевірте до підпису.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular",
+    "tags": [
+      "kyiv",
+      "heritage",
+      "monuments",
+      "restrictions",
+      "geojson",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/landmarks/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "full_address",
+      "район",
+      "назва_об_єкта",
+      "статус",
+      "вид_об_єкта",
+      "датування",
+      "pidstava_nakaz",
+      "охоронні_зони",
+      "reg_zabud",
+      "latitude",
+      "longitude"
+    ],
+    "notes": "1,233 polygons, ~3 MB, ~20 s. Field names are Ukrainian. The KYIV_API/Pamyatki layer (same theme, richer schema) fails every query with HTTP 400 as of 2026-09-25. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 0 'Категорія пам'ятки' of KYIV_API/landmarks, same fields (checked 2026-12-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "назва_об_єкта"
+      },
+      "subtitle": {
+        "key": "full_address",
+        "expr": "trim(regexp_replace(full_address, '[,\\s]+$', '')) || coalesce(', ' || \"район\" || ' р-н', '')"
+      },
+      "date": {
+        "key": "created_date",
+        "expr": "epoch_ms(created_date)",
+        "label": {
+          "uk": "Додано",
+          "en": "Added"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "статус",
+        "map": {
+          "Щойновиявлена памʼятка": {
+            "uk": "Щойновиявлена пам’ятка",
+            "en": "Newly identified monument"
+          },
+          "Національного значення": {
+            "uk": "Національного значення",
+            "en": "National importance"
+          },
+          "Місцевого значення": {
+            "uk": "Місцевого значення",
+            "en": "Local importance"
+          },
+          "Національного та Місцевого значення": {
+            "uk": "Національного й місцевого значення",
+            "en": "National and local importance"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "датування",
+          "label": {
+            "uk": "Час створення",
+            "en": "Date of creation"
+          }
+        },
+        {
+          "key": "owner_from",
+          "label": {
+            "uk": "Власність",
+            "en": "Ownership"
+          }
+        }
+      ],
+      "where": "\"назва_об_єкта\" IS NOT NULL AND full_address IS NOT NULL",
+      "order_by": "created_date"
+    }
+  },
+  {
+    "id": "kyiv-communal-premises-leased",
+    "name": "Kyiv — communal premises already leased (tenant, area, rent)",
+    "name_uk": "Київ — комунальні приміщення в оренді та орендарі",
+    "publisher": "Kyiv City State Administration — Department of Communal Property",
+    "publisher_uk": "КМДА — Департамент комунальної власності",
+    "category": "real-estate",
+    "subcategory": "commercial-lease",
+    "website": "https://data.kyivcity.gov.ua/dataset/e8dab5c5-2255-4077-9792-9b13e34e8e26",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=e8dab5c5-2255-4077-9792-9b13e34e8e26",
+    "license": "Kyiv open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who rents which city-owned premises in Kyiv, for how much and until when — rent benchmarks per m² and early warning of leases about to expire.",
+    "business_value_uk": "Хто орендує міські приміщення, за скільки й до коли — орієнтир ставки за м² і завчасний сигнал про договори, що скоро спливають.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly",
+    "status": "geo-blocked",
+    "tags": [
+      "kyiv",
+      "lease",
+      "premises",
+      "communal-property",
+      "rent"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "e8dab5c5-2255-4077-9792-9b13e34e8e26",
+        "resource": {
+          "id": "dfe09cdb-f520-461f-aebb-4635c491bed9"
+        }
+      }
+    },
+    "notes": "package_show on data.kyivcity.gov.ua works from the US, but the resource file lives on dkv.kyivcity.gov.ua/DataReports/Оприлюднення/listProzorroSales_rented.csv, which times out on connect from the US (75 s, verified 2026-09-25); expected to work from the EU. The 'available to lease' lists of the same department (buildingsRentable / listProzorroSales_buildingsRentable) are catalogued by the cities domain; all communal property (13 MB buildings.csv) sits in the same folder. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "mindev-construction-registry-documents",
+    "name": "Unified State Electronic System in Construction — building permits, declarations and commissioning documents (year to date)",
+    "name_uk": "Реєстр будівельної діяльності — дозволи, декларації, сертифікати",
+    "publisher": "Ministry for Development of Communities and Territories (Mindev) / DIAM",
+    "publisher_uk": "Мінрозвитку / ДІАМ",
+    "category": "real-estate",
+    "subcategory": "construction-permits",
+    "website": "https://e-construction.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/5255ea7e-6f94-41e4-86eb-ad578aea853c",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every construction start notice, building permit, commissioning declaration and certificate in Ukraine with object, address, cadastral number, class and customer — who is building what and where, months before it shows up in listings.",
+    "business_value_uk": "Повідомлення про початок робіт, дозволи, декларації й сертифікати з адресою, класом і замовником — хто що будує, задовго до оголошень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (cumulative year-to-date file)",
+    "status": "docs-only",
+    "tags": [
+      "construction",
+      "permits",
+      "commissioning",
+      "e-construction",
+      "diam",
+      "cadastre"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "5255ea7e-6f94-41e4-86eb-ad578aea853c",
+        "resource": {
+          "index": 0
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "application_id",
+      "reg_date",
+      "code_dkbs",
+      "obj_edesb_class",
+      "org_name",
+      "uservices_object.object_name",
+      "uservices_object.geometry",
+      "uservices_object_loc",
+      "uservices_object_land",
+      "uservices_bp",
+      "reg_status_universal"
+    ],
+    "notes": "Kept docs-only on bandwidth grounds: resource 0 is a 44 MB zip holding one 377 MB JSON array (public_data_2026-01-01_2026-09-01.json, uploaded 2026-09-02) and took 19 min to download from the US; the generic ckan recipe would parse it entirely in memory. Needs a streaming custom connector (ijson over the zip member, keep the newest month). Records are deeply nested (object, location[], land[] with cadastral numbers, permit/declaration blocks); applicant EDRPOU is masked for individuals. Field dictionary: resource 'Опис даних' (api-description.xlsx). Older per-year files (2021-2025) sit in the same dataset; the pre-2020 DABI register is dataset e626418b-... (100+ MB CSV per year)."
+  },
+  {
+    "id": "diam-construction-inspection-plan",
+    "name": "DIAM — annual plan of state architectural and construction control inspections",
+    "name_uk": "ДІАМ — план будівельних перевірок на рік",
+    "publisher": "State Inspection of Architecture and Urban Planning of Ukraine (DIAM)",
+    "publisher_uk": "Державна інспекція архітектури та містобудування України",
+    "category": "real-estate",
+    "subcategory": "construction-control",
+    "website": "https://diam.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/5f4423f6-6d5a-46a7-b829-11817ade08ba",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which companies (by EDRPOU) the construction inspectorate will check this year, their risk level and inspection start date — prepare your own site, or vet a contractor or developer before signing.",
+    "business_value_uk": "Які компанії інспекція перевірятиме цього року, їхній ризик і дата початку — підготуйте свій об'єкт або перевірте підрядника чи забудовника.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly plan, amended occasionally",
+    "tags": [
+      "construction",
+      "inspections",
+      "diam",
+      "risk",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "5f4423f6-6d5a-46a7-b829-11817ade08ba",
+        "resource": {
+          "name_contains": "РІЧНИЙ ПЛАН"
+        }
+      },
+      "header_row": 7,
+      "transform": {
+        "rename": {
+          "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків фізичної особи - підприємця (серія (за наявності) та номер паспорта)": "edrpou",
+          "Дата початку здійснення заходу": "start_date",
+          "Місцезнаходження (місце провадження господарської діяльності) суб'єкта господарювання або його відокремлених підрозділів": "location",
+          "Найменування суб'єкта господарювання": "company_name",
+          "Строк здійснення заходу": "duration_days",
+          "Ступінь ризику": "risk_level",
+          "Сфера державного нагляду (контролю)": "supervision_area",
+          "№ з/п": "row_no"
+        }
+      }
+    },
+    "sample_fields": [
+      "Найменування суб'єкта господарювання",
+      "Ідентифікаційний код юридичної особи або реєстраційний номер облікової картки платника податків",
+      "Місцезнаходження",
+      "Ступінь ризику",
+      "Дата початку здійснення заходу",
+      "Строк здійснення заходу"
+    ],
+    "notes": "2026 plan: ~425 companies (2026.xlsx, header on the 8th sheet row). name_contains picks the first resource whose name contains 'РІЧНИЙ ПЛАН' — when the 2027 plan is added, pin its resource id or index. Sibling resources: unplanned-inspection orders and acts (perelik-dokumentiv-pozaplanovikh-perevirok-*.xlsx) and commission conclusions. The long Ukrainian headers are renamed to edrpou, company_name, location, risk_level (Незначний/Середній), start_date (DD.MM.YYYY text), duration_days, supervision_area, row_no; edrpou mixes numbers and zero-padded strings, so cast to VARCHAR.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "company_name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(company_name, '\\s+', ' ', 'g')), 'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ', 'ТОВ', 'i'), 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПрАТ', 'i'), 'ПУБЛІЧНЕ АКЦІОНЕРНЕ ТОВАРИСТВО', 'ПАТ', 'i'), 'АКЦІОНЕРНЕ ТОВАРИСТВО', 'АТ', 'i'), 'ДЕРЖАВНЕ ПІДПРИЄМСТВО', 'ДП', 'i'), 'КОМУНАЛЬНЕ ПІДПРИЄМСТВО', 'КП', 'i'), 'ПРИВАТНЕ ПІДПРИЄМСТВО', 'ПП', 'i')"
+      },
+      "subtitle": {
+        "key": "location",
+        "expr": "trim(regexp_replace(regexp_replace(split_part(location, ';', 1), '^Україна,\\s*(\\d{5},\\s*)?', ''), '\\s*\\(з\\)', '', 'g'))"
+      },
+      "badge": {
+        "key": "risk_level",
+        "map": {
+          "Високий": {
+            "uk": "Високий ризик",
+            "en": "High risk"
+          },
+          "Середній": {
+            "uk": "Середній ризик",
+            "en": "Medium risk"
+          },
+          "Незначний": {
+            "uk": "Незначний ризик",
+            "en": "Low risk"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "start",
+          "expr": "strptime(start_date, '%d.%m.%Y')",
+          "label": {
+            "uk": "Перевірка з",
+            "en": "Inspection from"
+          },
+          "format": "date"
+        },
+        {
+          "key": "duration_days",
+          "label": {
+            "uk": "Триває",
+            "en": "Duration"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_STRPTIME(start_date, '%d.%m.%Y') IS NOT NULL",
+      "order_by": "abs(date_diff('day', current_date, CAST(strptime(start_date, '%d.%m.%Y') AS DATE))) ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-real-estate-rent-services-price-index",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "real-estate",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PRICE_CHANGES_OF_SERVICE_PRODUCERS/+/SERV_PROD_PRICE_INDIC.*.*.NACE.68_2.*",
+      "params": {
+        "lastNObservations": "8"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "BASE",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS",
+          "NOTES_TS",
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]"
+        ],
+        "rename": {
+          "STRUCTURE[;]": "STRUCTURE",
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "DSS_TYPE[uk,en]": "DSS_TYPE",
+          "DYNAMICS[uk,en]": "DYNAMICS",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "name": "Ukrstat — producer price index for renting and operating real estate (NACE 68.2, quarterly)",
+    "name_uk": "Держстат — зміна цін на оренду нерухомості",
+    "subcategory": "rent-index",
+    "website": "https://stat.gov.ua/uk/datasets/zminy-tsin-vyrobnykiv-posluh",
+    "business_value": "Official quarterly inflation of commercial rents and property-operation fees charged by landlords — the neutral index to write into a lease escalation clause or to test a proposed rent hike.",
+    "business_value_uk": "Квартальна інфляція комерційної оренди й плати за експлуатацію — нейтральний індекс для пункту про індексацію в договорі оренди.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "rent",
+      "commercial-real-estate",
+      "price-index",
+      "sdmx",
+      "ukrstat",
+      "nace-68"
+    ],
+    "sample_fields": [
+      "INDICATOR",
+      "BASE",
+      "BREAKDOWN",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "OBS_FLAG"
+    ],
+    "notes": "Series key SERV_PROD_PRICE_INDIC.*.*.NACE.68_2.* (last 8 observations, ~26 rows). Swap 68_2 for 68 (all real-estate services) or 68_1 (buying and selling own real estate); OR-lists in the key ('68,68_1' or '68+68_1') are rejected by the gateway (403/timeout), so use one code per entry. BASE: PREV_QUART, CORQUART_PREV_YEAR, CORPERIOD_PREV_YEAR, IVQUART_PREV_YEAR (Q) and PREV_YEAR, IVQ_IVQ_PREV_YEAR (A). OBS_VALUE is text: TRY_CAST(OBS_VALUE AS DOUBLE).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "TIME_PERIOD",
+        "expr": "CASE WHEN TIME_PERIOD LIKE '____-Q_' THEN ['I','II','III','IV'][TRY_CAST(right(TIME_PERIOD,1) AS INT)] || ' кв. ' || left(TIME_PERIOD,4) WHEN TIME_PERIOD LIKE '____-M__' THEN ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD,2) AS INT)] || ' ' || left(TIME_PERIOD,4) ELSE TIME_PERIOD || ' р.' END",
+        "label": {
+          "uk": "Квартал",
+          "en": "Quarter"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Оренда за рік",
+          "en": "Rents, year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "q",
+          "expr": "round(TRY_CAST((SELECT max(TRY_CAST(s.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_real_estate_rent_services_price_index s WHERE s.REGION = t_ukrstat_sdmx_real_estate_rent_services_price_index.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_real_estate_rent_services_price_index.TIME_PERIOD AND s.BASE = 'PREV_QUART') AS DOUBLE) - 100, 1)",
+          "label": {
+            "uk": "За квартал",
+            "en": "Quarter on quarter"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1
+        }
+      ],
+      "where": "BASE = 'CORQUART_PREV_YEAR' AND OBS_VALUE <> ''",
+      "order_by": "TIME_PERIOD",
+      "limit": 8
+    }
+  },
+  {
+    "id": "kyiv-residential-building-managers",
+    "name": "Kyiv — which communal company manages each residential building (address list)",
+    "name_uk": "Київ — керуючі компанії житлових будинків за адресами",
+    "publisher": "Kyiv City State Administration — Department of Housing and Communal Infrastructure",
+    "publisher_uk": "КМДА — Департамент житлово-комунальної інфраструктури",
+    "category": "real-estate",
+    "subcategory": "property-management",
+    "website": "https://data.kyivcity.gov.ua/dataset/reiestr-pidpryiemstv-ta-orhanizatsii-iaki-zdiisniuiut-obsluhovuvannia-zhytlovoho-fondu-na-t-dep-zhki",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=b424650f-c5b1-4a0c-bffb-51c63fd99560",
+    "license": "Kyiv open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "About 8,300 Kyiv apartment buildings with the communal management company (name, EDRPOU) responsible for each — who to contact to place equipment, signage or a shop in a building, and who a building's residents pay.",
+    "business_value_uk": "Близько 8 300 багатоквартирних будинків із керуючою компанією та її ЄДРПОУ — до кого йти щодо обладнання, вивіски чи магазину в будинку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "kyiv",
+      "housing",
+      "property-management",
+      "buildings",
+      "addresses"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "b424650f-c5b1-4a0c-bffb-51c63fd99560",
+        "resource": {
+          "name_contains": "areaServed"
+        }
+      },
+      "key": [
+        "providerId",
+        "addressPostDistrict",
+        "addressThoroughfare",
+        "addressLocatorDesignator",
+        "addressLocatorBuilding"
+      ]
+    },
+    "sample_fields": [
+      "providerName",
+      "providerId",
+      "addressPostDistrict",
+      "addressThoroughfare",
+      "addressLocatorDesignator",
+      "addressLocatorBuilding"
+    ],
+    "notes": "~8.3k rows, 3 MB CSV (download redirects to minio.kyivcity.gov.ua). The sibling provider.csv (the ~12 management companies with head, phone, e-mail, hours) is catalogued by the cities domain. Buildings run by condominiums (OSBB) are not included.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "addressThoroughfare",
+        "expr": "addressThoroughfare || ', ' || addressLocatorDesignator || coalesce(' корп. ' || NULLIF(addressLocatorBuilding, 'null'), '')"
+      },
+      "subtitle": {
+        "key": "providerName",
+        "expr": "regexp_replace(regexp_replace(providerName, '^(Комунальне підприємство|КП)\\s*«Керуюча компанія з обслуговування житлового фонду (\\S+) району м\\.\\s*Києва»$', 'Керуюча компанія \\2 району'), '^Комунальне підприємство', 'КП') || CASE WHEN providerName ILIKE '%району%' OR addressPostDistrict IS NULL OR addressPostDistrict = 'null' THEN '' ELSE ', ' || replace(addressPostDistrict, ' район', ' р-н') END",
+        "label": {
+          "uk": "Обслуговує",
+          "en": "Managed by"
+        }
+      },
+      "where": "addressThoroughfare IS NOT NULL AND addressThoroughfare <> 'null' AND providerName IS NOT NULL",
+      "order_by": "addressThoroughfare ASC, addressLocatorDesignator ASC"
+    }
+  }
+]

@@ -1,0 +1,4790 @@
+[
+  {
+    "id": "prozorro-contracts-latest",
+    "name": "Prozorro — latest modified contracts",
+    "name_uk": "Prozorro — свіжі договори: хто що продає державі",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "contracts",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro-api-docs.readthedocs.io/uk/latest/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Signed public contracts with supplier, buyer, amount and items — the state's real sales ledger and a ready-made lead list of who sells what to whom.",
+    "business_value_uk": "Підписані державні договори з постачальником, замовником, сумою й товарами — хто що продає державі та готовий список лідів.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "contracts",
+      "b2g",
+      "prozorro",
+      "suppliers"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.api.openprocurement.org/api/2.5/contracts",
+      "params": {
+        "descending": "1",
+        "limit": "100",
+        "opt_fields": "status,contractID"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://public.api.openprocurement.org/api/2.5/contracts/{id}",
+        "records_path": "data",
+        "max": 50,
+        "concurrency": 4
+      },
+      "max_records": 200
+    },
+    "sample_fields": [
+      "id",
+      "contractID",
+      "status",
+      "dateSigned",
+      "value.amount",
+      "buyer.identifier.legalName",
+      "suppliers",
+      "items",
+      "tender_id",
+      "dateModified"
+    ],
+    "notes": "The feed only lists id/dateModified plus a few opt_fields; the expand step pulls the full contract for the first 50 of 100 feed rows. The remaining rows keep only feed fields.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(regexp_replace(coalesce(NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(coalesce(NULLIF(trim(\"title\"), ''), \"items\"[1].\"description\"), '\\s+', ' ', 'g'), '(?i)^[\\s«\\\"]*(код\\s+)?(за\\s+)?(дк\\s*021\\s*:?\\s*2015\\s*)?[-–—:«\\\"\\s]*(код\\s+)?\\d{8}-\\d\\s*[-–—:»\\\"\\s]*', ''), '\\s*\\([^()]*(\\d{8}-\\d|(?i:дк\\s*021))[^()]*\\)', '', 'g'), '(?i)[\\s,;:(–—-]*((згідно|відповідно\\s+до|за)\\s+(з\\s+)?(код\\S*\\s+)?(національного\\s+)?(класифікатор\\S*|дк\\s*021)|\\(?\\s*(код\\s+)?(згідно\\s+)?(з\\s+)?(національного\\s+)?(класифікатор\\S*\\s+україни\\s+)?дк\\s*021|\\(?\\s*код\\s+\\d{8}-\\d|\\(\\s*\\d{8}-\\d).*$', ''), '[\\s,;:–—-]+$', '')), ''), trim(regexp_replace(coalesce(NULLIF(trim(\"title\"), ''), \"items\"[1].\"description\"), '\\s+', ' ', 'g'))), '^([^\"]*)\"$', '\\1'), '^\"([^\"]*)$', '\\1')"
+      },
+      "subtitle": {
+        "key": "buyer.name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"buyer\".\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Сума договору",
+          "en": "Contract value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateModified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "pending": {
+            "uk": "Очікує підписання",
+            "en": "Awaiting signature"
+          },
+          "terminated": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "supplier",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"suppliers\"[1].\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')",
+          "label": {
+            "uk": "Постачальник",
+            "en": "Supplier"
+          }
+        },
+        {
+          "key": "buyer.address.region",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "dateSigned",
+          "label": {
+            "uk": "Підписано",
+            "en": "Signed"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "contractID",
+        "expr": "'https://prozorro.gov.ua/tender/' || regexp_extract(\"contractID\", '^(UA-\\d{4}-\\d{2}-\\d{2}-\\d{6}-[a-z])', 1)",
+        "format": "link"
+      },
+      "where": "\"value\".\"amount\" > 0 AND coalesce(\"value\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"dateModified\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-plans-latest",
+    "name": "Prozorro — latest procurement plans",
+    "name_uk": "Prozorro — що держава планує купити",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "plans",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro-api-docs.readthedocs.io/uk/latest/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "What public buyers intend to purchase and for how much before the tender is announced — the earliest sales signal in the pipeline.",
+    "business_value_uk": "Що й на яку суму збираються купувати держзамовники ще до оголошення тендеру — найраніший сигнал для відділу продажів.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "plans",
+      "b2g",
+      "prozorro",
+      "pipeline"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.api.openprocurement.org/api/2.5/plans",
+      "params": {
+        "descending": "1",
+        "limit": "100",
+        "opt_fields": "status,planID,procuringEntity"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://public.api.openprocurement.org/api/2.5/plans/{id}",
+        "records_path": "data",
+        "max": 50,
+        "concurrency": 4
+      },
+      "max_records": 200
+    },
+    "sample_fields": [
+      "id",
+      "planID",
+      "status",
+      "budget.amount",
+      "classification.id",
+      "classification.description",
+      "procuringEntity.identifier.legalName",
+      "tender.procurementMethodType",
+      "tender.tenderPeriod.startDate",
+      "dateModified"
+    ],
+    "notes": "Expand pulls budget, classification and tender period for the first 50 rows.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "budget.description",
+        "expr": "regexp_replace(regexp_replace(coalesce(NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(coalesce(NULLIF(trim(\"budget\".\"description\"), ''), \"classification\".\"description\"), '\\s+', ' ', 'g'), '(?i)^[\\s«\\\"]*(код\\s+)?(за\\s+)?(дк\\s*021\\s*:?\\s*2015\\s*)?[-–—:«\\\"\\s]*(код\\s+)?\\d{8}-\\d\\s*[-–—:»\\\"\\s]*', ''), '\\s*\\([^()]*(\\d{8}-\\d|(?i:дк\\s*021))[^()]*\\)', '', 'g'), '(?i)[\\s,;:(–—-]*((згідно|відповідно\\s+до|за)\\s+(з\\s+)?(код\\S*\\s+)?(національного\\s+)?(класифікатор\\S*|дк\\s*021)|\\(?\\s*(код\\s+)?(згідно\\s+)?(з\\s+)?(національного\\s+)?(класифікатор\\S*\\s+україни\\s+)?дк\\s*021|\\(?\\s*код\\s+\\d{8}-\\d|\\(\\s*\\d{8}-\\d).*$', ''), '[\\s,;:–—-]+$', '')), ''), trim(regexp_replace(coalesce(NULLIF(trim(\"budget\".\"description\"), ''), \"classification\".\"description\"), '\\s+', ' ', 'g'))), '^([^\"]*)\"$', '\\1'), '^\"([^\"]*)$', '\\1')"
+      },
+      "subtitle": {
+        "key": "procuringEntity.name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"procuringEntity\".\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "budget.amount",
+        "label": {
+          "uk": "Очікувана вартість",
+          "en": "Expected value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "scheduled": {
+            "uk": "Заплановано",
+            "en": "Planned"
+          },
+          "complete": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "draft": {
+            "uk": "Чернетка",
+            "en": "Draft"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "classification.description",
+          "expr": "CASE WHEN strpos(lower(coalesce(NULLIF(trim(\"budget\".\"description\"), ''), \"classification\".\"description\")), lower(trim(\"classification\".\"description\"))) > 0 THEN NULL ELSE \"classification\".\"description\" END",
+          "label": {
+            "uk": "Категорія",
+            "en": "Category"
+          }
+        },
+        {
+          "key": "tender.procurementMethodType",
+          "label": {
+            "uk": "Спосіб",
+            "en": "Method"
+          },
+          "map": {
+            "aboveThreshold": {
+              "uk": "Відкриті торги",
+              "en": "Open tender"
+            },
+            "aboveThresholdUA": {
+              "uk": "Відкриті торги",
+              "en": "Open tender"
+            },
+            "aboveThresholdEU": {
+              "uk": "Відкриті торги (EN)",
+              "en": "Open tender (EU)"
+            },
+            "belowThreshold": {
+              "uk": "Спрощена закупівля",
+              "en": "Simplified procurement"
+            },
+            "priceQuotation": {
+              "uk": "Запит ціни",
+              "en": "Price quotation"
+            },
+            "reporting": {
+              "uk": "Звіт про договір",
+              "en": "Contract report"
+            },
+            "negotiation": {
+              "uk": "Переговорна процедура",
+              "en": "Negotiated procedure"
+            },
+            "negotiation.quick": {
+              "uk": "Переговорна (скорочена)",
+              "en": "Negotiated (quick)"
+            },
+            "competitiveDialogueUA": {
+              "uk": "Конкурентний діалог",
+              "en": "Competitive dialogue"
+            },
+            "competitiveDialogueEU": {
+              "uk": "Конкурентний діалог",
+              "en": "Competitive dialogue"
+            },
+            "closeFrameworkAgreementUA": {
+              "uk": "Рамкова угода",
+              "en": "Framework agreement"
+            },
+            "closeFrameworkAgreementSelectionUA": {
+              "uk": "Відбір за рамковою угодою",
+              "en": "Framework agreement call-off"
+            },
+            "competitiveOrdering": {
+              "uk": "Конкурентний відбір",
+              "en": "Competitive ordering"
+            },
+            "requestForProposal": {
+              "uk": "Запит пропозицій",
+              "en": "Request for proposals"
+            },
+            "simple.defense": {
+              "uk": "Оборонна закупівля",
+              "en": "Defense procurement"
+            },
+            "esco": {
+              "uk": "Енергосервіс",
+              "en": "Energy service"
+            }
+          }
+        },
+        {
+          "key": "procuringEntity.address.region",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        }
+      ],
+      "link": {
+        "key": "planID",
+        "expr": "'https://prozorro.gov.ua/plan/' || \"planID\"",
+        "format": "link"
+      },
+      "where": "\"budget\".\"amount\" > 0 AND coalesce(\"budget\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"datePublished\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-agreements-latest",
+    "name": "Prozorro — framework agreements (latest modified)",
+    "name_uk": "Prozorro — рамкові угоди",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "framework-agreements",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro-api-docs.readthedocs.io/uk/latest/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Multi-year framework agreements with their qualified suppliers and periods — the route into recurring state supply contracts.",
+    "business_value_uk": "Багаторічні рамкові угоди з кваліфікованими постачальниками та строками — шлях до регулярних державних замовлень.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "framework",
+      "agreements",
+      "prozorro"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.api.openprocurement.org/api/2.5/agreements",
+      "params": {
+        "descending": "1",
+        "limit": "100",
+        "opt_fields": "status,agreementID,agreementType,procuringEntity"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://public.api.openprocurement.org/api/2.5/agreements/{id}",
+        "records_path": "data",
+        "max": 40,
+        "concurrency": 4
+      },
+      "max_records": 200
+    },
+    "sample_fields": [
+      "id",
+      "agreementID",
+      "agreementType",
+      "status",
+      "period.startDate",
+      "period.endDate",
+      "procuringEntity.identifier.legalName",
+      "contracts",
+      "items",
+      "dateModified"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "classification.description"
+      },
+      "subtitle": {
+        "key": "procuringEntity.name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"procuringEntity\".\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "suppliers",
+        "expr": "len(\"contracts\")",
+        "label": {
+          "uk": "постачальників у каталозі",
+          "en": "suppliers in the catalog"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateModified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "terminated": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "pending": {
+            "uk": "Очікує",
+            "en": "Pending"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "agreementType",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          },
+          "map": {
+            "electronicCatalogue": {
+              "uk": "Електронний каталог",
+              "en": "E-catalog"
+            },
+            "closeFrameworkAgreementUA": {
+              "uk": "Рамкова угода",
+              "en": "Framework agreement"
+            },
+            "dynamicPurchasingSystem": {
+              "uk": "Динамічна система закупівель",
+              "en": "Dynamic purchasing system"
+            },
+            "internationalFinancialInstitutions": {
+              "uk": "За правилами МФО",
+              "en": "IFI rules"
+            }
+          }
+        },
+        {
+          "key": "period.endDate",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "\"dateModified\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-frameworks-latest",
+    "name": "Prozorro Market — supplier selection for catalogs",
+    "name_uk": "Prozorro Market — відбір постачальників у каталоги",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "prozorro-market",
+    "website": "https://market.prozorro.gov.ua/",
+    "docs_url": "https://prozorro-api-docs.readthedocs.io/uk/latest/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Open qualification windows for Prozorro Market catalogs (uniforms, drone batteries, optics...) — get listed once and sell to thousands of buyers without tenders.",
+    "business_value_uk": "Відкриті кваліфікації до каталогів Prozorro Market: пройдіть один раз — і продавайте тисячам замовників без тендерів.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "prozorro-market",
+      "frameworks",
+      "catalogue",
+      "qualification"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.api.openprocurement.org/api/2.5/frameworks",
+      "params": {
+        "descending": "1",
+        "limit": "100",
+        "opt_fields": "status,title,frameworkType,prettyID,period,qualificationPeriod"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://public.api.openprocurement.org/api/2.5/frameworks/{id}",
+        "records_path": "data",
+        "max": 30,
+        "concurrency": 4
+      },
+      "max_records": 200
+    },
+    "sample_fields": [
+      "id",
+      "prettyID",
+      "title",
+      "frameworkType",
+      "status",
+      "period.startDate",
+      "period.endDate",
+      "qualificationPeriod.endDate",
+      "classification.id",
+      "procuringEntity.name",
+      "dateModified"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(regexp_replace(coalesce(NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"title\", '\\s+', ' ', 'g'), '(?i)^[\\s«\\\"]*(код\\s+)?(за\\s+)?(дк\\s*021\\s*:?\\s*2015\\s*)?[-–—:«\\\"\\s]*(код\\s+)?\\d{8}-\\d\\s*[-–—:»\\\"\\s]*', ''), '\\s*\\([^()]*(\\d{8}-\\d|(?i:дк\\s*021))[^()]*\\)', '', 'g'), '(?i)[\\s,;:(–—-]*((згідно|відповідно\\s+до|за)\\s+(з\\s+)?(код\\S*\\s+)?(національного\\s+)?(класифікатор\\S*|дк\\s*021)|\\(?\\s*(код\\s+)?(згідно\\s+)?(з\\s+)?(національного\\s+)?(класифікатор\\S*\\s+україни\\s+)?дк\\s*021|\\(?\\s*код\\s+\\d{8}-\\d|\\(\\s*\\d{8}-\\d).*$', ''), '[\\s,;:–—-]+$', '')), ''), trim(regexp_replace(\"title\", '\\s+', ' ', 'g'))), '^([^\"]*)\"$', '\\1'), '^\"([^\"]*)$', '\\1')"
+      },
+      "subtitle": {
+        "key": "procuringEntity.name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"procuringEntity\".\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "date": {
+        "key": "dateModified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Приймає заявки",
+            "en": "Open for suppliers"
+          },
+          "complete": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          },
+          "draft": {
+            "uk": "Чернетка",
+            "en": "Draft"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "frameworkType",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          },
+          "map": {
+            "electronicCatalogue": {
+              "uk": "Електронний каталог",
+              "en": "E-catalog"
+            },
+            "dynamicPurchasingSystem": {
+              "uk": "Динамічна система закупівель",
+              "en": "Dynamic purchasing system"
+            },
+            "internationalFinancialInstitutions": {
+              "uk": "За правилами МФО",
+              "en": "IFI rules"
+            }
+          }
+        },
+        {
+          "key": "classification.description",
+          "expr": "CASE WHEN strpos(lower(\"title\"), lower(trim(\"classification\".\"description\"))) > 0 THEN NULL ELSE \"classification\".\"description\" END",
+          "label": {
+            "uk": "Категорія",
+            "en": "Category"
+          }
+        },
+        {
+          "key": "qualificationPeriod.endDate",
+          "label": {
+            "uk": "Заявки до",
+            "en": "Apply by"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "\"dateModified\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-portal-active-tenders",
+    "name": "prozorro.gov.ua — tenders open for bids (portal search)",
+    "name_uk": "Prozorro — тендери, відкриті для пропозицій",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "tenders",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro.gov.ua/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The newest tenders that are accepting bids right now, with buyer, title, budget and deadline — the same index the portal search uses, no feed walking needed.",
+    "business_value_uk": "Свіжі тендери, які зараз приймають пропозиції, із замовником, бюджетом і дедлайном — той самий пошук, що й на порталі.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "tenders",
+      "active",
+      "search",
+      "prozorro"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://prozorro.gov.ua/api/search/tenders",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "status": [
+          "active.tendering",
+          "active.enquiries"
+        ],
+        "sort": "date"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 10
+      },
+      "records_path": "data",
+      "key": [
+        "tenderID"
+      ],
+      "max_records": 200
+    },
+    "sample_fields": [
+      "tenderID",
+      "title",
+      "status",
+      "value.amount",
+      "procuringEntity.name",
+      "procuringEntity.identifier.legalName",
+      "tenderPeriod.endDate"
+    ],
+    "notes": "Undocumented portal endpoint: POST JSON with status[], text, region, cpv[], edrpou[], procurementMethodType[]; page goes in the query string; 20 rows per page, fixed.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(regexp_replace(coalesce(NULLIF(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"title\", '\\s+', ' ', 'g'), '(?i)^[\\s«\\\"]*(код\\s+)?(за\\s+)?(дк\\s*021\\s*:?\\s*2015\\s*)?[-–—:«\\\"\\s]*(код\\s+)?\\d{8}-\\d\\s*[-–—:»\\\"\\s]*', ''), '\\s*\\([^()]*(\\d{8}-\\d|(?i:дк\\s*021))[^()]*\\)', '', 'g'), '(?i)[\\s,;:(–—-]*((згідно|відповідно\\s+до|за)\\s+(з\\s+)?(код\\S*\\s+)?(національного\\s+)?(класифікатор\\S*|дк\\s*021)|\\(?\\s*(код\\s+)?(згідно\\s+)?(з\\s+)?(національного\\s+)?(класифікатор\\S*\\s+україни\\s+)?дк\\s*021|\\(?\\s*код\\s+\\d{8}-\\d|\\(\\s*\\d{8}-\\d).*$', ''), '[\\s,;:–—-]+$', '')), ''), trim(regexp_replace(\"title\", '\\s+', ' ', 'g'))), '^([^\"]*)\"$', '\\1'), '^\"([^\"]*)$', '\\1')"
+      },
+      "subtitle": {
+        "key": "procuringEntity.name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"procuringEntity\".\"name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Очікувана вартість",
+          "en": "Expected value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "published",
+        "expr": "CAST(TRY_CAST(\"enquiryPeriod\".\"startDate\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP)",
+        "label": {
+          "uk": "Оголошено",
+          "en": "Announced"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active.tendering": {
+            "uk": "Прийом пропозицій",
+            "en": "Accepting bids"
+          },
+          "active.enquiries": {
+            "uk": "Період уточнень",
+            "en": "Clarification period"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "tenderPeriod.endDate",
+          "label": {
+            "uk": "Подати до",
+            "en": "Bid by"
+          },
+          "format": "datetime"
+        },
+        {
+          "key": "procuringEntity.address.locality",
+          "label": {
+            "uk": "Місто",
+            "en": "City"
+          }
+        }
+      ],
+      "link": {
+        "key": "tenderID",
+        "expr": "'https://prozorro.gov.ua/tender/' || \"tenderID\"",
+        "format": "link"
+      },
+      "order_by": "\"enquiryPeriod\".\"startDate\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-portal-open-tenders-by-region",
+    "name": "prozorro.gov.ua — tenders open for bids in each region (count and newest)",
+    "name_uk": "Prozorro — відкриті тендери в кожній області (кількість і найновіші)",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "tenders",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro.gov.ua/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many public tenders accept bids right now in each region, and the 20 newest there with budget and deadline: find work near you.",
+    "business_value_uk": "Скільки тендерів зараз приймають пропозиції в кожній області і 20 найновіших там із бюджетом і дедлайном: робота поруч.",
+    "refresh_seconds": 10800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "tenders",
+      "active",
+      "regions",
+      "prozorro"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://prozorro.gov.ua/api/search/tenders",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "status": [
+          "active.tendering",
+          "active.enquiries"
+        ],
+        "sort": "date"
+      },
+      "params": {
+        "page": 1
+      },
+      "records_path": "",
+      "key": [
+        "region"
+      ],
+      "each": [
+        {
+          "add": {
+            "region": "vinnytsia"
+          },
+          "body": {
+            "region": "21-24"
+          }
+        },
+        {
+          "add": {
+            "region": "volyn"
+          },
+          "body": {
+            "region": "43-45"
+          }
+        },
+        {
+          "add": {
+            "region": "dnipropetrovsk"
+          },
+          "body": {
+            "region": "49-53"
+          }
+        },
+        {
+          "add": {
+            "region": "donetsk"
+          },
+          "body": {
+            "region": "83-87"
+          }
+        },
+        {
+          "add": {
+            "region": "zhytomyr"
+          },
+          "body": {
+            "region": "10-13"
+          }
+        },
+        {
+          "add": {
+            "region": "zakarpattia"
+          },
+          "body": {
+            "region": "88-90"
+          }
+        },
+        {
+          "add": {
+            "region": "zaporizhzhia"
+          },
+          "body": {
+            "region": "69-72"
+          }
+        },
+        {
+          "add": {
+            "region": "ivano-frankivsk"
+          },
+          "body": {
+            "region": "76-78"
+          }
+        },
+        {
+          "add": {
+            "region": "kyiv-region"
+          },
+          "body": {
+            "region": "07-09"
+          }
+        },
+        {
+          "add": {
+            "region": "kirovohrad"
+          },
+          "body": {
+            "region": "25-28"
+          }
+        },
+        {
+          "add": {
+            "region": "luhansk"
+          },
+          "body": {
+            "region": "91-94"
+          }
+        },
+        {
+          "add": {
+            "region": "lviv"
+          },
+          "body": {
+            "region": "79-82"
+          }
+        },
+        {
+          "add": {
+            "region": "mykolaiv"
+          },
+          "body": {
+            "region": "54-57"
+          }
+        },
+        {
+          "add": {
+            "region": "odesa"
+          },
+          "body": {
+            "region": "65-68"
+          }
+        },
+        {
+          "add": {
+            "region": "poltava"
+          },
+          "body": {
+            "region": "36-39"
+          }
+        },
+        {
+          "add": {
+            "region": "rivne"
+          },
+          "body": {
+            "region": "33-35"
+          }
+        },
+        {
+          "add": {
+            "region": "sumy"
+          },
+          "body": {
+            "region": "40-42"
+          }
+        },
+        {
+          "add": {
+            "region": "ternopil"
+          },
+          "body": {
+            "region": "46-48"
+          }
+        },
+        {
+          "add": {
+            "region": "kharkiv"
+          },
+          "body": {
+            "region": "61-64"
+          }
+        },
+        {
+          "add": {
+            "region": "kherson"
+          },
+          "body": {
+            "region": "73-75"
+          }
+        },
+        {
+          "add": {
+            "region": "khmelnytskyi"
+          },
+          "body": {
+            "region": "29-32"
+          }
+        },
+        {
+          "add": {
+            "region": "cherkasy"
+          },
+          "body": {
+            "region": "18-20"
+          }
+        },
+        {
+          "add": {
+            "region": "chernivtsi"
+          },
+          "body": {
+            "region": "58-60"
+          }
+        },
+        {
+          "add": {
+            "region": "chernihiv"
+          },
+          "body": {
+            "region": "14-17"
+          }
+        },
+        {
+          "add": {
+            "region": "kyiv"
+          },
+          "body": {
+            "region": "01-06"
+          }
+        }
+      ],
+      "transform": {
+        "drop": [
+          "page",
+          "per_page"
+        ]
+      }
+    },
+    "sample_fields": [
+      "region",
+      "total",
+      "data"
+    ],
+    "notes": "One request per region: the portal's search filters by postal-code range ('61-64' = Kharkiv region) and returns the count (`total`, which the portal caps at 1000) and the 20 newest tenders (`data`). The total value of all open tenders is not in this answer: it would take every page (hundreds of requests).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        },
+        "map": {
+          "vinnytsia": {
+            "uk": "Вінницька область",
+            "en": "Vinnytsia region"
+          },
+          "volyn": {
+            "uk": "Волинська область",
+            "en": "Volyn region"
+          },
+          "dnipropetrovsk": {
+            "uk": "Дніпропетровська область",
+            "en": "Dnipropetrovsk region"
+          },
+          "donetsk": {
+            "uk": "Донецька область",
+            "en": "Donetsk region"
+          },
+          "zhytomyr": {
+            "uk": "Житомирська область",
+            "en": "Zhytomyr region"
+          },
+          "zakarpattia": {
+            "uk": "Закарпатська область",
+            "en": "Zakarpattia region"
+          },
+          "zaporizhzhia": {
+            "uk": "Запорізька область",
+            "en": "Zaporizhzhia region"
+          },
+          "ivano-frankivsk": {
+            "uk": "Івано-Франківська область",
+            "en": "Ivano-Frankivsk region"
+          },
+          "kyiv-region": {
+            "uk": "Київська область",
+            "en": "Kyiv region"
+          },
+          "kirovohrad": {
+            "uk": "Кіровоградська область",
+            "en": "Kirovohrad region"
+          },
+          "luhansk": {
+            "uk": "Луганська область",
+            "en": "Luhansk region"
+          },
+          "lviv": {
+            "uk": "Львівська область",
+            "en": "Lviv region"
+          },
+          "mykolaiv": {
+            "uk": "Миколаївська область",
+            "en": "Mykolaiv region"
+          },
+          "odesa": {
+            "uk": "Одеська область",
+            "en": "Odesa region"
+          },
+          "poltava": {
+            "uk": "Полтавська область",
+            "en": "Poltava region"
+          },
+          "rivne": {
+            "uk": "Рівненська область",
+            "en": "Rivne region"
+          },
+          "sumy": {
+            "uk": "Сумська область",
+            "en": "Sumy region"
+          },
+          "ternopil": {
+            "uk": "Тернопільська область",
+            "en": "Ternopil region"
+          },
+          "kharkiv": {
+            "uk": "Харківська область",
+            "en": "Kharkiv region"
+          },
+          "kherson": {
+            "uk": "Херсонська область",
+            "en": "Kherson region"
+          },
+          "khmelnytskyi": {
+            "uk": "Хмельницька область",
+            "en": "Khmelnytskyi region"
+          },
+          "cherkasy": {
+            "uk": "Черкаська область",
+            "en": "Cherkasy region"
+          },
+          "chernivtsi": {
+            "uk": "Чернівецька область",
+            "en": "Chernivtsi region"
+          },
+          "chernihiv": {
+            "uk": "Чернігівська область",
+            "en": "Chernihiv region"
+          },
+          "kyiv": {
+            "uk": "Київ",
+            "en": "Kyiv city"
+          }
+        }
+      },
+      "value": {
+        "key": "total",
+        "label": {
+          "uk": "Відкритих тендерів",
+          "en": "Open tenders"
+        },
+        "format": "number"
+      },
+      "order_by": "total",
+      "limit": 25
+    }
+  },
+  {
+    "id": "prozorro-portal-open-tenders-by-kind",
+    "name": "prozorro.gov.ua — tenders open for bids by kind of purchase (count and newest)",
+    "name_uk": "Prozorro — відкриті тендери за видами закупівель (кількість і найновіші)",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "tenders",
+    "website": "https://prozorro.gov.ua/",
+    "docs_url": "https://prozorro.gov.ua/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many tenders for repairs, building, fuel, food, medicines, security and more accept bids right now, and the 20 newest of each kind.",
+    "business_value_uk": "Скільки тендерів на ремонт, будівництво, пальне, продукти, ліки, охорону тощо зараз приймають пропозиції, і 20 найновіших кожного виду.",
+    "refresh_seconds": 10800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "tenders",
+      "active",
+      "construction",
+      "repair",
+      "prozorro"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://prozorro.gov.ua/api/search/tenders",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "status": [
+          "active.tendering",
+          "active.enquiries"
+        ],
+        "sort": "date"
+      },
+      "params": {
+        "page": 1
+      },
+      "records_path": "",
+      "key": [
+        "kind"
+      ],
+      "each": [
+        {
+          "add": {
+            "kind": "repair",
+            "words": "ремонт"
+          },
+          "body": {
+            "text": "ремонт"
+          }
+        },
+        {
+          "add": {
+            "kind": "construction",
+            "words": "будівництво"
+          },
+          "body": {
+            "text": "будівництво"
+          }
+        },
+        {
+          "add": {
+            "kind": "electricity",
+            "words": "електрична енергія"
+          },
+          "body": {
+            "text": "електрична енергія"
+          }
+        },
+        {
+          "add": {
+            "kind": "fuel",
+            "words": "бензин"
+          },
+          "body": {
+            "text": "бензин"
+          }
+        },
+        {
+          "add": {
+            "kind": "food",
+            "words": "продукти харчування"
+          },
+          "body": {
+            "text": "продукти харчування"
+          }
+        },
+        {
+          "add": {
+            "kind": "medicines",
+            "words": "лікарські засоби"
+          },
+          "body": {
+            "text": "лікарські засоби"
+          }
+        },
+        {
+          "add": {
+            "kind": "security",
+            "words": "охорона"
+          },
+          "body": {
+            "text": "охорона"
+          }
+        },
+        {
+          "add": {
+            "kind": "waste",
+            "words": "вивезення"
+          },
+          "body": {
+            "text": "вивезення"
+          }
+        },
+        {
+          "add": {
+            "kind": "transport",
+            "words": "перевезення"
+          },
+          "body": {
+            "text": "перевезення"
+          }
+        },
+        {
+          "add": {
+            "kind": "software",
+            "words": "програмне забезпечення"
+          },
+          "body": {
+            "text": "програмне забезпечення"
+          }
+        },
+        {
+          "add": {
+            "kind": "cleaning",
+            "words": "прибирання"
+          },
+          "body": {
+            "text": "прибирання"
+          }
+        },
+        {
+          "add": {
+            "kind": "furniture",
+            "words": "меблі"
+          },
+          "body": {
+            "text": "меблі"
+          }
+        }
+      ],
+      "transform": {
+        "drop": [
+          "page",
+          "per_page"
+        ]
+      }
+    },
+    "sample_fields": [
+      "kind",
+      "words",
+      "total",
+      "data"
+    ],
+    "notes": "One request per kind: the portal's full-text search for the words in `words` (it matches word forms in titles and descriptions), count in `total` (capped at 1000) and the 20 newest in `data`. The portal's `cpv` filter matches exact codes only, not a whole division, so words work better for 'all repairs'.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "kind",
+        "label": {
+          "uk": "Що купують",
+          "en": "What is bought"
+        },
+        "map": {
+          "repair": {
+            "uk": "Ремонт",
+            "en": "Repairs"
+          },
+          "construction": {
+            "uk": "Будівництво",
+            "en": "Construction"
+          },
+          "electricity": {
+            "uk": "Електроенергія",
+            "en": "Electricity"
+          },
+          "fuel": {
+            "uk": "Бензин і пальне",
+            "en": "Petrol and fuel"
+          },
+          "food": {
+            "uk": "Продукти харчування",
+            "en": "Food"
+          },
+          "medicines": {
+            "uk": "Ліки",
+            "en": "Medicines"
+          },
+          "security": {
+            "uk": "Охорона",
+            "en": "Security"
+          },
+          "waste": {
+            "uk": "Вивезення сміття",
+            "en": "Waste removal"
+          },
+          "transport": {
+            "uk": "Перевезення",
+            "en": "Transport"
+          },
+          "software": {
+            "uk": "Програми",
+            "en": "Software"
+          },
+          "cleaning": {
+            "uk": "Прибирання",
+            "en": "Cleaning"
+          },
+          "furniture": {
+            "uk": "Меблі",
+            "en": "Furniture"
+          }
+        }
+      },
+      "value": {
+        "key": "total",
+        "label": {
+          "uk": "Відкритих тендерів",
+          "en": "Open tenders"
+        },
+        "format": "number"
+      },
+      "subtitle": {
+        "key": "words",
+        "label": {
+          "uk": "Шукали за словами",
+          "en": "Searched for"
+        }
+      },
+      "order_by": "total",
+      "limit": 12
+    }
+  },
+  {
+    "id": "prozorro-audit-monitorings-latest",
+    "name": "State Audit Service — Prozorro procurement audits",
+    "name_uk": "Держаудитслужба — перевірки тендерів",
+    "publisher": "State Audit Service of Ukraine via Prozorro",
+    "publisher_uk": "Державна аудиторська служба України",
+    "category": "procurement",
+    "subcategory": "oversight",
+    "website": "https://dasu.gov.ua/",
+    "docs_url": "https://prozorro-api-docs.readthedocs.io/uk/latest/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which tenders and buyers are under State Audit Service review, why (risk indicators, complaints) and what the conclusion was — a red flag before you bid or partner.",
+    "business_value_uk": "Які тендери й замовники під перевіркою Держаудитслужби, чому і з яким висновком — тривожний сигнал до подання пропозиції.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "procurement",
+      "audit",
+      "monitoring",
+      "risk",
+      "dasu"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://audit-api.prozorro.gov.ua/api/2.5/monitorings",
+      "params": {
+        "descending": "1",
+        "limit": "100",
+        "opt_fields": "status,tender_id,monitoring_id,reasons,procuringStages,monitoringPeriod,dateCreated"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "expand": {
+        "url": "https://audit-api.prozorro.gov.ua/api/2.5/monitorings/{id}",
+        "records_path": "data",
+        "max": 50,
+        "concurrency": 4
+      },
+      "max_records": 200
+    },
+    "sample_fields": [
+      "id",
+      "monitoring_id",
+      "tender_id",
+      "status",
+      "reasons",
+      "procuringStages",
+      "monitoringPeriod.startDate",
+      "conclusion",
+      "posts",
+      "dateModified"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "stage",
+        "expr": "CASE \"procuringStages\"[1] WHEN 'planning' THEN 'Перевірка планування закупівлі' WHEN 'announcement' THEN 'Перевірка оголошення тендеру' WHEN 'awarding' THEN 'Перевірка вибору переможця' WHEN 'contracting' THEN 'Перевірка укладення договору' WHEN 'execution' THEN 'Перевірка виконання договору' ELSE 'Моніторинг закупівлі' END"
+      },
+      "subtitle": {
+        "key": "office",
+        "expr": "regexp_replace(coalesce(replace(replace(replace(upper(left(regexp_replace(\"parties\"[1].\"name\", '\\s*\\(\\s*обл\\.?\\s*\\)\\s*$', ''), 1)) || lower(substr(regexp_replace(\"parties\"[1].\"name\", '\\s*\\(\\s*обл\\.?\\s*\\)\\s*$', ''), 2)), 'держаудит служби', 'Держаудитслужби'), 'держаудитслужби', 'Держаудитслужби'), ' україни', ' України'), 'Держаудитслужба'), '\\s+Держаудитслужби$', '')"
+      },
+      "date": {
+        "key": "dateModified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Триває",
+            "en": "In progress"
+          },
+          "addressed": {
+            "uk": "Порушення виявлено",
+            "en": "Violations found"
+          },
+          "declined": {
+            "uk": "Порушень не виявлено",
+            "en": "No violations"
+          },
+          "completed": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "closed": {
+            "uk": "Закрито",
+            "en": "Closed"
+          },
+          "stopped": {
+            "uk": "Зупинено",
+            "en": "Stopped"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "draft": {
+            "uk": "Чернетка",
+            "en": "Draft"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "reason",
+          "expr": "\"reasons\"[1]",
+          "label": {
+            "uk": "Підстава",
+            "en": "Reason"
+          },
+          "map": {
+            "indicator": {
+              "uk": "Індикатори ризику",
+              "en": "Risk indicators"
+            },
+            "fiscal": {
+              "uk": "Дані органу фінконтролю",
+              "en": "Financial control authority data"
+            },
+            "authorities": {
+              "uk": "Звернення органів влади",
+              "en": "Authorities' request"
+            },
+            "media": {
+              "uk": "Публікації в ЗМІ",
+              "en": "Media reports"
+            },
+            "public": {
+              "uk": "Звернення громадськості",
+              "en": "Public complaint"
+            }
+          }
+        },
+        {
+          "key": "monitoringPeriod.endDate",
+          "label": {
+            "uk": "Завершення",
+            "en": "Ends"
+          },
+          "format": "date"
+        },
+        {
+          "key": "violation",
+          "expr": "CASE \"conclusion\".\"violationOccurred\" WHEN true THEN 'yes' WHEN false THEN 'no' END",
+          "label": {
+            "uk": "Порушення",
+            "en": "Violation"
+          },
+          "map": {
+            "yes": {
+              "uk": "Виявлено",
+              "en": "Found"
+            },
+            "no": {
+              "uk": "Не виявлено",
+              "en": "None found"
+            }
+          }
+        }
+      ],
+      "order_by": "\"dateModified\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-sale-procedures-latest",
+    "name": "Prozorro.Sale — latest modified auctions (all asset types)",
+    "name_uk": "Prozorro.Продажі — свіжі аукціони",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every state asset up for auction — land leases, small privatization, bankruptcy estates, seized property, timber, railway cargo — updated as procedures change.",
+    "business_value_uk": "Усе державне майно на торгах — оренда землі, приватизація, майно банкрутів, ліс, вантажі — оновлюється з кожною зміною процедури.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "auctions",
+      "privatisation",
+      "land",
+      "bankruptcy",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "sort": [
+          {
+            "field": "dateModified",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 100
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.startDate",
+      "auctionPeriod.startDate",
+      "datePublished",
+      "dateModified"
+    ],
+    "notes": "Pagination and filters live in the JSON body (page/limit ≤100; filters [{field, operator eq|ne|in|nin|gt|lt, value}]); query-string paging is ignored. Detail: GET https://procedure.prozorro.sale/api/procedures/{_id}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"title\".\"uk_UA\", '\\s+', ' ', 'g'), '\\s*[А-ЯІЇЄҐA-Z]{1,4}-[А-ЯІЇЄҐA-Z]{1,4}-\\d{3,}', '', 'g'), '[,;]?\\s*\\(?\\s*кадастров\\S*\\s*(номер|№)\\s*:?\\s*[\\d:]{10,}\\s*\\)?', '', 'gi'), '^м\\.\\s*', 'м. '), '\\s+([,.;)])', '\\1', 'g'), ',[\\s,]*,', ',', 'g'), ',([^\\s\\d])', ', \\1', 'g'))"
+      },
+      "subtitle": {
+        "key": "sellingEntity.name.uk_UA",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"sellingEntity\".\"name\".\"uk_UA\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateModified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active_rectification": {
+            "uk": "Уточнення умов",
+            "en": "Clarification of terms"
+          },
+          "active_tendering": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "active_auction": {
+            "uk": "Йде аукціон",
+            "en": "Auction running"
+          },
+          "active_qualification": {
+            "uk": "Кваліфікація переможця",
+            "en": "Winner qualification"
+          },
+          "active_awarded": {
+            "uk": "Переможця визначено",
+            "en": "Winner chosen"
+          },
+          "pending_payment": {
+            "uk": "Очікується оплата",
+            "en": "Awaiting payment"
+          },
+          "pending_admission": {
+            "uk": "Очікується рішення",
+            "en": "Awaiting decision"
+          },
+          "pending_activation": {
+            "uk": "Очікує старту",
+            "en": "Awaiting start"
+          },
+          "complete": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "split_part(\"sellingMethod\", '-', 1)",
+          "label": {
+            "uk": "Вид",
+            "en": "Type"
+          },
+          "map": {
+            "landRental": {
+              "uk": "Оренда землі",
+              "en": "Land lease"
+            },
+            "landSell": {
+              "uk": "Продаж землі",
+              "en": "Land sale"
+            },
+            "landArrested": {
+              "uk": "Арештована земля",
+              "en": "Seized land"
+            },
+            "smallPrivatization": {
+              "uk": "Мала приватизація",
+              "en": "Small privatization"
+            },
+            "largePrivatization": {
+              "uk": "Велика приватизація",
+              "en": "Large privatization"
+            },
+            "legitimatePropertyLease": {
+              "uk": "Оренда держмайна",
+              "en": "State property lease"
+            },
+            "commercialPropertyLease": {
+              "uk": "Комерційна оренда",
+              "en": "Commercial lease"
+            },
+            "bankRuptcy": {
+              "uk": "Майно банкрута",
+              "en": "Bankruptcy sale"
+            },
+            "basicSell": {
+              "uk": "Продаж майна",
+              "en": "Property sale"
+            },
+            "commercialSell": {
+              "uk": "Комерційний продаж",
+              "en": "Commercial sale"
+            },
+            "alienation": {
+              "uk": "Відчуження майна",
+              "en": "Property disposal"
+            },
+            "timber": {
+              "uk": "Деревина",
+              "en": "Timber"
+            },
+            "railwayCargo": {
+              "uk": "Залізничні вантажі",
+              "en": "Railway cargo"
+            },
+            "subsoil": {
+              "uk": "Надра",
+              "en": "Mineral resources"
+            },
+            "dgf": {
+              "uk": "Активи банків (ФГВФО)",
+              "en": "Bank assets (DGF)"
+            },
+            "nonperformingLoans": {
+              "uk": "Проблемні кредити",
+              "en": "Non-performing loans"
+            },
+            "renewables": {
+              "uk": "Відновлювана енергетика",
+              "en": "Renewables"
+            },
+            "arrestedPriorityEnglish": {
+              "uk": "Арештоване майно",
+              "en": "Seized property"
+            },
+            "regulationsPropertyLease": {
+              "uk": "Оренда майна",
+              "en": "Property lease"
+            },
+            "armaProperty": {
+              "uk": "Майно АРМА",
+              "en": "ARMA assets"
+            }
+          }
+        },
+        {
+          "key": "region",
+          "expr": "\"items\"[1].\"address\".\"region\".\"uk_UA\"",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "winner",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace((list_filter(\"awards\", lambda a: a.status IN ('active', 'pending', 'pending_payment'))[1]).buyers[1].\"name\".uk_UA, '^[*\\s]+$', 'Фізична особа')), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП ') || coalesce(' — ' || replace(format('{:,.0f}', (list_filter(\"bids\", lambda b: b.id = (list_filter(\"awards\", lambda a: a.status IN ('active', 'pending', 'pending_payment'))[1]).bidId)[1]).\"value\".amount), ',', chr(160)) || chr(160) || '₴', '')",
+          "label": {
+            "uk": "Переможець",
+            "en": "Winner"
+          }
+        },
+        {
+          "key": "auction_next",
+          "expr": "CASE WHEN \"auctionPeriod\".\"startDate\" >= current_date THEN \"auctionPeriod\".\"startDate\" END",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || \"auctionId\"",
+        "format": "link"
+      },
+      "where": "coalesce(\"value\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"dateModified\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-sale-active-auctions",
+    "name": "Prozorro.Sale — property sales accepting bids now",
+    "name_uk": "Prozorro.Продажі — продаж майна, відкритий для заявок",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every sale of property open for bids — bankruptcy estates, assets managed by ARMA, state-company and commercial sales — with start price, seller and deadlines, for buying property and equipment below market.",
+    "business_value_uk": "Усі продажі майна, що приймають заявки: майно банкрутів, активи в управлінні АРМА, продажі держпідприємств і комерційні — стартова ціна, продавець, строки; нерухомість і техніка нижче ринку.",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "auctions",
+      "active",
+      "assets",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "bankRuptcy-english",
+              "bankRuptcy-dutch",
+              "armaProperty-english",
+              "armaProperty-dutch",
+              "commercialSell-english",
+              "commercialSell-dutch",
+              "commercialSell-priorityEnglish",
+              "basicSell-english",
+              "basicSell-dutch"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "minimalStep.amount",
+      "guarantee.amount",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"title\".\"uk_UA\", '\\s+', ' ', 'g'), '\\s*[А-ЯІЇЄҐA-Z]{1,4}-[А-ЯІЇЄҐA-Z]{1,4}-\\d{3,}', '', 'g'), '[,;]?\\s*\\(?\\s*кадастров\\S*\\s*(номер|№)\\s*:?\\s*[\\d:]{10,}\\s*\\)?', '', 'gi'), '^м\\.\\s*', 'м. '), '\\s+([,.;)])', '\\1', 'g'), ',[\\s,]*,', ',', 'g'), ',([^\\s\\d])', ', \\1', 'g'))"
+      },
+      "subtitle": {
+        "key": "sellingEntity.name.uk_UA",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"sellingEntity\".\"name\".\"uk_UA\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')"
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "split_part(\"sellingMethod\", '-', 1)",
+        "format": "badge",
+        "map": {
+          "landRental": {
+            "uk": "Оренда землі",
+            "en": "Land lease"
+          },
+          "landSell": {
+            "uk": "Продаж землі",
+            "en": "Land sale"
+          },
+          "landArrested": {
+            "uk": "Арештована земля",
+            "en": "Seized land"
+          },
+          "smallPrivatization": {
+            "uk": "Мала приватизація",
+            "en": "Small privatization"
+          },
+          "largePrivatization": {
+            "uk": "Велика приватизація",
+            "en": "Large privatization"
+          },
+          "legitimatePropertyLease": {
+            "uk": "Оренда держмайна",
+            "en": "State property lease"
+          },
+          "commercialPropertyLease": {
+            "uk": "Комерційна оренда",
+            "en": "Commercial lease"
+          },
+          "bankRuptcy": {
+            "uk": "Майно банкрута",
+            "en": "Bankruptcy sale"
+          },
+          "basicSell": {
+            "uk": "Продаж майна",
+            "en": "Property sale"
+          },
+          "commercialSell": {
+            "uk": "Комерційний продаж",
+            "en": "Commercial sale"
+          },
+          "alienation": {
+            "uk": "Відчуження майна",
+            "en": "Property disposal"
+          },
+          "timber": {
+            "uk": "Деревина",
+            "en": "Timber"
+          },
+          "railwayCargo": {
+            "uk": "Залізничні вантажі",
+            "en": "Railway cargo"
+          },
+          "subsoil": {
+            "uk": "Надра",
+            "en": "Mineral resources"
+          },
+          "dgf": {
+            "uk": "Активи банків (ФГВФО)",
+            "en": "Bank assets (DGF)"
+          },
+          "nonperformingLoans": {
+            "uk": "Проблемні кредити",
+            "en": "Non-performing loans"
+          },
+          "renewables": {
+            "uk": "Відновлювана енергетика",
+            "en": "Renewables"
+          },
+          "arrestedPriorityEnglish": {
+            "uk": "Арештоване майно",
+            "en": "Seized property"
+          },
+          "regulationsPropertyLease": {
+            "uk": "Оренда майна",
+            "en": "Property lease"
+          },
+          "armaProperty": {
+            "uk": "Майно АРМА",
+            "en": "ARMA assets"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "region",
+          "expr": "\"items\"[1].\"address\".\"region\".\"uk_UA\"",
+          "label": {
+            "uk": "Регіон",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        },
+        {
+          "key": "tenderPeriod.endDate",
+          "label": {
+            "uk": "Заявки до",
+            "en": "Apply by"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || \"auctionId\"",
+        "format": "link"
+      },
+      "where": "coalesce(\"value\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"datePublished\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-sale-land-rental-active",
+    "name": "Prozorro.Sale — state and communal land lease auctions",
+    "name_uk": "Prozorro.Продажі — оренда державної й комунальної землі",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "agriculture",
+    "subcategory": "land-lease",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Farmland and municipal land lease lots open for bidding, with area, location, start rent and deadlines — where agribusiness and developers source land.",
+    "business_value_uk": "Лоти оренди сільгосп- і комунальної землі з площею, розташуванням і стартовою платою — де агробізнес і девелопери шукають ділянки.",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "land",
+      "lease",
+      "agriculture",
+      "auctions",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "eq",
+            "value": "landRental-english"
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1500,
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 15
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "items",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "notes": "Sibling sellingMethod values with counts (2026-09): landSell-english 13k, legitimatePropertyLease-english 57k, smallPrivatization-english 11k, bankRuptcy-english 16k, timber-english 16k, railwayCargo-english 33k, basicSell-english 40k, landArrested-english 36k.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "coalesce(CASE WHEN trim(\"items\"[1].\"additionalClassifications\"[1].\"description\".\"uk_UA\") ILIKE 'Для %' THEN 'Ділянка для ' || substr(trim(\"items\"[1].\"additionalClassifications\"[1].\"description\".\"uk_UA\"), 5) ELSE NULLIF(trim(\"items\"[1].\"additionalClassifications\"[1].\"description\".\"uk_UA\"), '') END, coalesce(NULLIF(trim(regexp_replace(trim(regexp_replace(\"title\".\"uk_UA\", '\\s+', ' ', 'g')), '^([А-ЯІЇЄҐA-Z0-9 ,’''«»\"-]{8,}[.!]\\s*)+', '')), ''), trim(regexp_replace(\"title\".\"uk_UA\", '\\s+', ' ', 'g'))))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "\"items\"[1].\"address\".\"region\".\"uk_UA\""
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Стартова орендна плата",
+          "en": "Starting rent"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "active_rectification": {
+            "uk": "Уточнення умов",
+            "en": "Clarification of terms"
+          },
+          "active_tendering": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "active_auction": {
+            "uk": "Йде аукціон",
+            "en": "Auction running"
+          },
+          "active_qualification": {
+            "uk": "Кваліфікація переможця",
+            "en": "Winner qualification"
+          },
+          "active_awarded": {
+            "uk": "Переможця визначено",
+            "en": "Winner chosen"
+          },
+          "pending_payment": {
+            "uk": "Очікується оплата",
+            "en": "Awaiting payment"
+          },
+          "pending_admission": {
+            "uk": "Очікується рішення",
+            "en": "Awaiting decision"
+          },
+          "pending_activation": {
+            "uk": "Очікує старту",
+            "en": "Awaiting start"
+          },
+          "complete": {
+            "uk": "Завершено",
+            "en": "Completed"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "area",
+          "expr": "CASE WHEN \"items\"[1].\"unit\".\"name\".\"uk_UA\" = 'гектар' THEN \"items\"[1].\"quantity\" END",
+          "label": {
+            "uk": "Площа",
+            "en": "Area"
+          },
+          "format": "number",
+          "unit": "га",
+          "digits": 2
+        },
+        {
+          "key": "leaseDuration",
+          "label": {
+            "uk": "Строк оренди",
+            "en": "Lease term"
+          },
+          "expr": "NULLIF(concat_ws(' ', CASE WHEN TRY_CAST(regexp_extract(\"leaseDuration\", '^P(\\d+)Y', 1) AS INTEGER) > 0 THEN regexp_extract(\"leaseDuration\", '^P(\\d+)Y', 1) || ' р.' END, CASE WHEN TRY_CAST(regexp_extract(\"leaseDuration\", '^P(?:\\d+Y)?(\\d+)M', 1) AS INTEGER) > 0 THEN regexp_extract(\"leaseDuration\", '^P(?:\\d+Y)?(\\d+)M', 1) || ' міс.' END), '')"
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || \"auctionId\"",
+        "format": "link"
+      },
+      "where": "coalesce(\"value\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"datePublished\" DESC"
+    }
+  },
+  {
+    "id": "prozorro-sale-small-privatization-active",
+    "name": "Prozorro.Sale — small privatization auctions open for bids",
+    "name_uk": "Prozorro.Продажі — мала приватизація",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "procurement",
+    "subcategory": "privatisation",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "State and municipal enterprises, buildings and land being privatized right now with start prices — a chance to buy from the state.",
+    "business_value_uk": "Держпідприємства, будівлі й земля, що зараз продаються через малу приватизацію, зі стартовими цінами — нагода купити в держави.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "privatisation",
+      "spfu",
+      "auctions",
+      "prozorro-sale"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "smallPrivatization-english",
+              "smallPrivatization-dutch"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "eq",
+            "value": "active_tendering"
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 1000,
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 100,
+        "max_pages": 10
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "sellingEntity.name.uk_UA",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"title\".\"uk_UA\", '\\s+', ' ', 'g'), '\\s*[А-ЯІЇЄҐA-Z]{1,4}-[А-ЯІЇЄҐA-Z]{1,4}-\\d{3,}', '', 'g'), '[,;]?\\s*\\(?\\s*кадастров\\S*\\s*(номер|№)\\s*:?\\s*[\\d:]{10,}\\s*\\)?', '', 'gi'), '^м\\.\\s*', 'м. '), '\\s+([,.;)])', '\\1', 'g'), ',[\\s,]*,', ',', 'g'), ',([^\\s\\d])', ', \\1', 'g'))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "\"items\"[1].\"address\".\"region\".\"uk_UA\""
+      },
+      "value": {
+        "key": "value.amount",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "datePublished",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "ownershipType",
+        "format": "badge",
+        "map": {
+          "state": {
+            "uk": "Державне майно",
+            "en": "State property"
+          },
+          "municipal": {
+            "uk": "Комунальне майно",
+            "en": "Municipal property"
+          },
+          "private": {
+            "uk": "Приватне майно",
+            "en": "Private property"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "method",
+          "expr": "split_part(\"sellingMethod\", '-', 2)",
+          "label": {
+            "uk": "Формат",
+            "en": "Format"
+          },
+          "map": {
+            "english": {
+              "uk": "на підвищення ціни",
+              "en": "ascending"
+            },
+            "dutch": {
+              "uk": "зі зниженням ціни",
+              "en": "descending (Dutch)"
+            },
+            "priorityEnglish": {
+              "uk": "з правом переваги",
+              "en": "with priority right"
+            }
+          }
+        },
+        {
+          "key": "auctionPeriod.startDate",
+          "label": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "format": "date"
+        },
+        {
+          "key": "assetHolder.name.uk_UA",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"assetHolder\".\"name\".\"uk_UA\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')",
+          "label": {
+            "uk": "Балансоутримувач",
+            "en": "Asset holder"
+          }
+        }
+      ],
+      "link": {
+        "key": "auctionId",
+        "expr": "'https://prozorro.sale/auction/' || \"auctionId\"",
+        "format": "link"
+      },
+      "where": "coalesce(\"value\".\"currency\", 'UAH') = 'UAH'",
+      "order_by": "\"datePublished\" DESC"
+    }
+  },
+  {
+    "id": "spending-gov-ua-transactions",
+    "name": "spending.gov.ua — treasury payments by state medical procurement and the Restoration Agency",
+    "name_uk": "Є-Data — платежі Медзакупівель і Агентства відновлення",
+    "publisher": "Ministry of Finance / State Treasury (Є-Data)",
+    "publisher_uk": "Міністерство фінансів і Казначейство (Є-Data)",
+    "category": "procurement",
+    "subcategory": "treasury-payments",
+    "website": "https://spending.gov.ua/",
+    "docs_url": "https://spending.gov.ua/new/api",
+    "license": "Open data (CC BY 4.0 per data.gov.ua terms)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every treasury payment made by the two biggest procurement payers (Medical Procurement of Ukraine, Restoration Agency) — who actually got paid, when and for what contract.",
+    "business_value_uk": "Платежі двох найбільших закупівельників — «Медзакупівлі України» та Агентства відновлення: хто, коли й за який договір отримав гроші.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (Treasury loads once a day)",
+    "tags": [
+      "treasury",
+      "payments",
+      "spending",
+      "edata",
+      "contracts"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.spending.gov.ua/api/v2/api/transactions/",
+      "params": {
+        "startdate": "2026-09-01",
+        "enddate": "2026-11-30",
+        "payers_edrpous": "42574629,37641918"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "trans_date",
+      "amount",
+      "currency",
+      "payer_edrpou",
+      "payer_name",
+      "recipt_edrpou",
+      "recipt_name",
+      "payment_details",
+      "kekv",
+      "kpk",
+      "contractId",
+      "budgetCode",
+      "region_id"
+    ],
+    "notes": "The API requires startdate/enddate and caps the window at 92 days; a future enddate is accepted, so this window keeps growing until 2026-11-30 and must then be rolled forward (the catalog has no date templating). Filters: payers_edrpous / recipt_edrpous comma lists. Backend is slow (>20 s), intermittent timeouts from outside Ukraine. Swap the EDRPOU list to follow any other payer.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "purpose",
+        "expr": "trim(split_part(regexp_replace(\"payment_details\", '^[\\s*;0-9,.]+', ''), ';', 1))"
+      },
+      "subtitle": {
+        "key": "payer_name"
+      },
+      "value": {
+        "key": "amount",
+        "label": {
+          "uk": "Сума",
+          "en": "Amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "date": {
+        "key": "trans_date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "recipient",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(\"recipt_name\", '\\s+', ' ', 'g')), '(?i)^приватне\\s+акціонерне\\s+товариство\\s*', 'ПрАТ '), '(?i)^публічне\\s+акціонерне\\s+товариство\\s*', 'ПАТ '), '(?i)^акціонерне\\s+товариство\\s*', 'АТ '), '(?i)^товариство\\s+з\\s+обмеженою\\s+відповідальністю\\s*', 'ТОВ '), '(?i)^товариство\\s+з\\s+додатковою\\s+відповідальністю\\s*', 'ТДВ '), '(?i)^комунальне\\s+некомерційне\\s+підприємство\\s*', 'КНП '), '(?i)^комунальне\\s+підприємство\\s*', 'КП '), '(?i)^державне\\s+підприємство\\s*', 'ДП '), '(?i)^приватне\\s+підприємство\\s*', 'ПП '), '(?i)^фізична\\s+особа\\s*[-–—]?\\s*підприємець\\s*', 'ФОП ')",
+          "label": {
+            "uk": "Отримувач",
+            "en": "Recipient"
+          }
+        }
+      ],
+      "where": "\"amount\" > 0",
+      "order_by": "\"trans_date\" DESC, \"amount\" DESC"
+    }
+  },
+  {
+    "id": "spending-gov-ua-lastload",
+    "name": "spending.gov.ua — data sources and their last load dates",
+    "name_uk": "Є-Data — коли установи востаннє звітували про платежі",
+    "publisher": "Ministry of Finance / State Treasury (Є-Data)",
+    "publisher_uk": "Міністерство фінансів і Казначейство (Є-Data)",
+    "category": "government",
+    "subcategory": "treasury-payments",
+    "website": "https://spending.gov.ua/",
+    "docs_url": "https://spending.gov.ua/new/api",
+    "license": "Open data (CC BY 4.0 per data.gov.ua terms)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which budget managers (Treasury, Ukrzaliznytsia, hospitals, universities...) report transactions to spending.gov.ua and how fresh each feed is — check before you trust payment search results.",
+    "business_value_uk": "Хто з розпорядників звітує про транзакції та наскільки свіжі їхні дані — перевірте, перш ніж довіряти результатам пошуку платежів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "treasury",
+      "spending",
+      "edata",
+      "freshness"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.spending.gov.ua/api/v2/api/transactions/lastload",
+      "records_path": "",
+      "key": [
+        "sourceId"
+      ]
+    },
+    "sample_fields": [
+      "sourceId",
+      "sourceName",
+      "lastLoad"
+    ],
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sourceName",
+        "label": {
+          "uk": "Установа",
+          "en": "Institution"
+        }
+      },
+      "date": {
+        "key": "lastLoad",
+        "label": {
+          "uk": "Останнє завантаження",
+          "en": "Last loaded"
+        },
+        "format": "date"
+      },
+      "where": "\"sourceName\" NOT ILIKE '%тест%' AND \"lastLoad\" IS NOT NULL",
+      "order_by": "\"lastLoad\" DESC"
+    }
+  },
+  {
+    "id": "openbudget-kyiv-expenses-economic",
+    "name": "Openbudget — Kyiv city budget expenses by economic classification (monthly)",
+    "name_uk": "Бюджет Києва — видатки за статтями",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України (Відкритий бюджет)",
+    "category": "government",
+    "subcategory": "local-budget",
+    "website": "https://openbudget.gov.ua/",
+    "docs_url": "https://openbudget.gov.ua/api/public",
+    "license": "Open data (CC BY 4.0 per data.gov.ua terms)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Planned vs actual Kyiv city spending per economic code (salaries, utilities, capital repairs, equipment) month by month — size the municipal market before pitching.",
+    "business_value_uk": "План і факт видатків Києва на зарплати, комунальні послуги, ремонти й обладнання щомісяця — оцініть міський ринок перед пропозицією.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "kyiv",
+      "municipal",
+      "expenses",
+      "openbudget"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "26000000000",
+        "budgetItem": "EXPENSES",
+        "classificationType": "ECONOMIC",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "encoding": "utf-8-sig",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_CONS_EK"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_CONS_EK",
+      "COD_CONS_EK_NAME",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "budgetCode 26000000000 = Kyiv city; any local budget code works. `year` is static — bump it each January. Header declares windows-1251 but the bytes are UTF-8. Backend can take >20 s.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "COD_CONS_EK_NAME",
+        "label": {
+          "uk": "Стаття видатків",
+          "en": "Expense item"
+        }
+      },
+      "subtitle": {
+        "key": "REP_PERIOD",
+        "expr": "CASE WHEN CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER) = 1 THEN 'Січень ' ELSE 'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER)] || ' ' END || split_part(\"REP_PERIOD\", '.', 2)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / 1e9",
+        "label": {
+          "uk": "Виконано",
+          "en": "Actual"
+        },
+        "format": "money",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "PLANS_AMT",
+          "expr": "coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)) / 1e9",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "pct",
+          "expr": "round(TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / NULLIF(coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)), 0) * 100, 1)",
+          "label": {
+            "uk": "Виконання",
+            "en": "Execution"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "\"FUND_TYP\" = 'T' AND strptime(\"REP_PERIOD\", '%m.%Y') = (SELECT max(strptime(\"REP_PERIOD\", '%m.%Y')) FROM t_openbudget_kyiv_expenses_economic) AND \"COD_CONS_EK_NAME\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "openbudget-kyiv-expenses-program",
+    "name": "Openbudget — Kyiv city budget expenses by program (monthly)",
+    "name_uk": "Бюджет Києва — видатки за програмами",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України (Відкритий бюджет)",
+    "category": "government",
+    "subcategory": "local-budget",
+    "website": "https://openbudget.gov.ua/",
+    "docs_url": "https://openbudget.gov.ua/api/public",
+    "license": "Open data (CC BY 4.0 per data.gov.ua terms)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Kyiv's spending per budget program and budget manager (roads, schools, hospitals, transport) with plan vs actual — find the departments with unspent money.",
+    "business_value_uk": "Видатки Києва за програмами й розпорядниками — дороги, школи, лікарні, транспорт: знайдіть департаменти з невикористаними коштами.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "kyiv",
+      "municipal",
+      "programmes",
+      "openbudget"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "26000000000",
+        "budgetItem": "EXPENSES",
+        "classificationType": "PROGRAM",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "encoding": "utf-8-sig",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_CONS_MB_PK",
+        "COD_CONS_EK"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_CONS_MB_PK",
+      "COD_CONS_MB_PK_NAME",
+      "COD_CONS_MB_FK",
+      "COD_CONS_EK",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "~6 MB CSV per fetch. `year` is static — bump it each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "COD_CONS_MB_PK_NAME",
+        "label": {
+          "uk": "Програма",
+          "en": "Program"
+        }
+      },
+      "subtitle": {
+        "key": "REP_PERIOD",
+        "expr": "CASE WHEN CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER) = 1 THEN 'Січень ' ELSE 'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER)] || ' ' END || split_part(\"REP_PERIOD\", '.', 2)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / 1e9",
+        "label": {
+          "uk": "Виконано",
+          "en": "Actual"
+        },
+        "format": "money",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "PLANS_AMT",
+          "expr": "coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)) / 1e9",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "pct",
+          "expr": "round(TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / NULLIF(coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)), 0) * 100, 1)",
+          "label": {
+            "uk": "Виконання",
+            "en": "Execution"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "\"FUND_TYP\" = 'T' AND strptime(\"REP_PERIOD\", '%m.%Y') = (SELECT max(strptime(\"REP_PERIOD\", '%m.%Y')) FROM t_openbudget_kyiv_expenses_program) AND \"COD_CONS_EK\" = '0000' AND \"COD_CONS_MB_PK_NAME\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "openbudget-kyiv-incomes",
+    "name": "Openbudget — Kyiv city budget revenues (monthly)",
+    "name_uk": "Бюджет Києва — доходи",
+    "publisher": "Ministry of Finance of Ukraine (openbudget.gov.ua)",
+    "publisher_uk": "Міністерство фінансів України (Відкритий бюджет)",
+    "category": "government",
+    "subcategory": "local-budget",
+    "website": "https://openbudget.gov.ua/",
+    "docs_url": "https://openbudget.gov.ua/api/public",
+    "license": "Open data (CC BY 4.0 per data.gov.ua terms)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Kyiv's tax and fee revenue per income code against plan — the health of the city's finances that funds its purchases.",
+    "business_value_uk": "Податкові й інші надходження до бюджету Києва проти плану — стан міських фінансів, з яких оплачуються закупівлі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "budget",
+      "kyiv",
+      "municipal",
+      "revenue",
+      "openbudget"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://api.openbudget.gov.ua/api/public/localBudgetData",
+      "params": {
+        "budgetCode": "26000000000",
+        "budgetItem": "INCOMES",
+        "period": "MONTH",
+        "year": "2026"
+      },
+      "delimiter": ";",
+      "encoding": "utf-8-sig",
+      "key": [
+        "REP_PERIOD",
+        "FUND_TYP",
+        "COD_INCO"
+      ]
+    },
+    "sample_fields": [
+      "REP_PERIOD",
+      "FUND_TYP",
+      "COD_BUDGET",
+      "COD_INCO",
+      "NAME_INC",
+      "ZAT_AMT",
+      "PLANS_AMT",
+      "FAKT_AMT"
+    ],
+    "notes": "INCOMES takes no classificationType. `year` is static — bump it each January.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "NAME_INC",
+        "label": {
+          "uk": "Доходи",
+          "en": "Revenue"
+        }
+      },
+      "subtitle": {
+        "key": "REP_PERIOD",
+        "expr": "CASE WHEN CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER) = 1 THEN 'Січень ' ELSE 'Січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CAST(split_part(\"REP_PERIOD\", '.', 1) AS INTEGER)] || ' ' END || split_part(\"REP_PERIOD\", '.', 2)",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "FAKT_AMT",
+        "expr": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / 1e9",
+        "label": {
+          "uk": "Виконано",
+          "en": "Actual"
+        },
+        "format": "money",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "PLANS_AMT",
+          "expr": "coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)) / 1e9",
+          "label": {
+            "uk": "План на рік",
+            "en": "Annual plan"
+          },
+          "format": "money",
+          "unit": "млрд ₴",
+          "digits": 1
+        },
+        {
+          "key": "pct",
+          "expr": "round(TRY_CAST(\"FAKT_AMT\" AS DOUBLE) / NULLIF(coalesce(NULLIF(TRY_CAST(\"PLANS_AMT\" AS DOUBLE), 0), TRY_CAST(\"ZAT_AMT\" AS DOUBLE)), 0) * 100, 1)",
+          "label": {
+            "uk": "Виконання",
+            "en": "Execution"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "\"FUND_TYP\" = 'T' AND strptime(\"REP_PERIOD\", '%m.%Y') = (SELECT max(strptime(\"REP_PERIOD\", '%m.%Y')) FROM t_openbudget_kyiv_incomes) AND \"NAME_INC\" IS NOT NULL",
+      "order_by": "TRY_CAST(\"FAKT_AMT\" AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "datagov-procurement-datasets",
+    "name": "data.gov.ua — procurement and contract datasets (latest updated)",
+    "name_uk": "Портал відкритих даних — набори про закупівлі й договори",
+    "publisher": "Ministry of Digital Transformation (data.gov.ua, CKAN)",
+    "publisher_uk": "Міністерство цифрової трансформації України",
+    "category": "open-data",
+    "subcategory": "portal",
+    "website": "https://data.gov.ua/",
+    "docs_url": "https://data.gov.ua/pages/api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Municipal contract registers, Prozorro bulk exports and budget files published as datasets, with direct download links — the index for procurement data not served by an API.",
+    "business_value_uk": "Муніципальні реєстри договорів, вивантаження Prozorro й бюджетні файли з прямими посиланнями — закупівельні дані, яких немає в API.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "hourly",
+    "tags": [
+      "ckan",
+      "open-data",
+      "procurement",
+      "index"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/api/3/action/package_search",
+      "params": {
+        "q": "закупівлі OR prozorro OR договори",
+        "sort": "metadata_modified desc",
+        "rows": "100"
+      },
+      "records_path": "result.results",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "title",
+      "organization.title",
+      "metadata_modified",
+      "resources",
+      "tags"
+    ],
+    "notes": "data.gov.ua rate-limits aggressively (429 after ~5 calls/min per IP); this entry makes a single request.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "organization.title"
+      },
+      "date": {
+        "key": "metadata_modified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "update_frequency",
+          "label": {
+            "uk": "Оновлюється",
+            "en": "Updated"
+          },
+          "map": {
+            "once a quarter": {
+              "uk": "щокварталу",
+              "en": "quarterly"
+            },
+            "once a month": {
+              "uk": "щомісяця",
+              "en": "monthly"
+            },
+            "once a week": {
+              "uk": "щотижня",
+              "en": "weekly"
+            },
+            "once a day": {
+              "uk": "щодня",
+              "en": "daily"
+            },
+            "more than once a day": {
+              "uk": "кілька разів на день",
+              "en": "several times a day"
+            },
+            "once a year": {
+              "uk": "щороку",
+              "en": "yearly"
+            },
+            "once a half year": {
+              "uk": "раз на пів року",
+              "en": "every six months"
+            },
+            "Halfyear": {
+              "uk": "раз на пів року",
+              "en": "every six months"
+            },
+            "immediately after making changes": {
+              "uk": "одразу після змін",
+              "en": "on every change"
+            },
+            "no longer updated": {
+              "uk": "більше не оновлюється",
+              "en": "no longer updated"
+            }
+          }
+        },
+        {
+          "key": "num_resources",
+          "label": {
+            "uk": "Файлів",
+            "en": "Files"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "name",
+        "expr": "'https://data.gov.ua/dataset/' || \"name\"",
+        "format": "link"
+      },
+      "order_by": "\"metadata_modified\" DESC"
+    }
+  },
+  {
+    "id": "spfu-privatization-objects",
+    "name": "State Property Fund — privatization assets",
+    "name_uk": "Фонд держмайна — об’єкти приватизації",
+    "publisher": "State Property Fund of Ukraine (ФДМУ)",
+    "publisher_uk": "Фонд державного майна України",
+    "category": "procurement",
+    "subcategory": "privatisation",
+    "website": "https://privatization.gov.ua/",
+    "docs_url": "https://developer.wordpress.org/rest-api/",
+    "license": "Public web content (privatization.gov.ua)",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "The full pipeline of state enterprises, shares and real estate up for privatization, with descriptions published before the Prozorro.Sale auction opens.",
+    "business_value_uk": "Держпідприємства, акції й нерухомість на приватизацію з описами — ще до старту аукціону на Prozorro.Продажі.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "privatisation",
+      "spfu",
+      "state-property",
+      "wordpress"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://privatization.gov.ua/wp-json/wp/v2/product",
+      "params": {
+        "per_page": "100",
+        "orderby": "modified",
+        "order": "desc"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 3
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "yoast_head",
+          "_links",
+          "guid",
+          "template",
+          "ping_status",
+          "comment_status",
+          "meta"
+        ]
+      },
+      "max_records": 300
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "modified",
+      "slug",
+      "link",
+      "title.rendered",
+      "excerpt.rendered",
+      "content.rendered",
+      "status"
+    ],
+    "notes": "WordPress REST: 4,656 objects over 47 pages (X-WP-Total); asking for a page past the end returns HTTP 400, so max_pages stays well below 47. 300 most recently modified per fetch.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.rendered",
+        "expr": "replace(replace(replace(replace(replace(\"title\".\"rendered\", '&#8217;', '’'), '&#8220;', '“'), '&#8221;', '”'), '&#8211;', '–'), '&amp;', '&')"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "regexp_extract(regexp_replace(\"content\".\"rendered\", '<[^>]+>', ' ', 'g'), '([А-ЯІЇЄҐ][а-яіїєґ’''`]+ська обл(\\.|асть)|м\\. Київ)', 1)"
+      },
+      "date": {
+        "key": "modified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "date",
+          "label": {
+            "uk": "Опубліковано",
+            "en": "Published"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "\"modified\" DESC"
+    }
+  },
+  {
+    "id": "setam-seized-property-auctions",
+    "name": "SETAM — auctions of seized property (enforcement sales)",
+    "name_uk": "СЕТАМ — торги арештованим майном",
+    "publisher": "State Enterprise SETAM (Ministry of Justice)",
+    "publisher_uk": "ДП «СЕТАМ»",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://setam.net.ua/",
+    "docs_url": "https://setam.net.ua/api-i",
+    "license": "Public web page (setam.net.ua); partner API by agreement",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "Real estate, cars and equipment seized by enforcement officers, with start price, guarantee, region and auction date — below-market assets and a distress signal for their owners.",
+    "business_value_uk": "Арештовані нерухомість, авто й техніка зі стартовою ціною та датою торгів — дешеві активи й сигнал про проблеми їхніх власників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "auctions",
+      "seized-assets",
+      "enforcement",
+      "real-estate",
+      "vehicles"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://setam.net.ua/auctions",
+      "selectors": {
+        "rows": ".auctions-item",
+        "fields": {
+          "title": ".title-item h3",
+          "link": {
+            "css": ".title-item a",
+            "attr": "href"
+          },
+          "lot_number": ".number-item span",
+          "region": ".region-item span",
+          "start_price_uah": ".start-price-item span[itemprop=\"price\"]",
+          "guarantee_uah": ".payment-item span[itemprop=\"price\"]",
+          "auction_state": ".condition-item span",
+          "start_date": ".start-date-item span",
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        }
+      },
+      "key": [
+        "lot_number"
+      ]
+    },
+    "sample_fields": [
+      "lot_number",
+      "title",
+      "region",
+      "start_price_uah",
+      "guarantee_uah",
+      "auction_state",
+      "start_date",
+      "link"
+    ],
+    "notes": "First listing page only (20 newest lots; further pages are /auctions/page/N). The OpenMarket partner API needs a signed agreement. Arrested assets also appear on Prozorro.Sale as landArrested-* / basicSell-*.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "region"
+      },
+      "value": {
+        "key": "start_price_uah",
+        "expr": "TRY_CAST(regexp_replace(\"start_price_uah\", '[^0-9.]', '', 'g') AS DOUBLE)",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "auction_state",
+        "format": "badge",
+        "map": {
+          "Реєстрація учасників": {
+            "uk": "Реєстрація учасників",
+            "en": "Registration open"
+          },
+          "Торги відбуваються": {
+            "uk": "Йдуть торги",
+            "en": "Bidding now"
+          },
+          "Торги завершено": {
+            "uk": "Торги завершено",
+            "en": "Closed"
+          },
+          "Торги не відбулися": {
+            "uk": "Торги не відбулися",
+            "en": "Failed"
+          },
+          "Торги скасовано": {
+            "uk": "Торги скасовано",
+            "en": "Canceled"
+          },
+          "Торги зупинено": {
+            "uk": "Торги зупинено",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "start_date",
+          "expr": "TRY_CAST(split_part(trim(\"start_date\"), ' ', 3) || '-' || lpad(CAST(list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(\"start_date\"), ' ', 2))) AS VARCHAR), 2, '0') || '-' || lpad(split_part(trim(\"start_date\"), ' ', 1), 2, '0') AS DATE)",
+          "label": {
+            "uk": "Торги",
+            "en": "Auction"
+          },
+          "format": "date"
+        },
+        {
+          "key": "guarantee_uah",
+          "expr": "TRY_CAST(regexp_replace(\"guarantee_uah\", '[^0-9.]', '', 'g') AS DOUBLE)",
+          "label": {
+            "uk": "Гарантійний внесок",
+            "en": "Deposit"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "expr": "'https://setam.net.ua' || \"link\"",
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(regexp_replace(\"start_price_uah\", '[^0-9.]', '', 'g') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "dgf-asset-sales-loans",
+    "name": "Deposit Guarantee Fund — loan portfolios of liquidated banks for sale",
+    "name_uk": "Фонд гарантування вкладів — кредити ліквідованих банків",
+    "publisher": "Deposit Guarantee Fund (ФГВФО)",
+    "publisher_uk": "Фонд гарантування вкладів фізичних осіб",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://www.fg.gov.ua/",
+    "docs_url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv",
+    "license": "Public web page (fg.gov.ua); no explicit license",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "Loan portfolios and rights of claim of failed banks with asking prices and sale stage — distressed-asset deals for investors, collectors and buyers.",
+    "business_value_uk": "Кредитні портфелі й права вимоги збанкрутілих банків з цінами та етапом продажу — угоди з проблемними активами для інвесторів і колекторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (lots added as auctions are announced)",
+    "tags": [
+      "dgf",
+      "bank-assets",
+      "distressed",
+      "auctions",
+      "loans"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv/krediti",
+      "selectors": {
+        "rows": "a.item",
+        "fields": {
+          "title": ".title",
+          "price": ".new-price",
+          "stage": ".selling",
+          "link": {
+            "attr": "href"
+          },
+          "image_alt": {
+            "css": ".image img",
+            "attr": "alt"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "price",
+      "stage",
+      "link"
+    ],
+    "notes": "First page of the listing (20 lots); the page paginates with ?page=N. The auctions themselves run on Prozorro.Sale.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(replace(regexp_replace(\"price\", '[^0-9,]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "stage",
+        "format": "badge",
+        "map": {
+          "Незабаром торги": {
+            "uk": "Незабаром торги",
+            "en": "Auction soon"
+          },
+          "Йдуть торги": {
+            "uk": "Йдуть торги",
+            "en": "Bidding now"
+          },
+          "Прийом заяв": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "Торги завершено": {
+            "uk": "Торги завершено",
+            "en": "Closed"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(regexp_extract(\"link\", '(\\d+)/?$', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "dgf-asset-sales-real-estate",
+    "name": "Deposit Guarantee Fund — real estate of liquidated banks for sale",
+    "name_uk": "Фонд гарантування вкладів — нерухомість ліквідованих банків",
+    "publisher": "Deposit Guarantee Fund (ФГВФО)",
+    "publisher_uk": "Фонд гарантування вкладів фізичних осіб",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://www.fg.gov.ua/",
+    "docs_url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv",
+    "license": "Public web page (fg.gov.ua); no explicit license",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "Real estate of liquidated banks with asking prices and sale stage — a chance for investors to buy premises or land at a discount.",
+    "business_value_uk": "Об’єкти ліквідованих банків з ціною й етапом продажу — шанс для інвесторів купити приміщення чи землю зі знижкою.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (lots added as auctions are announced)",
+    "tags": [
+      "dgf",
+      "bank-assets",
+      "distressed",
+      "auctions",
+      "real-estate"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv/nerukhomist",
+      "selectors": {
+        "rows": "a.item",
+        "fields": {
+          "title": ".title",
+          "price": ".new-price",
+          "stage": ".selling",
+          "link": {
+            "attr": "href"
+          },
+          "image_alt": {
+            "css": ".image img",
+            "attr": "alt"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "price",
+      "stage",
+      "link"
+    ],
+    "notes": "First page of the listing (20 lots); the page paginates with ?page=N. The auctions themselves run on Prozorro.Sale.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(replace(regexp_replace(\"price\", '[^0-9,]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "stage",
+        "format": "badge",
+        "map": {
+          "Незабаром торги": {
+            "uk": "Незабаром торги",
+            "en": "Auction soon"
+          },
+          "Йдуть торги": {
+            "uk": "Йдуть торги",
+            "en": "Bidding now"
+          },
+          "Прийом заяв": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "Торги завершено": {
+            "uk": "Торги завершено",
+            "en": "Closed"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(regexp_extract(\"link\", '(\\d+)/?$', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "dgf-asset-sales-vehicles",
+    "name": "Deposit Guarantee Fund — vehicles of liquidated banks for sale",
+    "name_uk": "Фонд гарантування вкладів — авто ліквідованих банків",
+    "publisher": "Deposit Guarantee Fund (ФГВФО)",
+    "publisher_uk": "Фонд гарантування вкладів фізичних осіб",
+    "category": "procurement",
+    "subcategory": "state-auctions",
+    "website": "https://www.fg.gov.ua/",
+    "docs_url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv",
+    "license": "Public web page (fg.gov.ua); no explicit license",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "Vehicles and equipment of failed banks with asking prices and sale stage — a chance to renew a fleet for less than market price.",
+    "business_value_uk": "Авто й техніка банків-банкрутів з ціною та стадією продажу — можливість оновити автопарк дешевше за ринок.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (lots added as auctions are announced)",
+    "tags": [
+      "dgf",
+      "bank-assets",
+      "distressed",
+      "auctions",
+      "vehicles"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.fg.gov.ua/aktivi-bankiv/prodazh-aktiviv/transport",
+      "selectors": {
+        "rows": "a.item",
+        "fields": {
+          "title": ".title",
+          "price": ".new-price",
+          "stage": ".selling",
+          "link": {
+            "attr": "href"
+          },
+          "image_alt": {
+            "css": ".image img",
+            "attr": "alt"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ],
+      "transform": {
+        "cut": {
+          "title": [
+            ",?\\s*(номер державної реєстрації|державний номер|реєстраційний номер)[\\s:]*[A-ZА-ЯІЇЄ]{2}\\s?\\d{4}\\s?[A-ZА-ЯІЇЄ]{2}",
+            ",?\\s*(номер кузова|кузов)[\\s:]*[A-ZА-ЯІЇЄ0-9]{17}"
+          ],
+          "image_alt": [
+            ",?\\s*(номер державної реєстрації|державний номер|реєстраційний номер)[\\s:]*[A-ZА-ЯІЇЄ]{2}\\s?\\d{4}\\s?[A-ZА-ЯІЇЄ]{2}",
+            ",?\\s*(номер кузова|кузов)[\\s:]*[A-ZА-ЯІЇЄ0-9]{17}"
+          ]
+        }
+      }
+    },
+    "sample_fields": [
+      "title",
+      "price",
+      "stage",
+      "link"
+    ],
+    "notes": "First page of the listing (20 lots); the page paginates with ?page=N. The auctions themselves run on Prozorro.Sale.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(replace(regexp_replace(\"price\", '[^0-9,]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "stage",
+        "format": "badge",
+        "map": {
+          "Незабаром торги": {
+            "uk": "Незабаром торги",
+            "en": "Auction soon"
+          },
+          "Йдуть торги": {
+            "uk": "Йдуть торги",
+            "en": "Bidding now"
+          },
+          "Прийом заяв": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "Торги завершено": {
+            "uk": "Торги завершено",
+            "en": "Closed"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(regexp_extract(\"link\", '(\\d+)/?$', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "worldbank-procurement-notices-ukraine",
+    "name": "World Bank — procurement notices for Ukraine projects",
+    "name_uk": "Світовий банк — закупівлі за проєктами в Україні",
+    "publisher": "World Bank Group",
+    "publisher_uk": "Світовий банк",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://projects.worldbank.org/en/projects-operations/procurement",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/902054-procurement-notices-api",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "World Bank-financed tenders and contract awards in Ukraine (energy, health, education, reconstruction) — hard-currency contracts that local firms can win.",
+    "business_value_uk": "Тендери й контракти за проєктами Світового банку — енергетика, медицина, відбудова: валютні замовлення, доступні українським компаніям.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "world-bank",
+      "international",
+      "tenders",
+      "awards",
+      "reconstruction"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://search.worldbank.org/api/v2/procnotices",
+      "params": {
+        "project_ctry_name_exact": "Ukraine",
+        "format": "json"
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "os",
+        "limit_param": "rows",
+        "limit": 100,
+        "start": 0,
+        "max_pages": 5
+      },
+      "records_path": "procnotices",
+      "key": [
+        "id"
+      ],
+      "max_records": 500
+    },
+    "sample_fields": [
+      "id",
+      "notice_type",
+      "noticedate",
+      "notice_status",
+      "project_id",
+      "project_name",
+      "bid_reference_no",
+      "bid_description",
+      "procurement_method_name",
+      "submission_date",
+      "notice_text"
+    ],
+    "notes": "countrycode_exact=UA is silently ignored by this API; project_ctry_name_exact=Ukraine is the working filter (~2,700 notices, newest first).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "bid_description",
+        "expr": "trim(regexp_replace(\"bid_description\", '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "project_name"
+      },
+      "date": {
+        "key": "noticedate",
+        "expr": "TRY_STRPTIME(\"noticedate\", '%d-%b-%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "notice_type",
+        "format": "badge",
+        "map": {
+          "Invitation for Bids": {
+            "uk": "Запрошення до тендеру",
+            "en": "Invitation for bids"
+          },
+          "Request for Expression of Interest": {
+            "uk": "Запит на участь",
+            "en": "Expression of interest"
+          },
+          "Contract Award": {
+            "uk": "Договір укладено",
+            "en": "Contract award"
+          },
+          "General Procurement Notice": {
+            "uk": "Загальне оголошення",
+            "en": "General notice"
+          },
+          "Invitation for Prequalification": {
+            "uk": "Попередній відбір",
+            "en": "Prequalification"
+          },
+          "Request for Bids": {
+            "uk": "Запит пропозицій",
+            "en": "Request for bids"
+          },
+          "Request for Proposals": {
+            "uk": "Запит пропозицій",
+            "en": "Request for proposals"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "winner",
+          "expr": "NULLIF(trim(regexp_replace(regexp_extract(\"notice_text\", '(?is)Awarded (?:Firm|Bidder)\\(s\\):.*?<b>([^<]+)</b>', 1), '\\s*\\(\\d+\\)\\s*$', '')), '')",
+          "label": {
+            "uk": "Переможець",
+            "en": "Winner"
+          }
+        },
+        {
+          "key": "contract_price",
+          "expr": "replace(format('{:,.0f}', TRY_CAST(regexp_extract(\"notice_text\", '(?is)Signed Contract price\\s*(?:</?[a-z][^>]*>\\s*)*[A-Z]{3}\\s*([0-9.]+)', 1) AS DOUBLE)), ',', chr(160)) || chr(160) || CASE regexp_extract(\"notice_text\", '(?is)Signed Contract price\\s*(?:</?[a-z][^>]*>\\s*)*([A-Z]{3})\\s', 1) WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'UAH' THEN '₴' ELSE regexp_extract(\"notice_text\", '(?is)Signed Contract price\\s*(?:</?[a-z][^>]*>\\s*)*([A-Z]{3})\\s', 1) END",
+          "label": {
+            "uk": "Сума договору",
+            "en": "Contract value"
+          }
+        },
+        {
+          "key": "deadline_next",
+          "expr": "CASE WHEN \"submission_deadline_date\" >= current_date THEN \"submission_deadline_date\" END",
+          "label": {
+            "uk": "Подати до",
+            "en": "Submit by"
+          },
+          "format": "date"
+        },
+        {
+          "key": "contact_organization",
+          "label": {
+            "uk": "Замовник",
+            "en": "Buyer"
+          }
+        }
+      ],
+      "link": {
+        "key": "id",
+        "expr": "'https://projects.worldbank.org/en/projects-operations/procurement-detail/' || \"id\"",
+        "format": "link"
+      },
+      "where": "\"bid_description\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(\"noticedate\", '%d-%b-%Y') DESC"
+    }
+  },
+  {
+    "id": "ted-notices-ukraine-performance",
+    "name": "TED — EU tenders with place of performance in Ukraine",
+    "name_uk": "Тендери ЄС із виконанням в Україні",
+    "publisher": "Publications Office of the European Union",
+    "publisher_uk": "Офіс публікацій Європейського Союзу",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://ted.europa.eu/",
+    "docs_url": "https://docs.ted.europa.eu/api/latest/index.html",
+    "license": "EU reuse policy (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "EU-funded contracts to be delivered inside Ukraine (GIZ, EU delegations, EIB projects) — supplies, works and services paid in euros.",
+    "business_value_uk": "Контракти з фінансуванням ЄС, які виконуються в Україні (GIZ, представництва ЄС, ЄІБ), — поставки, роботи й послуги з оплатою в євро.",
+    "refresh_seconds": 3600,
+    "min_check_seconds": 3600,
+    "upstream_refresh": "daily (TED publishes every working day)",
+    "tags": [
+      "ted",
+      "eu",
+      "international",
+      "tenders"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ted.europa.eu/v3/notices/search",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "place-of-performance IN (UKR) SORT BY publication-date DESC",
+        "fields": [
+          "publication-number",
+          "notice-title",
+          "buyer-name",
+          "buyer-country",
+          "publication-date",
+          "deadline-receipt-tender-date-lot",
+          "notice-type",
+          "procedure-type",
+          "classification-cpv",
+          "estimated-value-cur-proc",
+          "estimated-value-lot"
+        ],
+        "limit": 250,
+        "page": 1
+      },
+      "records_path": "notices",
+      "key": [
+        "publication-number"
+      ],
+      "transform": {
+        "drop": [
+          "links"
+        ]
+      },
+      "max_records": 3000,
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "in": "body",
+        "size": 250,
+        "max_pages": 12
+      }
+    },
+    "sample_fields": [
+      "publication-number",
+      "notice-title.eng",
+      "buyer-name.eng",
+      "buyer-country",
+      "publication-date",
+      "deadline-receipt-tender-date-lot",
+      "notice-type",
+      "classification-cpv"
+    ],
+    "notes": "Expert query language; paging is in the body only. Notice detail: https://ted.europa.eu/en/notice/-/detail/{publication-number}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "notice-title.eng",
+        "expr": "regexp_replace(\"notice-title\".\"eng\", '^[^–]+–[^–]+–\\s*', '')"
+      },
+      "subtitle": {
+        "key": "subject",
+        "expr": "trim(split_part(\"notice-title\".\"eng\", '–', 2))"
+      },
+      "date": {
+        "key": "publication-date",
+        "expr": "TRY_CAST(left(\"publication-date\", 10) AS DATE)",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "notice-type",
+        "format": "badge",
+        "map": {
+          "cn-standard": {
+            "uk": "Оголошення про закупівлю",
+            "en": "Contract notice"
+          },
+          "cn-social": {
+            "uk": "Оголошення про закупівлю",
+            "en": "Contract notice"
+          },
+          "cn-desg": {
+            "uk": "Конкурс проєктів",
+            "en": "Design contest"
+          },
+          "can-standard": {
+            "uk": "Договір укладено",
+            "en": "Contract award"
+          },
+          "can-social": {
+            "uk": "Договір укладено",
+            "en": "Contract award"
+          },
+          "can-modif": {
+            "uk": "Зміни до договору",
+            "en": "Contract change"
+          },
+          "can-desg": {
+            "uk": "Результати конкурсу",
+            "en": "Contest result"
+          },
+          "pin-only": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-buyer": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-rtl": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-cfc-standard": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "veat": {
+            "uk": "Намір укласти договір",
+            "en": "Notice of intent to award a contract"
+          },
+          "corr": {
+            "uk": "Виправлення",
+            "en": "Correction"
+          },
+          "compl": {
+            "uk": "Звіт про виконання",
+            "en": "Completion notice"
+          },
+          "qu-sy": {
+            "uk": "Система кваліфікації",
+            "en": "Qualification system"
+          },
+          "subco": {
+            "uk": "Субпідряд",
+            "en": "Subcontracting"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "procedure-type",
+          "label": {
+            "uk": "Процедура",
+            "en": "Procedure"
+          },
+          "map": {
+            "open": {
+              "uk": "Відкрита процедура",
+              "en": "Open"
+            },
+            "restricted": {
+              "uk": "Обмежена процедура",
+              "en": "Restricted"
+            },
+            "neg-w-call": {
+              "uk": "Переговори з оголошенням",
+              "en": "Negotiated with prior notice"
+            },
+            "neg-wo-call": {
+              "uk": "Переговори без оголошення",
+              "en": "Negotiated without prior notice"
+            },
+            "comp-dial": {
+              "uk": "Конкурентний діалог",
+              "en": "Competitive dialogue"
+            },
+            "comp-tend": {
+              "uk": "Конкурентні переговори",
+              "en": "Competitive negotiation"
+            },
+            "innovation": {
+              "uk": "Інноваційне партнерство",
+              "en": "Innovation partnership"
+            },
+            "oth-single": {
+              "uk": "Інша (одноетапна)",
+              "en": "Other single-stage"
+            },
+            "oth-mult": {
+              "uk": "Інша (багатоетапна)",
+              "en": "Other multi-stage"
+            }
+          }
+        },
+        {
+          "key": "country",
+          "expr": "trim(split_part(\"notice-title\".\"eng\", '–', 1))",
+          "label": {
+            "uk": "Країна замовника",
+            "en": "Buyer country"
+          },
+          "map": {
+            "Germany": {
+              "uk": "Німеччина",
+              "en": "Germany"
+            },
+            "France": {
+              "uk": "Франція",
+              "en": "France"
+            },
+            "Poland": {
+              "uk": "Польща",
+              "en": "Poland"
+            },
+            "Belgium": {
+              "uk": "Бельгія",
+              "en": "Belgium"
+            },
+            "Luxembourg": {
+              "uk": "Люксембург",
+              "en": "Luxembourg"
+            },
+            "Malta": {
+              "uk": "Мальта",
+              "en": "Malta"
+            },
+            "Netherlands": {
+              "uk": "Нідерланди",
+              "en": "Netherlands"
+            },
+            "Italy": {
+              "uk": "Італія",
+              "en": "Italy"
+            },
+            "Spain": {
+              "uk": "Іспанія",
+              "en": "Spain"
+            },
+            "Austria": {
+              "uk": "Австрія",
+              "en": "Austria"
+            },
+            "Sweden": {
+              "uk": "Швеція",
+              "en": "Sweden"
+            },
+            "Denmark": {
+              "uk": "Данія",
+              "en": "Denmark"
+            },
+            "Finland": {
+              "uk": "Фінляндія",
+              "en": "Finland"
+            },
+            "Czechia": {
+              "uk": "Чехія",
+              "en": "Czechia"
+            },
+            "Lithuania": {
+              "uk": "Литва",
+              "en": "Lithuania"
+            },
+            "Latvia": {
+              "uk": "Латвія",
+              "en": "Latvia"
+            },
+            "Estonia": {
+              "uk": "Естонія",
+              "en": "Estonia"
+            },
+            "Slovakia": {
+              "uk": "Словаччина",
+              "en": "Slovakia"
+            },
+            "Romania": {
+              "uk": "Румунія",
+              "en": "Romania"
+            },
+            "Ireland": {
+              "uk": "Ірландія",
+              "en": "Ireland"
+            },
+            "Portugal": {
+              "uk": "Португалія",
+              "en": "Portugal"
+            },
+            "Greece": {
+              "uk": "Греція",
+              "en": "Greece"
+            },
+            "Hungary": {
+              "uk": "Угорщина",
+              "en": "Hungary"
+            },
+            "Bulgaria": {
+              "uk": "Болгарія",
+              "en": "Bulgaria"
+            },
+            "Croatia": {
+              "uk": "Хорватія",
+              "en": "Croatia"
+            },
+            "Slovenia": {
+              "uk": "Словенія",
+              "en": "Slovenia"
+            },
+            "Cyprus": {
+              "uk": "Кіпр",
+              "en": "Cyprus"
+            },
+            "Norway": {
+              "uk": "Норвегія",
+              "en": "Norway"
+            },
+            "Ukraine": {
+              "uk": "Україна",
+              "en": "Ukraine"
+            },
+            "Switzerland": {
+              "uk": "Швейцарія",
+              "en": "Switzerland"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "publication-number",
+        "expr": "'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\"",
+        "format": "link"
+      },
+      "order_by": "left(\"publication-date\", 10) DESC"
+    }
+  },
+  {
+    "id": "ted-notices-ukrainian-buyers",
+    "name": "TED — notices published by Ukrainian buyers",
+    "name_uk": "Тендери українських замовників на порталі ЄС",
+    "publisher": "Publications Office of the European Union",
+    "publisher_uk": "Офіс публікацій Європейського Союзу",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://ted.europa.eu/",
+    "docs_url": "https://docs.ted.europa.eu/api/latest/index.html",
+    "license": "EU reuse policy (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Ukrainian state buyers (Restoration Agency, regional hospitals, emergency services) advertising EU-funded tenders on TED — big-ticket procurements outside Prozorro.",
+    "business_value_uk": "Українські держзамовники — Агентство відновлення, обласні лікарні, ДСНС — оголошують тут великі тендери за кошти ЄС поза Prozorro.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ted",
+      "eu",
+      "international",
+      "ukrainian-buyers"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ted.europa.eu/v3/notices/search",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "query": "buyer-country=UKR SORT BY publication-date DESC",
+        "fields": [
+          "publication-number",
+          "notice-title",
+          "buyer-name",
+          "buyer-country",
+          "publication-date",
+          "deadline-receipt-tender-date-lot",
+          "notice-type",
+          "procedure-type",
+          "classification-cpv",
+          "place-of-performance",
+          "estimated-value-cur-proc",
+          "estimated-value-lot"
+        ],
+        "limit": 250,
+        "page": 1
+      },
+      "records_path": "notices",
+      "key": [
+        "publication-number"
+      ],
+      "transform": {
+        "drop": [
+          "links"
+        ]
+      },
+      "max_records": 250
+    },
+    "sample_fields": [
+      "publication-number",
+      "notice-title.eng",
+      "buyer-name.eng",
+      "publication-date",
+      "notice-type",
+      "classification-cpv",
+      "place-of-performance"
+    ],
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "notice-title.eng",
+        "expr": "regexp_replace(\"notice-title\".\"eng\", '^[^–]+–[^–]+–\\s*', '')"
+      },
+      "subtitle": {
+        "key": "subject",
+        "expr": "trim(split_part(\"notice-title\".\"eng\", '–', 2))"
+      },
+      "date": {
+        "key": "publication-date",
+        "expr": "TRY_CAST(left(\"publication-date\", 10) AS DATE)",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "notice-type",
+        "format": "badge",
+        "map": {
+          "cn-standard": {
+            "uk": "Оголошення про закупівлю",
+            "en": "Contract notice"
+          },
+          "cn-social": {
+            "uk": "Оголошення про закупівлю",
+            "en": "Contract notice"
+          },
+          "cn-desg": {
+            "uk": "Конкурс проєктів",
+            "en": "Design contest"
+          },
+          "can-standard": {
+            "uk": "Договір укладено",
+            "en": "Contract award"
+          },
+          "can-social": {
+            "uk": "Договір укладено",
+            "en": "Contract award"
+          },
+          "can-modif": {
+            "uk": "Зміни до договору",
+            "en": "Contract change"
+          },
+          "can-desg": {
+            "uk": "Результати конкурсу",
+            "en": "Contest result"
+          },
+          "pin-only": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-buyer": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-rtl": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "pin-cfc-standard": {
+            "uk": "Попереднє оголошення",
+            "en": "Prior information"
+          },
+          "veat": {
+            "uk": "Намір укласти договір",
+            "en": "Notice of intent to award a contract"
+          },
+          "corr": {
+            "uk": "Виправлення",
+            "en": "Correction"
+          },
+          "compl": {
+            "uk": "Звіт про виконання",
+            "en": "Completion notice"
+          },
+          "qu-sy": {
+            "uk": "Система кваліфікації",
+            "en": "Qualification system"
+          },
+          "subco": {
+            "uk": "Субпідряд",
+            "en": "Subcontracting"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "procedure-type",
+          "label": {
+            "uk": "Процедура",
+            "en": "Procedure"
+          },
+          "map": {
+            "open": {
+              "uk": "Відкрита процедура",
+              "en": "Open"
+            },
+            "restricted": {
+              "uk": "Обмежена процедура",
+              "en": "Restricted"
+            },
+            "neg-w-call": {
+              "uk": "Переговори з оголошенням",
+              "en": "Negotiated with prior notice"
+            },
+            "neg-wo-call": {
+              "uk": "Переговори без оголошення",
+              "en": "Negotiated without prior notice"
+            },
+            "comp-dial": {
+              "uk": "Конкурентний діалог",
+              "en": "Competitive dialogue"
+            },
+            "comp-tend": {
+              "uk": "Конкурентні переговори",
+              "en": "Competitive negotiation"
+            },
+            "innovation": {
+              "uk": "Інноваційне партнерство",
+              "en": "Innovation partnership"
+            },
+            "oth-single": {
+              "uk": "Інша (одноетапна)",
+              "en": "Other single-stage"
+            },
+            "oth-mult": {
+              "uk": "Інша (багатоетапна)",
+              "en": "Other multi-stage"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "publication-number",
+        "expr": "'https://ted.europa.eu/en/notice/-/detail/' || \"publication-number\"",
+        "format": "link"
+      },
+      "order_by": "left(\"publication-date\", 10) DESC"
+    }
+  },
+  {
+    "id": "undp-procurement-notices-ukraine",
+    "name": "UNDP — procurement notices, Ukraine country office",
+    "name_uk": "ПРООН — закупівлі в Україні",
+    "publisher": "UNDP",
+    "publisher_uk": "Програма розвитку ООН (ПРООН)",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://procurement-notices.undp.org/",
+    "docs_url": "https://procurement-notices.undp.org/",
+    "license": "Public web page (UNDP)",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "UNDP Ukraine buys generators, energy equipment, demining, IT and reconstruction services at scale — every open notice with deadline and reference number.",
+    "business_value_uk": "ПРООН масштабно закуповує генератори, енергообладнання, розмінування, IT і послуги з відбудови — усі відкриті оголошення з дедлайнами.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "undp",
+      "un",
+      "international",
+      "tenders",
+      "humanitarian"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://procurement-notices.undp.org/search.cfm",
+      "method": "POST",
+      "body": {
+        "cur_agency": "UKRAINE"
+      },
+      "selectors": {
+        "rows": "a.vacanciesTable__row",
+        "fields": {
+          "title": ".vacanciesTable__cell:nth-child(1) span",
+          "ref_no": ".vacanciesTable__cell:nth-child(2) span",
+          "office": ".vacanciesTable__cell:nth-child(3) span",
+          "process": ".vacanciesTable__cell:nth-child(4) span",
+          "deadline": ".vacanciesTable__cell:nth-child(5) span",
+          "posted": ".vacanciesTable__cell:nth-child(6) span",
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "ref_no"
+      ]
+    },
+    "sample_fields": [
+      "ref_no",
+      "title",
+      "office",
+      "process",
+      "deadline",
+      "posted",
+      "link"
+    ],
+    "notes": "The site's search form is POST; cur_agency=UKRAINE narrows the 1,000-row global list to the Ukraine office (~160 rows, a few UNFPA/OHCHR/UNOCHA Ukraine rows included). Links are relative to https://procurement-notices.undp.org/. The deadline cell is '<nobr>15-Oct-26<br>06:00 PM (New York time)</nobr>' and the scraper drops the <br>, so deadline reads '15-Oct-2606:00 PM (New York time)': the first 9 characters are the dd-Mon-yy date, the rest the New York time.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "regexp_replace(\"title\", '^\\s*\\d+\\s*_\\s*', '')"
+      },
+      "subtitle": {
+        "key": "office",
+        "expr": "'ПРООН в Україні'"
+      },
+      "date": {
+        "key": "posted",
+        "expr": "TRY_STRPTIME(\"posted\", '%d-%b-%y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Posted"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "process",
+        "expr": "split_part(\"process\", ' ', 1)",
+        "format": "badge",
+        "map": {
+          "RFP": {
+            "uk": "Запит пропозицій",
+            "en": "Request for proposals"
+          },
+          "RFQ": {
+            "uk": "Запит цін",
+            "en": "Request for quotation"
+          },
+          "ITB": {
+            "uk": "Тендер",
+            "en": "Invitation to bid"
+          },
+          "EOI": {
+            "uk": "Запит на участь",
+            "en": "Expression of interest"
+          },
+          "IC": {
+            "uk": "Індивідуальний консультант",
+            "en": "Individual consultant"
+          },
+          "RFI": {
+            "uk": "Запит інформації",
+            "en": "Request for information"
+          },
+          "CFP": {
+            "uk": "Конкурс пропозицій",
+            "en": "Call for proposals"
+          },
+          "LTA": {
+            "uk": "Довгострокова угода",
+            "en": "Long-term agreement"
+          },
+          "Other": {
+            "uk": "Інше",
+            "en": "Other"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "deadline",
+          "expr": "CASE WHEN (TRY_STRPTIME(left(\"deadline\", 9), '%d-%b-%y')) >= current_date THEN (TRY_STRPTIME(left(\"deadline\", 9), '%d-%b-%y')) END",
+          "label": {
+            "uk": "Подати до",
+            "en": "Submit by"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "link",
+        "expr": "'https://procurement-notices.undp.org/' || \"link\"",
+        "format": "link"
+      },
+      "order_by": "TRY_STRPTIME(\"posted\", '%d-%b-%y') DESC"
+    }
+  },
+  {
+    "id": "ungm-procurement-notices",
+    "name": "UN Global Marketplace — procurement notices",
+    "name_uk": "Агентства ООН — оголошення про закупівлі",
+    "publisher": "United Nations (UNGM)",
+    "publisher_uk": "Організація Об’єднаних Націй",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://www.ungm.org/",
+    "docs_url": "https://www.ungm.org/Public/Notice",
+    "license": "Public web page (UNGM)",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "WFP, UNICEF, UNHCR, IOM and other UN buyers of food, logistics, shelter and IT for Ukraine — the largest humanitarian purchasers in one list.",
+    "business_value_uk": "ЮНІСЕФ, ВПП, УВКБ ООН та інші агентства ООН купують продукти, логістику, житло й IT для України — найбільші гуманітарні замовники разом.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "status": "docs-only",
+    "tags": [
+      "un",
+      "ungm",
+      "international",
+      "humanitarian",
+      "tenders"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.ungm.org/Public/Notice",
+      "selectors": {
+        "rows": "#tblNotices .tableBody .tableRow",
+        "fields": {
+          "title": ".tableCell:nth-child(2)",
+          "deadline": ".tableCell:nth-child(3)",
+          "published": ".tableCell:nth-child(4)",
+          "organization": ".tableCell:nth-child(5)",
+          "notice_type": ".tableCell:nth-child(6)",
+          "reference": ".tableCell:nth-child(7)",
+          "country": ".tableCell:nth-child(8)",
+          "link": {
+            "css": "a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "reference"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "organization",
+      "notice_type",
+      "reference",
+      "country",
+      "deadline",
+      "published"
+    ],
+    "notes": "The notice table is filled by JavaScript from POST /Public/Notice/Search, which needs the page's anti-forgery token and cookie; the server-rendered page has an empty table. Needs a custom connector that fetches the token first. Selectors above match the rendered table."
+  },
+  {
+    "id": "ebrd-procurement-notices",
+    "name": "EBRD — project procurement notices",
+    "name_uk": "ЄБРР — закупівлі за проєктами в Україні",
+    "publisher": "European Bank for Reconstruction and Development",
+    "publisher_uk": "Європейський банк реконструкції та розвитку",
+    "category": "procurement",
+    "subcategory": "international",
+    "website": "https://ecepp.ebrd.com/delta/noticeSearchResults.html",
+    "docs_url": "https://www.ebrd.com/home/work-with-us/project-procurement/procurement-notices.html",
+    "license": "Public web page (EBRD ECEPP portal)",
+    "license_uk": "Публічна інформація на сайті",
+    "business_value": "EBRD is Ukraine's largest institutional investor — Ukrenergo, Naftogaz, municipal transport and water tenders are announced here first.",
+    "business_value_uk": "ЄБРР — найбільший інституційний інвестор України: тендери Укренерго, Нафтогазу, міського транспорту й водоканалів з’являються тут першими.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (notices published every working day)",
+    "tags": [
+      "ebrd",
+      "ecepp",
+      "international",
+      "tenders",
+      "infrastructure",
+      "energy"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://ecepp.ebrd.com/delta/noticeSearchResults.html",
+      "selectors": {
+        "rows": "#noticeResultsTable tr",
+        "skip": 1,
+        "fields": {
+          "title": "td:nth-child(1)",
+          "link": {
+            "css": "td:nth-child(1) a",
+            "attr": "href"
+          },
+          "notice_type": "td:nth-child(2)",
+          "exercise_title": "td:nth-child(3)",
+          "published": "td:nth-child(4)",
+          "closing_date": "td:nth-child(5)",
+          "current_state": "td:nth-child(6)",
+          "published_date": "td:nth-child(7)",
+          "published_sort": "td:nth-child(8)",
+          "closing_sort": "td:nth-child(9)",
+          "search_text": "td:nth-child(10)"
+        }
+      },
+      "key": [
+        "link"
+      ],
+      "max_records": 10000
+    },
+    "sample_fields": [
+      "title",
+      "notice_type",
+      "exercise_title",
+      "published",
+      "closing_date",
+      "current_state",
+      "published_date",
+      "link",
+      "search_text"
+    ],
+    "notes": "The AEM page on ebrd.com is a client-side shell, but the ECEPP portal it links to serves the whole notice list server-rendered (~4,000 rows, ~3.8 MB, all countries, newest first). Titles are prefixed with the country ('Ukraine: ...'), so filter with title LIKE 'Ukraine:%' (342 rows on 2026-09-25, back to 2015). search_text is the hidden search blob with project name, project id, country, sector and procedure type; published_sort/closing_sort are yyyymmddHHMM sort keys. Notice detail: https://ecepp.ebrd.com/delta/{link}. The search form is JavaScript-driven with unnamed inputs, so there is no server-side country filter.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "exercise_title"
+      },
+      "subtitle": {
+        "key": "project",
+        "expr": "regexp_extract(\"search_text\", '^\\[(.*?), \\d{4,6}, ', 1)"
+      },
+      "date": {
+        "key": "published_date",
+        "expr": "TRY_STRPTIME(\"published_date\", '%d/%m/%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "current_state",
+        "format": "badge",
+        "map": {
+          "Open": {
+            "uk": "Приймає заявки",
+            "en": "Open"
+          },
+          "Closed": {
+            "uk": "Прийом завершено",
+            "en": "Closed"
+          },
+          "Information Only": {
+            "uk": "Для інформації",
+            "en": "Information only"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "notice_type",
+          "expr": "regexp_replace(\"notice_type\", '\\s+', ' ', 'g')",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          },
+          "map": {
+            "Invitation For Tenders Single": {
+              "uk": "Тендер",
+              "en": "Tender"
+            },
+            "Invitation For Tenders Two Stage": {
+              "uk": "Двоетапний тендер",
+              "en": "Two-stage tender"
+            },
+            "Contract Award Notice": {
+              "uk": "Договір укладено",
+              "en": "Contract award"
+            },
+            "General Procurement Notice": {
+              "uk": "Загальне оголошення",
+              "en": "General notice"
+            },
+            "Ebrd Contract Notice Addendum": {
+              "uk": "Зміни до оголошення",
+              "en": "Notice addendum"
+            },
+            "Invitation For Prequalification": {
+              "uk": "Попередній відбір",
+              "en": "Prequalification"
+            },
+            "Shortlist Notice": {
+              "uk": "Короткий список",
+              "en": "Shortlist"
+            },
+            "Request For Proposals": {
+              "uk": "Запит пропозицій",
+              "en": "Request for proposals"
+            },
+            "Invitation For Expression Interest": {
+              "uk": "Запит на участь",
+              "en": "Expression of interest"
+            },
+            "Notice of Prequalified Participants": {
+              "uk": "Учасники відбору",
+              "en": "Prequalified participants"
+            }
+          }
+        },
+        {
+          "key": "closing",
+          "expr": "CASE WHEN (TRY_STRPTIME(left(\"closing_date\", 10), '%d/%m/%Y')) >= current_date THEN (TRY_STRPTIME(left(\"closing_date\", 10), '%d/%m/%Y')) END",
+          "label": {
+            "uk": "Подати до",
+            "en": "Submit by"
+          },
+          "format": "date"
+        }
+      ],
+      "link": {
+        "key": "link",
+        "expr": "'https://ecepp.ebrd.com/delta/' || \"link\"",
+        "format": "link"
+      },
+      "where": "\"title\" LIKE 'Ukraine:%'",
+      "order_by": "\"published_sort\" DESC"
+    }
+  },
+  {
+    "id": "dream-reconstruction-projects",
+    "name": "DREAM — reconstruction project pipeline",
+    "name_uk": "DREAM — проєкти відновлення",
+    "publisher": "Ministry for Communities and Territories Development / Restoration Agency",
+    "publisher_uk": "Мінрозвитку та Агентство відновлення",
+    "category": "recovery",
+    "subcategory": "reconstruction",
+    "website": "https://dream.gov.ua/",
+    "docs_url": "https://dream.gov.ua/ua",
+    "license": "Unknown (open data policy announced, terms not published)",
+    "license_uk": "Умови не опубліковано",
+    "business_value": "The national pipeline of reconstruction projects with budgets, stages, regions and funders — the biggest future procurement stream for builders and suppliers.",
+    "business_value_uk": "Національний перелік проєктів відбудови з бюджетами, етапами, регіонами й донорами — найбільший майбутній потік замовлень для будівельників.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "geo-blocked",
+    "tags": [
+      "reconstruction",
+      "recovery",
+      "projects",
+      "dream"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.dream.gov.ua/api/v1/projects",
+      "params": {
+        "page": "1",
+        "limit": "100"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "region",
+      "stage",
+      "budget",
+      "funding_source",
+      "implementer"
+    ],
+    "notes": "api.dream.gov.ua answers HTTP 451 to every path from outside Ukraine, so the resource path above is a best guess and unverified; re-probe from the EU/UA host and fix url/records_path. Verified 2026-09-25 from the US: the Next.js frontend dream.gov.ua itself is reachable (the homepage __NEXT_DATA__ embeds homeStats aggregates — 14,611 projects, 1,772 communities, totals by sector — and homeMapStats.projects, per-community counts by financing coverage; /_next/data/{buildId}/ua.json serves the same as JSON but the buildId rotates on every deploy). The project list itself is fetched client-side: dream.gov.ua/api/pipeline and /api/filters exist but return 401 without a token, and cms.dream.gov.ua (Strapi) only holds news/cases. First full pull from the US development host (2026-09-26) was refused: RecipeError: dream-reconstruction-projects: HTTP 451. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "prozorro-bi-dashboards",
+    "name": "Prozorro — procurement analytics (Qlik Sense dashboards)",
+    "name_uk": "Prozorro — аналітика закупівель",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "procurement",
+    "subcategory": "analytics",
+    "website": "https://bi.prozorro.org/",
+    "docs_url": "https://infobox.prozorro.org/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Ready-made statistics on market share, savings and competition by sector (CPV), region, buyer and supplier — no data warehouse of your own needed.",
+    "business_value_uk": "Готова статистика частки ринку, економії й конкуренції за галузями, регіонами, замовниками й постачальниками — без власного сховища даних.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "docs-only",
+    "tags": [
+      "prozorro",
+      "analytics",
+      "bi",
+      "market-share"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://bi.prozorro.org/hub/",
+      "selectors": {
+        "rows": "a[href*='/sense/app/']",
+        "fields": {
+          "title": {
+            "css": "*"
+          },
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "Qlik Sense hub is a JavaScript app; aggregates are exported as XLSX through the UI only. Use the Prozorro CDB entries for automation."
+  },
+  {
+    "id": "dozorro-risk-monitoring",
+    "name": "DOZORRO — civic procurement risk monitoring",
+    "name_uk": "DOZORRO — громадський контроль закупівель",
+    "publisher": "Transparency International Ukraine",
+    "publisher_uk": "Transparency International Україна",
+    "category": "procurement",
+    "subcategory": "oversight",
+    "website": "https://dozorro.org/",
+    "docs_url": "https://dozorro.org/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Risk-flagged tenders and public feedback on buyers and suppliers — avoid rigged procurements and unreliable partners.",
+    "business_value_uk": "Тендери з ознаками ризику та відгуки про замовників і постачальників — уникайте підлаштованих закупівель і ненадійних партнерів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "geo-blocked",
+    "tags": [
+      "dozorro",
+      "risk",
+      "oversight",
+      "civic"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://dozorro.org/",
+      "selectors": {
+        "rows": "a[href*='/tender/']",
+        "fields": {
+          "title": {
+            "css": "*"
+          },
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "Cloudflare returns 403 for every path from outside Ukraine. Re-probe from the EU host; if still blocked, the DASU audit entry (prozorro-audit-monitorings-latest) covers risk-indicator monitorings. First full pull from the US development host (2026-09-26) was refused: RecipeError: dozorro-risk-monitoring: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  }
+]

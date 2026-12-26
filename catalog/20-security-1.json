@@ -1,0 +1,1825 @@
+[
+  {
+    "id": "alerts-com-ua-oblast-states",
+    "name": "alerts.com.ua — air-raid alerts by region (no key; frozen feed)",
+    "name_uk": "alerts.com.ua — повітряні тривоги по областях",
+    "publisher": "alerts.com.ua (volunteer mirror of the official alert feed)",
+    "publisher_uk": "alerts.com.ua (волонтери)",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://alerts.com.ua/",
+    "docs_url": "https://alerts.com.ua/",
+    "license": "Unspecified (volunteer mirror)",
+    "license_uk": "Умови не вказано",
+    "business_value": "DISABLED — the keyless endpoint answers 200 but its per-region state is frozen: a False here does not mean 'no alert'. Use ubilling-aerial-alerts-mirror (keyless) or the keyed alerts.in.ua / ukrainealarm feeds instead.",
+    "business_value_uk": "Вимкнено: фід заморожений, тож «немає тривоги» тут нічого не означає — беріть дзеркало Ubilling або API тривог із ключем.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (edge-cached, can lag by minutes)",
+    "tags": [
+      "alerts",
+      "air-raid",
+      "realtime",
+      "regions",
+      "fallback"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://alerts.com.ua/api/states",
+      "records_path": "states",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "name_en",
+      "alert",
+      "changed"
+    ],
+    "notes": "Verified frozen on 2026-09-25: the response carries a fresh top-level last_update, but 23 of 25 regions have 'changed' timestamps from 2025-08 to 2025-12 (a cluster on 2025-11-02..04) — e.g. Vinnytsia, Kharkiv, Odesa and Kyiv oblast all had oblast-level alerts on 2026-09-25 per the Vadimkin volunteer CSV, yet alerts.com.ua still reports them last changed in 2025-11. Only 'Kyiv' (city) and Luhansk move. At the same minute ubilling (which relays the same Klymenko API through a different path) showed 10 oblasts on while this feed showed 1. Cloudflare cache-control max-age=14400 on top. Kept as disabled so nobody re-adds it; re-enable only after a day-long comparison against a keyed feed shows it tracking again.",
+    "status": "disabled"
+  },
+  {
+    "id": "ubilling-aerial-alerts-mirror",
+    "name": "Ubilling aerial-alerts JSON mirror (per-region alert flag)",
+    "name_uk": "Ubilling — повітряні тривоги зараз, по областях",
+    "publisher": "ubilling.net.ua (volunteer, relays the Vadym Klymenko alert API)",
+    "publisher_uk": "Ubilling (волонтери)",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://ubilling.net.ua/aerialalerts/",
+    "docs_url": "https://ubilling.net.ua/aerialalerts/",
+    "license": "Unspecified (volunteer mirror)",
+    "license_uk": "Умови не вказано",
+    "business_value": "Alert on/off flag for each region, no key needed. Verified live on 2026-09-25 while alerts.com.ua was frozen — a ready fallback for delivery and opening-hours logic when the main alert APIs are down.",
+    "business_value_uk": "Прапорець тривоги по кожній області без ключа — запасний варіант для логіки доставки й графіка роботи, коли основні API тривог лежать.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (server-side cache, see cachedat)",
+    "tags": [
+      "alerts",
+      "air-raid",
+      "realtime",
+      "regions",
+      "fallback"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://ubilling.net.ua/aerialalerts/",
+      "params": {
+        "json": "true"
+      },
+      "records_path": "states.*",
+      "key": [
+        "region"
+      ],
+      "transform": {
+        "rename": {
+          "_key": "region"
+        }
+      }
+    },
+    "sample_fields": [
+      "region",
+      "alertnow",
+      "changed"
+    ],
+    "notes": "The payload is {source, cachedat, states:{<region>:{alertnow, changed}}}; 'states.*' explodes it into one record per region (26: 24 oblasts + Kyiv and Sevastopol; Crimea is absent). Only alertnow is meaningful: 'changed' is a 1970-01-01 placeholder for 24 of 26 regions (Sevastopol 2022-12, Luhansk 2022-04 — occupied, permanently on). The top-level source/cachedat fields are not carried into records, so freshness is _fetched_at only. Liveness check 2026-09-25 17:45 Kyiv: 10 oblasts on (Dnipropetrovsk, Donetsk, Zaporizhzhia, Kyiv obl, Luhansk, Poltava, Sumy, Kharkiv, Chernihiv, Sevastopol) with cachedat one minute old — consistent with an evening drone wave; alerts.com.ua showed 1. No SLA: a volunteer ISP-software mirror.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "badge": {
+        "key": "alertnow",
+        "expr": "CASE WHEN \"alertnow\" THEN 'alert' ELSE 'clear' END",
+        "label": {
+          "uk": "Зараз",
+          "en": "Now"
+        },
+        "format": "badge",
+        "map": {
+          "alert": {
+            "uk": "Тривога",
+            "en": "Air-raid alert"
+          },
+          "clear": {
+            "uk": "Відбій",
+            "en": "All clear"
+          }
+        }
+      },
+      "date": {
+        "key": "changed",
+        "expr": "CASE WHEN \"changed\" > TIMESTAMP '2000-01-01' THEN (\"changed\" AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC' END",
+        "label": {
+          "uk": "Змінилося",
+          "en": "Changed"
+        },
+        "format": "ago"
+      },
+      "order_by": "\"alertnow\" DESC, \"changed\" DESC, \"region\" COLLATE uk ASC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "vadimkin-air-raid-history-official",
+    "name": "Air-raid alert history since 2022 — official dataset (region/district/community, since 2022-03-15)",
+    "name_uk": "Історія повітряних тривог з 2022 року — офіційні дані",
+    "publisher": "Vadym Klymenko (GitHub Vadimkin/ukrainian-air-raid-sirens-dataset)",
+    "publisher_uk": "Вадим Клименко",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset",
+    "docs_url": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset/blob/main/datasets/README.md",
+    "license": "Open dataset (see repository)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every official alert since March 2022, down to district and community level — calculate hours under alert per location for site selection, insurance and shift planning.",
+    "business_value_uk": "Усі офіційні тривоги з березня 2022 аж до рівня громади — рахуйте години під тривогою для вибору локації, страхування й графіка змін.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (the official feed itself lags ~2 weeks)",
+    "tags": [
+      "alerts",
+      "air-raid",
+      "history",
+      "hromada",
+      "raion",
+      "csv"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/Vadimkin/ukrainian-air-raid-sirens-dataset/main/datasets/official_data_en.csv",
+      "key": [
+        "oblast",
+        "raion",
+        "hromada",
+        "started_at"
+      ],
+      "max_records": 400000
+    },
+    "sample_fields": [
+      "oblast",
+      "raion",
+      "hromada",
+      "level",
+      "started_at",
+      "finished_at",
+      "source"
+    ],
+    "notes": "~31 MB, ~300k rows, times in UTC, sorted oldest first. The fetch cap is min(max_records, OPENUA_MAX_RECORDS); with the default OPENUA_MAX_RECORDS=50000 only the OLDEST 50k rows (2022) load — set OPENUA_MAX_RECORDS=400000 on the host to load the full file (verified: 299,275 rows). The upstream CSV contains exact duplicate rows (299,275 rows = 185,430 distinct intervals; oblast-level rows are almost all doubled) — the record key collapses them in the records table, but the typed t_ table mirrors the raw snapshot, so use SELECT DISTINCT there. Raion/hromada-level rows only since Dec 2025; the official feed lags ~2 weeks. The two permanent alerts (Luhansk since 2022-04-04, Crimea since 2022-12-10) are NOT in the file. Ukrainian-language twin: official_data_uk.csv (41 MB).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "oblast",
+        "expr": "coalesce(['Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','м. Київ','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.'][list_position(['Vinnyts','Volynsk','Dniprop','Donetsk','Zhytomy','Zakarpa','Zaporiz','Ivano-F','Kyivska','Kyiv Ci','Kirovoh','Luhansk','Lvivska','Mykolai','Odeska ','Poltavs','Rivnens','Sumska ','Ternopi','Kharkiv','Kherson','Khmelny','Cherkas','Cherniv','Chernih'], left(\"oblast\", 7))], \"oblast\")",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "minutes",
+        "expr": "date_diff('minute', CAST(CAST(\"started_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP), CAST(CAST(\"finished_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP))",
+        "label": {
+          "uk": "Тривалість",
+          "en": "Duration"
+        },
+        "format": "number",
+        "unit": "хв",
+        "digits": 0
+      },
+      "date": {
+        "key": "started_at",
+        "expr": "CAST(CAST(\"started_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP)",
+        "label": {
+          "uk": "Початок",
+          "en": "Started"
+        },
+        "format": "datetime"
+      },
+      "where": "\"level\" = 'oblast' AND \"finished_at\" IS NOT NULL",
+      "order_by": "\"started_at\" DESC"
+    }
+  },
+  {
+    "id": "vadimkin-air-raid-history-volunteer",
+    "name": "Air-raid alert history since 2022 — volunteer dataset (region level, since 2022-02-25, kept current)",
+    "name_uk": "Історія повітряних тривог з 2022 року — дані волонтерів",
+    "publisher": "Vadym Klymenko (GitHub Vadimkin) from the eTryvoga channel",
+    "publisher_uk": "Вадим Клименко, за даними «єТривоги»",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset",
+    "docs_url": "https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset/blob/main/datasets/README.md",
+    "license": "Open dataset (see repository); data courtesy of eTryvoga",
+    "license_uk": "Відкриті дані",
+    "business_value": "Region-level alerts from day two of the invasion to today — an up-to-date series for weekly alert-hours reports while the official file lags.",
+    "business_value_uk": "Тривоги по областях від другого дня вторгнення до сьогодні — свіжий ряд для щотижневих звітів, поки офіційний файл запізнюється.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "alerts",
+      "air-raid",
+      "history",
+      "oblast",
+      "csv"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/Vadimkin/ukrainian-air-raid-sirens-dataset/main/datasets/volunteer_data_en.csv",
+      "key": [
+        "region",
+        "started_at"
+      ],
+      "max_records": 200000
+    },
+    "sample_fields": [
+      "region",
+      "started_at",
+      "finished_at",
+      "naive"
+    ],
+    "notes": "~8.7 MB, ~113k rows, UTC, oldest first. Rows with naive=True had no end message and use finished_at = started_at + 30 min. Needs OPENUA_MAX_RECORDS>=200000 on the host; with the default 50000 cap only the oldest 50k rows load.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "coalesce(['Вінницька обл.','Волинська обл.','Дніпропетровська обл.','Донецька обл.','Житомирська обл.','Закарпатська обл.','Запорізька обл.','Івано-Франківська обл.','Київська обл.','м. Київ','Кіровоградська обл.','Луганська обл.','Львівська обл.','Миколаївська обл.','Одеська обл.','Полтавська обл.','Рівненська обл.','Сумська обл.','Тернопільська обл.','Харківська обл.','Херсонська обл.','Хмельницька обл.','Черкаська обл.','Чернівецька обл.','Чернігівська обл.'][list_position(['Vinnyts','Volynsk','Dniprop','Donetsk','Zhytomy','Zakarpa','Zaporiz','Ivano-F','Kyivska','Kyiv Ci','Kirovoh','Luhansk','Lvivska','Mykolai','Odeska ','Poltavs','Rivnens','Sumska ','Ternopi','Kharkiv','Kherson','Khmelny','Cherkas','Cherniv','Chernih'], left(\"region\", 7))], \"region\")",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "minutes",
+        "expr": "date_diff('minute', CAST(CAST(\"started_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP), CAST(CAST(\"finished_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP))",
+        "label": {
+          "uk": "Тривалість",
+          "en": "Duration"
+        },
+        "format": "number",
+        "unit": "хв",
+        "digits": 0
+      },
+      "date": {
+        "key": "started_at",
+        "expr": "CAST(CAST(\"started_at\" AS TIMESTAMPTZ) AT TIME ZONE 'UTC' AS TIMESTAMP)",
+        "label": {
+          "uk": "Початок",
+          "en": "Started"
+        },
+        "format": "datetime"
+      },
+      "where": "\"finished_at\" IS NOT NULL",
+      "order_by": "\"started_at\" DESC"
+    }
+  },
+  {
+    "id": "alerts-in-ua-kyiv-alerts-month",
+    "name": "alerts.in.ua — Kyiv city alert history, last month",
+    "name_uk": "alerts.in.ua — тривоги в Києві за останній місяць",
+    "publisher": "alerts.in.ua (volunteer project on official alert data)",
+    "publisher_uk": "alerts.in.ua (волонтери)",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://alerts.in.ua/",
+    "docs_url": "https://devs.alerts.in.ua/",
+    "license": "Free API key on request; non-commercial by default",
+    "license_uk": "Безкоштовний ключ, некомерційне використання",
+    "business_value": "Every alert in the capital over the past month, with type and level — hours per week lost by Kyiv venues, offices and couriers.",
+    "business_value_uk": "Кожна тривога в столиці за останній місяць із типом і рівнем — скільки годин на тиждень втрачають київські заклади, офіси й кур'єри.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime source; history endpoint is rate-limited to 2 requests/min",
+    "tags": [
+      "alerts",
+      "air-raid",
+      "history",
+      "kyiv"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "ALERTS_IN_UA_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://devs.alerts.in.ua/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.alerts.in.ua/v1/regions/31/alerts/month_ago.json",
+      "records_path": "alerts",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "location_title",
+      "location_type",
+      "location_uid",
+      "alert_type",
+      "alert_level",
+      "started_at",
+      "finished_at",
+      "updated_at"
+    ],
+    "notes": "Endpoint /v1/regions/{uid}/alerts/{period}.json, period=month_ago. uid 31 = Kyiv city; other oblast UIDs from the docs: 14 Kyivska, 22 Kharkivska, 18 Odeska, 9 Dnipropetrovska, 27 Lvivska — clone this entry with another uid. The docs ask not to poll this endpoint in real time (separate 2 req/min limit). The active-alerts endpoint is alerts-in-ua-active in 00-core. Probed 401 'API token required' from this host, so the recipe is untested until ALERTS_IN_UA_TOKEN is set."
+  },
+  {
+    "id": "ukrainealarm-regions",
+    "name": "ukrainealarm.com — region directory (ids, names, hierarchy)",
+    "name_uk": "ukrainealarm.com — перелік регіонів для тривог",
+    "publisher": "ukrainealarm.com (Ajax Systems + Ministry of Digital Transformation)",
+    "publisher_uk": "ukrainealarm.com (Ajax Systems і Мінцифри)",
+    "category": "security",
+    "subcategory": "air-raid-alerts",
+    "website": "https://ukrainealarm.com/",
+    "docs_url": "https://api.ukrainealarm.com/swagger/index.html",
+    "license": "Free API key on request",
+    "license_uk": "Безкоштовний ключ на запит",
+    "business_value": "A directory that turns ukrainealarm region IDs into names of regions, districts and communities — needed to match the alert feed to your own branches and customers.",
+    "business_value_uk": "Довідник, що перетворює ідентифікатори на назви областей, районів і громад, — щоб зіставити тривоги з вашими філіями й клієнтами.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "rarely (administrative changes)",
+    "tags": [
+      "alerts",
+      "regions",
+      "reference",
+      "katottg"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "UKRAINEALARM_TOKEN",
+      "header": "Authorization",
+      "signup_url": "https://api.ukrainealarm.com/"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ukrainealarm.com/api/v3/regions",
+      "records_path": "states",
+      "key": [
+        "regionId"
+      ]
+    },
+    "sample_fields": [
+      "regionId",
+      "regionName",
+      "regionType",
+      "regionChildIds"
+    ],
+    "notes": "Send 'Authorization: <key>' with no Bearer prefix. Response shape per the v3 API: {states:[{regionId, regionName, regionType, regionChildIds}]}; records_path 'states' is unverified from this host (the swagger is Cloudflare-blocked and the endpoint returns 401 without a key) — if a keyed fetch returns 0 records, try records_path ''. The live alert feed is ukrainealarm-alerts in 00-core; /api/v3/alerts/dateHistory?date=YYYY-MM-DD gives per-day history but needs a date parameter, so it is not a standing recipe. Probe 2026-09-25 from a US IP: /api/v3/regions returns a Cloudflare 403 HTML block page (not an auth response), so the endpoint may also be geo-fenced — needs-key stays the primary blocker; re-probe from the EU host with the key before trusting it."
+  },
+  {
+    "id": "russianwarship-losses-daily",
+    "name": "russianwarship.rip — General Staff enemy losses, full daily series",
+    "name_uk": "russianwarship.rip — втрати ворога щодня за даними Генштабу",
+    "publisher": "russianwarship.rip (volunteer mirror of General Staff of the Armed Forces of Ukraine posts)",
+    "publisher_uk": "russianwarship.rip, за даними Генштабу ЗСУ",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://russianwarship.rip/",
+    "docs_url": "https://russianwarship.rip/",
+    "license": "Open (volunteer mirror of official figures)",
+    "license_uk": "Відкриті дані",
+    "business_value": "A day-by-day series of official enemy losses with daily increments — an indicator of war intensity for forecasting demand shocks and insurance risk.",
+    "business_value_uk": "Щоденний ряд офіційних втрат ворога з приростом за добу — макроіндикатор інтенсивності війни для прогнозу шоків попиту й страхових ризиків.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (after the ~08:00 Kyiv General Staff post)",
+    "tags": [
+      "losses",
+      "general-staff",
+      "time-series",
+      "war"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://russianwarship.rip/api/v2/statistics",
+      "records_path": "data.records",
+      "key": [
+        "date"
+      ],
+      "transform": {
+        "flatten": true
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "offset",
+        "limit_param": "limit",
+        "limit": 50,
+        "max_pages": 60
+      }
+    },
+    "sample_fields": [
+      "date",
+      "day",
+      "resource",
+      "war_status.alias",
+      "stats.personnel_units",
+      "stats.tanks",
+      "stats.artillery_systems",
+      "stats.uav_systems",
+      "stats.cruise_missiles",
+      "increase.personnel_units",
+      "increase.uav_systems"
+    ],
+    "notes": "Full series since 2022-02-25, served 50 records per page (limit>50 is rejected with 422); the recipe walks offset/limit (~34 pages, ~1.5 MB) and stops on the first short page — the API's paging.next_url re-serves the last page under a different limit, which duplicated rows. Records are flattened so stats.* and increase.* become typed columns; 'resource' links the source post. /api/v2/statistics/latest returns only today's record. max_pages 60 leaves room until ~2030. The series has 1673 rows because the API itself has no record for 2022-02-26 (/api/v2/statistics/2022-02-26 -> 'Record for 2022-02-26 not found'); petroivaniuk-russia-losses-personnel does carry that day. Pages come oldest-first (offset 0 = 2022-02-25).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "date",
+        "expr": "day(\"date\") || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(\"date\")] || ' ' || year(\"date\")",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "personnel",
+        "expr": "coalesce(\"increase.personnel_units\", 0)",
+        "label": {
+          "uk": "Особовий склад за добу",
+          "en": "Personnel per day"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "tanks",
+          "expr": "coalesce(\"increase.tanks\", 0)",
+          "label": {
+            "uk": "Танки за добу",
+            "en": "Tanks per day"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "uav",
+          "expr": "coalesce(\"increase.uav_systems\", 0)",
+          "label": {
+            "uk": "БпЛА за добу",
+            "en": "Drones per day"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "total",
+          "expr": "coalesce(\"stats.personnel_units\", 0)",
+          "label": {
+            "uk": "Особовий склад, всього",
+            "en": "Personnel, total"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "order_by": "\"date\" DESC"
+    }
+  },
+  {
+    "id": "petroivaniuk-russia-losses-equipment",
+    "name": "2022 Ukraine-Russia War Dataset — daily Russian equipment losses (JSON)",
+    "name_uk": "Втрати техніки РФ по днях — набір Петра Іванюка",
+    "publisher": "Petro Ivaniuk (GitHub PetroIvaniuk/2022-Ukraine-Russia-War-Dataset)",
+    "publisher_uk": "Петро Іванюк",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset",
+    "docs_url": "https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset#readme",
+    "license": "CC0 (Kaggle mirror)",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Analysis-ready cumulative equipment losses per day in the Kaggle-standard column layout — a second, independently maintained mirror to cross-check russianwarship.rip.",
+    "business_value_uk": "Накопичені втрати техніки по днях у стандартному для Kaggle форматі — незалежне дзеркало для перевірки інших рядів втрат.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "losses",
+      "general-staff",
+      "time-series",
+      "kaggle"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://raw.githubusercontent.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset/main/data/russia_losses_equipment.json",
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "day",
+      "aircraft",
+      "helicopter",
+      "tank",
+      "APC",
+      "field artillery",
+      "MRL",
+      "drone",
+      "cruise missiles",
+      "naval ship",
+      "vehicles and fuel tanks",
+      "special equipment"
+    ],
+    "notes": "Root-level JSON array (~730 KB). Column names contain spaces ('field artillery', 'cruise missiles') — quote them in SQL. Early rows use the pre-2022-04 layout (military auto / fuel tank) that later merged into 'vehicles and fuel tanks'. Companion files in the same folder: russia_losses_equipment_correction.json, russia_losses_equipment_oryx.json.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "date",
+        "expr": "day(\"date\") || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(\"date\")] || ' ' || year(\"date\")",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "tank",
+        "expr": "coalesce(\"tank\", 0)",
+        "label": {
+          "uk": "Танки, всього",
+          "en": "Tanks, total"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "APC",
+          "expr": "coalesce(\"APC\", 0)",
+          "label": {
+            "uk": "ББМ",
+            "en": "Armored vehicles"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "artillery",
+          "expr": "coalesce(\"field artillery\", 0)",
+          "label": {
+            "uk": "Артсистеми",
+            "en": "Artillery"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "drone",
+          "expr": "coalesce(\"drone\", 0)",
+          "label": {
+            "uk": "БпЛА",
+            "en": "Drones"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "order_by": "\"date\" DESC"
+    }
+  },
+  {
+    "id": "petroivaniuk-russia-losses-personnel",
+    "name": "2022 Ukraine-Russia War Dataset — daily Russian personnel losses (JSON)",
+    "name_uk": "Втрати особового складу РФ по днях — набір Петра Іванюка",
+    "publisher": "Petro Ivaniuk (GitHub PetroIvaniuk/2022-Ukraine-Russia-War-Dataset)",
+    "publisher_uk": "Петро Іванюк",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset",
+    "docs_url": "https://github.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset#readme",
+    "license": "CC0 (Kaggle mirror)",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Cumulative personnel and POW counts per day — the single most-quoted war-intensity number, ready for charts without scraping.",
+    "business_value_uk": "Накопичені втрати особового складу й полонені по днях — найцитованіша цифра інтенсивності війни, готова для графіків без парсингу.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "losses",
+      "general-staff",
+      "personnel",
+      "time-series",
+      "kaggle"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://raw.githubusercontent.com/PetroIvaniuk/2022-Ukraine-Russia-War-Dataset/main/data/russia_losses_personnel.json",
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "day",
+      "personnel",
+      "personnel*",
+      "POW"
+    ],
+    "notes": "Root-level JSON array. 'personnel*' holds the qualifier ('about'); POW is only reported in the first months.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "date",
+        "expr": "day(\"date\") || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(\"date\")] || ' ' || year(\"date\")",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "personnel",
+        "label": {
+          "uk": "Особовий склад, всього",
+          "en": "Personnel, total"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "daily",
+          "expr": "coalesce(\"personnel\" - lag(\"personnel\") OVER (ORDER BY \"date\"), 0)",
+          "label": {
+            "uk": "За добу",
+            "en": "Per day"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "\"personnel\" IS NOT NULL",
+      "order_by": "\"date\" DESC"
+    }
+  },
+  {
+    "id": "general-staff-telegram-posts",
+    "name": "General Staff of the Armed Forces of Ukraine — public Telegram posts (web preview)",
+    "name_uk": "Генштаб ЗСУ — дописи в Telegram",
+    "publisher": "General Staff of the Armed Forces of Ukraine",
+    "publisher_uk": "Генеральний штаб ЗСУ",
+    "category": "security",
+    "subcategory": "official-channels",
+    "website": "https://t.me/GeneralStaffZSU",
+    "docs_url": "https://t.me/s/GeneralStaffZSU",
+    "license": "Official government channel; public web preview",
+    "license_uk": "Публічний канал",
+    "business_value": "The primary source behind every losses mirror — the daily losses post and operational reports as text, hours before news sites rewrite them.",
+    "business_value_uk": "Першоджерело всіх рядів втрат: щоденні зведення й оперативна інформація текстом — на години раніше, ніж їх переказують новинні сайти.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts per day",
+    "tags": [
+      "general-staff",
+      "telegram",
+      "official",
+      "losses",
+      "reports"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://t.me/s/GeneralStaffZSU",
+      "selectors": {
+        "rows": ".tgme_widget_message",
+        "fields": {
+          "post": {
+            "attr": "data-post"
+          },
+          "published_at": {
+            "css": "a.tgme_widget_message_date time",
+            "attr": "datetime"
+          },
+          "text": ".tgme_widget_message_text",
+          "link": {
+            "css": "a.tgme_widget_message_date",
+            "attr": "href"
+          },
+          "views": ".tgme_widget_message_views"
+        }
+      },
+      "key": [
+        "post"
+      ]
+    },
+    "sample_fields": [
+      "post",
+      "published_at",
+      "text",
+      "link",
+      "views"
+    ],
+    "notes": "Telegram's public preview renders the latest ~20 posts; history accumulates in the lake by post id. published_at is scoped to the date link because video posts carry a second <time> (duration) without a datetime. Posts are post-hoc reports (daily losses, operational updates, confirmed strikes on military targets) — no live air-defence positions. Photo albums may render with empty text.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "headline",
+        "expr": "(list_transform([split_part(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(replace(\"text\", 'БпЛА', 'БПЛА'), '^[^А-Яа-яІіЇїЄєҐґA-Za-z0-9«\"]+', ''), '[\\x{2190}-\\x{2BFF}\\x{1F000}-\\x{1FAFF}\\x{FE0F}\\x{200D}]+', chr(10), 'g'), '([а-яіїєґ»)0-9]|[а-яіїєґ]{3}[.!])([А-ЯІЇЄҐ])', '\\1' || chr(10) || '\\2', 'g'), '([А-ЯІЇЄҐ])(У ніч|У період|Протягом)', '\\1' || chr(10) || '\\2', 'g'), '([а-яіїєґ»])([0-9])', '\\1' || chr(10) || '\\2', 'g'), chr(10), 1)], lambda x: CASE WHEN length(x) > 150 THEN left(x, 140) || '…' ELSE x END))[1]"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "views",
+          "expr": "CASE WHEN upper(trim(\"views\")) LIKE '%K' THEN TRY_CAST(rtrim(upper(trim(\"views\")), 'K') AS DOUBLE) * 1000 WHEN upper(trim(\"views\")) LIKE '%M' THEN TRY_CAST(rtrim(upper(trim(\"views\")), 'M') AS DOUBLE) * 1000000 ELSE TRY_CAST(upper(trim(\"views\")) AS DOUBLE) END",
+          "label": {
+            "uk": "Перегляди",
+            "en": "Views"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "where": "\"text\" IS NOT NULL AND length(\"text\") > 20",
+      "order_by": "\"published_at\" DESC"
+    }
+  },
+  {
+    "id": "oryx-russia-equipment-losses",
+    "name": "Oryx — visually confirmed Russian equipment losses (line items)",
+    "name_uk": "Oryx — втрати техніки РФ, підтверджені фото",
+    "publisher": "Oryx (oryxspioenkop.com)",
+    "publisher_uk": "Oryx",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://www.oryxspioenkop.com/2022/02/attack-on-europe-documenting-equipment.html",
+    "docs_url": "https://www.oryxspioenkop.com/2022/02/attack-on-europe-documenting-equipment.html",
+    "license": "Blog terms; widely reused with attribution to Oryx",
+    "license_uk": "Вільно з посиланням на Oryx",
+    "business_value": "Photo-verified losses by exact system type — the sober counterweight to official claims, updated as new evidence is catalogued.",
+    "business_value_uk": "Втрати, підтверджені фото, з точним типом техніки — твереза противага офіційним заявам, оновлюється з появою нових доказів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (irregular)",
+    "tags": [
+      "losses",
+      "oryx",
+      "osint",
+      "equipment"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.oryxspioenkop.com/2022/02/attack-on-europe-documenting-equipment.html",
+      "selectors": {
+        "rows": "div.post-body ul li",
+        "fields": {
+          "entry": {
+            "css": ""
+          },
+          "evidence_url": {
+            "css": "a",
+            "attr": "href"
+          },
+          "flag_img": {
+            "css": "img",
+            "attr": "src"
+          }
+        }
+      },
+      "key": [
+        "evidence_url"
+      ],
+      "max_records": 5000
+    },
+    "sample_fields": [
+      "entry",
+      "evidence_url",
+      "flag_img"
+    ],
+    "notes": "One row per equipment line, e.g. '12 T-64BV:(1, destroyed)(2, destroyed)…' — the leading number is the line total and each '(n, status)' pair is one documented loss; parse them downstream. The category heading (h3) is not attached to rows. Keyed on the first evidence link, which stays fixed while the line grows; rows without a link fall back to a content hash, and ~6 of ~600 lines share an evidence link with another line and are deduplicated (verified 603 scraped -> 597 stored). 1.9 MB Blogger page — keep it daily.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "model",
+        "expr": "(list_transform([trim(regexp_extract(\"entry\", '^\\d+\\s+([^:]+):', 1))], lambda m: CASE WHEN regexp_matches(m, '(?i)^\\(?unknown\\)?\\s*(tank|afv|truck|apc|bmp-1/2)?$') THEN 'Модель не встановлено' WHEN regexp_matches(m, '(?i)^\\(?unknown\\)?\\s+') THEN regexp_replace(m, '(?i)^\\(?unknown\\)?\\s+', '') || ' (модифікацію не встановлено)' ELSE m END))[1]",
+        "label": {
+          "uk": "Модель",
+          "en": "Model"
+        }
+      },
+      "subtitle": {
+        "key": "kind",
+        "expr": "(list_transform([trim(regexp_extract(\"entry\", '^\\d+\\s+([^:]+):', 1))], lambda m: CASE WHEN m ILIKE 'T-%' OR m ILIKE '%tank%' OR m ILIKE 'Unknown T-%' THEN 'Танк' WHEN m ILIKE 'BMP%' OR m ILIKE '%BMP-%' THEN 'БМП' WHEN m ILIKE 'BMD%' THEN 'БМД' WHEN m ILIKE 'BTR%' OR m ILIKE '%APC%' THEN 'БТР' WHEN m ILIKE 'MT-LB%' THEN 'Тягач МТ-ЛБ' WHEN m ILIKE '%AFV%' THEN 'Бойова броньована машина' WHEN m SIMILAR TO '(Ural|KamAZ|GAZ|ZiL|KrAZ|MAZ).*' OR m ILIKE '%truck%' THEN 'Вантажівка' WHEN regexp_matches(m, '^[0-9]+mm') THEN 'Артилерія' ELSE 'Інше' END))[1]",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        }
+      },
+      "value": {
+        "key": "count",
+        "expr": "TRY_CAST(regexp_extract(\"entry\", '^(\\d+)', 1) AS INTEGER)",
+        "label": {
+          "uk": "Втрачено, од.",
+          "en": "Lost, units"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "destroyed",
+          "expr": "len(regexp_extract_all(\"entry\", 'destroyed'))",
+          "label": {
+            "uk": "Знищено",
+            "en": "Destroyed"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "captured",
+          "expr": "len(regexp_extract_all(\"entry\", 'captured'))",
+          "label": {
+            "uk": "Захоплено",
+            "en": "Captured"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "regexp_matches(\"entry\", '^\\d+\\s+[^:]+:')",
+      "order_by": "TRY_CAST(regexp_extract(\"entry\", '^(\\d+)', 1) AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "oryx-data-daily-counts-csv",
+    "name": "Oryx losses as CSV — daily totals by equipment type (scarnecchia/oryx_data)",
+    "name_uk": "Oryx — підсумки втрат техніки РФ за типами",
+    "publisher": "scarnecchia (GitHub), scraped from Oryx",
+    "publisher_uk": "Oryx",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://github.com/scarnecchia/oryx_data",
+    "docs_url": "https://github.com/scarnecchia/oryx_data#readme",
+    "license": "See repository LICENSE",
+    "license_uk": "Умови автора набору",
+    "business_value": "Ready-made Oryx series from 2022 to August 2025 with daily changes by type for both sides — your parser only needs to cover the recent period.",
+    "business_value_uk": "Готові ряди Oryx з 2022 по серпень 2025 із денними змінами за типами для обох сторін — вашому парсеру лишиться покрити тільки хвіст.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "stale — last commit 2025-08-21",
+    "tags": [
+      "losses",
+      "oryx",
+      "history",
+      "backfill",
+      "csv"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://raw.githubusercontent.com/scarnecchia/oryx_data/main/daily_count.csv",
+      "key": [
+        "country",
+        "equipment_type",
+        "date_recorded"
+      ]
+    },
+    "sample_fields": [
+      "country",
+      "equipment_type",
+      "destroyed",
+      "abandoned",
+      "captured",
+      "damaged",
+      "type_total",
+      "date_recorded",
+      "type_total_diff"
+    ],
+    "notes": "Historical backfill only; the repo stopped updating on 2025-08-21. ~145 KB. Sibling files: totals_by_type.csv (latest snapshot), totals_by_system.csv (5 MB, per system), event_destroyed.csv (3.7 MB). Pair with oryx-russia-equipment-losses for the live tail.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "equipment_type",
+        "expr": "coalesce(['Усі типи техніки','Бойові машини піхоти','Вантажівки, автомобілі, потяги','Танки','Бойові броньовані машини','Самохідна артилерія','Розвідувальні БпЛА','Бронетранспортери','Інженерна техніка','Реактивна й ракетна артилерія','РСЗВ','Буксирувана артилерія','Броньовані автомобілі','Зенітні ракетні комплекси','Командні пункти й зв’язок','Літаки','Гелікоптери'][list_position(['All Types','Infantry Fight','Trucks, Vehicl','Tanks','Armoured Fight','Self-Propelled','Reconnaissance','Armoured Perso','Engineering Ve','Rocket and Mis','Multiple Rocke','Towed Artiller','Infantry Mobil','Surface-To-Air','Command Posts ','Aircraft','Helicopters'], left(\"equipment_type\", 14))], \"equipment_type\")",
+        "label": {
+          "uk": "Тип техніки",
+          "en": "Equipment type"
+        }
+      },
+      "value": {
+        "key": "type_total",
+        "expr": "TRY_CAST(\"type_total\" AS INTEGER)",
+        "label": {
+          "uk": "Втрачено, всього",
+          "en": "Lost, total"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "destroyed",
+          "expr": "coalesce(TRY_CAST(\"destroyed\" AS INTEGER), 0)",
+          "label": {
+            "uk": "Знищено",
+            "en": "Destroyed"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "captured",
+          "expr": "coalesce(TRY_CAST(\"captured\" AS INTEGER), 0)",
+          "label": {
+            "uk": "Захоплено",
+            "en": "Captured"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "date_recorded",
+          "expr": "CAST(\"date_recorded\" AS VARCHAR)",
+          "label": {
+            "uk": "Станом на",
+            "en": "As of"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "\"country\" = 'Russia' AND \"equipment_type\" NOT LIKE 'Losses%' AND \"equipment_type\" <> 'Trucks, Vehicles, and Jeeps' AND (\"equipment_type\", \"date_recorded\") IN (SELECT (\"equipment_type\", max(\"date_recorded\")) FROM t_oryx_data_daily_counts_csv WHERE \"country\" = 'Russia' GROUP BY \"equipment_type\")",
+      "order_by": "TRY_CAST(\"type_total\" AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "warspotting-russia-losses-latest",
+    "name": "WarSpotting — newly confirmed Russian equipment losses (latest 100 records)",
+    "name_uk": "WarSpotting — нові підтверджені втрати техніки РФ",
+    "publisher": "WarSpotting (ukr.warspotting.net)",
+    "publisher_uk": "WarSpotting",
+    "category": "security",
+    "subcategory": "losses",
+    "website": "https://ukr.warspotting.net/",
+    "docs_url": "https://ukr.warspotting.net/",
+    "license": "Unspecified (open API)",
+    "license_uk": "Публічний API",
+    "business_value": "Individual loss records with model, unit and approximate coordinates — map combat intensity by district over time for logistics and insurance pricing.",
+    "business_value_uk": "Окремі записи втрат із моделлю, підрозділом і приблизними координатами — карта інтенсивності боїв по районах для логістики й страхування.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily (records added weeks after the event)",
+    "tags": [
+      "losses",
+      "osint",
+      "geo",
+      "equipment"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://ukr.warspotting.net/api/losses/russia/",
+      "records_path": "losses",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "type",
+      "model",
+      "status",
+      "lost_by",
+      "date",
+      "nearest_location",
+      "geo",
+      "unit",
+      "tags"
+    ],
+    "notes": "Returns the 100 most recently added records; each fetch is one page and history accumulates in the lake by id. '?page=N' is ignored and '/N/' paths are not a pagination cursor. 'geo' is a 'lat,lon' string; records are post-hoc (weeks of lag), never live positions.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "model"
+      },
+      "subtitle": {
+        "key": "type",
+        "map": {
+          "Transport": {
+            "uk": "Транспорт",
+            "en": "Transport"
+          },
+          "Infantry fighting vehicles": {
+            "uk": "Бойові машини піхоти",
+            "en": "Infantry fighting vehicles"
+          },
+          "Anti-aircraft systems": {
+            "uk": "Засоби ППО",
+            "en": "Anti-aircraft systems"
+          },
+          "Self-propelled artillery": {
+            "uk": "Самохідна артилерія",
+            "en": "Self-propelled artillery"
+          },
+          "Engineering": {
+            "uk": "Інженерна техніка",
+            "en": "Engineering equipment"
+          },
+          "Towed artillery": {
+            "uk": "Буксирувана артилерія",
+            "en": "Towed artillery"
+          },
+          "Tanks": {
+            "uk": "Танки",
+            "en": "Tanks"
+          },
+          "Rocket and missile artillery": {
+            "uk": "Реактивна й ракетна артилерія",
+            "en": "Rocket and missile artillery"
+          },
+          "Infantry mobility vehicles": {
+            "uk": "Броньовані автомобілі",
+            "en": "Infantry mobility vehicles"
+          },
+          "Armoured personnel carriers": {
+            "uk": "Бронетранспортери",
+            "en": "Armored personnel carriers"
+          },
+          "Armoured fighting vehicles": {
+            "uk": "Бойові броньовані машини",
+            "en": "Armored fighting vehicles"
+          },
+          "Airplanes": {
+            "uk": "Літаки",
+            "en": "Airplanes"
+          },
+          "Helicopters": {
+            "uk": "Гелікоптери",
+            "en": "Helicopters"
+          },
+          "Vessels": {
+            "uk": "Кораблі й катери",
+            "en": "Vessels"
+          },
+          "Drones": {
+            "uk": "Дрони",
+            "en": "Drones"
+          },
+          "Radars, jammers": {
+            "uk": "Радари й засоби РЕБ",
+            "en": "Radars, jammers"
+          },
+          "Command posts and communications": {
+            "uk": "Командні пункти й зв’язок",
+            "en": "Command posts and communications"
+          },
+          "Trucks": {
+            "uk": "Вантажівки",
+            "en": "Trucks"
+          },
+          "Other": {
+            "uk": "Інше",
+            "en": "Other"
+          }
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "format": "badge",
+        "map": {
+          "Destroyed": {
+            "uk": "Знищено",
+            "en": "Destroyed"
+          },
+          "Damaged": {
+            "uk": "Пошкоджено",
+            "en": "Damaged"
+          },
+          "Captured": {
+            "uk": "Захоплено",
+            "en": "Captured"
+          },
+          "Abandoned": {
+            "uk": "Покинуто",
+            "en": "Abandoned"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "nearest_location",
+          "label": {
+            "uk": "Поблизу",
+            "en": "Near"
+          }
+        },
+        {
+          "key": "unit",
+          "label": {
+            "uk": "Підрозділ",
+            "en": "Unit"
+          }
+        }
+      ],
+      "link": {
+        "key": "id",
+        "expr": "'https://ukr.warspotting.net/view/' || \"id\" || '/'",
+        "format": "link"
+      },
+      "order_by": "\"date\" DESC, \"id\" DESC"
+    }
+  },
+  {
+    "id": "acled-ukraine-events-api",
+    "name": "ACLED — war events in Ukraine (OAuth API)",
+    "name_uk": "ACLED — події війни в Україні",
+    "publisher": "Armed Conflict Location & Event Data (ACLED)",
+    "publisher_uk": "ACLED",
+    "category": "security",
+    "subcategory": "conflict-events",
+    "website": "https://acleddata.com/",
+    "docs_url": "https://acleddata.com/api-documentation/getting-started",
+    "license": "ACLED Terms of Use — free for registered non-commercial use",
+    "license_uk": "Умови ACLED: безкоштовно для некомерційного використання",
+    "business_value": "Shelling, strikes and battles with fatalities by district — the standard conflict-risk dataset for insurance pricing and site selection.",
+    "business_value_uk": "Обстріли, удари й бої з кількістю загиблих по районах — стандартний датасет ризику конфлікту для страхування й вибору локації.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly (about one week lag)",
+    "tags": [
+      "conflict",
+      "events",
+      "acled",
+      "risk",
+      "geo"
+    ],
+    "auth": {
+      "type": "oauth",
+      "env": "ACLED_ACCESS_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://acleddata.com/register/",
+      "notes": "POST https://acleddata.com/oauth/token with username, password, grant_type=password, client_id=acled -> access_token (24 h) and refresh_token (14 d); export the access_token as ACLED_ACCESS_TOKEN"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://acleddata.com/api/acled/read",
+      "params": {
+        "_format": "json",
+        "country": "Ukraine",
+        "limit": "500"
+      },
+      "records_path": "data",
+      "key": [
+        "event_id_cnty"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 4
+      }
+    },
+    "sample_fields": [
+      "event_id_cnty",
+      "event_date",
+      "event_type",
+      "sub_event_type",
+      "actor1",
+      "admin1",
+      "admin2",
+      "location",
+      "latitude",
+      "longitude",
+      "fatalities",
+      "notes"
+    ],
+    "notes": "Probed 403 'Access denied' without a token. The endpoint returns newest events first; 4 pages x 500 = the last ~2000 events per fetch, accumulating by event_id_cnty. The token expires after 24 h, so a scheduler must refresh it. Keyless monthly aggregates: acled-hdx-ukraine-political-violence-monthly."
+  },
+  {
+    "id": "acled-hdx-ukraine-political-violence-monthly",
+    "name": "ACLED via HDX — Ukraine political-violence events and fatalities by district and month (no key)",
+    "name_uk": "ACLED — збройні події та загиблі по районах за місяць",
+    "publisher": "ACLED, published on OCHA Humanitarian Data Exchange",
+    "publisher_uk": "ACLED",
+    "category": "security",
+    "subcategory": "conflict-events",
+    "website": "https://data.humdata.org/dataset/ukraine-acled-conflict-data",
+    "docs_url": "https://data.humdata.org/dataset/ukraine-acled-conflict-data",
+    "license": "ACLED attribution (see TOU sheet in the file)",
+    "license_uk": "Вільно з посиланням на ACLED",
+    "business_value": "Keyless district-by-month event and fatality counts since 2018 — enough for most business risk scoring without an ACLED account.",
+    "business_value_uk": "Події й жертви по районах і місяцях з 2018 року без ключа — вистачає для більшості бізнес-оцінок ризику без акаунта ACLED.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "conflict",
+      "events",
+      "acled",
+      "hdx",
+      "monthly",
+      "raion"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.humdata.org/dataset/7b36830b-c033-4a06-b812-9940baec603b/resource/e122ca1c-9463-4e3a-8731-8a85fab2a15e/download/",
+      "sheet": "Data",
+      "key": [
+        "Admin1",
+        "Admin2",
+        "Year",
+        "Month"
+      ]
+    },
+    "sample_fields": [
+      "Country",
+      "Admin1",
+      "Admin2",
+      "ISO3",
+      "Admin2 Pcode",
+      "Admin1 Pcode",
+      "Month",
+      "Year",
+      "Events",
+      "Fatalities"
+    ],
+    "notes": "The xlsx filename carries an as-of date that changes weekly, but the resource id (e122ca1c-9463-4e3a-8731-8a85fab2a15e) is stable: the filename-less /download/ URL 302s to the current file on S3 (followed automatically). This route is not behind HDX's AWS WAF challenge, unlike the CKAN /api/3/ path (which returns 202 with an empty body after request bursts), so the recipe avoids package_show. Sheet 'TOU' is the licence text; data is on sheet 'Data' (~14.6k rows, ~640 KB). Month is a name ('January'), Year a string. Resource name on HDX: ukraine_HRP_political_violence_events_and_fatalities_by_month-year. Keyed on names rather than 'Admin2 Pcode' because the 'Black Sea' and 'Sea of Azov' rows (105 months each) have no Admin2 or Pcode and would collapse into one key.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Admin2",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        },
+        "expr": "CASE WHEN \"Admin1\" = 'Kyiv City' THEN 'м. Київ' WHEN \"Admin1\" = 'Black Sea' THEN 'Чорне море' WHEN \"Admin1\" = 'Sea of Azov' THEN 'Азовське море' ELSE coalesce(CASE WHEN (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_political_violence_monthly.\"Admin2 Pcode\" LIMIT 1) LIKE '%ий' THEN (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_political_violence_monthly.\"Admin2 Pcode\" LIMIT 1) || ' р-н' ELSE (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_political_violence_monthly.\"Admin2 Pcode\" LIMIT 1) END, \"Admin2\", \"Admin1\") END"
+      },
+      "subtitle": {
+        "key": "Admin1",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        },
+        "map": {
+          "Cherkasy": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy"
+          },
+          "Chernihiv": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv"
+          },
+          "Chernivtsi": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi"
+          },
+          "Crimea": {
+            "uk": "Крим",
+            "en": "Crimea"
+          },
+          "Dnipropetrovsk": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk"
+          },
+          "Donetsk": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk"
+          },
+          "Ivano-Frankivsk": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk"
+          },
+          "Kharkiv": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv"
+          },
+          "Kherson": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson"
+          },
+          "Khmelnytskyi": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi"
+          },
+          "Kirovograd": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "Kyiv": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "Kyiv City": {
+            "uk": "м. Київ",
+            "en": "Kyiv City"
+          },
+          "Luhansk": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk"
+          },
+          "Lviv": {
+            "uk": "Львівська обл.",
+            "en": "Lviv"
+          },
+          "Mykolaiv": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv"
+          },
+          "Odesa": {
+            "uk": "Одеська обл.",
+            "en": "Odesa"
+          },
+          "Poltava": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava"
+          },
+          "Rivne": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne"
+          },
+          "Sumy": {
+            "uk": "Сумська обл.",
+            "en": "Sumy"
+          },
+          "Ternopil": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil"
+          },
+          "Vinnytsia": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia"
+          },
+          "Volyn": {
+            "uk": "Волинська обл.",
+            "en": "Volyn"
+          },
+          "Zakarpattia": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia"
+          },
+          "Zaporizhia": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhia"
+          },
+          "Zhytomyr": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr"
+          },
+          "Black Sea": {
+            "uk": "Чорне море",
+            "en": "Black Sea"
+          },
+          "Sea of Azov": {
+            "uk": "Азовське море",
+            "en": "Sea of Azov"
+          },
+          "Sevastopol": {
+            "uk": "Севастополь",
+            "en": "Sevastopol"
+          }
+        }
+      },
+      "value": {
+        "key": "Events",
+        "label": {
+          "uk": "Подій",
+          "en": "Events"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "Fatalities",
+          "expr": "coalesce(\"Fatalities\", 0)",
+          "label": {
+            "uk": "Загиблих",
+            "en": "Fatalities"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CASE \"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END] || ' ' || \"Year\"",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "\"Events\" > 0 AND (TRY_CAST(\"Year\" AS INTEGER) * 100 + CASE \"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END) = (SELECT max((TRY_CAST(a.\"Year\" AS INTEGER) * 100 + CASE a.\"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END)) FROM t_acled_hdx_ukraine_political_violence_monthly a)",
+      "order_by": "\"Events\" DESC, \"Fatalities\" DESC"
+    }
+  },
+  {
+    "id": "acled-hdx-ukraine-civilian-targeting-monthly",
+    "name": "ACLED via HDX — Ukraine civilian-targeting events and fatalities by district and month (no key)",
+    "name_uk": "ACLED — напади на цивільних по районах за місяць",
+    "publisher": "ACLED, published on OCHA Humanitarian Data Exchange",
+    "publisher_uk": "ACLED",
+    "category": "security",
+    "subcategory": "conflict-events",
+    "website": "https://data.humdata.org/dataset/ukraine-acled-conflict-data",
+    "docs_url": "https://data.humdata.org/dataset/ukraine-acled-conflict-data",
+    "license": "ACLED attribution (see TOU sheet in the file)",
+    "license_uk": "Вільно з посиланням на ACLED",
+    "business_value": "Monthly counts of events that targeted civilians per district — the layer that separates frontline combat from strikes on towns where staff and customers live.",
+    "business_value_uk": "Щомісячні напади на цивільних по районах — відрізняє бої на фронті від ударів по містах, де живуть ваші працівники й клієнти.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "conflict",
+      "civilians",
+      "acled",
+      "hdx",
+      "monthly",
+      "raion"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.humdata.org/dataset/7b36830b-c033-4a06-b812-9940baec603b/resource/23755ad0-1d81-4b10-9e66-23b784ccd429/download/",
+      "sheet": "Data",
+      "key": [
+        "Admin1",
+        "Admin2",
+        "Year",
+        "Month"
+      ]
+    },
+    "sample_fields": [
+      "Country",
+      "Admin1",
+      "Admin2",
+      "ISO3",
+      "Admin2 Pcode",
+      "Admin1 Pcode",
+      "Month",
+      "Year",
+      "Events",
+      "Fatalities"
+    ],
+    "notes": "The xlsx filename carries an as-of date that changes weekly, but the resource id (23755ad0-1d81-4b10-9e66-23b784ccd429) is stable: the filename-less /download/ URL 302s to the current file on S3 (followed automatically). This route is not behind HDX's AWS WAF challenge, unlike the CKAN /api/3/ path (which returns 202 with an empty body after request bursts), so the recipe avoids package_show. Sheet 'TOU' is the licence text; data is on sheet 'Data' (~14.6k rows, ~640 KB). Month is a name ('January'), Year a string. Resource name on HDX: ukraine_HRP_civilian_targeting_events_and_fatalities_by_month-year. Keyed on names rather than 'Admin2 Pcode' because the 'Black Sea' and 'Sea of Azov' rows (105 months each) have no Admin2 or Pcode and would collapse into one key.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Admin2",
+        "label": {
+          "uk": "Район",
+          "en": "District"
+        },
+        "expr": "CASE WHEN \"Admin1\" = 'Kyiv City' THEN 'м. Київ' WHEN \"Admin1\" = 'Black Sea' THEN 'Чорне море' WHEN \"Admin1\" = 'Sea of Azov' THEN 'Азовське море' ELSE coalesce(CASE WHEN (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_civilian_targeting_monthly.\"Admin2 Pcode\" LIMIT 1) LIKE '%ий' THEN (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_civilian_targeting_monthly.\"Admin2 Pcode\" LIMIT 1) || ' р-н' ELSE (SELECT r.adm2_name1 FROM t_ocha_cod_ab_ukraine_raions r WHERE r.adm2_pcode = t_acled_hdx_ukraine_civilian_targeting_monthly.\"Admin2 Pcode\" LIMIT 1) END, \"Admin2\", \"Admin1\") END"
+      },
+      "subtitle": {
+        "key": "Admin1",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        },
+        "map": {
+          "Cherkasy": {
+            "uk": "Черкаська обл.",
+            "en": "Cherkasy"
+          },
+          "Chernihiv": {
+            "uk": "Чернігівська обл.",
+            "en": "Chernihiv"
+          },
+          "Chernivtsi": {
+            "uk": "Чернівецька обл.",
+            "en": "Chernivtsi"
+          },
+          "Crimea": {
+            "uk": "Крим",
+            "en": "Crimea"
+          },
+          "Dnipropetrovsk": {
+            "uk": "Дніпропетровська обл.",
+            "en": "Dnipropetrovsk"
+          },
+          "Donetsk": {
+            "uk": "Донецька обл.",
+            "en": "Donetsk"
+          },
+          "Ivano-Frankivsk": {
+            "uk": "Івано-Франківська обл.",
+            "en": "Ivano-Frankivsk"
+          },
+          "Kharkiv": {
+            "uk": "Харківська обл.",
+            "en": "Kharkiv"
+          },
+          "Kherson": {
+            "uk": "Херсонська обл.",
+            "en": "Kherson"
+          },
+          "Khmelnytskyi": {
+            "uk": "Хмельницька обл.",
+            "en": "Khmelnytskyi"
+          },
+          "Kirovograd": {
+            "uk": "Кіровоградська обл.",
+            "en": "Kirovohrad region"
+          },
+          "Kyiv": {
+            "uk": "Київська обл.",
+            "en": "Kyiv region"
+          },
+          "Kyiv City": {
+            "uk": "м. Київ",
+            "en": "Kyiv City"
+          },
+          "Luhansk": {
+            "uk": "Луганська обл.",
+            "en": "Luhansk"
+          },
+          "Lviv": {
+            "uk": "Львівська обл.",
+            "en": "Lviv"
+          },
+          "Mykolaiv": {
+            "uk": "Миколаївська обл.",
+            "en": "Mykolaiv"
+          },
+          "Odesa": {
+            "uk": "Одеська обл.",
+            "en": "Odesa"
+          },
+          "Poltava": {
+            "uk": "Полтавська обл.",
+            "en": "Poltava"
+          },
+          "Rivne": {
+            "uk": "Рівненська обл.",
+            "en": "Rivne"
+          },
+          "Sumy": {
+            "uk": "Сумська обл.",
+            "en": "Sumy"
+          },
+          "Ternopil": {
+            "uk": "Тернопільська обл.",
+            "en": "Ternopil"
+          },
+          "Vinnytsia": {
+            "uk": "Вінницька обл.",
+            "en": "Vinnytsia"
+          },
+          "Volyn": {
+            "uk": "Волинська обл.",
+            "en": "Volyn"
+          },
+          "Zakarpattia": {
+            "uk": "Закарпатська обл.",
+            "en": "Zakarpattia"
+          },
+          "Zaporizhia": {
+            "uk": "Запорізька обл.",
+            "en": "Zaporizhia"
+          },
+          "Zhytomyr": {
+            "uk": "Житомирська обл.",
+            "en": "Zhytomyr"
+          },
+          "Black Sea": {
+            "uk": "Чорне море",
+            "en": "Black Sea"
+          },
+          "Sea of Azov": {
+            "uk": "Азовське море",
+            "en": "Sea of Azov"
+          },
+          "Sevastopol": {
+            "uk": "Севастополь",
+            "en": "Sevastopol"
+          }
+        }
+      },
+      "value": {
+        "key": "Events",
+        "label": {
+          "uk": "Подій",
+          "en": "Events"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "Fatalities",
+          "expr": "coalesce(\"Fatalities\", 0)",
+          "label": {
+            "uk": "Загиблих",
+            "en": "Fatalities"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "period",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][CASE \"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END] || ' ' || \"Year\"",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "\"Events\" > 0 AND (TRY_CAST(\"Year\" AS INTEGER) * 100 + CASE \"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END) = (SELECT max((TRY_CAST(a.\"Year\" AS INTEGER) * 100 + CASE a.\"Month\" WHEN 'January' THEN 1 WHEN 'February' THEN 2 WHEN 'March' THEN 3 WHEN 'April' THEN 4 WHEN 'May' THEN 5 WHEN 'June' THEN 6 WHEN 'July' THEN 7 WHEN 'August' THEN 8 WHEN 'September' THEN 9 WHEN 'October' THEN 10 WHEN 'November' THEN 11 WHEN 'December' THEN 12 END)) FROM t_acled_hdx_ukraine_civilian_targeting_monthly a)",
+      "order_by": "\"Events\" DESC, \"Fatalities\" DESC"
+    }
+  },
+  {
+    "id": "hdx-ukraine-datasets",
+    "name": "HDX (OCHA) — Ukraine dataset catalog, newest first",
+    "name_uk": "HDX (ООН) — нові гуманітарні дані про Україну",
+    "publisher": "OCHA Humanitarian Data Exchange",
+    "publisher_uk": "OCHA (ООН)",
+    "category": "security",
+    "subcategory": "humanitarian",
+    "website": "https://data.humdata.org/group/ukr",
+    "docs_url": "https://data.humdata.org/api/3/action/help_show?name=package_search",
+    "license": "Per dataset (mostly CC BY); catalog metadata open",
+    "license_uk": "Відкриті дані (переважно CC BY)",
+    "business_value": "Discovery feed of every Ukraine dataset on HDX (damage, displacement, casualties, access) with resource URLs — lets you spot new war-impact data the week it appears.",
+    "business_value_uk": "Стрічка нових наборів про руйнування, переміщення, жертви й гуманітарний доступ — помічайте свіжі дані про наслідки війни того ж тижня.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "hdx",
+      "ckan",
+      "catalog",
+      "humanitarian",
+      "index"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.humdata.org/api/3/action/package_search",
+      "params": {
+        "fq": "groups:ukr",
+        "sort": "metadata_modified desc",
+        "rows": "50"
+      },
+      "records_path": "result.results",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "title",
+      "organization.title (struct)",
+      "dataset_source",
+      "metadata_modified",
+      "data_update_frequency",
+      "resources (list)"
+    ],
+    "notes": "~245 datasets in the ukr group; one request for the 50 most recently modified (~1.5 MB, every dataset carries its full resource list) and the rest accumulate over time by id. HDX's /api/3/ answers OpenUA's own User-Agent (checked 2026-12-25); its AWS WAF may answer a burst of requests with an empty HTTP 202. Pagination was removed to stay under any rate rule; refresh 21600 s. The /dataset/<id>/resource/<id>/download/ path used by the acled-hdx-* entries is not behind this rule.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "subtitle": {
+        "key": "organization.title"
+      },
+      "date": {
+        "key": "last_modified",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "data_update_frequency",
+          "label": {
+            "uk": "Оновлюється",
+            "en": "Updated"
+          },
+          "map": {
+            "0": {
+              "uk": "постійно",
+              "en": "live"
+            },
+            "1": {
+              "uk": "щодня",
+              "en": "daily"
+            },
+            "7": {
+              "uk": "щотижня",
+              "en": "weekly"
+            },
+            "14": {
+              "uk": "раз на 2 тижні",
+              "en": "every 2 weeks"
+            },
+            "30": {
+              "uk": "щомісяця",
+              "en": "monthly"
+            },
+            "90": {
+              "uk": "щокварталу",
+              "en": "quarterly"
+            },
+            "180": {
+              "uk": "раз на пів року",
+              "en": "every 6 months"
+            },
+            "365": {
+              "uk": "щороку",
+              "en": "yearly"
+            },
+            "-1": {
+              "uk": "не оновлюється",
+              "en": "not updated"
+            },
+            "-2": {
+              "uk": "за потреби",
+              "en": "as needed"
+            }
+          }
+        },
+        {
+          "key": "num_resources",
+          "label": {
+            "uk": "Файлів",
+            "en": "Files"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "name",
+        "expr": "'https://data.humdata.org/dataset/' || \"name\"",
+        "format": "link"
+      },
+      "order_by": "\"last_modified\" DESC"
+    }
+  },
+  {
+    "id": "reliefweb-ukraine-reports",
+    "name": "ReliefWeb API v2 — latest Ukraine reports (OCHA, OHCHR, ISW mirrors)",
+    "name_uk": "ReliefWeb (ООН) — нові звіти про Україну",
+    "publisher": "OCHA ReliefWeb",
+    "publisher_uk": "ReliefWeb (OCHA, ООН)",
+    "category": "security",
+    "subcategory": "humanitarian",
+    "website": "https://reliefweb.int/country/ukr",
+    "docs_url": "https://apidoc.reliefweb.int/",
+    "license": "ReliefWeb terms; free appname registration",
+    "license_uk": "Умови ReliefWeb",
+    "business_value": "Structured feed of OHCHR civilian-casualty updates, OCHA situation reports and humanitarian-access reports with dates and sources — the audit trail behind risk narratives.",
+    "business_value_uk": "Звіти OHCHR про жертви серед цивільних, зведення OCHA й дані про гуманітарний доступ із джерелами — доказова база для оцінки ризиків.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "reliefweb",
+      "reports",
+      "ohchr",
+      "ocha",
+      "humanitarian"
+    ],
+    "auth": {
+      "type": "free-key",
+      "env": "RELIEFWEB_APPNAME",
+      "param": "appname",
+      "signup_url": "https://apidoc.reliefweb.int/parameters#appname"
+    },
+    "status": "needs-key",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.reliefweb.int/v2/reports",
+      "params": {
+        "query[value]": "primary_country.iso3:ukr",
+        "profile": "list",
+        "preset": "latest",
+        "limit": "100"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "id",
+      "fields.title",
+      "fields.date.created",
+      "fields.source",
+      "fields.primary_country.iso3",
+      "fields.url",
+      "fields.format"
+    ],
+    "notes": "v1 is decommissioned (410). Without a registered appname the API answers 403 'You are not using an approved appname'. Register a free appname and export it as RELIEFWEB_APPNAME (sent as the appname query parameter). Filter source.id 13036 downstream to isolate OHCHR civilian-casualty updates."
+  }
+]

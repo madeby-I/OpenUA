@@ -1,0 +1,113 @@
+/* Design tokens · theme: Cobalt · genre: modern-minimal · anchor hue: 256 (electric cobalt on cool near-white) */
+/* Fonts: self-hosted variable WOFF2 (SIL OFL 1.1, see fonts/OFL-*.txt), latin + cyrillic subsets plus a
+ * tiny currency subset (₴ is outside Google's latin range). font-display: swap, and each family has a
+ * local fallback face sized to the same metrics (measured with fontTools against Arial / Courier New), so
+ * the swap does not move the layout. Space Grotesk has no Cyrillic: Ukrainian headings use its fallback. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/inter-currency.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial"); size-adjust: 106.60%; ascent-override: 90.87%; descent-override: 22.63%; line-gap-override: 0%; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("fonts/space-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("fonts/space-grotesk-currency.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "Space Grotesk Fallback"; src: local("Arial"); size-adjust: 107.44%; ascent-override: 91.59%; descent-override: 27.18%; line-gap-override: 0%; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("fonts/jetbrains-mono-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("fonts/jetbrains-mono-currency.woff2") format("woff2"); unicode-range: U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Courier New"); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30.00%; line-gap-override: 0%; }
+
+:root {
+  /* paper → ink, cool engineered near-white (hue ~250–258), never #fff / #000 */
+  --color-paper:      oklch(98.5% 0.004 250);
+  --color-paper-2:    oklch(96.5% 0.006 250);
+  --color-paper-3:    oklch(94%   0.008 250);
+  --color-rule:       oklch(90%   0.008 250);
+  --color-rule-2:     oklch(82%   0.012 252);
+  --color-neutral:    oklch(56%   0.020 255);   /* ≥3:1 on paper — rules, icons, large labels only */
+  --color-muted:      oklch(46%   0.020 256);   /* 4.8:1 on paper — small secondary text */
+  --color-ink-2:      oklch(34%   0.018 257);   /* body */
+  --color-ink:        oklch(24%   0.020 258);   /* display, strong */
+
+  /* the one signal: electric cobalt */
+  --color-accent:        oklch(58% 0.200 256);   /* chips on graphite, rules, large marks */
+  --color-accent-text:   oklch(47% 0.200 256);   /* 4.8:1 on paper — links, small accent text */
+  --color-accent-fill:   oklch(47% 0.210 256);   /* the one solid button */
+  --color-accent-ink:    oklch(98.5% 0.004 250); /* text on accent-fill, ≥4.5:1 */
+  --color-accent-soft:   oklch(58% 0.200 256 / 0.10);
+  --color-focus:         oklch(50% 0.200 256);
+
+  /* the single dark beat: graphite band + code card */
+  --color-graphite:       oklch(22% 0.016 260);
+  --color-graphite-2:     oklch(27% 0.016 260);
+  --color-graphite-rule:  oklch(34% 0.016 260);
+  --color-graphite-ink:   oklch(93% 0.008 250);
+  --color-graphite-muted: oklch(70% 0.014 255);  /* 5:1 on graphite */
+  --color-graphite-accent: oklch(74% 0.160 256); /* cobalt lifted for dark ground */
+
+  /* translucent modifiers (overlays only — never a palette colour) */
+  --color-paper-glass:  oklch(98.5% 0.004 250 / 0.85);   /* sticky nav over content */
+  --color-scrim:        oklch(24% 0.020 258 / 0.35);     /* ⌘K backdrop */
+  --color-shadow-deep:  oklch(24% 0.020 258 / 0.35);     /* the one modal shadow */
+  --color-graphite-string: oklch(84% 0.060 150);         /* string tokens in the code card */
+
+  /* semantic state — never colour alone, always paired with a glyph or word */
+  --color-ok:     oklch(50% 0.140 150);
+  --color-warn:   oklch(52% 0.130 70);
+  --color-error:  oklch(52% 0.190 25);
+  --color-ok-soft:    oklch(50% 0.140 150 / 0.12);
+  --color-warn-soft:  oklch(52% 0.130 70 / 0.14);
+  --color-error-soft: oklch(52% 0.190 25 / 0.12);
+
+  /* type · 2 + 1: grotesk display · sans body · mono for machine labels, code, numbers */
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-body:    "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:    "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, Menlo, monospace;
+
+  /* scale · major third from 16 px */
+  --text-xs:   0.75rem;    /* 12px mono labels */
+  --text-sm:   0.875rem;   /* 14px */
+  --text-base: 1rem;
+  --text-md:   1.125rem;
+  --text-lg:   1.375rem;
+  --text-xl:   1.75rem;
+  --text-2xl:  2.25rem;
+  --text-stat: clamp(1.75rem, 2.4vw + 0.75rem, 2.75rem);
+  --text-display: clamp(1.75rem, 2.2vw + 1rem, 2.75rem);
+  --tracking-label: 0.06em;
+
+  /* 4-pt scale */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  --page-max: 80rem;
+
+  /* tight technical radii — drawn with a ruler */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --rule-hair: 1px solid var(--color-rule);
+  --shadow-whisper: 0 1px 2px oklch(24% 0.02 258 / 0.06);
+
+  /* motion */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 110ms;
+  --dur-short: 200ms;
+  --dur-long:  400ms;
+  --dur-reveal: 560ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+}

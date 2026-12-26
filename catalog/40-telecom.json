@@ -1,0 +1,3963 @@
+[
+  {
+    "id": "nkek-electronic-communications-providers-register",
+    "name": "NCEC register of electronic communications network and service providers",
+    "name_uk": "НКЕК — реєстр інтернет- і телеком-провайдерів",
+    "publisher": "National Commission for the State Regulation of Electronic Communications (NCEC)",
+    "publisher_uk": "Національна комісія з регулювання електронних комунікацій (НКЕК)",
+    "category": "telecom",
+    "subcategory": "regulator-registers",
+    "website": "https://nkek.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/3a90c77d-5985-47e0-bcec-27b6c670844f",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every licensed ISP, mobile, fixed and satellite operator in Ukraine with EDRPOU, services, bands and service area — the full competitor/partner map for any telecom or B2B connectivity business.",
+    "business_value_uk": "Усі провайдери, мобільні, фіксовані й супутникові оператори з послугами, частотами та зоною покриття — повна карта телеком-ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "telecom",
+      "operators",
+      "isp",
+      "register",
+      "nkek",
+      "regulator"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3a90c77d-5985-47e0-bcec-27b6c670844f",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "licenseId",
+        "applicantId",
+        "networkCode",
+        "typeofServices",
+        "serviceArea"
+      ],
+      "transform": {
+        "drop": [
+          "null",
+          "null_2"
+        ]
+      }
+    },
+    "sample_fields": [
+      "licenseId",
+      "applicantName",
+      "applicantId",
+      "networkCode",
+      "typeofServices",
+      "radTechBands",
+      "acceptedDate",
+      "serviceArea",
+      "applicantStatus",
+      "exclusionDate"
+    ],
+    "notes": "~13 MB CSV, ~11k rows = provider x network/service x service-area line (~4k providers, ~5.3k register entries); rows excluded from the register keep their status in applicationStatus/exclusionDate. The key collapses ~1.4k upstream duplicate/continuation rows (all-null rows sharing a licenseId, repeated lines), leaving ~9.6k distinct records. Download from data.gov.ua is slow (1-6 min for 13 MB; 74 s on 2026-09-26). Contact column 'url' actually holds e-mails. Status fields (applicantStatus, exclusionDate, sanctions) mark excluded providers.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "applicantName",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(applicantName), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "serviceArea",
+        "expr": "CASE WHEN len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) >= 22 THEN 'Уся Україна' WHEN len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) >= 5 THEN len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) || ' ' || CASE WHEN len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 10 = 1 AND len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 100 <> 11 THEN 'область' WHEN len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 10 BETWEEN 2 AND 4 AND len(list_distinct(regexp_extract_all(serviceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 100 NOT BETWEEN 12 AND 14 THEN 'області' ELSE 'областей' END ELSE CASE WHEN length(serviceArea) > 90 THEN left(serviceArea, 90) || '…' ELSE nullif(nullif(trim(serviceArea), ''), 'null') END END",
+        "label": {
+          "uk": "Територія",
+          "en": "Service area"
+        }
+      },
+      "date": {
+        "key": "acceptedDate",
+        "expr": "try_strptime(acceptedDate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Внесено до реєстру",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN coalesce(nullif(trim(applicationStatus), ''), 'null') = 'null' THEN 'active' ELSE 'excluded' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "active": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "excluded": {
+            "uk": "Виключено з реєстру",
+            "en": "Excluded"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "role",
+          "expr": "CASE WHEN lower(applicantStatus) LIKE '%мереж%' THEN 'Оператор мережі' WHEN lower(applicantStatus) LIKE '%послуг%' THEN 'Постачальник послуг' END",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "services",
+          "expr": "(SELECT count(*) FROM t_nkek_electronic_communications_providers_register p WHERE p.applicantId = t_nkek_electronic_communications_providers_register.applicantId AND p.acceptedDate = t_nkek_electronic_communications_providers_register.acceptedDate)",
+          "label": {
+            "uk": "Видів послуг",
+            "en": "Service types"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "first",
+          "expr": "nullif(trim(typeofServices), 'null')",
+          "label": {
+            "uk": "Основна послуга",
+            "en": "Main service"
+          }
+        }
+      ],
+      "where": "try_strptime(acceptedDate, '%d.%m.%Y') IS NOT NULL AND hash(t_nkek_electronic_communications_providers_register) = (SELECT min(hash(p)) FROM t_nkek_electronic_communications_providers_register p WHERE p.applicantId = t_nkek_electronic_communications_providers_register.applicantId AND p.acceptedDate = t_nkek_electronic_communications_providers_register.acceptedDate)",
+      "order_by": "try_strptime(acceptedDate, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "nkek-numbering-resources-register",
+    "name": "NCEC register of primary numbering-resource allocations",
+    "name_uk": "НКЕК — видані телефонні номери та коди",
+    "publisher": "National Commission for the State Regulation of Electronic Communications (NCEC)",
+    "publisher_uk": "Національна комісія з регулювання електронних комунікацій (НКЕК)",
+    "category": "telecom",
+    "subcategory": "numbering",
+    "website": "https://nkek.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/dd7e8b1f-9d07-4b8a-b846-3085fed59e63",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which operator holds which phone-number blocks, where and until when — needed for call routing, number-range lookups, anti-fraud and VoIP/SMS businesses.",
+    "business_value_uk": "Який оператор володіє якими блоками номерів, де і до коли — для маршрутизації дзвінків, антифроду, VoIP- та SMS-бізнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "telecom",
+      "numbering",
+      "phone-numbers",
+      "register",
+      "nkek"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "dd7e8b1f-9d07-4b8a-b846-3085fed59e63",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "licenseId",
+        "numberingResource",
+        "addressAdminUnitL3"
+      ]
+    },
+    "sample_fields": [
+      "licenseId",
+      "acceptanceDate",
+      "validThrough",
+      "users",
+      "operatorId",
+      "addressAdminUnitL2",
+      "addressAdminUnitL3",
+      "numberingResource",
+      "transferAndReceiptOfRights"
+    ],
+    "notes": "~2 MB CSV. Dates are M/D/YYYY. Includes expired allocations (validThrough in the past) — filter on validThrough for active ranges.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "users",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(users), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "coalesce(nullif(nullif(trim(addressAdminUnitL3), ''), 'null'), nullif(nullif(trim(addressAdminUnitL2), ''), 'null'))",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "date": {
+        "key": "acceptanceDate",
+        "expr": "try_strptime(acceptanceDate, '%m/%d/%Y')",
+        "label": {
+          "uk": "Видано",
+          "en": "Granted"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN try_strptime(validThrough, '%m/%d/%Y') >= current_date THEN 'valid' ELSE 'expired' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "map": {
+          "valid": {
+            "uk": "Діє",
+            "en": "Valid"
+          },
+          "expired": {
+            "uk": "Строк минув",
+            "en": "Expired"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "numberingResource",
+          "expr": "CASE WHEN regexp_matches(replace(nullif(trim(numberingResource), 'null'), ' – ', '–'), '^\\d{1,2}-\\d{1,2}-\\d{4}$') THEN replace(replace(nullif(trim(numberingResource), 'null'), ' – ', '–'), '-', '‑') ELSE replace(nullif(trim(numberingResource), 'null'), ' – ', '–') END",
+          "label": {
+            "uk": "Номери",
+            "en": "Numbers"
+          }
+        },
+        {
+          "key": "validThrough",
+          "expr": "try_strptime(validThrough, '%m/%d/%Y')",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "nullif(nullif(trim(users), ''), 'null') IS NOT NULL AND coalesce(try_strptime(validThrough, '%m/%d/%Y') >= try_strptime(acceptanceDate, '%m/%d/%Y'), TRUE)",
+      "order_by": "try_strptime(acceptanceDate, '%m/%d/%Y') DESC"
+    }
+  },
+  {
+    "id": "nkek-postal-operators-register",
+    "name": "NCEC register of postal and courier operators",
+    "name_uk": "НКЕК — реєстр поштових і кур’єрських операторів",
+    "publisher": "National Commission for the State Regulation of Electronic Communications (NCEC)",
+    "publisher_uk": "Національна комісія з регулювання електронних комунікацій (НКЕК)",
+    "category": "telecom",
+    "subcategory": "postal-register",
+    "website": "https://nkek.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/5f299b1e-240b-4f93-93ab-00fe3bdef171",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every registered courier and postal operator with services, service area and contacts — the vetted list of delivery partners and competitors beyond Nova Poshta and Ukrposhta.",
+    "business_value_uk": "Усі зареєстровані кур'єрські й поштові оператори з послугами, зоною роботи та контактами — партнери й конкуренти окрім Нової пошти.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "postal",
+      "courier",
+      "delivery",
+      "register",
+      "nkek"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "5f299b1e-240b-4f93-93ab-00fe3bdef171",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "licenseid",
+        "applicantId",
+        "TypeOfServices"
+      ],
+      "transform": {
+        "keep": [
+          "licenseid",
+          "applicantName",
+          "applicantId",
+          "official_addressLocatorDesignator",
+          "mailing_addressLocatorDesignator",
+          "telephone",
+          "email",
+          "url",
+          "managerName",
+          "TypeOfServices",
+          "ServiceArea",
+          "DecisionNumber",
+          "NotificationNumber",
+          "ChangeDate"
+        ]
+      }
+    },
+    "sample_fields": [
+      "licenseid",
+      "applicantName",
+      "applicantId",
+      "TypeOfServices",
+      "ServiceArea",
+      "DecisionNumber",
+      "ChangeDate"
+    ],
+    "notes": "~100 KB CSV, one row per operator x service type (~80 rows, ~55 operators). ~15 trailing empty header columns are dropped by the keep list.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "applicantName",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(applicantName), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "ServiceArea",
+        "expr": "CASE WHEN len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) >= 22 THEN 'Уся Україна' WHEN len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) >= 5 THEN len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) || ' ' || CASE WHEN len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 10 = 1 AND len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 100 <> 11 THEN 'область' WHEN len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 10 BETWEEN 2 AND 4 AND len(list_distinct(regexp_extract_all(ServiceArea, '([А-ЯІЇЄҐ][а-яіїєґ''’-]+)\\s+обл', 1))) % 100 NOT BETWEEN 12 AND 14 THEN 'області' ELSE 'областей' END ELSE CASE WHEN length(ServiceArea) > 90 THEN left(ServiceArea, 90) || '…' ELSE nullif(nullif(trim(ServiceArea), ''), 'null') END END",
+        "label": {
+          "uk": "Де працює",
+          "en": "Service area"
+        }
+      },
+      "date": {
+        "key": "decision",
+        "expr": "try_strptime(regexp_extract(DecisionNumber, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y')",
+        "label": {
+          "uk": "Внесено до реєстру",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "kinds",
+          "expr": "(SELECT nullif(concat_ws(', ', CASE WHEN bool_or(p.TypeOfServices ILIKE '%кур%') THEN 'кур’єрська' END, CASE WHEN bool_or(p.TypeOfServices ILIKE '%внутрішн%') THEN 'по Україні' END, CASE WHEN bool_or(p.TypeOfServices ILIKE '%міжнародн%') THEN 'міжнародна' END), '') FROM t_nkek_postal_operators_register p WHERE p.applicantId = t_nkek_postal_operators_register.applicantId)",
+          "label": {
+            "uk": "Доставка",
+            "en": "Delivery"
+          }
+        },
+        {
+          "key": "managerName",
+          "expr": "CASE WHEN position(lower(trim(managerName)) IN lower(applicantName)) = 0 THEN nullif(nullif(trim(managerName), ''), 'null') END",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "nullif(regexp_extract(url, '(https?://[^\\s,;]+)', 1), '')",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "hash(t_nkek_postal_operators_register) = (SELECT min(hash(p)) FROM t_nkek_postal_operators_register p WHERE p.applicantId = t_nkek_postal_operators_register.applicantId)",
+      "order_by": "try_strptime(regexp_extract(DecisionNumber, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "nkek-operator-reporting-1t-h1-2025",
+    "name": "NCEC form 1-T operator reporting (revenue, staff, subscribers per provider) — H1 2025",
+    "name_uk": "НКЕК — доходи і персонал телеком-операторів, І півріччя 2025",
+    "publisher": "National Commission for the State Regulation of Electronic Communications (NCEC)",
+    "publisher_uk": "Національна комісія з регулювання електронних комунікацій (НКЕК)",
+    "category": "telecom",
+    "subcategory": "market-statistics",
+    "website": "https://nkek.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/205809ee-52f4-42e6-8560-42d21b675e66",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Revenue, headcount and subscriber indicators reported by every Ukrainian telecom provider — size any ISP or operator by EDRPOU and benchmark market share.",
+    "business_value_uk": "Дохід, персонал і абоненти кожного телеком-провайдера зі звітності — оцініть розмір будь-якого оператора та його частку ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "semi-annual (published with ~9 month lag)",
+    "tags": [
+      "telecom",
+      "market-share",
+      "revenue",
+      "subscribers",
+      "operators",
+      "nkek",
+      "1-t"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://data.gov.ua/dataset/205809ee-52f4-42e6-8560-42d21b675e66/resource/8f8e0b83-fc6c-42cf-a777-ffdca41eb9d9/download/fail-naboru-vd-1-t-rozdili-1-4-za-1-pivrichchia-2025__stanom-na-26-09-2025.xlsx",
+      "sheet": "Розділи І-ІV",
+      "key": [
+        "edrpou",
+        "row_code"
+      ],
+      "transform": {
+        "rename": {
+          "ЄДРПОУ": "edrpou",
+          "Оператор, провайдер телекомунікацій": "provider",
+          "Код  рядка": "row_code",
+          "Вид показників": "indicator",
+          "Усього / Споживачам, операторам, провайдерам телекомунікацій": "value_total",
+          "з них фізичним особам": "value_individuals",
+          "Дані вказано згідно з одиницями виміру відповідно до форми звітності, яка затверджена Рішенням НКРЗІ від 05.04.2016 № 180 \"Про затвердження Порядку надання операторами, провайдерами телекомунікацій звітності та інформації і визнання такими, що втратили чинність, рішень НКРЗ від 04.11.2008 № 1189 та від 25.12.2008 № 1283\", яке зареєстроване  в Міністерстві юстиції України 18 травня 2016 р. за № 739/28869 (зі змінами).                                                                                                                                            9999 - повідомлення про нездійснення діяльності": "note"
+        },
+        "drop": [
+          "col_8"
+        ]
+      }
+    },
+    "sample_fields": [
+      "edrpou",
+      "provider",
+      "row_code",
+      "indicator",
+      "value_total",
+      "value_individuals",
+      "note"
+    ],
+    "notes": "Long format: one row per provider x indicator row code (1001 = total telecom revenue, thousand UAH; 1003 = average staff; 3001 = internet-access revenue; 3006 = fixed internet access lines; 3009 = rural lines; 9999 = provider reported no activity). Headers renamed to English; note = the long unit/legal footnote column. ~24.7k rows for ~3.5k providers from a 1.4 MB XLSX (verified 2026-09-26); value_individuals mixes blanks and numbers, so it lands as a JSON column — cast in SQL. The file URL is pinned to the H1-2025 release; NCEC adds each new period as a new resource in dataset 205809ee (2024 full year is a 7 MB CSV resource 08d1b003) — repoint the url when a newer period appears.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "provider",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(provider), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+        "label": {
+          "uk": "Оператор",
+          "en": "Operator"
+        }
+      },
+      "value": {
+        "key": "value_total",
+        "expr": "value_total / 1000",
+        "label": {
+          "uk": "Дохід за І півріччя 2025",
+          "en": "Revenue H1 2025"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "staff",
+          "expr": "coalesce(CAST(round((SELECT max(p.value_total) FROM t_nkek_operator_reporting_1t_h1_2025 p WHERE p.edrpou = t_nkek_operator_reporting_1t_h1_2025.edrpou AND p.row_code = '1003')) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Працівників",
+            "en": "Staff"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "осіб"
+        },
+        {
+          "key": "capex",
+          "expr": "coalesce(CAST(round((SELECT max(p.value_total) FROM t_nkek_operator_reporting_1t_h1_2025 p WHERE p.edrpou = t_nkek_operator_reporting_1t_h1_2025.edrpou AND p.row_code = '1002') / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Інвестиції",
+            "en": "Investment"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "млн ₴"
+        },
+        {
+          "key": "internet",
+          "expr": "coalesce(CAST(round((SELECT max(p.value_total) FROM t_nkek_operator_reporting_1t_h1_2025 p WHERE p.edrpou = t_nkek_operator_reporting_1t_h1_2025.edrpou AND p.row_code = '3001') / 1000) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Дохід від інтернету",
+            "en": "Internet revenue"
+          },
+          "format": "number",
+          "digits": 0,
+          "unit": "млн ₴"
+        }
+      ],
+      "where": "row_code = '1001' AND value_total > 0",
+      "order_by": "value_total DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "nkek-radio-equipment-register",
+    "name": "NCEC register of radio equipment and emitting devices permitted in Ukraine",
+    "name_uk": "НКЕК — радіообладнання, дозволене в Україні",
+    "publisher": "National Commission for the State Regulation of Electronic Communications (NCEC)",
+    "publisher_uk": "Національна комісія з регулювання електронних комунікацій (НКЕК)",
+    "category": "telecom",
+    "subcategory": "radio-spectrum",
+    "website": "https://nkek.gov.ua/",
+    "docs_url": "https://data.gov.ua/dataset/6f7d5981-74cc-4f83-9c9d-3daf2cbf9910",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which radio device types (Wi-Fi, LTE, trackers, drone radio modules, IoT) may be used and imported without a separate permit — a must-check before importing or selling any wireless hardware.",
+    "business_value_uk": "Які радіопристрої — Wi-Fi, LTE, трекери, IoT, радіомодулі дронів — можна використовувати й ввозити без окремого дозволу; звірте до імпорту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "status": "docs-only",
+    "tags": [
+      "radio",
+      "spectrum",
+      "equipment",
+      "import",
+      "compliance",
+      "nkek"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "6f7d5981-74cc-4f83-9c9d-3daf2cbf9910",
+        "resource": {
+          "index": 0
+        }
+      }
+    },
+    "notes": "Section I (3.7 MB) plus sections II-III are published as legacy BIFF .xls (magic D0CF11E0) although data.gov.ua labels them XLSX; the xlsx recipe (openpyxl) cannot read them. Flip to live once an .xls reader (xlrd/calamine) is added, or if NCEC republishes as XLSX/CSV."
+  },
+  {
+    "id": "hostmaster-ua-domain-stats-daily",
+    "name": "Hostmaster.ua — .UA domain counts by second-level zone (daily)",
+    "name_uk": "Hostmaster.ua — кількість доменів .UA щодня",
+    "publisher": "Hostmaster LLC (.UA ccTLD administrator)",
+    "publisher_uk": "ТОВ «Хостмайстер» (адміністратор домену .UA)",
+    "category": "telecom",
+    "subcategory": "domains",
+    "website": "https://www.hostmaster.ua/UAstat/",
+    "docs_url": "https://www.hostmaster.ua/UAstat/",
+    "license": "Public statistics page (attribution to Hostmaster.ua)",
+    "license_uk": "Публічна статистика, з посиланням на Hostmaster.ua",
+    "business_value": "How many .ua / com.ua / kiev.ua domains exist and whether each zone grows or shrinks day to day — a leading indicator of online business formation and demand for hosting and web services.",
+    "business_value_uk": "Скільки доменів .ua, com.ua, kiev.ua існує і чи росте кожна зона щодня — випереджальний індикатор онлайн-бізнесу й попиту на хостинг.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "daily",
+    "tags": [
+      "domains",
+      "dotua",
+      "ccTLD",
+      "registry",
+      "hostmaster"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.hostmaster.ua/UAstat/?today",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "key": [
+        "zone"
+      ],
+      "transform": {
+        "rename": {
+          "Домен": "zone",
+          "Кількість": "domains",
+          "+/- за день": "delta_day",
+          "+/- за місяць": "delta_month",
+          "IDN": "idn",
+          "DNSSEC": "dnssec"
+        }
+      }
+    },
+    "sample_fields": [
+      "zone",
+      "domains",
+      "delta_day",
+      "delta_month",
+      "idn",
+      "dnssec"
+    ],
+    "notes": "~75 zones (ua, com.ua, net.ua, org.ua, gov.ua, city/oblast zones) plus a 'Всього' total row. Deltas are signed strings like '+10'. The query must be the bare ?today ('?today=' returns the monthly table), so it lives in the url, not params. The monthly snapshot (first of month) lives at /UAstat/ without ?today.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "zone",
+        "expr": "CASE WHEN zone = 'Всього' THEN 'Усі домени .UA' ELSE '.' || zone END",
+        "label": {
+          "uk": "Зона",
+          "en": "Zone"
+        }
+      },
+      "value": {
+        "key": "domains",
+        "expr": "TRY_CAST(domains AS INT)",
+        "label": {
+          "uk": "Доменів",
+          "en": "Domains"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "month",
+          "expr": "coalesce(CAST(TRY_CAST(replace(delta_month, '+', '') AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За місяць",
+            "en": "Monthly"
+          },
+          "format": "change",
+          "digits": 0,
+          "better": "up"
+        },
+        {
+          "key": "day",
+          "expr": "coalesce(CAST(TRY_CAST(replace(delta_day, '+', '') AS INT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "За добу",
+            "en": "Per day"
+          },
+          "format": "change",
+          "digits": 0,
+          "better": "up"
+        }
+      ],
+      "where": "TRY_CAST(domains AS INT) > 0",
+      "order_by": "zone = 'Всього' DESC, TRY_CAST(domains AS INT) DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "hostmaster-ua-deleted-domains",
+    "name": "Hostmaster.ua — recently deleted .UA domains",
+    "name_uk": "Hostmaster.ua — видалені домени .UA",
+    "publisher": "Hostmaster LLC (.UA ccTLD administrator)",
+    "publisher_uk": "ТОВ «Хостмайстер» (адміністратор домену .UA)",
+    "category": "telecom",
+    "subcategory": "domains",
+    "website": "https://www.hostmaster.ua/UAstat/deleted.php",
+    "docs_url": "https://www.hostmaster.ua/UAstat/",
+    "license": "Public statistics page (attribution to Hostmaster.ua)",
+    "license_uk": "Публічна статистика, з посиланням на Hostmaster.ua",
+    "business_value": "Every .ua domain that was just released, with its deletion time — pick up a good available name or spot competitors going out of business.",
+    "business_value_uk": "Кожен щойно звільнений домен .ua з часом видалення — підхопіть вдалу назву або помітьте конкурентів, які закриваються.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "continuous (rolling ~5-day window)",
+    "tags": [
+      "domains",
+      "dotua",
+      "expired-domains",
+      "drop-catching",
+      "hostmaster"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.hostmaster.ua/UAstat/deleted.php",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "key": [
+        "domain",
+        "deleted_at"
+      ],
+      "transform": {
+        "rename": {
+          "Домен": "domain",
+          "Дата видалення": "deleted_at"
+        },
+        "drop": [
+          "№"
+        ]
+      }
+    },
+    "sample_fields": [
+      "domain",
+      "deleted_at"
+    ],
+    "notes": "Rolling list (~800 rows, last ~5 days) — refresh at least every 6 h so the lake accumulates a full history. deleted_at is Kyiv time with +03 offset.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "domain"
+      },
+      "date": {
+        "key": "deleted_at",
+        "expr": "TRY_CAST(left(CAST(deleted_at AS VARCHAR), 19) AS TIMESTAMP)",
+        "label": {
+          "uk": "Видалено",
+          "en": "Deleted"
+        },
+        "format": "datetime"
+      },
+      "meta": [],
+      "where": "nullif(trim(domain), '') IS NOT NULL",
+      "order_by": "deleted_at DESC"
+    }
+  },
+  {
+    "id": "hostmaster-ua-registrars",
+    "name": "Hostmaster.ua — accredited .UA domain registrars",
+    "name_uk": "Hostmaster.ua — реєстратори доменів .UA",
+    "publisher": "Hostmaster LLC (.UA ccTLD administrator)",
+    "publisher_uk": "ТОВ «Хостмайстер» (адміністратор домену .UA)",
+    "category": "telecom",
+    "subcategory": "domains",
+    "website": "https://www.hostmaster.ua/registrars/",
+    "docs_url": "https://www.hostmaster.ua/registrars/",
+    "license": "Public page (attribution to Hostmaster.ua)",
+    "license_uk": "Публічна сторінка, з посиланням на Hostmaster.ua",
+    "business_value": "All ~140 accredited .ua registrars with legal entity, city and website — choose a registrar or reseller partner, or map the hosting/domain market.",
+    "business_value_uk": "Близько 140 акредитованих реєстраторів з юрособою, містом і сайтом — оберіть партнера-реселера або оцініть ринок доменів і хостингу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "domains",
+      "dotua",
+      "registrars",
+      "hosting",
+      "hostmaster"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.hostmaster.ua/registrars/",
+      "selectors": {
+        "rows": "ul.list-group li.list-group-item",
+        "fields": {
+          "registrar": "div.col-md-8 strong",
+          "website": {
+            "css": "div.col-md-8 a",
+            "attr": "href"
+          },
+          "company": {
+            "css": "img.logo_img",
+            "attr": "title"
+          },
+          "company_city": "div.col-md-8 span"
+        }
+      },
+      "key": [
+        "registrar"
+      ]
+    },
+    "sample_fields": [
+      "registrar",
+      "company",
+      "company_city",
+      "website"
+    ],
+    "notes": "company comes from the logo title (missing for a few registrars without a logo); company_city is legal name + city concatenated. Order on the page is random, so key by registrar handle.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "company"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "CASE WHEN company_city LIKE '%, UA' THEN nullif(trim(regexp_replace(replace(company_city, company, ''), ',\\s*UA$', '')), '') END",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "badge": {
+        "key": "origin",
+        "expr": "CASE WHEN company_city LIKE '%, UA' THEN 'ua' ELSE 'foreign' END",
+        "label": {
+          "uk": "Реєстратор",
+          "en": "Registrar"
+        },
+        "map": {
+          "ua": {
+            "uk": "Український",
+            "en": "Ukrainian"
+          },
+          "foreign": {
+            "uk": "Іноземний",
+            "en": "Foreign"
+          }
+        }
+      },
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN trim(website) ILIKE 'http%' THEN trim(website) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(company), '') IS NOT NULL",
+      "order_by": "company_city LIKE '%, UA' DESC, lower(regexp_replace(company, '^\\W+', '')) ASC"
+    }
+  },
+  {
+    "id": "ripestat-ukraine-routed-resources-daily",
+    "name": "RIPEstat — Ukraine routed ASNs and IPv4/IPv6 prefixes per day",
+    "name_uk": "RIPEstat — активні мережі та IP-адреси України щодня",
+    "publisher": "RIPE NCC (RIPEstat)",
+    "publisher_uk": "RIPE NCC",
+    "category": "telecom",
+    "subcategory": "internet-routing",
+    "website": "https://stat.ripe.net/app/launchpad/UA",
+    "docs_url": "https://stat.ripe.net/docs/data_api/country-resource-stats",
+    "license": "RIPEstat terms (free, attribution)",
+    "license_uk": "Умови RIPEstat: безкоштовно, з посиланням",
+    "business_value": "Daily count of Ukrainian networks and address blocks visible on the global internet since 2022 — a hard measure of how the ISP market and connectivity hold up through the war.",
+    "business_value_uk": "Щоденна кількість українських мереж і блоків адрес, видимих в інтернеті, з 2022 року — тверда метрика того, як тримається ринок провайдерів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "internet",
+      "bgp",
+      "routing",
+      "asn",
+      "ipv4",
+      "ipv6",
+      "ripe"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.ripe.net/data/country-resource-stats/data.json",
+      "params": {
+        "resource": "UA",
+        "resolution": "1d",
+        "starttime": "2022-01-01T00:00:00",
+        "sourceapp": "openua"
+      },
+      "records_path": "data.stats",
+      "key": [
+        "stats_date"
+      ],
+      "transform": {
+        "drop": [
+          "timeline"
+        ]
+      }
+    },
+    "sample_fields": [
+      "stats_date",
+      "asns_ris",
+      "v4_prefixes_ris",
+      "v6_prefixes_ris",
+      "asns_stats"
+    ],
+    "notes": "*_ris = seen in RIPE RIS routing tables that day; asns_stats = registered ASNs per RIR delegated stats; -1 = not available. ~100 dates appear twice upstream (intra-day change); the records table keeps one row per stats_date. starttime is pinned to 2022-01-01 (~1.7k rows); drop it for history back to 2004.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "stats_date",
+        "expr": "day(stats_date) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(stats_date)] || ' ' || year(stats_date)",
+        "label": {
+          "uk": "Дата",
+          "en": "Date"
+        }
+      },
+      "value": {
+        "key": "asns_ris",
+        "label": {
+          "uk": "Активних мереж",
+          "en": "Active networks"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "v4",
+          "expr": "coalesce(CAST(round(v4_prefixes_ris) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Блоків IPv4",
+            "en": "IPv4 blocks"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "v6",
+          "expr": "coalesce(CAST(round(v6_prefixes_ris) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Блоків IPv6",
+            "en": "IPv6 blocks"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "reg",
+          "expr": "coalesce(CAST(asns_stats AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зареєстровано мереж",
+            "en": "Registered networks"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "asns_ris IS NOT NULL AND (day(stats_date) = 1 OR stats_date = (SELECT max(p.stats_date) FROM t_ripestat_ukraine_routed_resources_daily p))",
+      "order_by": "stats_date DESC"
+    }
+  },
+  {
+    "id": "ripestat-ukraine-ipv4-prefixes",
+    "name": "RIPEstat — IPv4 address blocks registered to Ukraine",
+    "name_uk": "RIPEstat — блоки IP-адрес України",
+    "publisher": "RIPE NCC (RIPEstat)",
+    "publisher_uk": "RIPE NCC",
+    "category": "telecom",
+    "subcategory": "internet-resources",
+    "website": "https://stat.ripe.net/app/launchpad/UA",
+    "docs_url": "https://stat.ripe.net/docs/data_api/country-resource-list",
+    "license": "RIPEstat terms (free, attribution)",
+    "license_uk": "Умови RIPEstat: безкоштовно, з посиланням",
+    "business_value": "The authoritative list of Ukrainian IPv4 ranges — geo-fence services, detect foreign logins, or size the address space ISPs hold.",
+    "business_value_uk": "Офіційний перелік українських діапазонів IPv4 — для геофенсингу, виявлення іноземних входів чи оцінки адресного простору провайдерів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "internet",
+      "ipv4",
+      "geoip",
+      "ripe"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.ripe.net/data/country-resource-list/data.json",
+      "params": {
+        "resource": "UA",
+        "v4_format": "prefix",
+        "sourceapp": "openua"
+      },
+      "records_path": "data.resources.ipv4",
+      "key": [
+        "prefix"
+      ],
+      "transform": {
+        "rename": {
+          "value": "prefix"
+        }
+      }
+    },
+    "sample_fields": [
+      "prefix"
+    ],
+    "notes": "Registration country (RIR delegated stats), not geolocation; ~5-6k prefixes.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "size",
+        "expr": "replace(format('{:,}', CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT)), ',', ' ') || ' ' || CASE WHEN CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT) % 10 = 1 AND CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT) % 100 <> 11 THEN 'адреса' WHEN CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT) % 10 IN (2, 3, 4) AND CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT) % 100 NOT IN (12, 13, 14) THEN 'адреси' ELSE 'адрес' END",
+        "label": {
+          "uk": "Розмір блоку",
+          "en": "Block size"
+        }
+      },
+      "value": {
+        "key": "blocks",
+        "expr": "(SELECT count(*) FROM t_ripestat_ukraine_ipv4_prefixes p WHERE TRY_CAST(split_part(p.prefix, '/', 2) AS INT) = TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT))",
+        "label": {
+          "uk": "Блоків",
+          "en": "Blocks"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "addresses",
+          "expr": "(SELECT count(*) FROM t_ripestat_ukraine_ipv4_prefixes p WHERE TRY_CAST(split_part(p.prefix, '/', 2) AS INT) = TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) * CAST(pow(2, 32 - TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT)) AS BIGINT)",
+          "label": {
+            "uk": "Адрес разом",
+            "en": "Total addresses"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT) BETWEEN 8 AND 32 AND rowid = (SELECT min(p.rowid) FROM t_ripestat_ukraine_ipv4_prefixes p WHERE TRY_CAST(split_part(p.prefix, '/', 2) AS INT) = TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT))",
+      "order_by": "TRY_CAST(split_part(t_ripestat_ukraine_ipv4_prefixes.prefix, '/', 2) AS INT) ASC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "ripestat-ukraine-asns",
+    "name": "RIPEstat — autonomous system numbers registered to Ukraine",
+    "name_uk": "RIPEstat — мережі провайдерів, зареєстровані в Україні",
+    "publisher": "RIPE NCC (RIPEstat)",
+    "publisher_uk": "RIPE NCC",
+    "category": "telecom",
+    "subcategory": "internet-resources",
+    "website": "https://stat.ripe.net/app/launchpad/UA",
+    "docs_url": "https://stat.ripe.net/docs/data_api/country-resource-list",
+    "license": "RIPEstat terms (free, attribution)",
+    "license_uk": "Умови RIPEstat: безкоштовно, з посиланням",
+    "business_value": "Every Ukrainian network operator ID (ASN) — the join key between ISP rankings, outage data, peering and IX membership.",
+    "business_value_uk": "Ідентифікатори всіх українських мережевих операторів — ключ, що зв'язує рейтинги провайдерів, дані про збої, пірінг і членство в IX.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "internet",
+      "asn",
+      "isp",
+      "ripe"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stat.ripe.net/data/country-resource-list/data.json",
+      "params": {
+        "resource": "UA",
+        "v4_format": "prefix",
+        "sourceapp": "openua"
+      },
+      "records_path": "data.resources.asn",
+      "key": [
+        "asn"
+      ],
+      "transform": {
+        "rename": {
+          "value": "asn"
+        }
+      }
+    },
+    "sample_fields": [
+      "asn"
+    ],
+    "notes": "~2,000 registered ASNs (about 1,400-1,600 are routed on a given day, see ripestat-ukraine-routed-resources-daily). Names: join apnic-ukraine-isp-user-share or peeringdb-ukraine-networks on asn.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "owner",
+        "expr": "coalesce(CASE TRY_CAST(asn AS BIGINT) WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' END, coalesce((SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = TRY_CAST(asn AS BIGINT) LIMIT 1), (SELECT n.name FROM t_peeringdb_ukraine_networks n WHERE n.asn = TRY_CAST(t_ripestat_ukraine_asns.asn AS BIGINT) LIMIT 1)))"
+      },
+      "value": {
+        "key": "users",
+        "expr": "(SELECT a.Users FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = TRY_CAST(asn AS BIGINT) LIMIT 1)",
+        "label": {
+          "uk": "Користувачів (оцінка APNIC)",
+          "en": "Users (APNIC estimate)"
+        },
+        "format": "number",
+        "digits": 0,
+        "unit": "осіб"
+      },
+      "where": "coalesce((SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = TRY_CAST(asn AS BIGINT) LIMIT 1), (SELECT n.name FROM t_peeringdb_ukraine_networks n WHERE n.asn = TRY_CAST(t_ripestat_ukraine_asns.asn AS BIGINT) LIMIT 1)) IS NOT NULL",
+      "order_by": "(SELECT a.Users FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = TRY_CAST(asn AS BIGINT) LIMIT 1) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "ripe-atlas-ukraine-probes",
+    "name": "RIPE Atlas — measurement probes in Ukraine and their connection status",
+    "name_uk": "RIPE Atlas — датчики якості інтернету в Україні",
+    "publisher": "RIPE NCC (RIPE Atlas)",
+    "publisher_uk": "RIPE NCC",
+    "category": "telecom",
+    "subcategory": "internet-measurement",
+    "website": "https://atlas.ripe.net/",
+    "docs_url": "https://atlas.ripe.net/docs/apis/rest-api-manual/probes/",
+    "license": "RIPE Atlas terms of service (public data)",
+    "license_uk": "Умови RIPE Atlas: публічні дані",
+    "business_value": "Which of ~800 volunteer probes hosted by Ukrainian ISPs are connected or offline right now, with ASN and uptime — an independent near-real-time view of ISP reliability.",
+    "business_value_uk": "Які з ~800 волонтерських зондів у мережах українських провайдерів зараз онлайн і їхній аптайм — незалежна картина надійності зв'язку.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "internet",
+      "measurement",
+      "connectivity",
+      "asn",
+      "ripe-atlas"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://atlas.ripe.net/api/v2/probes/",
+      "params": {
+        "country_code": "UA",
+        "page_size": "500"
+      },
+      "records_path": "results",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "next_url",
+        "path": "next",
+        "max_pages": 5
+      },
+      "transform": {
+        "flatten": true,
+        "drop": [
+          "tags"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "asn_v4",
+      "asn_v6",
+      "description",
+      "status.name",
+      "status.since",
+      "is_anchor",
+      "first_connected",
+      "last_connected",
+      "total_uptime"
+    ],
+    "notes": "~800 probes (2 pages). Location is the host-supplied approximate point (geometry.coordinates). status.name: Connected / Disconnected / Abandoned / Never Connected. Probe system tags are dropped to keep the row flat.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "isp",
+        "expr": "coalesce(CASE coalesce(asn_v4, asn_v6) WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' END, coalesce((SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = asn_v4 LIMIT 1), (SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = asn_v6 LIMIT 1), nullif(trim(description), ''), 'Зонд без назви'))"
+      },
+      "date": {
+        "key": "last",
+        "expr": "CASE WHEN \"status.name\" <> 'Connected' THEN epoch_ms(last_connected * 1000) END",
+        "label": {
+          "uk": "Останній зв’язок",
+          "en": "Last seen"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "\"status.name\"",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "map": {
+          "Connected": {
+            "uk": "Працює",
+            "en": "Connected"
+          },
+          "Disconnected": {
+            "uk": "Відключений",
+            "en": "Disconnected"
+          },
+          "Abandoned": {
+            "uk": "Покинутий",
+            "en": "Abandoned"
+          },
+          "Never Connected": {
+            "uk": "Не підключався",
+            "en": "Never connected"
+          },
+          "Written Off": {
+            "uk": "Списаний",
+            "en": "Written off"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "since",
+          "expr": "epoch_ms(first_connected * 1000)",
+          "label": {
+            "uk": "Підключено вперше",
+            "en": "First connected"
+          },
+          "format": "date"
+        },
+        {
+          "key": "uptime",
+          "expr": "round(total_uptime / 86400.0)",
+          "label": {
+            "uk": "Пропрацював",
+            "en": "Uptime"
+          },
+          "format": "number",
+          "unit": "дн.",
+          "digits": 0
+        }
+      ],
+      "where": "\"status.name\" IN ('Connected', 'Disconnected') AND last_connected IS NOT NULL",
+      "order_by": "(\"status.name\" = 'Connected') DESC, first_connected DESC"
+    }
+  },
+  {
+    "id": "ripe-ncc-members-ukraine",
+    "name": "RIPE NCC members (LIRs) offering services in Ukraine",
+    "name_uk": "RIPE NCC — провайдери-члени, що працюють в Україні",
+    "publisher": "RIPE NCC",
+    "publisher_uk": "RIPE NCC",
+    "category": "telecom",
+    "subcategory": "internet-resources",
+    "website": "https://www.ripe.net/membership/member-support/list-of-members/UA/",
+    "docs_url": "https://www.ripe.net/membership/member-support/list-of-members/",
+    "license": "Public page (RIPE NCC)",
+    "license_uk": "Публічна сторінка RIPE NCC",
+    "business_value": "All ~680 Local Internet Registries serving Ukraine (ISPs, hosters, carriers) and where they are based — a prospect list for anyone selling to network operators.",
+    "business_value_uk": "Близько 680 локальних інтернет-реєстраторів — провайдери, хостери, оператори — і де вони базуються: готовий список для продажів мережам.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "internet",
+      "lir",
+      "isp",
+      "ripe",
+      "members"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.ripe.net/membership/member-support/list-of-members/UA/",
+      "selectors": {
+        "rows": "ul.js-filterable-list li",
+        "fields": {
+          "member_name": "a",
+          "profile_path": {
+            "css": "a",
+            "attr": "href"
+          },
+          "registry_based_in": "div.text-neutral"
+        }
+      },
+      "key": [
+        "profile_path"
+      ]
+    },
+    "sample_fields": [
+      "member_name",
+      "registry_based_in",
+      "profile_path"
+    ],
+    "notes": "About half are based in Ukraine; the rest are foreign LIRs that declare service in Ukraine. profile_path is relative to https://www.ripe.net.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "member_name"
+      },
+      "subtitle": {
+        "key": "registry_based_in",
+        "label": {
+          "uk": "Країна реєстрації",
+          "en": "Registered in"
+        },
+        "map": {
+          "Ukraine": {
+            "uk": "Україна",
+            "en": "Ukraine"
+          },
+          "United Kingdom": {
+            "uk": "Велика Британія",
+            "en": "United Kingdom"
+          },
+          "Russian Federation": {
+            "uk": "Росія",
+            "en": "Russian Federation"
+          },
+          "United States": {
+            "uk": "США",
+            "en": "United States"
+          },
+          "Germany": {
+            "uk": "Німеччина",
+            "en": "Germany"
+          },
+          "Bulgaria": {
+            "uk": "Болгарія",
+            "en": "Bulgaria"
+          },
+          "Netherlands": {
+            "uk": "Нідерланди",
+            "en": "Netherlands"
+          },
+          "Switzerland": {
+            "uk": "Швейцарія",
+            "en": "Switzerland"
+          },
+          "Czech Republic": {
+            "uk": "Чехія",
+            "en": "Czech Republic"
+          },
+          "France": {
+            "uk": "Франція",
+            "en": "France"
+          },
+          "Poland": {
+            "uk": "Польща",
+            "en": "Poland"
+          },
+          "Spain": {
+            "uk": "Іспанія",
+            "en": "Spain"
+          },
+          "Lithuania": {
+            "uk": "Литва",
+            "en": "Lithuania"
+          },
+          "Cyprus": {
+            "uk": "Кіпр",
+            "en": "Cyprus"
+          },
+          "Italy": {
+            "uk": "Італія",
+            "en": "Italy"
+          },
+          "Romania": {
+            "uk": "Румунія",
+            "en": "Romania"
+          },
+          "Israel": {
+            "uk": "Ізраїль",
+            "en": "Israel"
+          },
+          "Estonia": {
+            "uk": "Естонія",
+            "en": "Estonia"
+          },
+          "Sweden": {
+            "uk": "Швеція",
+            "en": "Sweden"
+          },
+          "Ireland": {
+            "uk": "Ірландія",
+            "en": "Ireland"
+          },
+          "Moldova, Republic Of": {
+            "uk": "Молдова",
+            "en": "Moldova"
+          },
+          "Slovakia": {
+            "uk": "Словаччина",
+            "en": "Slovakia"
+          },
+          "Liechtenstein": {
+            "uk": "Ліхтенштейн",
+            "en": "Liechtenstein"
+          },
+          "Denmark": {
+            "uk": "Данія",
+            "en": "Denmark"
+          },
+          "Hungary": {
+            "uk": "Угорщина",
+            "en": "Hungary"
+          },
+          "Azerbaijan": {
+            "uk": "Азербайджан",
+            "en": "Azerbaijan"
+          },
+          "Hong Kong": {
+            "uk": "Гонконг",
+            "en": "Hong Kong"
+          },
+          "Malta": {
+            "uk": "Мальта",
+            "en": "Malta"
+          },
+          "Luxembourg": {
+            "uk": "Люксембург",
+            "en": "Luxembourg"
+          },
+          "Gibraltar": {
+            "uk": "Гібралтар",
+            "en": "Gibraltar"
+          },
+          "Armenia": {
+            "uk": "Вірменія",
+            "en": "Armenia"
+          },
+          "Belgium": {
+            "uk": "Бельгія",
+            "en": "Belgium"
+          },
+          "Finland": {
+            "uk": "Фінляндія",
+            "en": "Finland"
+          },
+          "Kazakhstan": {
+            "uk": "Казахстан",
+            "en": "Kazakhstan"
+          },
+          "Croatia": {
+            "uk": "Хорватія",
+            "en": "Croatia"
+          },
+          "Virgin Islands, British": {
+            "uk": "Британські Віргінські острови",
+            "en": "British Virgin Islands"
+          },
+          "Iceland": {
+            "uk": "Ісландія",
+            "en": "Iceland"
+          },
+          "Holy See (Vatican City State)": {
+            "uk": "Ватикан",
+            "en": "Vatican City"
+          },
+          "Georgia": {
+            "uk": "Грузія",
+            "en": "Georgia"
+          },
+          "Austria": {
+            "uk": "Австрія",
+            "en": "Austria"
+          },
+          "Greece": {
+            "uk": "Греція",
+            "en": "Greece"
+          },
+          "Iran, Islamic Republic Of": {
+            "uk": "Іран",
+            "en": "Iran"
+          },
+          "India": {
+            "uk": "Індія",
+            "en": "India"
+          },
+          "Singapore": {
+            "uk": "Сінгапур",
+            "en": "Singapore"
+          },
+          "Canada": {
+            "uk": "Канада",
+            "en": "Canada"
+          },
+          "Belize": {
+            "uk": "Беліз",
+            "en": "Belize"
+          },
+          "Turkey": {
+            "uk": "Туреччина",
+            "en": "Türkiye"
+          },
+          "Antigua And Barbuda": {
+            "uk": "Антигуа і Барбуда",
+            "en": "Antigua and Barbuda"
+          },
+          "Latvia": {
+            "uk": "Латвія",
+            "en": "Latvia"
+          }
+        }
+      },
+      "link": {
+        "key": "profile",
+        "expr": "CASE WHEN profile_path LIKE '/%' THEN 'https://www.ripe.net' || profile_path END",
+        "label": {
+          "uk": "Профіль у RIPE NCC",
+          "en": "RIPE NCC profile"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(member_name), '') IS NOT NULL",
+      "order_by": "registry_based_in = 'Ukraine' DESC, lower(regexp_replace(member_name, '^\\W+', '')) ASC"
+    }
+  },
+  {
+    "id": "peeringdb-ukraine-ixps",
+    "name": "PeeringDB — internet exchange points in Ukraine",
+    "name_uk": "PeeringDB — точки обміну трафіком в Україні",
+    "publisher": "PeeringDB",
+    "publisher_uk": "PeeringDB",
+    "category": "telecom",
+    "subcategory": "interconnection",
+    "website": "https://www.peeringdb.com/",
+    "docs_url": "https://www.peeringdb.com/apidocs/",
+    "license": "PeeringDB Acceptable Use Policy (free reuse)",
+    "license_uk": "Умови PeeringDB: вільне використання",
+    "business_value": "Every Ukrainian IX (UA-IX, DTEL-IX, Giganet, 1-IX, city IXes) with member counts and contacts — where to peer to cut transit costs and latency.",
+    "business_value_uk": "Усі українські точки обміну трафіком, від UA-IX до міських, з кількістю учасників і контактами — де пірингуватися, щоб платити менше.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "internet",
+      "ix",
+      "peering",
+      "interconnection",
+      "peeringdb"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.peeringdb.com/api/ix",
+      "params": {
+        "country": "UA"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "social_media"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "name_long",
+      "city",
+      "net_count",
+      "fac_count",
+      "proto_ipv6",
+      "website",
+      "tech_email",
+      "updated"
+    ],
+    "notes": "Anonymous PeeringDB API is rate-limited (~20 req/min per IP); one request per fetch. ~25 IXes.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name_long",
+        "expr": "coalesce(nullif(trim(name_long), ''), name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(nullif(trim(city), ''), 'Kiev', 'Київ'), 'Kyiv', 'Київ'), 'Киев', 'Київ'), 'Kharkiv', 'Харків'), 'Odessa', 'Одеса'), 'Odesa', 'Одеса'), 'Lviv', 'Львів'), 'Dnipro', 'Дніпро'), 'Zaporizhzhia', 'Запоріжжя'), 'Zhytomyr', 'Житомир'), 'Poltava', 'Полтава'), 'Uzhgorod', 'Ужгород'), 'Uman', 'Умань'), 'Vinnytsia', 'Вінниця'), 'Rivne', 'Рівне'), 'Chernihiv', 'Чернігів'), 'Amsterdam', 'Амстердам'), 'Frankfurt am Main', 'Франкфурт'), 'Warsaw', 'Варшава')",
+        "label": {
+          "uk": "Міста",
+          "en": "Cities"
+        }
+      },
+      "value": {
+        "key": "net_count",
+        "label": {
+          "uk": "Підключених мереж",
+          "en": "Connected networks"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "fac_count",
+          "label": {
+            "uk": "Дата-центрів",
+            "en": "Data centers"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "created",
+          "expr": "year(created) || ' р.'",
+          "label": {
+            "uk": "Працює з",
+            "en": "Since"
+          }
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN trim(website) ILIKE 'http%' THEN trim(website) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(status, 'ok') = 'ok'",
+      "order_by": "net_count DESC"
+    }
+  },
+  {
+    "id": "peeringdb-ukraine-facilities",
+    "name": "PeeringDB — data centers and colocation facilities in Ukraine",
+    "name_uk": "PeeringDB — дата-центри та колокація в Україні",
+    "publisher": "PeeringDB",
+    "publisher_uk": "PeeringDB",
+    "category": "telecom",
+    "subcategory": "data-centres",
+    "website": "https://www.peeringdb.com/",
+    "docs_url": "https://www.peeringdb.com/apidocs/",
+    "license": "PeeringDB Acceptable Use Policy (free reuse)",
+    "license_uk": "Умови PeeringDB: вільне використання",
+    "business_value": "Ukrainian colocation sites with address, operator and how many networks/IXes/carriers sit there — pick where to host servers or buy connectivity.",
+    "business_value_uk": "Українські майданчики колокації з адресою, оператором і кількістю мереж, IX та операторів — де розмістити сервери чи купити зв'язок.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "data-centre",
+      "colocation",
+      "hosting",
+      "peeringdb"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.peeringdb.com/api/fac",
+      "params": {
+        "country": "UA"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "social_media",
+          "available_voltage_services",
+          "logo"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "org_name",
+      "city",
+      "address1",
+      "latitude",
+      "longitude",
+      "net_count",
+      "ix_count",
+      "carrier_count",
+      "website"
+    ],
+    "notes": "Anonymous PeeringDB API is rate-limited (~20 req/min per IP); one request per fetch. ~55 facilities.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name"
+      },
+      "subtitle": {
+        "key": "org_name",
+        "expr": "CASE WHEN position(lower(regexp_replace(org_name, '[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]', '', 'g')) IN lower(regexp_replace(name, '[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]', '', 'g'))) = 0 THEN nullif(trim(org_name), '') END",
+        "label": {
+          "uk": "Оператор",
+          "en": "Operator"
+        }
+      },
+      "value": {
+        "key": "net_count",
+        "label": {
+          "uk": "Мереж у дата-центрі",
+          "en": "Networks present"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "city",
+          "expr": "replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(nullif(trim(city), ''), 'Kiev', 'Київ'), 'Kyiv', 'Київ'), 'Киев', 'Київ'), 'Kharkiv', 'Харків'), 'Odessa', 'Одеса'), 'Odesa', 'Одеса'), 'Lviv', 'Львів'), 'Dnipro', 'Дніпро'), 'Zaporizhzhia', 'Запоріжжя'), 'Zhytomyr', 'Житомир'), 'Poltava', 'Полтава'), 'Uzhgorod', 'Ужгород'), 'Uman', 'Умань'), 'Vinnytsia', 'Вінниця'), 'Rivne', 'Рівне'), 'Chernihiv', 'Чернігів'), 'Amsterdam', 'Амстердам'), 'Frankfurt am Main', 'Франкфурт'), 'Warsaw', 'Варшава')",
+          "label": {
+            "uk": "Місто",
+            "en": "City"
+          }
+        },
+        {
+          "key": "ix_count",
+          "label": {
+            "uk": "Точок обміну трафіком",
+            "en": "Internet exchanges"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "carrier_count",
+          "label": {
+            "uk": "Магістральних операторів",
+            "en": "Carriers"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN trim(website) ILIKE 'http%' THEN trim(website) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(status, 'ok') = 'ok'",
+      "order_by": "net_count DESC"
+    }
+  },
+  {
+    "id": "peeringdb-ukraine-networks",
+    "name": "PeeringDB — networks operated by Ukrainian organizations",
+    "name_uk": "PeeringDB — мережі українських провайдерів",
+    "publisher": "PeeringDB",
+    "publisher_uk": "PeeringDB",
+    "category": "telecom",
+    "subcategory": "interconnection",
+    "website": "https://www.peeringdb.com/",
+    "docs_url": "https://www.peeringdb.com/apidocs/",
+    "license": "PeeringDB Acceptable Use Policy (free reuse)",
+    "license_uk": "Умови PeeringDB: вільне використання",
+    "business_value": "Ukrainian ISPs, hosters and content networks with ASN, type, traffic level, peering policy and NOC contacts — who to call to interconnect or buy capacity.",
+    "business_value_uk": "Українські провайдери, хостери й контент-мережі з обсягом трафіку, політикою пірингу та контактами NOC — з ким домовлятися про з'єднання.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "internet",
+      "asn",
+      "isp",
+      "peering",
+      "peeringdb"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.peeringdb.com/api/net",
+      "params": {
+        "org__country": "UA",
+        "depth": "0"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "social_media"
+        ]
+      }
+    },
+    "sample_fields": [
+      "id",
+      "asn",
+      "name",
+      "info_type",
+      "info_traffic",
+      "info_scope",
+      "info_prefixes4",
+      "policy_general",
+      "website",
+      "updated"
+    ],
+    "notes": "Anonymous PeeringDB API is rate-limited (~20 req/min per IP); one request per fetch. ~290 networks. Do NOT use net?country=UA — PeeringDB ignores that filter and returns the whole 9.6 MB table; the working filter is org__country.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(nullif(trim(name_long), ''), name)"
+      },
+      "subtitle": {
+        "key": "info_type",
+        "label": {
+          "uk": "Тип мережі",
+          "en": "Network type"
+        },
+        "map": {
+          "Cable/DSL/ISP": {
+            "uk": "Інтернет-провайдер",
+            "en": "Access ISP"
+          },
+          "NSP": {
+            "uk": "Магістральний оператор",
+            "en": "Transit provider"
+          },
+          "Content": {
+            "uk": "Контент і хостинг",
+            "en": "Content"
+          },
+          "Enterprise": {
+            "uk": "Підприємство",
+            "en": "Enterprise"
+          },
+          "Route Server": {
+            "uk": "Сервер маршрутів",
+            "en": "Route server"
+          },
+          "Network Services": {
+            "uk": "Мережеві послуги",
+            "en": "Network services"
+          },
+          "Educational/Research": {
+            "uk": "Освіта і наука",
+            "en": "Education & research"
+          },
+          "Non-Profit": {
+            "uk": "Неприбуткова",
+            "en": "Non-profit"
+          },
+          "Government": {
+            "uk": "Державна",
+            "en": "Government"
+          }
+        }
+      },
+      "value": {
+        "key": "ix_count",
+        "label": {
+          "uk": "Точок обміну трафіком",
+          "en": "Internet exchanges"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "info_traffic",
+          "label": {
+            "uk": "Трафік",
+            "en": "Traffic"
+          },
+          "map": {
+            "20-100Mbps": {
+              "uk": "20–100 Мбіт/с",
+              "en": "20-100Mbps"
+            },
+            "100-1000Mbps": {
+              "uk": "0,1–1 Гбіт/с",
+              "en": "100-1000Mbps"
+            },
+            "1-5Gbps": {
+              "uk": "1–5 Гбіт/с",
+              "en": "1-5Gbps"
+            },
+            "5-10Gbps": {
+              "uk": "5–10 Гбіт/с",
+              "en": "5-10Gbps"
+            },
+            "10-20Gbps": {
+              "uk": "10–20 Гбіт/с",
+              "en": "10-20Gbps"
+            },
+            "20-50Gbps": {
+              "uk": "20–50 Гбіт/с",
+              "en": "20-50Gbps"
+            },
+            "50-100Gbps": {
+              "uk": "50–100 Гбіт/с",
+              "en": "50-100Gbps"
+            },
+            "100-200Gbps": {
+              "uk": "100–200 Гбіт/с",
+              "en": "100-200Gbps"
+            },
+            "200-300Gbps": {
+              "uk": "200–300 Гбіт/с",
+              "en": "200-300Gbps"
+            },
+            "300-500Gbps": {
+              "uk": "300–500 Гбіт/с",
+              "en": "300-500Gbps"
+            },
+            "500-1000Gbps": {
+              "uk": "0,5–1 Тбіт/с",
+              "en": "500-1000Gbps"
+            },
+            "1-5Tbps": {
+              "uk": "1–5 Тбіт/с",
+              "en": "1-5Tbps"
+            },
+            "5-10Tbps": {
+              "uk": "5–10 Тбіт/с",
+              "en": "5-10Tbps"
+            },
+            "10-20Tbps": {
+              "uk": "10–20 Тбіт/с",
+              "en": "10-20Tbps"
+            },
+            "20-50Tbps": {
+              "uk": "20–50 Тбіт/с",
+              "en": "20-50Tbps"
+            },
+            "50-100Tbps": {
+              "uk": "50–100 Тбіт/с",
+              "en": "50-100Tbps"
+            },
+            "100+Tbps": {
+              "uk": "понад 100 Тбіт/с",
+              "en": "100+Tbps"
+            }
+          }
+        },
+        {
+          "key": "fac_count",
+          "label": {
+            "uk": "Дата-центрів",
+            "en": "Data centers"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN trim(website) ILIKE 'http%' THEN trim(website) END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(status, 'ok') = 'ok' AND nullif(trim(name), '') IS NOT NULL",
+      "order_by": "ix_count DESC, fac_count DESC"
+    }
+  },
+  {
+    "id": "peeringdb-ukraine-ix-members",
+    "name": "PeeringDB — member ports at Ukrainian internet exchanges",
+    "name_uk": "PeeringDB — хто підключений до точок обміну трафіком",
+    "publisher": "PeeringDB",
+    "publisher_uk": "PeeringDB",
+    "category": "telecom",
+    "subcategory": "interconnection",
+    "website": "https://www.peeringdb.com/",
+    "docs_url": "https://www.peeringdb.com/apidocs/",
+    "license": "PeeringDB Acceptable Use Policy (free reuse)",
+    "license_uk": "Умови PeeringDB: вільне використання",
+    "business_value": "Which networks connect at which Ukrainian IX and at what port speed — shows who the big traffic players are and where your content or ISP should connect.",
+    "business_value_uk": "Які мережі й на якій швидкості порту підключені до кожної української IX — видно великих гравців і куди варто підключити свою мережу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "internet",
+      "ix",
+      "peering",
+      "port-speed",
+      "peeringdb"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.peeringdb.com/api/netixlan",
+      "params": {
+        "ix__country": "UA",
+        "depth": "0"
+      },
+      "records_path": "data",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "ix_id",
+      "name",
+      "asn",
+      "net_id",
+      "speed",
+      "is_rs_peer",
+      "operational",
+      "ipaddr4",
+      "ipaddr6"
+    ],
+    "notes": "Anonymous PeeringDB API is rate-limited (~20 req/min per IP); one request per fetch. ix__country=UA filters member ports by the IX's country, so new Ukrainian IXes are picked up automatically (verified 2026-09-26: same 1199 ports as the explicit ix_id__in list of all 25 UA IXes). speed in Mbit/s.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "member",
+        "expr": "regexp_replace(coalesce((SELECT n.name FROM t_peeringdb_ukraine_networks n WHERE n.asn = t_peeringdb_ukraine_ix_members.asn LIMIT 1), (SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = t_peeringdb_ukraine_ix_members.asn LIMIT 1)), '\\s*\\(?AS\\d+\\)?$', '')"
+      },
+      "subtitle": {
+        "key": "name",
+        "expr": "regexp_replace(name, ':\\s*(PUBLIC|Main|Global exchange)$', '')",
+        "label": {
+          "uk": "Точка обміну",
+          "en": "Exchange"
+        }
+      },
+      "value": {
+        "key": "speed",
+        "expr": "speed / 1000.0",
+        "label": {
+          "uk": "Порт",
+          "en": "Port"
+        },
+        "format": "number",
+        "unit": "Гбіт/с",
+        "digits": 0
+      },
+      "date": {
+        "key": "created",
+        "label": {
+          "uk": "Підключено",
+          "en": "Connected"
+        },
+        "format": "date"
+      },
+      "where": "coalesce((SELECT n.name FROM t_peeringdb_ukraine_networks n WHERE n.asn = t_peeringdb_ukraine_ix_members.asn LIMIT 1), (SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = t_peeringdb_ukraine_ix_members.asn LIMIT 1)) IS NOT NULL AND coalesce(status, 'ok') = 'ok' AND rowid = (SELECT min(p.rowid) FROM t_peeringdb_ukraine_ix_members p WHERE p.asn = t_peeringdb_ukraine_ix_members.asn AND p.name = t_peeringdb_ukraine_ix_members.name)",
+      "order_by": "created DESC"
+    }
+  },
+  {
+    "id": "ioda-ukraine-outage-events",
+    "name": "IODA — nationwide internet outages in Ukraine",
+    "name_uk": "IODA — збої інтернету по всій Україні",
+    "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+    "publisher_uk": "Технологічний інститут Джорджії (IODA)",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://ioda.inetintel.cc.gatech.edu/country/UA",
+    "docs_url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "license": "IODA terms (free for research and non-commercial use, attribution)",
+    "license_uk": "Умови IODA: для досліджень і некомерційного використання",
+    "business_value": "Every nationwide connectivity outage (detected via BGP, active probing and network telescope) with start, duration and severity — explains sales dips and supports SLA or insurance claims.",
+    "business_value_uk": "Кожен загальнонаціональний збій зв'язку з початком, тривалістю й силою — пояснить просідання продажів і підкріпить претензії за SLA.",
+    "refresh_seconds": 900,
+    "volatile": true,
+    "upstream_refresh": "realtime (5-minute bins)",
+    "tags": [
+      "internet",
+      "outages",
+      "connectivity",
+      "resilience",
+      "ioda"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events",
+      "params": {
+        "entityType": "country",
+        "entityCode": "UA",
+        "from": "1767225600",
+        "until": "2000000000",
+        "limit": "500"
+      },
+      "records_path": "data",
+      "key": [
+        "location",
+        "datasource",
+        "method",
+        "start"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 10
+      }
+    },
+    "sample_fields": [
+      "location",
+      "location_name",
+      "datasource",
+      "method",
+      "start",
+      "duration",
+      "score",
+      "status"
+    ],
+    "notes": "IODA requires absolute unix 'from'/'until'; until may be in the future (2000000000 = 2033) so the window stays open, but 'from' is pinned to 2026-01-01 (1767225600) — bump it each January to keep the pull small. start is unix seconds, duration in seconds; datasource bgp / ping-slash24 / merit-nt (telescope) / gtr (Google traffic).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "start_words",
+        "expr": "day(timezone('Europe/Kyiv', to_timestamp(start))) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(timezone('Europe/Kyiv', to_timestamp(start)))] || ' ' || year(timezone('Europe/Kyiv', to_timestamp(start))) || ', ' || strftime(timezone('Europe/Kyiv', to_timestamp(start)), '%H:%M')",
+        "label": {
+          "uk": "Початок",
+          "en": "Started"
+        }
+      },
+      "value": {
+        "key": "minutes",
+        "expr": "round(duration / 60.0)",
+        "label": {
+          "uk": "Тривалість",
+          "en": "Duration"
+        },
+        "format": "number",
+        "unit": "хв",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "datasource",
+          "label": {
+            "uk": "Що сталося",
+            "en": "What happened"
+          },
+          "map": {
+            "bgp": {
+              "uk": "Мережі провайдерів недоступні",
+              "en": "Provider networks unreachable"
+            },
+            "ping-slash24": {
+              "uk": "Пристрої не відповідають",
+              "en": "Devices stopped responding"
+            },
+            "merit-nt": {
+              "uk": "Різко впав трафік",
+              "en": "Traffic dropped sharply"
+            },
+            "gtr": {
+              "uk": "Впав трафік Google",
+              "en": "Google traffic dropped"
+            }
+          }
+        }
+      ],
+      "where": "duration > 0",
+      "order_by": "start DESC"
+    }
+  },
+  {
+    "id": "ioda-ukraine-oblast-outage-events",
+    "name": "IODA — internet outage events by Ukrainian region",
+    "name_uk": "IODA — збої інтернету по областях",
+    "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+    "publisher_uk": "Технологічний інститут Джорджії (IODA)",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://ioda.inetintel.cc.gatech.edu/country/UA",
+    "docs_url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "license": "IODA terms (free for research and non-commercial use, attribution)",
+    "license_uk": "Умови IODA: для досліджень і некомерційного використання",
+    "business_value": "Outages per region after the fact (blackout-driven drops, backbone cuts) — plan backup connectivity, generators and staffing region by region.",
+    "business_value_uk": "Збої інтернету в регіонах через відключення світла й пошкодження магістралей — плануйте резервний зв'язок, генератори та графіки персоналу.",
+    "refresh_seconds": 900,
+    "volatile": true,
+    "upstream_refresh": "realtime (5-minute bins)",
+    "tags": [
+      "internet",
+      "outages",
+      "regions",
+      "oblast",
+      "ioda"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events",
+      "params": {
+        "entityType": "region",
+        "from": "1767225600",
+        "until": "2000000000",
+        "limit": "500"
+      },
+      "records_path": "data",
+      "key": [
+        "location",
+        "datasource",
+        "method",
+        "start"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 10
+      },
+      "each": [
+        {
+          "add": {
+            "region_group": "4353-4372"
+          },
+          "params": {
+            "entityCode": "4353,4354,4355,4356,4357,4358,4359,4360,4361,4362,4363,4364,4365,4366,4367,4368,4369,4370,4371,4372"
+          }
+        },
+        {
+          "add": {
+            "region_group": "4373-4379"
+          },
+          "params": {
+            "entityCode": "4373,4374,4375,4376,4377,4378,4379"
+          }
+        }
+      ]
+    },
+    "sample_fields": [
+      "location",
+      "location_name",
+      "datasource",
+      "start",
+      "duration",
+      "score"
+    ],
+    "notes": "IODA requires absolute unix 'from'/'until'; until may be in the future (2000000000 = 2033) so the window stays open, but 'from' is pinned to 2026-01-01 (1767225600) — bump it each January to keep the pull small. ~1,100 events Jan-Sep 2026 (3 pages of 500). Region codes are NetAcuity ids (e.g. region/4372 = Donetsk). Since Dec 2026 IODA refuses windows over 28 days unless entityCode names at most 20 entities (HTTP 400), so the recipe runs twice (recipe.each) over Ukraine's 27 region codes 4353-4379 in groups of 20 and 7 (region_group says which). The codes come from ioda-ukraine-oblast-outage-summary; add a group if IODA adds a region.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "region",
+        "expr": "(MAP {'Cherkasy':'Черкаська','Chernihiv':'Чернігівська','Chernivtsi':'Чернівецька','Crimea':'АР Крим','Dnipropetrovs''k':'Дніпропетровська','Donets''k':'Донецька','Ivano-Frankivs''k':'Івано-Франківська','Kharkiv':'Харківська','Kherson':'Херсонська','Khmel''nyts''kyy':'Хмельницька','Kiev':'Київська','Kiev City':'Київ','Kirovohrad':'Кіровоградська','L''viv':'Львівська','Luhans''k':'Луганська','Mykolayiv':'Миколаївська','Odessa':'Одеська','Poltava':'Полтавська','Rivne':'Рівненська','Sevastopol':'Севастополь','Sumy':'Сумська','Ternopil''':'Тернопільська','Transcarpathia':'Закарпатська','Vinnytsya':'Вінницька','Volyn':'Волинська','Zaporizhzhya':'Запорізька','Zhytomyr':'Житомирська'}[location_name] || CASE WHEN location_name IN ('Kiev City','Sevastopol','Crimea') THEN '' ELSE ' обл.' END)"
+      },
+      "value": {
+        "key": "hours",
+        "expr": "round(duration / 3600.0, 1)",
+        "label": {
+          "uk": "Тривалість",
+          "en": "Duration"
+        },
+        "format": "number",
+        "unit": "год",
+        "digits": 1
+      },
+      "date": {
+        "key": "start",
+        "expr": "timezone('Europe/Kyiv', to_timestamp(start))",
+        "label": {
+          "uk": "Початок",
+          "en": "Started"
+        },
+        "format": "datetime"
+      },
+      "meta": [
+        {
+          "key": "datasource",
+          "label": {
+            "uk": "Що сталося",
+            "en": "What happened"
+          },
+          "map": {
+            "bgp": {
+              "uk": "Мережі провайдерів недоступні",
+              "en": "Provider networks unreachable"
+            },
+            "ping-slash24": {
+              "uk": "Пристрої не відповідають",
+              "en": "Devices stopped responding"
+            },
+            "merit-nt": {
+              "uk": "Різко впав трафік",
+              "en": "Traffic dropped sharply"
+            },
+            "gtr": {
+              "uk": "Впав трафік Google",
+              "en": "Google traffic dropped"
+            }
+          }
+        }
+      ],
+      "where": "duration > 0 AND duration <= 2592000 AND location_name IS NOT NULL",
+      "order_by": "start DESC"
+    }
+  },
+  {
+    "id": "ioda-ukraine-oblast-outage-summary",
+    "name": "IODA — outage severity score and event count per region since 1 January 2026",
+    "name_uk": "IODA — збої інтернету по областях з 1 січня 2026",
+    "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+    "publisher_uk": "Технологічний інститут Джорджії (IODA)",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://ioda.inetintel.cc.gatech.edu/country/UA",
+    "docs_url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "license": "IODA terms (free for research and non-commercial use, attribution)",
+    "license_uk": "Умови IODA: для досліджень і некомерційного використання",
+    "business_value": "Ranks regions by how badly their internet has been disrupted since 1 January 2026 — a quick connectivity-risk score for choosing sites for offices, warehouses or remote teams.",
+    "business_value_uk": "Рейтинг областей за тим, наскільки постраждав інтернет з 1 січня 2026, — швидка оцінка ризику для вибору місця під офіс, склад чи команду.",
+    "refresh_seconds": 10800,
+    "volatile": true,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "internet",
+      "outages",
+      "regions",
+      "risk",
+      "ioda"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/entities/query",
+      "params": {
+        "entityType": "region",
+        "relatedTo": "country/UA"
+      },
+      "records_path": "data",
+      "expand": {
+        "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/summary?entityType=region&entityCode={code}&from=1767225600&until=2000000000&limit=10",
+        "records_path": "data",
+        "max": 40,
+        "concurrency": 2,
+        "merge": true
+      },
+      "key": [
+        "region_code"
+      ],
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "entity.code": "region_code",
+          "entity.name": "region_name",
+          "entity.type": "entity_type",
+          "entity.attrs.fqid": "fqid",
+          "entity.attrs.country_code": "country_code",
+          "entity.attrs.country_name": "country_name",
+          "entity.attrs.ne_region_id": "ne_region_id"
+        },
+        "drop": [
+          "entity.subnames"
+        ]
+      }
+    },
+    "sample_fields": [
+      "region_code",
+      "region_name",
+      "event_cnt",
+      "scores.overall",
+      "scores.bgp.median",
+      "scores.ping-slash24.median"
+    ],
+    "notes": "Since late 2026 IODA refuses windows over 28 days unless entityCode names at most 20 entities (HTTP 400 otherwise), so the recipe lists Ukraine's ~28 regions via /v2/entities/query (no time window) and expands each into its own summary call (entityCode={code}). 'from' is pinned to 2026-01-01 (1767225600), until 2000000000 (open window) — bump 'from' each January, and the date in its name, labels and the regions-outages page with it. Scores are cumulative over the window; compare oblasts relative to each other. Checked 2026-12-24.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region_name",
+        "expr": "(MAP {'Cherkasy':'Черкаська','Chernihiv':'Чернігівська','Chernivtsi':'Чернівецька','Crimea':'АР Крим','Dnipropetrovs''k':'Дніпропетровська','Donets''k':'Донецька','Ivano-Frankivs''k':'Івано-Франківська','Kharkiv':'Харківська','Kherson':'Херсонська','Khmel''nyts''kyy':'Хмельницька','Kiev':'Київська','Kiev City':'Київ','Kirovohrad':'Кіровоградська','L''viv':'Львівська','Luhans''k':'Луганська','Mykolayiv':'Миколаївська','Odessa':'Одеська','Poltava':'Полтавська','Rivne':'Рівненська','Sevastopol':'Севастополь','Sumy':'Сумська','Ternopil''':'Тернопільська','Transcarpathia':'Закарпатська','Vinnytsya':'Вінницька','Volyn':'Волинська','Zaporizhzhya':'Запорізька','Zhytomyr':'Житомирська'}[region_name] || CASE WHEN region_name IN ('Kiev City','Sevastopol','Crimea') THEN '' ELSE ' обл.' END)",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "event_cnt",
+        "label": {
+          "uk": "Збоїв з 1 січня 2026",
+          "en": "Outages since 1 January 2026"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "event_cnt IS NOT NULL AND region_name IS NOT NULL",
+      "order_by": "event_cnt DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ioda-ukraine-isp-outage-summary",
+    "name": "IODA — outage severity score and event count per provider network (ASN) since 1 January 2026",
+    "name_uk": "IODA — збої інтернету за провайдерами з 1 січня 2026",
+    "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+    "publisher_uk": "Технологічний інститут Джорджії (IODA)",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://ioda.inetintel.cc.gatech.edu/country/UA",
+    "docs_url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "license": "IODA terms (free for research and non-commercial use, attribution)",
+    "license_uk": "Умови IODA: для досліджень і некомерційного використання",
+    "business_value": "Which Ukrainian internet providers had the most and the worst outages since 1 January 2026 — a check before signing an internet or hosting contract.",
+    "business_value_uk": "Які українські провайдери мали найбільше й найсерйозніших збоїв з 1 січня 2026 — перевірка перед підписанням договору на інтернет чи хостинг.",
+    "refresh_seconds": 3600,
+    "volatile": true,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "internet",
+      "outages",
+      "isp",
+      "asn",
+      "reliability",
+      "ioda"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/summary",
+      "params": {
+        "entityType": "asn",
+        "relatedTo": "country/UA",
+        "from": "1767225600",
+        "until": "2000000000",
+        "limit": "500"
+      },
+      "records_path": "data",
+      "key": [
+        "asn"
+      ],
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "entity.code": "asn",
+          "entity.name": "as_label",
+          "entity.type": "entity_type",
+          "entity.attrs.fqid": "fqid",
+          "entity.attrs.ip_count": "ip_count",
+          "entity.attrs.name": "as_name",
+          "entity.attrs.org": "org"
+        },
+        "drop": [
+          "entity.subnames"
+        ]
+      }
+    },
+    "sample_fields": [
+      "asn",
+      "as_name",
+      "org",
+      "ip_count",
+      "event_cnt",
+      "scores.overall",
+      "scores.bgp.median",
+      "scores.ping-slash24.median"
+    ],
+    "notes": "IODA requires absolute unix 'from'/'until'; until may be in the future (2000000000 = 2033) so the window stays open, but 'from' is pinned to 2026-01-01 (1767225600) — bump it each January to keep the pull small, and the dates in its name and labels with it. ~200 ASNs with at least one event in the window.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "org",
+        "expr": "coalesce(CASE TRY_CAST(asn AS BIGINT) WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' END, coalesce((SELECT regexp_replace(a.Description, '^.*? - ', '') FROM t_apnic_ukraine_isp_user_share a WHERE a.\"AS\" = TRY_CAST(asn AS BIGINT) LIMIT 1), nullif(trim(org), ''), as_name))",
+        "label": {
+          "uk": "Провайдер",
+          "en": "Provider"
+        }
+      },
+      "value": {
+        "key": "event_cnt",
+        "label": {
+          "uk": "Збоїв з 1 січня 2026",
+          "en": "Outages since 1 January 2026"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "ips",
+          "expr": "coalesce(CAST(TRY_CAST(ip_count AS BIGINT) AS VARCHAR), '–')",
+          "label": {
+            "uk": "IP-адрес",
+            "en": "IP addresses"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "event_cnt > 0",
+      "order_by": "event_cnt DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "apnic-ukraine-isp-user-share",
+    "name": "APNIC Labs — estimated internet users per network (ISP market share) in Ukraine",
+    "name_uk": "APNIC Labs — частки ринку інтернет-провайдерів України",
+    "publisher": "APNIC Labs",
+    "publisher_uk": "APNIC Labs",
+    "category": "telecom",
+    "subcategory": "market-share",
+    "website": "https://stats.labs.apnic.net/aspop/?c=UA",
+    "docs_url": "https://labs.apnic.net/measurements/",
+    "license": "(C) APNIC — re-use with attribution permitted",
+    "license_uk": "© APNIC, використання з посиланням",
+    "business_value": "Estimated users and % of Ukraine's internet population per ISP (Kyivstar, Vodafone, lifecell, Ukrtelecom, regional ISPs) — the closest free proxy for ISP market share.",
+    "business_value_uk": "Скільки користувачів у Київстару, Vodafone, lifecell, Укртелекому та регіональних провайдерів — найближчий безкоштовний аналог часток ринку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (60-day rolling window)",
+    "tags": [
+      "internet",
+      "isp",
+      "market-share",
+      "users",
+      "asn",
+      "apnic"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://stats.labs.apnic.net/aspop/",
+      "params": {
+        "c": "UA",
+        "f": "j"
+      },
+      "records_path": "Data",
+      "key": [
+        "AS"
+      ]
+    },
+    "sample_fields": [
+      "rank",
+      "AS",
+      "Description",
+      "Users",
+      "Percent of CC Pop",
+      "Percent of Internet",
+      "Samples"
+    ],
+    "notes": "Estimates from Google-ad-based measurement over a 60-day window; ~1,000+ ASNs. Response is labelled ISO-8859-1 but is ASCII.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "Description",
+        "expr": "coalesce(CASE \"AS\" WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' END, nullif(trim(split_part(regexp_replace(Description, '^.*? - ', ''), ',', 1)), ''), Description)",
+        "label": {
+          "uk": "Оператор",
+          "en": "Operator"
+        }
+      },
+      "value": {
+        "key": "Users",
+        "label": {
+          "uk": "Користувачів (оцінка)",
+          "en": "Users (estimate)"
+        },
+        "format": "number",
+        "digits": 0,
+        "unit": "осіб"
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST(\"Percent of CC Pop\" AS VARCHAR), '–')",
+          "label": {
+            "uk": "Частка інтернет-аудиторії",
+            "en": "Share of Ukraine's users"
+          },
+          "format": "percent",
+          "digits": 1
+        }
+      ],
+      "where": "Users > 0 AND nullif(trim(Description), '') IS NOT NULL",
+      "order_by": "Users DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "apnic-ukraine-ipv6-adoption",
+    "name": "APNIC Labs — IPv6 capability of Ukrainian internet users (daily time series)",
+    "name_uk": "APNIC Labs — частка користувачів з IPv6 в Україні",
+    "publisher": "APNIC Labs",
+    "publisher_uk": "APNIC Labs",
+    "category": "telecom",
+    "subcategory": "internet-measurement",
+    "website": "https://stats.labs.apnic.net/ipv6/UA",
+    "docs_url": "https://data1.labs.apnic.net/ipv6-data-format.html",
+    "license": "(C) APNIC — re-use with attribution permitted",
+    "license_uk": "© APNIC, використання з посиланням",
+    "business_value": "Share of Ukrainian users who can reach IPv6-only services, daily with smoothing — decide whether dual-stack or IPv6-only infrastructure is safe for your audience.",
+    "business_value_uk": "Щоденна частка українців, яким доступні сервіси лише з IPv6, — вирішіть, чи безпечно переходити на dual-stack або чистий IPv6.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "internet",
+      "ipv6",
+      "adoption",
+      "apnic"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data1.labs.apnic.net/v6stats/v6economy/UA.json",
+      "records_path": "data",
+      "key": [
+        "date"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "date",
+      "raw.capable_pc",
+      "raw.preferred_pc",
+      "30.capable_pc",
+      "90.capable_pc",
+      "raw.seen"
+    ],
+    "notes": "~3.9 MB, one row per day since ~2012. Columns prefixed raw/10/30/60/90 = raw and N-day smoothed values; *_pc are percentages.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "month",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(date)] || ' ' || year(date)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "v6",
+        "expr": "\"30.capable_pc\"",
+        "label": {
+          "uk": "Користувачів з IPv6",
+          "en": "Users with IPv6"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "coalesce(CAST(round(\"30.capable_pc\" - (SELECT arg_max(p.\"30.capable_pc\", p.date) FROM t_apnic_ukraine_ipv6_adoption p WHERE p.date <= t_apnic_ukraine_ipv6_adoption.date - INTERVAL 1 YEAR), 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Зміна за рік",
+            "en": "Change year over year"
+          },
+          "format": "change",
+          "digits": 1,
+          "unit": "п.п.",
+          "better": "up"
+        }
+      ],
+      "where": "\"30.capable_pc\" IS NOT NULL AND date = (SELECT max(p.date) FROM t_apnic_ukraine_ipv6_adoption p WHERE date_trunc('month', p.date) = date_trunc('month', t_apnic_ukraine_ipv6_adoption.date))",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "worldbank-ukraine-ict-indicators",
+    "name": "World Bank (ITU data) — Ukraine mobile, fixed-line and broadband subscriptions",
+    "name_uk": "Світовий банк — абоненти мобільного зв'язку та інтернету в Україні",
+    "publisher": "World Bank / International Telecommunication Union",
+    "publisher_uk": "Світовий банк, Міжнародний союз електрозв'язку",
+    "category": "telecom",
+    "subcategory": "market-statistics",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official yearly counts and per-100-people rates of mobile, fixed-line and fixed-broadband subscriptions, plus secure servers, for Ukraine — the headline telecom market-size numbers for any pitch or plan.",
+    "business_value_uk": "Річна кількість абонентів мобільного, фіксованого й широкосмугового зв'язку на 100 жителів і захищених серверів — базові цифри ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "internet",
+      "mobile",
+      "broadband",
+      "penetration",
+      "itu",
+      "world-bank"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/IT.CEL.SETS.P2;IT.CEL.SETS;IT.NET.BBND;IT.MLT.MAIN.P2;IT.MLT.MAIN;IT.NET.SECR.P6;IT.NET.SECR",
+      "params": {
+        "date": "2000:2030",
+        "format": "json",
+        "per_page": "1000",
+        "source": "2"
+      },
+      "records_path": "1",
+      "key": [
+        "indicator_id",
+        "date"
+      ],
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.id": "country_id",
+          "country.value": "country_name"
+        }
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "size": 1000,
+        "max_pages": 3
+      }
+    },
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "Indicators: IT.CEL.SETS(.P2) mobile subscriptions (per 100); IT.NET.BBND fixed-broadband subscriptions; IT.MLT.MAIN(.P2) fixed telephone lines (per 100); IT.NET.SECR(.P6) secure internet servers (per million). Internet users % (IT.NET.USER.ZS) and broadband per 100 (IT.NET.BBND.P2) are already in worldbank-ukraine-ict-innovation-indicators (39-edu.json), so they are left out here. ITU is the underlying source (ITU DataHub itself has no documented public API).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator_id",
+        "expr": "CASE indicator_id WHEN 'IT.CEL.SETS' THEN 'Мобільних абонентів, млн' WHEN 'IT.CEL.SETS.P2' THEN 'Мобільних абонентів на 100 жителів' WHEN 'IT.NET.BBND' THEN 'Абонентів фіксованого інтернету, млн' WHEN 'IT.MLT.MAIN' THEN 'Стаціонарних телефонів, млн' WHEN 'IT.MLT.MAIN.P2' THEN 'Стаціонарних телефонів на 100 жителів' WHEN 'IT.NET.SECR' THEN 'Захищених інтернет-серверів, тис.' WHEN 'IT.NET.SECR.P6' THEN 'Захищених серверів на 1 млн жителів' END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "round(value / (CASE indicator_id WHEN 'IT.CEL.SETS' THEN 1000000.0 WHEN 'IT.NET.BBND' THEN 1000000.0 WHEN 'IT.MLT.MAIN' THEN 1000000.0 WHEN 'IT.NET.SECR' THEN 1000.0 ELSE 1 END), 2)",
+        "label": {
+          "uk": "Останнє значення",
+          "en": "Latest"
+        },
+        "format": "number"
+      },
+      "date": {
+        "key": "date",
+        "expr": "date || ' р.'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "coalesce(CAST(round((SELECT max(p.value) FROM t_worldbank_ukraine_ict_indicators p WHERE p.indicator_id = t_worldbank_ukraine_ict_indicators.indicator_id AND TRY_CAST(p.date AS INT) = TRY_CAST(t_worldbank_ukraine_ict_indicators.date AS INT) - 1) / (CASE indicator_id WHEN 'IT.CEL.SETS' THEN 1000000.0 WHEN 'IT.NET.BBND' THEN 1000000.0 WHEN 'IT.MLT.MAIN' THEN 1000000.0 WHEN 'IT.NET.SECR' THEN 1000.0 ELSE 1 END), 2) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Роком раніше",
+            "en": "Previous year"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "value IS NOT NULL AND indicator_id IN ('IT.CEL.SETS','IT.CEL.SETS.P2','IT.NET.BBND','IT.MLT.MAIN','IT.MLT.MAIN.P2','IT.NET.SECR','IT.NET.SECR.P6') AND date = (SELECT max(p.date) FROM t_worldbank_ukraine_ict_indicators p WHERE p.indicator_id = t_worldbank_ukraine_ict_indicators.indicator_id AND p.value IS NOT NULL)",
+      "order_by": "list_position(['IT.CEL.SETS','IT.CEL.SETS.P2','IT.NET.BBND','IT.MLT.MAIN','IT.MLT.MAIN.P2','IT.NET.SECR','IT.NET.SECR.P6'], indicator_id) ASC",
+      "limit": 7
+    }
+  },
+  {
+    "id": "mlab-ukraine-speed-daily-2023",
+    "name": "M-Lab NDT — daily download/upload speed and latency statistics for Ukraine (2023)",
+    "name_uk": "M-Lab — швидкість інтернету в Україні у 2023 році",
+    "publisher": "Measurement Lab (M-Lab)",
+    "publisher_uk": "Measurement Lab (M-Lab)",
+    "category": "telecom",
+    "subcategory": "internet-measurement",
+    "website": "https://www.measurementlab.net/",
+    "docs_url": "https://github.com/m-lab/stats-pipeline",
+    "license": "CC0 (M-Lab data)",
+    "license_uk": "Відкриті дані (CC0)",
+    "business_value": "Median and quartile download/upload speeds and latency of Ukrainian users for every day of 2023 — a wartime baseline for broadband quality comparisons.",
+    "business_value_uk": "Медіанна швидкість і затримка інтернету за кожен день 2023 року — воєнна точка відліку для порівняння якості зв'язку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "frozen (the public stats pipeline stopped publishing in March 2024)",
+    "tags": [
+      "internet",
+      "speed",
+      "latency",
+      "ndt",
+      "m-lab"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://statistics.measurementlab.net/v0/EU/UA/2023/histogram_daily_stats.json",
+      "records_path": "",
+      "key": [
+        "date",
+        "bucket_min"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "bucket_min",
+      "bucket_max",
+      "download_MED",
+      "download_Q25",
+      "download_Q75",
+      "upload_MED",
+      "download_minRTT_MED",
+      "dl_samples_day"
+    ],
+    "notes": "~2.7k rows = 8 histogram buckets x 343 days; the daily summary columns (download_MED etc.) repeat on each bucket row. Other years: swap 2023 for 2020-2022 (full) or 2024 (Jan-Mar only). Fresh M-Lab data is only in BigQuery (measurement-lab.ndt), which needs a Google Cloud project.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "month",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][month(date)] || ' ' || year(date)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "dl",
+        "expr": "(SELECT median(p.download_MED) FROM t_mlab_ukraine_speed_daily_2023 p WHERE p.bucket_min = 0 AND month(p.date) = month(t_mlab_ukraine_speed_daily_2023.date))",
+        "label": {
+          "uk": "Завантаження (медіана)",
+          "en": "Download (median)"
+        },
+        "format": "number",
+        "unit": "Мбіт/с",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ul",
+          "expr": "coalesce(CAST(round((SELECT median(p.upload_MED) FROM t_mlab_ukraine_speed_daily_2023 p WHERE p.bucket_min = 0 AND month(p.date) = month(t_mlab_ukraine_speed_daily_2023.date)), 1) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Віддача (медіана)",
+            "en": "Upload (median)"
+          },
+          "format": "number",
+          "unit": "Мбіт/с",
+          "digits": 1
+        },
+        {
+          "key": "tests",
+          "expr": "coalesce(CAST((SELECT sum(p.dl_samples_day) FROM t_mlab_ukraine_speed_daily_2023 p WHERE p.bucket_min = 0 AND month(p.date) = month(t_mlab_ukraine_speed_daily_2023.date)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Тестів за місяць",
+            "en": "Tests in month"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "bucket_min = 0 AND date = (SELECT min(p.date) FROM t_mlab_ukraine_speed_daily_2023 p WHERE month(p.date) = month(t_mlab_ukraine_speed_daily_2023.date))",
+      "order_by": "date DESC"
+    }
+  },
+  {
+    "id": "cert-ua-cyber-threat-advisories",
+    "name": "CERT-UA — cyber threat advisories and incident reports",
+    "name_uk": "CERT-UA — оповіщення про кіберзагрози та кібератаки",
+    "publisher": "CERT-UA (State Service of Special Communications and Information Protection)",
+    "publisher_uk": "CERT-UA, Держспецзв’язку",
+    "category": "telecom",
+    "subcategory": "cybersecurity",
+    "website": "https://cert.gov.ua/",
+    "docs_url": "https://cert.gov.ua/articles",
+    "license": "Public information (cert.gov.ua)",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official CERT-UA write-ups of phishing and malware campaigns (UAC-xxxx) targeting Ukrainian organizations, with indicators — know which lures and tools are hitting businesses like yours.",
+    "business_value_uk": "Розбори фішингових і шкідливих кампаній проти українських організацій з індикаторами — знайте, чим атакують бізнес, як ваш.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "irregular (several per month)",
+    "tags": [
+      "cybersecurity",
+      "threat-intelligence",
+      "phishing",
+      "malware",
+      "cert-ua"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://cert.gov.ua/api/articles/all",
+      "params": {
+        "lang": "uk"
+      },
+      "headers": {
+        "Accept": "application/json"
+      },
+      "records_path": "items",
+      "key": [
+        "id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 12
+      }
+    },
+    "sample_fields": [
+      "id",
+      "date",
+      "title",
+      "description",
+      "tags"
+    ],
+    "notes": "5 articles per page (0-based page param), ~226 total. The origin caches its last response for ~2-3 s regardless of the query string, so pages requested at the default 0.6 s spacing often come back repeated: one fetch of 12 pages yields ~35-50 distinct recent articles (newest always included); the id key dedups and history accumulates across 6-hourly refreshes. Requests spaced 4 s apart page correctly. RSS (https://cert.gov.ua/api/articles/rss) carries only the latest 9. description is HTML. Without Accept: application/json the API answers XML. Article page: https://cert.gov.ua/article/{id}.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title"
+      },
+      "date": {
+        "key": "date",
+        "expr": "try_strptime(date, '%d.%m.%Y')",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "about",
+          "expr": "regexp_replace(trim(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(regexp_replace(description, '<[^>]+>', ' ', 'g'), '&#8220;', '“'), '&#8221;', '”'), '&#8217;', '’'), '&#8211;', '–'), '&#8230;', '…'), '&hellip;', '…'), '&nbsp;', ' '), '&#171;', '«'), '&#187;', '»'), '&quot;', '\"'), '&amp;', '&'), '\\s+', ' ', 'g'), '\\s*\\[…\\]\\s*$', '')), '^(.{170})..+$', '\\1…')",
+          "label": {
+            "uk": "Суть",
+            "en": "Summary"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://cert.gov.ua/article/' || id",
+        "label": {
+          "uk": "Читати на CERT-UA",
+          "en": "Read on CERT-UA"
+        },
+        "format": "link"
+      },
+      "where": "coalesce(title, '') <> '' AND rowid = (SELECT min(p.rowid) FROM t_cert_ua_cyber_threat_advisories p WHERE p.id = t_cert_ua_cyber_threat_advisories.id)",
+      "order_by": "try_strptime(date, '%d.%m.%Y') DESC, id DESC"
+    }
+  },
+  {
+    "id": "brdo-fixed-internet-coverage-settlements",
+    "name": "BRDO connectivity map — fixed-internet availability and speed per settlement",
+    "name_uk": "BRDO — дротовий інтернет і швидкість по населених пунктах",
+    "publisher": "BRDO (Better Regulation Delivery Office)",
+    "publisher_uk": "Офіс ефективного регулювання (BRDO)",
+    "category": "telecom",
+    "subcategory": "broadband-coverage",
+    "website": "https://connectivity.brdo.com.ua/",
+    "docs_url": "https://connectivity.brdo.com.ua/",
+    "license": "Public web map data (attribution to BRDO; Ookla-derived metrics)",
+    "license_uk": "Публічна мапа, з посиланням на BRDO",
+    "business_value": "For every Ukrainian village and town (KATOTTG): whether fixed internet is present and measured download speed — find underserved settlements for ISP expansion or plan remote-work locations.",
+    "business_value_uk": "Чи є дротовий інтернет і яка швидкість у кожному селі й місті — білі плями для провайдерів і вибір місця для віддаленої роботи.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "periodic (Ookla quarterly tiles + operator data)",
+    "tags": [
+      "broadband",
+      "coverage",
+      "fixed-internet",
+      "settlements",
+      "katottg",
+      "ookla"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://connectivity.brdo.com.ua/api/coverage/settlements",
+      "records_path": "settlements",
+      "key": [
+        "katottg_4"
+      ]
+    },
+    "sample_fields": [
+      "katottg_4",
+      "oblast",
+      "rayon",
+      "hromada",
+      "settlement",
+      "locality_type",
+      "is_fixed",
+      "ookla_class",
+      "d_mbps",
+      "ookla_tests",
+      "ookla_devices",
+      "hidden"
+    ],
+    "notes": "Undocumented JSON behind the public map (~5 MB, ~28k settlements). hidden=1 marks occupied/excluded territory with no metrics. minx/miny/maxx/maxy = settlement bounding box.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "settlement",
+        "expr": "CASE locality_type WHEN 'місто' THEN 'м. ' WHEN 'село' THEN 'с. ' WHEN 'селище' THEN 'сел. ' WHEN 'селище міського типу' THEN 'смт ' ELSE '' END || settlement"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(hromada), '') || ' громада', CASE WHEN oblast = 'Київ' THEN NULL ELSE nullif(trim(oblast), '') || ' обл.' END)",
+        "label": {
+          "uk": "Громада",
+          "en": "Community"
+        }
+      },
+      "value": {
+        "key": "d_mbps",
+        "label": {
+          "uk": "Середня швидкість",
+          "en": "Average speed"
+        },
+        "format": "number",
+        "unit": "Мбіт/с",
+        "digits": 0
+      },
+      "badge": {
+        "key": "is_fixed",
+        "expr": "CAST(is_fixed AS VARCHAR)",
+        "label": {
+          "uk": "Фіксований інтернет",
+          "en": "Fixed internet"
+        },
+        "map": {
+          "1": {
+            "uk": "Є фіксований інтернет",
+            "en": "Has fixed internet"
+          },
+          "0": {
+            "uk": "Немає фіксованого",
+            "en": "No fixed internet"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "ookla_tests",
+          "label": {
+            "uk": "Тестів швидкості",
+            "en": "Speed tests"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "ookla_devices",
+          "label": {
+            "uk": "Пристроїв",
+            "en": "Devices"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "hidden = 0 AND d_mbps IS NOT NULL AND nullif(trim(settlement), '') IS NOT NULL",
+      "order_by": "ookla_tests DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "brdo-social-facilities-connectivity",
+    "name": "BRDO connectivity map — internet connection status of schools, libraries, clinics and other social facilities",
+    "name_uk": "BRDO — інтернет у школах, лікарнях і бібліотеках",
+    "publisher": "BRDO (Better Regulation Delivery Office)",
+    "publisher_uk": "Офіс ефективного регулювання (BRDO)",
+    "category": "telecom",
+    "subcategory": "broadband-coverage",
+    "website": "https://connectivity.brdo.com.ua/",
+    "docs_url": "https://connectivity.brdo.com.ua/",
+    "license": "Public web map data (attribution to BRDO)",
+    "license_uk": "Публічна мапа, з посиланням на BRDO",
+    "business_value": "~30k public facilities with location and connection status — a ready lead list for ISPs bidding on state connectivity tenders and for EdTech/MedTech rollouts.",
+    "business_value_uk": "Близько 30 тис. шкіл, бібліотек і лікарень з адресами та статусом підключення — готова база клієнтів для провайдерів і EdTech/MedTech.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "periodic (last export 2026-09-17)",
+    "tags": [
+      "broadband",
+      "schools",
+      "libraries",
+      "healthcare",
+      "social-facilities",
+      "prozorro"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://connectivity.brdo.com.ua/api/facilities",
+      "records_path": "features",
+      "key": [
+        "facility_id"
+      ]
+    },
+    "sample_fields": [
+      "facility_id",
+      "name",
+      "domain",
+      "type",
+      "oblast",
+      "hromada",
+      "settlement",
+      "edrpou",
+      "status",
+      "provider",
+      "provider_edrpou",
+      "speed",
+      "technology",
+      "price",
+      "tender",
+      "_lon",
+      "_lat"
+    ],
+    "notes": "Undocumented GeoJSON behind the public map (~4 MB). status: prozorro (a Prozorro internet-service contract was found, ~2k) / spending (treasury payments to a provider found, ~2.4k) / none (no evidence of a paid connection, ~25k); where a Prozorro contract exists the feature also carries tender, provider (+EDRPOU), speed, technology and monthly price. The full XLSX export is listed in /downloads/manifest.json under a changing filename.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "concat_ws(', ', nullif(trim(regexp_replace(settlement, '\\s*\\(.*\\)\\s*$', '')), ''), CASE WHEN oblast LIKE 'м.%' THEN NULL ELSE nullif(trim(oblast), '') || ' обл.' END)",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "value": {
+        "key": "price",
+        "label": {
+          "uk": "Ціна за місяць",
+          "en": "Monthly price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "domain",
+        "label": {
+          "uk": "Сфера",
+          "en": "Sector"
+        },
+        "map": {
+          "освіта": {
+            "uk": "Освіта",
+            "en": "Education"
+          },
+          "медицина": {
+            "uk": "Медицина",
+            "en": "Healthcare"
+          },
+          "культура": {
+            "uk": "Культура",
+            "en": "Culture"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "provider",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(provider), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi')",
+          "label": {
+            "uk": "Провайдер",
+            "en": "Provider"
+          }
+        },
+        {
+          "key": "speed",
+          "label": {
+            "uk": "Швидкість",
+            "en": "Speed"
+          },
+          "format": "number",
+          "unit": "Мбіт/с",
+          "digits": 0
+        },
+        {
+          "key": "technology",
+          "label": {
+            "uk": "Технологія",
+            "en": "Technology"
+          },
+          "map": {
+            "fiber_optic": {
+              "uk": "Оптика",
+              "en": "Fiber"
+            },
+            "pon": {
+              "uk": "Оптика (PON)",
+              "en": "Fiber (PON)"
+            },
+            "gpon": {
+              "uk": "Оптика (GPON)",
+              "en": "Fiber (GPON)"
+            },
+            "ftth": {
+              "uk": "Оптика до будівлі",
+              "en": "Fiber to the building"
+            },
+            "ethernet": {
+              "uk": "Кабель Ethernet",
+              "en": "Ethernet cable"
+            },
+            "satellite": {
+              "uk": "Супутник",
+              "en": "Satellite"
+            },
+            "other": {
+              "uk": "Інше",
+              "en": "Other"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "tender",
+        "expr": "CASE WHEN tender LIKE 'UA-%' THEN 'https://prozorro.gov.ua/tender/' || tender END",
+        "label": {
+          "uk": "Закупівля в Prozorro",
+          "en": "Prozorro tender"
+        },
+        "format": "link"
+      },
+      "where": "status = 'prozorro' AND price > 0",
+      "order_by": "tender DESC"
+    }
+  },
+  {
+    "id": "chernivtsi-oda-broadband-coverage-settlements",
+    "name": "Chernivtsi Region — broadband internet coverage of settlements",
+    "name_uk": "Чернівецька ОДА — покриття інтернетом населених пунктів",
+    "publisher": "Chernivtsi Regional State Administration",
+    "publisher_uk": "Чернівецька обласна державна адміністрація",
+    "category": "telecom",
+    "subcategory": "broadband-coverage",
+    "website": "https://data.gov.ua/dataset/7dd8786a-12bb-48c4-86c3-51f8340af50e",
+    "docs_url": "https://data.gov.ua/dataset/7dd8786a-12bb-48c4-86c3-51f8340af50e",
+    "license": "Open data (data.gov.ua, CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Settlement-level fixed and mobile broadband availability in Chernivtsi region — targets for regional ISPs and a check before opening a site in a village.",
+    "business_value_uk": "Де на Буковині є фіксований і мобільний інтернет — цілі для регіональних провайдерів і перевірка перед відкриттям точки в селі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last 2026-07-01)",
+    "tags": [
+      "broadband",
+      "coverage",
+      "settlements",
+      "chernivtsi",
+      "regional"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7dd8786a-12bb-48c4-86c3-51f8340af50e",
+        "resource": {
+          "index": 0
+        }
+      },
+      "key": [
+        "CATUTTC"
+      ]
+    },
+    "sample_fields": [
+      "CATUTTC",
+      "addressAdminUnitL4",
+      "addressPostName",
+      "status",
+      "Lat",
+      "Long"
+    ],
+    "notes": "~420 settlements with KATOTTG code, coordinates and a status like 'Є оптика (Ookla >100mbps)'. Only oblast that publishes this on data.gov.ua as of 2026-09; for national coverage see brdo-fixed-internet-coverage-settlements.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "addressPostName"
+      },
+      "subtitle": {
+        "key": "hromada",
+        "expr": "nullif(trim(addressAdminUnitL4), '') || ' громада'",
+        "label": {
+          "uk": "Громада",
+          "en": "Community"
+        }
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Покриття",
+          "en": "Coverage"
+        },
+        "map": {
+          "Немає оптики або даних": {
+            "uk": "Немає оптики",
+            "en": "No fiber"
+          },
+          "Є інший фікс.інтернет": {
+            "uk": "Інший фіксований інтернет",
+            "en": "Other fixed internet"
+          },
+          "Є оптика (1-Т та Ookla)": {
+            "uk": "Є оптика",
+            "en": "Has fiber"
+          },
+          "Є оптика (1-Т)": {
+            "uk": "Є оптика",
+            "en": "Has fiber"
+          },
+          "Є оптика (Ookla >30mbps)": {
+            "uk": "Оптика, понад 30 Мбіт/с",
+            "en": "Fiber, 30+ Mbps"
+          },
+          "Є оптика (Ookla >100mbps)": {
+            "uk": "Оптика, понад 100 Мбіт/с",
+            "en": "Fiber, 100+ Mbps"
+          }
+        }
+      },
+      "where": "nullif(trim(addressPostName), '') IS NOT NULL",
+      "order_by": "list_position(['Немає оптики або даних','Є інший фікс.інтернет','Є оптика (1-Т)','Є оптика (1-Т та Ookla)','Є оптика (Ookla >30mbps)','Є оптика (Ookla >100mbps)'], status) ASC, addressPostName ASC"
+    }
+  },
+  {
+    "id": "ioda-ukraine-isp-outage-events",
+    "name": "IODA — internet outage events per Ukrainian network (ASN)",
+    "name_uk": "IODA — збої інтернету у провайдерів",
+    "publisher": "Georgia Tech Internet Intelligence Lab (IODA)",
+    "publisher_uk": "Технологічний інститут Джорджії (IODA)",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://ioda.inetintel.cc.gatech.edu/country/UA",
+    "docs_url": "https://api.ioda.inetintel.cc.gatech.edu/v2/",
+    "license": "IODA terms (free for research and non-commercial use, attribution)",
+    "license_uk": "Умови IODA: для досліджень і некомерційного використання",
+    "business_value": "When exactly each Ukrainian ISP or hosting provider went offline and for how long — check a provider's track record or match customer complaints to a network failure.",
+    "business_value_uk": "Коли саме і як довго кожен провайдер чи хостер був офлайн — перевірте надійність оператора або зіставте скарги клієнтів зі збоєм.",
+    "refresh_seconds": 1800,
+    "volatile": true,
+    "upstream_refresh": "realtime (5-minute bins)",
+    "tags": [
+      "internet",
+      "outages",
+      "isp",
+      "asn",
+      "reliability",
+      "ioda"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events",
+      "params": {
+        "entityType": "asn",
+        "relatedTo": "country/UA",
+        "from": "1767225600",
+        "until": "2000000000",
+        "limit": "500"
+      },
+      "records_path": "data",
+      "key": [
+        "location",
+        "datasource",
+        "method",
+        "start"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 0,
+        "max_pages": 30
+      }
+    },
+    "sample_fields": [
+      "location",
+      "location_name",
+      "datasource",
+      "method",
+      "start",
+      "duration",
+      "score"
+    ],
+    "notes": "IODA requires absolute unix 'from'/'until'; until may be in the future (2000000000 = 2033) so the window stays open, but 'from' is pinned to 2026-01-01 (1767225600) — bump it each January to keep the pull small. ~7.4k events Jan-Sep 2026 (15 pages of 500, results are oldest-first, so max_pages must cover the whole window — 30 pages allows ~15k). location = asn/<number>; location_name carries the AS name. Events overlapping the window start (overlaps_window=true) may begin before 2026-01-01.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "isp",
+        "expr": "coalesce(CASE TRY_CAST(split_part(location_name[3:], ' ', 1) AS BIGINT) WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' END, (SELECT nullif(trim(s.org), '') FROM t_ioda_ukraine_isp_outage_summary s WHERE TRY_CAST(s.asn AS BIGINT) = TRY_CAST(split_part(location_name[3:], ' ', 1) AS BIGINT) LIMIT 1), location_name)"
+      },
+      "value": {
+        "key": "hours",
+        "expr": "round(duration / 3600.0, 1)",
+        "label": {
+          "uk": "Тривалість",
+          "en": "Duration"
+        },
+        "format": "number",
+        "unit": "год",
+        "digits": 1
+      },
+      "date": {
+        "key": "start",
+        "expr": "timezone('Europe/Kyiv', to_timestamp(start))",
+        "label": {
+          "uk": "Початок",
+          "en": "Started"
+        },
+        "format": "datetime"
+      },
+      "meta": [
+        {
+          "key": "datasource",
+          "label": {
+            "uk": "Що сталося",
+            "en": "What happened"
+          },
+          "map": {
+            "bgp": {
+              "uk": "Мережі провайдерів недоступні",
+              "en": "Provider networks unreachable"
+            },
+            "ping-slash24": {
+              "uk": "Пристрої не відповідають",
+              "en": "Devices stopped responding"
+            },
+            "merit-nt": {
+              "uk": "Різко впав трафік",
+              "en": "Traffic dropped sharply"
+            },
+            "gtr": {
+              "uk": "Впав трафік Google",
+              "en": "Google traffic dropped"
+            }
+          }
+        }
+      ],
+      "where": "duration > 0 AND duration <= 2592000",
+      "order_by": "start DESC"
+    }
+  },
+  {
+    "id": "ooni-ukraine-website-blocking-by-domain",
+    "name": "OONI — website reachability and blocking measured from Ukraine, per domain (last ~6 months)",
+    "name_uk": "OONI — заблоковані сайти в Україні",
+    "publisher": "Open Observatory of Network Interference (OONI)",
+    "publisher_uk": "OONI",
+    "category": "telecom",
+    "subcategory": "internet-censorship",
+    "website": "https://explorer.ooni.org/country/UA",
+    "docs_url": "https://api.ooni.io/apidocs/",
+    "license": "CC BY-SA 4.0 (OONI data)",
+    "license_uk": "Відкриті дані (CC BY-SA 4.0)",
+    "business_value": "Which websites are blocked or unreliable from Ukrainian networks (sanctioned Russian media, unlicensed gambling, etc.) — check before building a business on a platform, ad network or payment page.",
+    "business_value_uk": "Які сайти недоступні чи блокуються з українських мереж — перевірте платформу, рекламну мережу чи платіжну сторінку до запуску.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (rolling window)",
+    "tags": [
+      "internet",
+      "blocking",
+      "censorship",
+      "websites",
+      "sanctions",
+      "ooni"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ooni.io/api/v1/aggregation",
+      "params": {
+        "probe_cc": "UA",
+        "test_name": "web_connectivity",
+        "axis_x": "domain"
+      },
+      "records_path": "result",
+      "key": [
+        "domain"
+      ]
+    },
+    "sample_fields": [
+      "domain",
+      "measurement_count",
+      "ok_count",
+      "anomaly_count",
+      "confirmed_count",
+      "failure_count"
+    ],
+    "notes": "~2.8k domains; confirmed_count > 0 means a blockpage was fingerprinted (~240 domains). Without since/until OONI aggregates its default trailing window (~180 days). Query takes ~20 s server-side.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "domain",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        }
+      },
+      "value": {
+        "key": "confirmed_count",
+        "label": {
+          "uk": "Підтверджених блокувань",
+          "en": "Confirmed blocks"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "coalesce(CAST(round(100.0 * anomaly_count / nullif(measurement_count, 0)) AS VARCHAR), '–')",
+          "label": {
+            "uk": "Недоступний у перевірках",
+            "en": "Unreachable in tests"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        {
+          "key": "measurement_count",
+          "expr": "coalesce(CAST(measurement_count AS VARCHAR), '–')",
+          "label": {
+            "uk": "Перевірок",
+            "en": "Tests"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "confirmed_count > 0",
+      "order_by": "confirmed_count DESC, anomaly_count DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ooni-ukraine-web-connectivity-daily",
+    "name": "OONI — daily web-connectivity test outcomes in Ukraine",
+    "name_uk": "OONI — доступність сайтів в Україні щодня",
+    "publisher": "Open Observatory of Network Interference (OONI)",
+    "publisher_uk": "OONI",
+    "category": "telecom",
+    "subcategory": "internet-censorship",
+    "website": "https://explorer.ooni.org/country/UA",
+    "docs_url": "https://api.ooni.io/apidocs/",
+    "license": "CC BY-SA 4.0 (OONI data)",
+    "license_uk": "Відкриті дані (CC BY-SA 4.0)",
+    "business_value": "Daily count of OK, anomalous and confirmed-blocked website tests from Ukraine — spots new blocking waves or network interference on the day they start.",
+    "business_value_uk": "Щоденна кількість успішних, аномальних і заблокованих перевірок сайтів — нові хвилі блокувань видно вже в перший день.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "internet",
+      "blocking",
+      "censorship",
+      "time-series",
+      "ooni"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ooni.io/api/v1/aggregation",
+      "params": {
+        "probe_cc": "UA",
+        "test_name": "web_connectivity",
+        "axis_x": "measurement_start_day"
+      },
+      "records_path": "result",
+      "key": [
+        "measurement_start_day"
+      ]
+    },
+    "sample_fields": [
+      "measurement_start_day",
+      "measurement_count",
+      "ok_count",
+      "anomaly_count",
+      "confirmed_count",
+      "failure_count"
+    ],
+    "notes": "Trailing ~180 days per pull; the lake keeps older days as the window rolls forward. The current day is partial.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "day(measurement_start_day) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(measurement_start_day)] || ' ' || year(measurement_start_day)",
+        "label": {
+          "uk": "День",
+          "en": "Day"
+        }
+      },
+      "value": {
+        "key": "anomaly",
+        "expr": "round(100.0 * anomaly_count / nullif(measurement_count, 0), 1)",
+        "label": {
+          "uk": "Сайтів із перешкодами",
+          "en": "Sites with interference"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "confirmed_count",
+          "expr": "coalesce(CAST(confirmed_count AS VARCHAR), '–')",
+          "label": {
+            "uk": "Підтверджених блокувань",
+            "en": "Confirmed blocks"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "measurement_count",
+          "expr": "coalesce(CAST(measurement_count AS VARCHAR), '–')",
+          "label": {
+            "uk": "Перевірок",
+            "en": "Tests"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "measurement_count > 0",
+      "order_by": "measurement_start_day DESC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "czo-qualified-trust-service-providers",
+    "name": "Central Certification Authority — qualified electronic trust service providers (e-signature issuers)",
+    "name_uk": "ЦЗО — хто видає кваліфікований електронний підпис",
+    "publisher": "Central Certification Authority (ЦЗО), Ministry of Digital Transformation",
+    "publisher_uk": "Центральний засвідчувальний орган, Мінцифри",
+    "category": "telecom",
+    "subcategory": "trust-services",
+    "website": "https://czo.gov.ua/ca-registry",
+    "docs_url": "https://czo.gov.ua/trustedlist",
+    "license": "Public register (czo.gov.ua)",
+    "license_uk": "Публічний реєстр",
+    "business_value": "The official list of providers that can issue qualified e-signatures and e-seals (KEP) valid for tax filings, e-contracts and Diia — pick a provider or verify one before accepting signed documents.",
+    "business_value_uk": "Офіційний перелік тих, хто видає КЕП для звітності, е-договорів і Дії — оберіть надавача або перевірте підпис контрагента.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "on change",
+    "tags": [
+      "e-signature",
+      "kep",
+      "trust-services",
+      "pki",
+      "digital-identity",
+      "czo"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://czo.gov.ua/ca-registry",
+      "selectors": {
+        "rows": "table tr"
+      },
+      "key": [
+        "legal_entity",
+        "provider_name"
+      ],
+      "transform": {
+        "drop": [
+          "col_1"
+        ],
+        "rename": {
+          "Назва юридичної особи": "legal_entity",
+          "Назва кваліфікованого надавача електронних довірчих послуг": "provider_name"
+        }
+      }
+    },
+    "sample_fields": [
+      "legal_entity",
+      "provider_name"
+    ],
+    "notes": "~24 active qualified providers (banks, tax service, Diia, commercial CAs). The machine-readable ETSI Trusted List with services, statuses and CA certificates is https://czo.gov.ua/download/tl/TL-UA.xml (~0.7 MB, deeply nested XML).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entity",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(legal_entity), '\\s+', ' ', 'g'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'фізична особа\\s*-\\s*підприємець', 'ФОП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'державне підприємство', 'ДП', 'gi'), '^КНЕДП\\s+', '')"
+      },
+      "subtitle": {
+        "key": "brand",
+        "expr": "CASE WHEN regexp_matches(trim(regexp_replace(provider_name, '^\\s*Кваліфікований надавач електронних довірчих послуг\\s*[–-]?\\s*', '')), '^([\"«“]|[A-ZА-ЯІЇЄҐ]{2,}[\\s\"«“])') AND position(lower(regexp_replace(regexp_replace(trim(regexp_replace(provider_name, '^\\s*Кваліфікований надавач електронних довірчих послуг\\s*[–-]?\\s*', '')), '^([TТ][OО][BВ]|АТ|ДП)\\s+', ''), '[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]', '', 'g')) IN lower(regexp_replace(legal_entity, '[^0-9A-Za-zА-Яа-яІіЇїЄєҐґ]', '', 'g'))) = 0 THEN regexp_replace(trim(regexp_replace(provider_name, '^\\s*Кваліфікований надавач електронних довірчих послуг\\s*[–-]?\\s*', '')), '^[\"«“]([^\"«“»”]*)[\"»”]$', '\\1') END",
+        "label": {
+          "uk": "Сервіс",
+          "en": "Service"
+        }
+      },
+      "where": "nullif(trim(provider_name), '') IS NOT NULL AND nullif(trim(legal_entity), '') IS NOT NULL AND provider_name <> 'Назва кваліфікованого надавача електронних довірчих послуг'"
+    }
+  },
+  {
+    "id": "cloudflare-radar-ukraine-outages",
+    "name": "Cloudflare Radar — verified internet outages in Ukraine",
+    "name_uk": "Cloudflare Radar — підтверджені збої інтернету в Україні",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://radar.cloudflare.com/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/annotations/subresources/outages/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "Manually verified outage records for Ukraine with cause (power outage, cable cut, military action), scope and affected ASNs — context for traffic or revenue drops.",
+    "business_value_uk": "Перевірені вручну збої з причиною (знеструмлення, обрив кабелю, бойові дії) та мережами — пояснення падіння трафіку чи виручки.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "internet",
+      "outages",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/annotations/outages",
+      "params": {
+        "location": "UA",
+        "limit": "500",
+        "format": "json"
+      },
+      "records_path": "result.annotations",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "startDate",
+      "endDate",
+      "outage.outageCause",
+      "outage.outageType",
+      "scope",
+      "asns",
+      "locations",
+      "description"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. Without dateRange the API returns the trailing 364 days."
+  },
+  {
+    "id": "cloudflare-radar-ukraine-traffic-anomalies",
+    "name": "Cloudflare Radar — traffic anomalies in Ukraine (country and ISP level)",
+    "name_uk": "Cloudflare Radar — аномалії інтернет-трафіку в Україні",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "internet-outages",
+    "website": "https://radar.cloudflare.com/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/traffic_anomalies/methods/get/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "Automatically detected traffic drops for Ukraine and individual Ukrainian ISPs — an early warning that customers in a region or on a given operator's network cannot reach you.",
+    "business_value_uk": "Автоматично виявлені провали трафіку по країні й окремих операторах — ранній сигнал, що клієнти в регіоні не можуть до вас дістатися.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "internet",
+      "outages",
+      "anomalies",
+      "isp",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/traffic_anomalies",
+      "params": {
+        "location": "UA",
+        "dateRange": "52w",
+        "limit": "500",
+        "format": "json"
+      },
+      "records_path": "result.trafficAnomalies",
+      "key": [
+        "uuid"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "uuid",
+      "type",
+      "status",
+      "startDate",
+      "endDate",
+      "asnDetails.asn",
+      "asnDetails.name",
+      "locationDetails.code",
+      "visibleInDataSources"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. type = LOCATION or AS; status = VERIFIED / UNVERIFIED."
+  },
+  {
+    "id": "cloudflare-radar-ukraine-top-domains",
+    "name": "Cloudflare Radar — most popular domains in Ukraine",
+    "name_uk": "Cloudflare Radar — найпопулярніші домени в Україні",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "web-usage",
+    "website": "https://radar.cloudflare.com/domains/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/ranking/methods/top/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "The top 100 domains Ukrainians actually use (from 1.1.1.1 DNS) with categories — where your audience spends time and which platforms to advertise on.",
+    "business_value_uk": "Топ-100 доменів, якими реально користуються українці, з категоріями — де проводить час ваша аудиторія і де варто рекламуватися.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "web",
+      "domains",
+      "ranking",
+      "audience",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/ranking/top",
+      "params": {
+        "location": "UA",
+        "limit": "100",
+        "format": "json"
+      },
+      "records_path": "result.top_0",
+      "key": [
+        "domain"
+      ]
+    },
+    "sample_fields": [
+      "rank",
+      "domain",
+      "categories"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. "
+  },
+  {
+    "id": "cloudflare-radar-ukraine-isp-speed",
+    "name": "Cloudflare Radar — speed test results by Ukrainian ISP",
+    "name_uk": "Cloudflare Radar — швидкість інтернету за провайдерами",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "internet-measurement",
+    "website": "https://radar.cloudflare.com/quality/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/quality/subresources/speed/subresources/top/methods/ases/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "Median download/upload bandwidth, latency and jitter per Ukrainian ISP from speed.cloudflare.com tests — pick the fastest provider for an office or compare your own network.",
+    "business_value_uk": "Медіанна швидкість, затримка й джитер кожного провайдера — оберіть найшвидшого для офісу або порівняйте власну мережу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (trailing window)",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "internet",
+      "speed",
+      "latency",
+      "isp",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/quality/speed/top/ases",
+      "params": {
+        "location": "UA",
+        "limit": "100",
+        "orderBy": "BANDWIDTH_DOWNLOAD",
+        "format": "json"
+      },
+      "records_path": "result.top_0",
+      "key": [
+        "clientASN"
+      ]
+    },
+    "sample_fields": [
+      "clientASN",
+      "clientASName",
+      "bandwidthDownload",
+      "bandwidthUpload",
+      "latencyIdle",
+      "latencyLoaded",
+      "jitterIdle",
+      "numTests",
+      "rankPower"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. Metrics are strings in Mbps / ms."
+  },
+  {
+    "id": "cloudflare-radar-ukraine-isp-traffic-share",
+    "name": "Cloudflare Radar — share of Ukrainian HTTP traffic by ISP",
+    "name_uk": "Cloudflare Radar — частки провайдерів у трафіку України",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "market-share",
+    "website": "https://radar.cloudflare.com/traffic/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/http/subresources/top/methods/ases/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "Each ISP's share of Ukrainian web traffic over the last 4 weeks — a live market-share proxy that complements APNIC user estimates.",
+    "business_value_uk": "Частка кожного оператора у вебтрафіку країни за 4 тижні — живий замінник ринкової частки на додачу до оцінок APNIC.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "internet",
+      "isp",
+      "market-share",
+      "traffic",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/http/top/ases",
+      "params": {
+        "location": "UA",
+        "limit": "100",
+        "dateRange": "28d",
+        "format": "json"
+      },
+      "records_path": "result.top_0",
+      "key": [
+        "clientASN"
+      ]
+    },
+    "sample_fields": [
+      "clientASN",
+      "clientASName",
+      "value"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. value = % of HTTP requests from Ukraine seen by Cloudflare."
+  },
+  {
+    "id": "cloudflare-radar-ukraine-bgp-hijacks",
+    "name": "Cloudflare Radar — BGP hijack events involving Ukrainian networks",
+    "name_uk": "Cloudflare Radar — перехоплення маршрутів українських мереж",
+    "publisher": "Cloudflare Radar",
+    "publisher_uk": "Cloudflare",
+    "category": "telecom",
+    "subcategory": "internet-routing",
+    "website": "https://radar.cloudflare.com/routing/ua",
+    "docs_url": "https://developers.cloudflare.com/api/resources/radar/subresources/bgp/subresources/hijacks/subresources/events/methods/list/",
+    "license": "CC BY-NC 4.0 (Cloudflare Radar data)",
+    "license_uk": "Некомерційне використання (CC BY-NC 4.0)",
+    "business_value": "Detected route hijacks where Ukrainian address space is announced by someone else (or vice versa) — a security signal for anyone hosting services or holding IP blocks in Ukraine.",
+    "business_value_uk": "Випадки, коли українські IP-адреси анонсує чужа мережа чи навпаки, — сигнал безпеки для всіх, хто хостить сервіси або має IP-блоки.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "realtime",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "CLOUDFLARE_RADAR_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://dash.cloudflare.com/profile/api-tokens"
+    },
+    "tags": [
+      "internet",
+      "bgp",
+      "hijack",
+      "routing-security",
+      "cloudflare",
+      "radar"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.cloudflare.com/client/v4/radar/bgp/hijacks/events",
+      "params": {
+        "involvedCountry": "UA",
+        "per_page": "100",
+        "format": "json"
+      },
+      "records_path": "result.events",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "min_hijack_ts",
+      "max_hijack_ts",
+      "hijacker_asn",
+      "hijacker_country",
+      "victim_asns",
+      "victim_countries",
+      "prefixes",
+      "confidence_score",
+      "is_stale"
+    ],
+    "notes": "Create a free Cloudflare API token with the 'Account > Radar > Read' permission and export it as CLOUDFLARE_RADAR_TOKEN. "
+  },
+  {
+    "id": "ookla-speedtest-global-index-ukraine",
+    "name": "Ookla Speedtest Global Index — Ukraine median mobile and fixed speeds (monthly)",
+    "name_uk": "Ookla Speedtest — швидкість мобільного і дротового інтернету",
+    "publisher": "Ookla",
+    "publisher_uk": "Ookla",
+    "category": "telecom",
+    "subcategory": "internet-measurement",
+    "website": "https://www.speedtest.net/global-index/ukraine",
+    "docs_url": "https://www.speedtest.net/global-index/about",
+    "license": "Ookla terms (public figures, attribution; no redistribution of raw data)",
+    "license_uk": "Умови Ookla: публічні показники, з посиланням",
+    "business_value": "Ukraine's monthly median mobile and fixed download/upload speed and world rank — the headline benchmark quoted in telecom and investor materials.",
+    "business_value_uk": "Щомісячна медіанна швидкість мобільного й фіксованого інтернету та місце країни у світі — еталон для телеком- та інвестпрезентацій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "status": "docs-only",
+    "tags": [
+      "internet",
+      "speed",
+      "mobile",
+      "broadband",
+      "ookla",
+      "ranking"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://www.speedtest.net/global-index/ukraine",
+      "selectors": {
+        "rows": "script"
+      }
+    },
+    "notes": "The numbers are embedded as a JavaScript object ('var data = {fixedMean: [...], mobileMedian: [...], ...}') inside a <script> tag, not in HTML elements, so the css-selector html recipe cannot extract rows; needs a small custom connector that regex-extracts and json-parses 'var data'. Ookla open-data tiles (s3://ookla-open-data) are global quarterly parquet files of 350+ MB each and were skipped for bandwidth."
+  }
+]

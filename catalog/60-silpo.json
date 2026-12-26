@@ -1,0 +1,488 @@
+[
+  {
+    "id": "silpo-prices-kyiv",
+    "name": "Silpo — prices of all products (Kyiv store)",
+    "name_uk": "Сільпо — ціни на всі товари (Київ)",
+    "publisher": "Silpo (Fozzy Group)",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://github.com/MIt9/silpo-mcp",
+    "license": "Public storefront API; prices as shown to shoppers",
+    "license_uk": "Ціни з сайту магазину",
+    "business_value": "Every in-stock product on a Kyiv Silpo shelf with price, promo price, discount, pack size and stock — a daily grocery price index for food businesses, suppliers and anyone tracking food inflation.",
+    "business_value_uk": "Увесь асортимент київського Сільпо з цінами, акціями й наявністю — щоденний індекс цін на продукти для виробників і постачальників.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "prices change daily; promos weekly",
+    "tags": [
+      "grocery",
+      "prices",
+      "retail",
+      "silpo",
+      "inflation",
+      "promo"
+    ],
+    "recipe": {
+      "kind": "custom",
+      "custom": "openua.connectors.silpo:fetch_prices",
+      "url": "https://sf-ecom-api.silpo.ua/v1/uk/branches/1ed43e73-051b-6842-a111-a5ad042eb496",
+      "params": {
+        "deliveryType": "DeliveryHome"
+      },
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "brand",
+      "price",
+      "old_price",
+      "on_promo",
+      "discount_pct",
+      "unit",
+      "pack",
+      "stock",
+      "category",
+      "category_title"
+    ],
+    "notes": "Walks all top-level categories of branch 1ed43e73-… (Kyiv, Ivasiuka Ave 46) at 100 items per page; the promo-only collections are skipped because they repeat real categories. Other stores: take a branchId from silpo-branches and add an entry with that branch in the URL.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "\"title\" || CASE WHEN \"unit\" = 'шт' AND NULLIF(\"pack\", '') IS NOT NULL AND \"pack\" <> 'шт' THEN ', ' || \"pack\" ELSE '' END"
+      },
+      "subtitle": {
+        "key": "brand",
+        "expr": "NULLIF(\"brand\", 'Без ТМ')"
+      },
+      "value": {
+        "key": "price",
+        "expr": "CASE WHEN \"unit\" = 'кг' AND regexp_matches(\"pack\", '^\\d+\\s*г$') THEN \"price\" * 1000 / TRY_CAST(regexp_extract(\"pack\", '^(\\d+)', 1) AS DOUBLE) ELSE \"price\" END",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "badge": {
+        "key": "promo",
+        "expr": "CASE WHEN \"on_promo\" AND \"old_price\" > \"price\" THEN 'promo' END",
+        "format": "badge",
+        "map": {
+          "promo": {
+            "uk": "Акція",
+            "en": "On sale"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "unit",
+          "label": {
+            "uk": "Ціна за",
+            "en": "Price per"
+          },
+          "map": {
+            "кг": {
+              "uk": "1 кг",
+              "en": "1 kg"
+            },
+            "шт": {
+              "uk": "1 шт.",
+              "en": "1 pc"
+            }
+          }
+        },
+        {
+          "key": "old_price",
+          "expr": "CASE WHEN \"on_promo\" AND \"old_price\" > \"price\" THEN CASE WHEN \"unit\" = 'кг' AND regexp_matches(\"pack\", '^\\d+\\s*г$') THEN \"old_price\" * 1000 / TRY_CAST(regexp_extract(\"pack\", '^(\\d+)', 1) AS DOUBLE) ELSE \"old_price\" END END",
+          "label": {
+            "uk": "Було",
+            "en": "Was"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "category_title",
+          "label": {
+            "uk": "Розділ",
+            "en": "Section"
+          }
+        }
+      ],
+      "link": {
+        "key": "slug",
+        "expr": "'https://silpo.ua/product/' || \"slug\"",
+        "format": "link"
+      },
+      "where": "\"price\" > 0 AND \"title\" IS NOT NULL",
+      "order_by": "\"rating_count\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "silpo-mcp-staple-basket",
+    "name": "Silpo staple basket via the Silpo MCP server",
+    "name_uk": "Сільпо — ціни на базові продукти",
+    "publisher": "Silpo (Fozzy Group) via community MCP server silpo-mcp",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://github.com/MIt9/silpo-mcp",
+    "license": "Public storefront API via MIT-licensed MCP server",
+    "license_uk": "Ціни з сайту магазину",
+    "business_value": "Price and stock of 13 everyday staples (milk, bread, eggs, buckwheat, sugar, oil, butter, chicken, and the borscht vegetables) at a central Kyiv store, four times a day — a fast food-inflation pulse.",
+    "business_value_uk": "Ціни й наявність 13 базових продуктів — від молока до борщового набору — у центрі Києва чотири рази на день: швидкий пульс інфляції.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "grocery",
+      "prices",
+      "silpo",
+      "mcp",
+      "basket",
+      "inflation"
+    ],
+    "recipe": {
+      "kind": "mcp",
+      "key": [
+        "id"
+      ],
+      "mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "-p",
+          "silpo-mcp@2.0.0",
+          "sh",
+          "-c",
+          "exec node \"$(realpath \"$(command -v silpo-mcp)\")\""
+        ],
+        "env": {
+          "npm_config_ignore_scripts": "true",
+          "npm_config_update_notifier": "false"
+        },
+        "calls": [
+          {
+            "tool": "set_delivery_address",
+            "arguments": {
+              "latitude": 50.4501,
+              "longitude": 30.5234
+            },
+            "record": false
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "moloko-ultrapasteryzovane-yagotynske-2-5-tetra-1034354"
+            },
+            "label": "milk"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "khlib-kyivkhlib-tostovyi-svitlyi-narizanyi-764208"
+            },
+            "label": "bread"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "yaitsia-yasensvit-super-makh-sv-163849"
+            },
+            "label": "eggs"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "krupa-attual-grechana-iadrytsia-smazhena-733072"
+            },
+            "label": "buckwheat"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "tsukor-diamant-bilyi-krystalichnyi-834589"
+            },
+            "label": "sugar"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "oliia-soniashnykova-maiola-rafinovana-804868"
+            },
+            "label": "sunflower-oil"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "maslo-lavka-tradytsii-svoie-solodkovershkove-ekstra-82-5-784579"
+            },
+            "label": "butter"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "kuriache-file-domashnie-v-u-459350"
+            },
+            "label": "chicken-fillet"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "kartoplia-bila-myta-460748"
+            },
+            "label": "potatoes"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "tsybulia-ripchasta-zhovta-32573"
+            },
+            "label": "onion"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "morkva-myta-367056"
+            },
+            "label": "carrot"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "buriak-mytyi-371674"
+            },
+            "label": "beet"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "yabluko-golden-58480"
+            },
+            "label": "apples"
+          }
+        ]
+      },
+      "transform": {
+        "drop": [
+          "description",
+          "sections"
+        ]
+      }
+    },
+    "sample_fields": [
+      "_call",
+      "id",
+      "title",
+      "price",
+      "oldPrice",
+      "ratio",
+      "displayRatio",
+      "stock",
+      "brandTitle"
+    ],
+    "notes": "Runs the community Silpo MCP server (npm silpo-mcp 2.0.0, github.com/MIt9/silpo-mcp) over stdio. Audited 2026-09-25: it talks only to silpo.ua hosts and OpenStreetMap geocoding, spawns no processes, and OpenUA calls only read-only tools (never cart, order, loyalty or auth tools). Needs Node.js on the host. Launched as npx -p … sh -c 'exec node $(realpath …)' because silpo-mcp 2.0.0's direct-run check compares import.meta.url with the npm .bin symlink path, so a plain `npx silpo-mcp` exits without starting (upstream bug found 2026-09-25, not yet reported to the maintainer). The first call selects the store nearest to central Kyiv and is not stored. If Silpo retires a product slug, that call fails the fetch; replace the slug from silpo-prices-kyiv.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "\"title\" || CASE WHEN \"ratio\" = 'шт' AND NULLIF(\"displayRatio\", '') IS NOT NULL THEN ', ' || \"displayRatio\" ELSE '' END",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "CASE WHEN \"ratio\" = 'кг' AND regexp_matches(\"displayRatio\", '^\\d+\\s*г$') THEN \"price\" * 1000 / TRY_CAST(regexp_extract(\"displayRatio\", '^(\\d+)', 1) AS DOUBLE) ELSE \"price\" END",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "ratio",
+          "label": {
+            "uk": "Ціна за",
+            "en": "Price per"
+          },
+          "map": {
+            "кг": {
+              "uk": "1 кг",
+              "en": "1 kg"
+            },
+            "шт": {
+              "uk": "1 шт.",
+              "en": "1 pc"
+            }
+          }
+        }
+      ],
+      "where": "\"price\" > 0",
+      "order_by": "\"title\" COLLATE uk ASC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "silpo-mcp-milk",
+    "name": "Silpo — four milks other chains sell too, via the Silpo MCP server",
+    "name_uk": "Сільпо — ціни на молоко, яке є і в інших мережах",
+    "publisher": "Silpo (Fozzy Group) via community MCP server silpo-mcp",
+    "publisher_uk": "Сільпо (Fozzy Group)",
+    "category": "retail",
+    "subcategory": "grocery-prices",
+    "website": "https://silpo.ua/",
+    "docs_url": "https://github.com/MIt9/silpo-mcp",
+    "license": "Public storefront API via MIT-licensed MCP server",
+    "license_uk": "Ціни з сайту магазину",
+    "business_value": "Price and stock of four well-known milks at a central Kyiv Silpo store: the same brand, fat and pack that Megamarket sells, so the two shops can be compared.",
+    "business_value_uk": "Ціни й наявність чотирьох відомих марок молока в Сільпо в центрі Києва: та сама марка, жирність і упаковка, що й у МегаМаркеті, тож магазини можна порівняти.",
+    "refresh_seconds": 21600,
+    "min_check_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "grocery",
+      "prices",
+      "milk",
+      "silpo",
+      "mcp",
+      "cross-chain"
+    ],
+    "recipe": {
+      "kind": "mcp",
+      "key": [
+        "id"
+      ],
+      "mcp": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "-p",
+          "silpo-mcp@2.0.0",
+          "sh",
+          "-c",
+          "exec node \"$(realpath \"$(command -v silpo-mcp)\")\""
+        ],
+        "env": {
+          "npm_config_ignore_scripts": "true",
+          "npm_config_update_notifier": "false"
+        },
+        "calls": [
+          {
+            "tool": "set_delivery_address",
+            "arguments": {
+              "latitude": 50.4501,
+              "longitude": 30.5234
+            },
+            "record": false
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "moloko-pasteryzovane-yagotynske-2-6-866829"
+            },
+            "label": "yahotynske-2.6-870"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "moloko-pasteryzovane-prostonashe-2-5-pliashka-935139"
+            },
+            "label": "prostonashe-2.5-870"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "moloko-pasteryzovane-ferma-2-5-837449"
+            },
+            "label": "ferma-2.5-840"
+          },
+          {
+            "tool": "get_product",
+            "arguments": {
+              "slug": "moloko-ultrapasteryzovane-molokiia-ultra-2-5-t-p-957116"
+            },
+            "label": "molokiia-ultra-2.5-950"
+          }
+        ]
+      },
+      "transform": {
+        "drop": [
+          "description",
+          "sections",
+          "media",
+          "promotions",
+          "attributeGroups"
+        ]
+      }
+    },
+    "sample_fields": [
+      "_call",
+      "title",
+      "price",
+      "oldPrice",
+      "displayRatio",
+      "stock",
+      "brandTitle"
+    ],
+    "notes": "Same server and read-only tools as silpo-mcp-staple-basket. For the coordinates in the recipe the server picks the store at 6 Baseina St, Kyiv (checked 2026-12-26). _call names the milk (brand-fat-grams) and matches the milk field of megamarket-milk-prices. price is what one pack costs now, promo included; oldPrice is the price without the promo.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "\"title\" || CASE WHEN \"ratio\" = 'шт' AND NULLIF(\"displayRatio\", '') IS NOT NULL THEN ', ' || \"displayRatio\" ELSE '' END",
+        "label": {
+          "uk": "Товар",
+          "en": "Product"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "CASE WHEN \"ratio\" = 'кг' AND regexp_matches(\"displayRatio\", '^\\d+\\s*г$') THEN \"price\" * 1000 / TRY_CAST(regexp_extract(\"displayRatio\", '^(\\d+)', 1) AS DOUBLE) ELSE \"price\" END",
+        "label": {
+          "uk": "Ціна",
+          "en": "Price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "ratio",
+          "label": {
+            "uk": "Ціна за",
+            "en": "Price per"
+          },
+          "map": {
+            "кг": {
+              "uk": "1 кг",
+              "en": "1 kg"
+            },
+            "шт": {
+              "uk": "1 шт.",
+              "en": "1 pc"
+            }
+          }
+        }
+      ],
+      "where": "\"price\" > 0",
+      "order_by": "\"title\" COLLATE uk ASC",
+      "limit": 20
+    }
+  }
+]

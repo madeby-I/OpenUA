@@ -1,0 +1,3229 @@
+[
+  {
+    "id": "mvs-vehicle-registrations",
+    "name": "MVS/HSC — vehicle registration operations (monthly full dump, current year)",
+    "name_uk": "Сервісні центри МВС — реєстрації авто цього року",
+    "publisher": "Ministry of Internal Affairs of Ukraine (Head Service Center)",
+    "publisher_uk": "Головний сервісний центр МВС",
+    "category": "vehicles",
+    "subcategory": "registrations",
+    "website": "https://data.gov.ua/dataset/06779371-308f-42d7-895e-5a39833375f0",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=06779371-308f-42d7-895e-5a39833375f0",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every registration, re-registration and deregistration in Ukraine by brand, model, year, fuel, engine and service-center region — the base series for dealer market share, used-import waves and regional demand.",
+    "business_value_uk": "Реєстрації й зняття з обліку за маркою, моделлю, роком, пальним і регіоном — база для частки ринку дилерів і хвиль імпорту вживаних авто.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (full-year file replaced ~1st of each month)",
+    "tags": [
+      "vehicles",
+      "registrations",
+      "mvs",
+      "hsc",
+      "data.gov.ua",
+      "vin"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "06779371-308f-42d7-895e-5a39833375f0",
+        "resource": {
+          "name_contains": "reestrtz2026"
+        }
+      },
+      "delimiter": ";",
+      "max_records": 50000,
+      "transform": {
+        "rename": {
+          "CD.OPER_CODE||'-'||CD.OPERAS": "OPERATION"
+        }
+      }
+    },
+    "sample_fields": [
+      "PERSON",
+      "OPERATION",
+      "D_REG",
+      "DEP",
+      "BRAND",
+      "MODEL",
+      "VIN",
+      "MAKE_YEAR",
+      "COLOR",
+      "KIND",
+      "PURPOSE",
+      "BODY",
+      "FUEL",
+      "CAPACITY",
+      "POWER_KWT",
+      "OWN_WEIGHT",
+      "TOTAL_WEIGHT"
+    ],
+    "notes": "The zip is ~49 MB and unpacks to a ~415 MB ';' CSV (Jan–Aug 2026 = 1.4M+ rows); max_records caps the pull at the first 50 000 operations (January). Verified 2026-09-25: 50 000 rows in ~8 s but ~2.6 GB peak RSS (2 559 MB measured with /usr/bin/time -l on 2026-09-25), because the whole CSV is decoded in memory before the cap applies — schedule it alone on a host with 4 GB free. Bump name_contains to reestrtz2027 in January; previous years (2013–2025) are sibling resources in the same package. data.gov.ua rate-limits (Cloudflare 429) after ~40 requests/hour.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "car",
+        "expr": "trim(BRAND) || ' ' || trim(MODEL) || coalesce(', ' || nullif(trim(MAKE_YEAR), '') || ' р.', '')"
+      },
+      "subtitle": {
+        "key": "operation",
+        "expr": "coalesce(list_transform(list_filter(['ДАРУВАН=Дарування','УСПАДК=Спадщина','ЛІЗИНГ=Викуп з лізингу','НОВ. ВЛАС=Купівля-продаж, новий власник','НОВОГО ВЛАС=Купівля-продаж, новий власник','НОВОГО ТЗ=Нове авто з автосалону','РЕЄСТРАЦІЯ НОВИХ=Реєстрація нового транспорту','З-ЗА КОРДОНУ=Вживане авто з-за кордону','ЗНЯТТЯ З ОБЛІКУ=Зняття з обліку','НОМЕРН=Заміна номерного знака','ТИМЧАСОВ=Тимчасовий облік (воєнний стан)','СВIДОЦТВА=Нове свідоцтво про реєстрацію','СВІДОЦТВ=Нове свідоцтво про реєстрацію','ПЕРЕОБЛАДН=Переобладнання','АНКЕТНИХ=Зміна даних власника'], lambda p: contains(upper(OPERATION), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2))[1], (upper(left(trim(regexp_replace(OPERATION, '^\\d+\\s*-\\s*', '')), 1)) || lower(substr(trim(regexp_replace(OPERATION, '^\\d+\\s*-\\s*', '')), 2))))"
+      },
+      "date": {
+        "key": "registered",
+        "expr": "TRY_STRPTIME(D_REG, '%d.%m.%y')",
+        "label": {
+          "uk": "Реєстрація",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "PERSON",
+        "map": {
+          "P": {
+            "uk": "Фізична особа",
+            "en": "Individual"
+          },
+          "J": {
+            "uk": "Компанія",
+            "en": "Company"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "kind",
+          "expr": "(upper(left(trim(KIND), 1)) || lower(substr(trim(KIND), 2)))",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "fuel",
+          "expr": "nullif((upper(left(trim(FUEL), 1)) || lower(substr(trim(FUEL), 2))), '')",
+          "label": {
+            "uk": "Пальне",
+            "en": "Fuel"
+          }
+        },
+        {
+          "key": "engine",
+          "expr": "nullif(TRY_CAST(CAPACITY AS INTEGER), 0)",
+          "label": {
+            "uk": "Двигун",
+            "en": "Engine"
+          },
+          "format": "number",
+          "unit": "см³"
+        }
+      ],
+      "where": "BRAND IS NOT NULL AND trim(BRAND) <> ''",
+      "order_by": "TRY_STRPTIME(D_REG, '%d.%m.%y') DESC"
+    }
+  },
+  {
+    "id": "npu-harpoon-wanted-plates",
+    "name": "National Police 'Harpoon' — license plates of wanted vehicles",
+    "name_uk": "Нацполіція — номерні знаки в розшуку",
+    "publisher": "National Police of Ukraine",
+    "publisher_uk": "Національна поліція України",
+    "category": "vehicles",
+    "subcategory": "stolen-vehicles",
+    "website": "https://data.gov.ua/dataset/licplatewanted",
+    "docs_url": "https://data.gov.ua/dataset/f64d6668-f3d4-44d3-97ee-31441f55980e/resource/e407ec2e-fe7a-46c9-9949-62a9a2f674a6/download/licplatewanted_schema.json",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Instant 'is this plate wanted?' check for dealers, car-sharing, parking operators and leasing companies before a deal.",
+    "business_value_uk": "Миттєва перевірка, чи номер у розшуку, — для дилерів, каршерингу, паркінгів і лізингових компаній перед угодою.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "vehicles",
+      "police",
+      "stolen",
+      "plates",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/f64d6668-f3d4-44d3-97ee-31441f55980e/resource/daa2b17a-8943-423f-b6c8-43b5dea10cb2/download/licplatewanted.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "vehiclenumber",
+      "illegalseizuredate",
+      "insertdate",
+      "organunit"
+    ],
+    "notes": "~5.5 MB JSON array, ~20k plates. Pair with npu-cars-wanted for VIN-level detail.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "plate",
+        "expr": "'Номерний знак ' || upper(trim(vehiclenumber))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "list_transform(list_filter(['М. КИЄВ=м. Київ','МІСТІ КИЄВ=м. Київ','КИЇВСЬК=Київська','СЕВАСТОПОЛ=м. Севастополь','РЕСПУБЛІЦІ КРИМ=АР Крим','ВІННИЦ=Вінницька','ВОЛИН=Волинська','ДНІПРОПЕТРОВ=Дніпропетровська','ДОНЕЦЬК=Донецька','ЖИТОМИР=Житомирська','ЗАКАРПАТ=Закарпатська','ЗАПОРІЗ=Запорізька','ІВАНО-ФРАНК=Івано-Франківська','КІРОВОГРАД=Кіровоградська','ЛУГАНСЬК=Луганська','ЛЬВІВСЬК=Львівська','МИКОЛАЇВСЬК=Миколаївська','ОДЕСЬК=Одеська','ПОЛТАВСЬК=Полтавська','РІВНЕНСЬК=Рівненська','СУМСЬК=Сумська','ТЕРНОПІЛЬСЬК=Тернопільська','ХАРКІВСЬК=Харківська','ХЕРСОНСЬК=Херсонська','ХМЕЛЬНИЦЬК=Хмельницька','ЧЕРКАСЬК=Черкаська','ЧЕРНІГІВСЬК=Чернігівська','ЧЕРНІВЕЦЬК=Чернівецька'], lambda p: contains(coalesce(nullif(regexp_extract(upper(organunit), '(\\S+)\\s+ОБЛАСТ', 1), ''), upper(organunit)), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1]"
+      },
+      "date": {
+        "key": "illegalseizuredate",
+        "label": {
+          "uk": "Заволодіння",
+          "en": "Seized"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "insertdate",
+          "label": {
+            "uk": "У розшуку з",
+            "en": "Wanted since"
+          },
+          "format": "date",
+          "expr": "CASE WHEN CAST(insertdate AS DATE) <> CAST(illegalseizuredate AS DATE) THEN insertdate END"
+        }
+      ],
+      "where": "vehiclenumber IS NOT NULL AND trim(vehiclenumber) <> ''",
+      "order_by": "insertdate DESC, illegalseizuredate DESC"
+    }
+  },
+  {
+    "id": "npu-cars-wanted",
+    "name": "National Police — vehicles wanted for illegal seizure (VIN-level register)",
+    "name_uk": "Нацполіція — викрадені авто в розшуку",
+    "publisher": "National Police of Ukraine",
+    "publisher_uk": "Національна поліція України",
+    "category": "vehicles",
+    "subcategory": "stolen-vehicles",
+    "website": "https://data.gov.ua/dataset/ac1a3a9d-512b-446b-9b0c-1383d38ce474",
+    "docs_url": "https://data.gov.ua/dataset/2cd12755-834b-4c43-9026-fe356ce93af5/resource/70ac9bc1-5c84-4b70-83f8-2f827630f75b/download/carswanted_schema.json",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "VIN / body-number match against the full stolen-vehicle register — protects buyers, lenders, insurers and used-car marketplaces from stolen stock.",
+    "business_value_uk": "Звірка VIN чи номера кузова з повним реєстром викрадених авто — захищає покупців, кредиторів, страховиків і майданчики вживаних машин.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "more than once a day",
+    "tags": [
+      "vehicles",
+      "police",
+      "stolen",
+      "vin",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.gov.ua/dataset/2cd12755-834b-4c43-9026-fe356ce93af5/resource/2d69d196-02f1-49b9-97fa-0fb69077e05f/download/carswanted.json",
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "id",
+      "vehiclenumber",
+      "brand",
+      "model",
+      "color",
+      "cartype",
+      "bodynumber",
+      "chassisnumber",
+      "enginenumber",
+      "illegalseizuredate",
+      "insertdate",
+      "organunit"
+    ],
+    "notes": "~27 MB JSON array; the lake keeps the first 50 000 records per pull (max_records). Diff by id/insertdate.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "car",
+        "expr": "CASE WHEN model IS NULL OR brand ILIKE '%' || model || '%' THEN trim(brand) ELSE trim(brand) || ' ' || trim(model) END"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "list_transform(list_filter(['М. КИЄВ=м. Київ','МІСТІ КИЄВ=м. Київ','КИЇВСЬК=Київська','СЕВАСТОПОЛ=м. Севастополь','РЕСПУБЛІЦІ КРИМ=АР Крим','ВІННИЦ=Вінницька','ВОЛИН=Волинська','ДНІПРОПЕТРОВ=Дніпропетровська','ДОНЕЦЬК=Донецька','ЖИТОМИР=Житомирська','ЗАКАРПАТ=Закарпатська','ЗАПОРІЗ=Запорізька','ІВАНО-ФРАНК=Івано-Франківська','КІРОВОГРАД=Кіровоградська','ЛУГАНСЬК=Луганська','ЛЬВІВСЬК=Львівська','МИКОЛАЇВСЬК=Миколаївська','ОДЕСЬК=Одеська','ПОЛТАВСЬК=Полтавська','РІВНЕНСЬК=Рівненська','СУМСЬК=Сумська','ТЕРНОПІЛЬСЬК=Тернопільська','ХАРКІВСЬК=Харківська','ХЕРСОНСЬК=Херсонська','ХМЕЛЬНИЦЬК=Хмельницька','ЧЕРКАСЬК=Черкаська','ЧЕРНІГІВСЬК=Чернігівська','ЧЕРНІВЕЦЬК=Чернівецька'], lambda p: contains(coalesce(nullif(regexp_extract(upper(organunit), '(\\S+)\\s+ОБЛАСТ', 1), ''), upper(organunit)), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1]"
+      },
+      "date": {
+        "key": "illegalseizuredate",
+        "label": {
+          "uk": "Викрадено",
+          "en": "Stolen"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "plate",
+          "expr": "nullif(upper(trim(vehiclenumber)), '')",
+          "label": {
+            "uk": "Номер",
+            "en": "Plate"
+          }
+        },
+        {
+          "key": "cartype",
+          "expr": "trim(cartype)",
+          "label": {
+            "uk": "Тип",
+            "en": "Type"
+          }
+        },
+        {
+          "key": "color",
+          "expr": "CASE WHEN color ILIKE 'невизнач%' THEN NULL ELSE lower(trim(color)) END",
+          "label": {
+            "uk": "Колір",
+            "en": "Color"
+          }
+        }
+      ],
+      "where": "brand IS NOT NULL AND trim(brand) <> ''",
+      "order_by": "illegalseizuredate DESC NULLS LAST, insertdate DESC"
+    }
+  },
+  {
+    "id": "restoration-accident-hotspots",
+    "name": "Restoration Agency — accident hotspots on state roads (2025 edition)",
+    "name_uk": "Агентство відновлення — місця частих ДТП на трасах",
+    "publisher": "State Agency for Restoration and Infrastructure Development of Ukraine",
+    "publisher_uk": "Державне агентство відновлення та розвитку інфраструктури України",
+    "category": "mobility",
+    "subcategory": "road-safety",
+    "website": "https://data.gov.ua/dataset/9b6a7292-b0cd-419e-8143-19da0661edfb",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=9b6a7292-b0cd-419e-8143-19da0661edfb",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Geo-coded list of the most dangerous highway sections with accident counts — route risk scoring for fleets, insurers and logistics planners.",
+    "business_value_uk": "Геоприв'язаний перелік найнебезпечніших ділянок трас із кількістю аварій — оцінка ризику маршрутів для автопарків, страховиків і логістів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "roads",
+      "accidents",
+      "safety",
+      "geo",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9b6a7292-b0cd-419e-8143-19da0661edfb",
+        "resource": {
+          "name_contains": "download/placesofconcentrationofroadaccidents-2025.csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "Region",
+      "Road Index",
+      "Road Name",
+      "Section Start (km+m)",
+      "Section End (km+m)",
+      "GPS Coordinates Start",
+      "GPS Coordinates End",
+      "Accident Rate Coefficient",
+      "Hazard Level",
+      "Number of Road Accidents in the Three Years Prior"
+    ],
+    "notes": "Yearly edition; the file name carries the year — bump name_contains when the 2026 CSV appears. Siblings in the same package: roadhazardousareas-2025.csv (see restoration-road-hazardous-areas) and totalnumberplacesofconcentrationofroadaccidents-2025.csv (per-region totals).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "road",
+        "expr": "trim(\"Road Index\") || ' ' || trim(\"Road Name\")"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "trim(Region) || CASE WHEN trim(Region) LIKE '%а' THEN ' обл.' ELSE '' END"
+      },
+      "value": {
+        "key": "accidents",
+        "expr": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER)",
+        "label": {
+          "uk": "за 3 роки",
+          "en": "in 3 years"
+        },
+        "format": "number",
+        "unit": "ДТП"
+      },
+      "badge": {
+        "key": "hazard",
+        "expr": "CASE WHEN lower(\"Hazard Level\") LIKE 'дуже%' THEN 'very' WHEN lower(\"Hazard Level\") LIKE 'мало%' THEN 'low' WHEN lower(\"Hazard Level\") LIKE 'небезпечн%' THEN 'high' END",
+        "map": {
+          "very": {
+            "uk": "Дуже небезпечна",
+            "en": "Very dangerous"
+          },
+          "high": {
+            "uk": "Небезпечна",
+            "en": "Dangerous"
+          },
+          "low": {
+            "uk": "Малонебезпечна",
+            "en": "Low danger"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "section",
+          "expr": "'км ' || trim(\"Section Start (km+m)\") || ' – ' || trim(\"Section End (km+m)\")",
+          "label": {
+            "uk": "Ділянка",
+            "en": "Section"
+          }
+        }
+      ],
+      "where": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER) IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "restoration-road-hazardous-areas",
+    "name": "Restoration Agency — accident-prone (hazardous) sections of state roads (2025 edition)",
+    "name_uk": "Агентство відновлення — аварійно небезпечні ділянки трас",
+    "publisher": "State Agency for Restoration and Infrastructure Development of Ukraine",
+    "publisher_uk": "Державне агентство відновлення та розвитку інфраструктури України",
+    "category": "mobility",
+    "subcategory": "road-safety",
+    "website": "https://data.gov.ua/dataset/9b6a7292-b0cd-419e-8143-19da0661edfb",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=9b6a7292-b0cd-419e-8143-19da0661edfb",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Longer accident-prone road stretches with hazard level and coordinates — complements the hotspot list for routing, insurance and roadside-service siting.",
+    "business_value_uk": "Протяжні аварійні відрізки трас із рівнем небезпеки й координатами — для маршрутизації, страхування й розміщення придорожнього сервісу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "roads",
+      "accidents",
+      "safety",
+      "geo",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9b6a7292-b0cd-419e-8143-19da0661edfb",
+        "resource": {
+          "name_contains": "download/roadhazardousareas-2025.csv"
+        }
+      }
+    },
+    "sample_fields": [
+      "Region",
+      "Road Index",
+      "Road Name",
+      "Section Start (km+m)",
+      "Section End (km+m)",
+      "GPS Coordinates Start",
+      "GPS Coordinates End",
+      "Hazard Level"
+    ],
+    "notes": "Yearly edition (file dated 2026-03); bump name_contains when the 2026 file appears.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "road",
+        "expr": "trim(\"Road Index\") || ' ' || trim(\"Road Name\")"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "trim(Region) || CASE WHEN trim(Region) LIKE '%а' THEN ' обл.' ELSE '' END"
+      },
+      "value": {
+        "key": "accidents",
+        "expr": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER)",
+        "label": {
+          "uk": "за 3 роки",
+          "en": "in 3 years"
+        },
+        "format": "number",
+        "unit": "ДТП"
+      },
+      "meta": [
+        {
+          "key": "section",
+          "expr": "'км ' || trim(\"Section Start (km, m)\")",
+          "label": {
+            "uk": "Початок ділянки",
+            "en": "Section start"
+          }
+        },
+        {
+          "key": "length",
+          "expr": "TRY_CAST(replace(regexp_replace(\"Section Length (m)\", '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Довжина",
+            "en": "Length"
+          },
+          "format": "number",
+          "unit": "м"
+        }
+      ],
+      "where": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER) IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(\"Number of Road Accidents in the Three Years Prior to Registration\", '^\\d+') AS INTEGER) DESC"
+    }
+  },
+  {
+    "id": "restoration-road-repair-objects",
+    "name": "Restoration Agency — construction, reconstruction and repair projects on state roads (2024 file)",
+    "name_uk": "Агентство відновлення — будівництво й ремонт трас",
+    "publisher": "State Agency for Restoration and Infrastructure Development of Ukraine",
+    "publisher_uk": "Державне агентство відновлення та розвитку інфраструктури України",
+    "category": "mobility",
+    "subcategory": "road-works",
+    "website": "https://data.gov.ua/dataset/36b13633-a0c7-4edd-933d-2f4d1dc5d278",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=36b13633-a0c7-4edd-933d-2f4d1dc5d278",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which highways are being rebuilt, by whom and for how much — a lead list for road-construction subcontractors and a heads-up for carriers planning detours.",
+    "business_value_uk": "Які траси ремонтують, хто й за скільки — список лідів для дорожніх субпідрядників і попередження перевізникам про об'їзди.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (dataset flagged 'no longer updated'; CSV dated 2025-02-04)",
+    "tags": [
+      "roads",
+      "construction",
+      "contracts",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "36b13633-a0c7-4edd-933d-2f4d1dc5d278",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "header_row": 4,
+      "transform": {
+        "rename": {
+          "col_1": "road_index",
+          "col_2": "object_name",
+          "col_3": "region",
+          "col_4": "work_type",
+          "тис. грн.": "cmu619_plan_thousand_uah",
+          "км доріг": "cmu619_plan_km",
+          "пог. м": "cmu619_plan_m",
+          "тис. грн._2": "cmu619_financed_thousand_uah",
+          "км доріг_2": "cmu619_commissioned_km",
+          "пог. м_2": "cmu619_commissioned_m",
+          "тис. грн._3": "cmu1060_plan_thousand_uah",
+          "км доріг_3": "cmu1060_plan_km",
+          "пог. м_3": "cmu1060_plan_m",
+          "тис. грн._4": "cmu1060_financed_thousand_uah",
+          "км доріг_4": "cmu1060_commissioned_km",
+          "пог. м_4": "cmu1060_commissioned_m",
+          "тис. грн._5": "cmu199_plan_thousand_uah",
+          "км доріг_5": "cmu199_plan_km",
+          "пог. м_5": "cmu199_plan_m",
+          "тис. грн._6": "cmu199_financed_thousand_uah",
+          "км доріг_6": "cmu199_commissioned_km",
+          "пог. м_6": "cmu199_commissioned_m"
+        },
+        "add": {
+          "report_year": "2024"
+        }
+      }
+    },
+    "sample_fields": [
+      "road_index",
+      "object_name",
+      "region",
+      "work_type",
+      "cmu619_plan_thousand_uah",
+      "cmu619_financed_thousand_uah",
+      "cmu199_plan_thousand_uah",
+      "cmu1060_plan_thousand_uah",
+      "cmu1060_commissioned_km"
+    ],
+    "notes": "The only CSV in the package (older years are XLSX/PDF). The sheet has a 3-level header: three funding programmes in this column order — CMU 619/2023 (cols 5-10), CMU 1060/2024 (cols 11-16), CMU 199/2024 (cols 17-22) — each with plan (thousand UAH, km, running metres), financed (thousand UAH) and commissioned (km, running metres); header_row 4 reads the unit row and the rename gives the columns their programme prefix. Verified 2026-09-25 against the raw header: the Ямпіль bridge row (75 000,00 plan / 62 784,90 financed) sits under CMU 1060. Amounts use ',' decimals and thin spaces as thousands separators; empty cells come through as ''.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "object_name",
+        "expr": "trim(regexp_replace(object_name, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "trim(region) || CASE WHEN trim(region) LIKE '%а' THEN ' обл.' ELSE '' END"
+      },
+      "value": {
+        "key": "financed",
+        "expr": "nullif((coalesce(TRY_CAST(replace(regexp_replace(cmu199_financed_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(cmu619_financed_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(cmu1060_financed_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0)) / 1000, 0)",
+        "label": {
+          "uk": "Профінансовано",
+          "en": "Financed"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "badge": {
+        "key": "work_type",
+        "expr": "trim(work_type)",
+        "map": {
+          "Капітальний ремонт": {
+            "uk": "Капітальний ремонт",
+            "en": "Major repair"
+          },
+          "Нове будівництво": {
+            "uk": "Нове будівництво",
+            "en": "New construction"
+          },
+          "Поточний середній ремонт": {
+            "uk": "Поточний ремонт",
+            "en": "Routine repair"
+          },
+          "Реконструкція": {
+            "uk": "Реконструкція",
+            "en": "Reconstruction"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "plan",
+          "expr": "nullif((coalesce(TRY_CAST(replace(regexp_replace(cmu199_plan_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(cmu619_plan_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_replace(cmu1060_plan_thousand_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE), 0)) / 1000, 0)",
+          "label": {
+            "uk": "Заплановано",
+            "en": "Planned"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "report_year",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "object_name IS NOT NULL AND trim(object_name) <> '' AND region IS NOT NULL AND trim(region) <> ''",
+      "order_by": "value DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "dsbt-carrier-licences",
+    "name": "Ukrtransbezpeka — register of issued and canceled transport licenses (live API)",
+    "name_uk": "Укртрансбезпека — ліцензії перевізників",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Укртрансбезпека",
+    "category": "logistics",
+    "subcategory": "carrier-licensing",
+    "website": "https://data.gov.ua/dataset/bad92566-62b3-46fd-8348-504fc0c1ffe7",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=bad92566-62b3-46fd-8348-504fc0c1ffe7",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who legally may carry passengers, dangerous goods or run international haulage — verify a subcontractor's license or find newly licensed carriers.",
+    "business_value_uk": "Хто законно возить пасажирів, небезпечні вантажі чи працює на міжнародних рейсах — перевірте субпідрядника або знайдіть нових ліцензіатів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (new licensing decisions)",
+    "tags": [
+      "logistics",
+      "licences",
+      "carriers",
+      "dsbt",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://middleware.dsbt.gov.ua/api/opendata/lc_licenses",
+      "records_path": "data",
+      "key": [
+        "uid"
+      ],
+      "params": {
+        "per_page": "2000"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 10
+      },
+      "max_records": 20000
+    },
+    "sample_fields": [
+      "uid",
+      "entityName",
+      "entityId",
+      "entityActivities",
+      "dateFrom",
+      "dateUntil",
+      "decisionNum",
+      "decisionDate",
+      "signerName",
+      "signerPosition"
+    ],
+    "notes": "entityId is the carrier's EDRPOU/RNOKPP. Laravel paginator: meta.total = 94 169 decisions (verified 2026-09-25), newest first, per_page up to 2000 honoured (~1.16 KB/row). The recipe pulls the 10 newest pages = 20 000 latest decisions (~23 MB); the full register is ~110 MB — raise max_pages to 48 and max_records to 100000 on the EU host if the whole history is wanted. The historic XLSX registers on data.gov.ua are frozen since 2024.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "entityName",
+        "expr": "trim(regexp_replace(entityName, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "activity",
+        "expr": "(upper(left(trim(entityActivities[1].name), 1)) || substr(trim(entityActivities[1].name), 2))"
+      },
+      "date": {
+        "key": "decided",
+        "expr": "TRY_STRPTIME(decisionDate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Рішення",
+          "en": "Decision"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "trim(status)",
+        "map": {
+          "Чинна": {
+            "uk": "Чинна",
+            "en": "Valid"
+          },
+          "Анульована": {
+            "uk": "Анульована",
+            "en": "Revoked"
+          },
+          "Недійсна": {
+            "uk": "Недійсна",
+            "en": "Invalid"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "until",
+          "expr": "TRY_STRPTIME(dateUntil, '%d.%m.%Y')",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "entityName IS NOT NULL AND trim(entityName) <> ''",
+      "order_by": "TRY_STRPTIME(decisionDate, '%d.%m.%Y') DESC NULLS LAST, uid DESC"
+    }
+  },
+  {
+    "id": "dsbt-ecmt-permits",
+    "name": "Ukrtransbezpeka — ECMT (CEMT) multilateral haulage permits register (live API)",
+    "name_uk": "Укртрансбезпека — дозволи ЄКМТ на міжнародні вантажні рейси",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Укртрансбезпека",
+    "category": "logistics",
+    "subcategory": "carrier-licensing",
+    "website": "https://data.gov.ua/dataset/dd2a7969-5fd5-4c69-af66-58621617fb57",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=dd2a7969-5fd5-4c69-af66-58621617fb57",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which Ukrainian carriers hold EU-wide ECMT permits, with Euro class and country restrictions — the shortlist for anyone shipping freight to or from Europe.",
+    "business_value_uk": "Українські перевізники з дозволами на всю Європу, класом Euro й обмеженнями по країнах — шортлист для вантажів до ЄС і назад.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "logistics",
+      "ecmt",
+      "cemt",
+      "permits",
+      "haulage",
+      "dsbt"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://middleware.dsbt.gov.ua/api/opendata/cemt_reg",
+      "records_path": "data",
+      "key": [
+        "uid"
+      ],
+      "transform": {
+        "flatten": true
+      },
+      "params": {
+        "per_page": "2000"
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 15
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "uid",
+      "year",
+      "num",
+      "issuedDate",
+      "state",
+      "requestState",
+      "owner.name",
+      "owner.kind",
+      "entity.name",
+      "entity.id",
+      "emissionStandart",
+      "restrictions.AT",
+      "restrictions.IT"
+    ],
+    "notes": "Nested owner/entity/restrictions objects are flattened into dotted columns. Laravel paginator: meta.total = 23 872 permits (verified 2026-09-25), per_page up to 2000 honoured (~0.64 KB/row) — 12 pages cover the whole register (~15 MB per pull), max_pages 15 leaves headroom for growth.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "carrier",
+        "expr": "trim(\"entity.name\")"
+      },
+      "subtitle": {
+        "key": "permit",
+        "expr": "'Дозвіл ЄКМТ на ' || year || ' рік'"
+      },
+      "date": {
+        "key": "issued",
+        "expr": "TRY_STRPTIME(issuedDate, '%d.%m.%Y')",
+        "label": {
+          "uk": "Видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "trim(state)",
+        "map": {
+          "У перевізника": {
+            "uk": "На руках у перевізника",
+            "en": "With the carrier"
+          },
+          "Повернений": {
+            "uk": "Повернено",
+            "en": "Returned"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "emissionStandart",
+          "label": {
+            "uk": "Екостандарт",
+            "en": "Emission standard"
+          }
+        },
+        {
+          "key": "restricted",
+          "expr": "nullif(concat_ws(', ', CASE WHEN \"restrictions.AT\" THEN 'Австрії' END, CASE WHEN \"restrictions.GR\" THEN 'Греції' END, CASE WHEN \"restrictions.HU\" THEN 'Угорщині' END, CASE WHEN \"restrictions.IT\" THEN 'Італії' END), '')",
+          "label": {
+            "uk": "Не діє в",
+            "en": "Not valid in"
+          }
+        }
+      ],
+      "where": "\"entity.name\" IS NOT NULL",
+      "order_by": "TRY_STRPTIME(issuedDate, '%d.%m.%Y') DESC NULLS LAST, uid DESC"
+    }
+  },
+  {
+    "id": "dsbt-interregional-bus-routes",
+    "name": "Ukrtransbezpeka — register of interregional bus routes (API, UA-only host)",
+    "name_uk": "Укртрансбезпека — міжобласні автобусні маршрути",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Укртрансбезпека",
+    "category": "mobility",
+    "subcategory": "bus-routes",
+    "website": "https://data.gov.ua/dataset/237512fe-b6ea-4fb3-b4b7-8cf272f8217b",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=237512fe-b6ea-4fb3-b4b7-8cf272f8217b",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Full intercity bus network with carriers, stops and timetables — for ticketing startups, roadside retail siting and competitor mapping.",
+    "business_value_uk": "Уся мережа міжміських автобусів із перевізниками, зупинками й розкладом — для квиткових сервісів, придорожньої торгівлі й аналізу ринку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "mobility",
+      "bus",
+      "routes",
+      "dsbt"
+    ],
+    "status": "live",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://logistics.dsbt.gov.ua/api/opendata/interregional_routes",
+      "records_path": "data"
+    },
+    "sample_fields": [
+      "routeNumber",
+      "routeName",
+      "carrier",
+      "stops",
+      "schedule",
+      "tariff"
+    ],
+    "notes": "logistics.dsbt.gov.ua drops the TLS handshake from non-UA IPs (curl 000) while the sibling middleware.dsbt.gov.ua answers — geo-block. records_path 'data' assumed by analogy with the middleware host; verify fields on the first EU/UA pull. 2026-12-24: pulls fine from a Swiss IP (3,946 routes, records_path 'data' confirmed); status set to live. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Маршрут",
+          "en": "Route"
+        }
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "carriers[1].name",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "badge": {
+        "key": "active",
+        "expr": "CASE WHEN active = 1 THEN 'yes' ELSE 'no' END",
+        "format": "badge",
+        "map": {
+          "yes": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "no": {
+            "uk": "Не діє",
+            "en": "Not active"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "number",
+          "label": {
+            "uk": "Номер маршруту",
+            "en": "Route number"
+          }
+        },
+        {
+          "key": "organizer",
+          "expr": "routeOrganizer",
+          "label": {
+            "uk": "Організатор",
+            "en": "Organiser"
+          }
+        }
+      ],
+      "where": "name IS NOT NULL",
+      "order_by": "active DESC, id DESC"
+    }
+  },
+  {
+    "id": "dsbt-international-bus-routes",
+    "name": "Ukrtransbezpeka — register of international bus routes (API, Ukraine-only host)",
+    "name_uk": "Укртрансбезпека — міжнародні автобусні маршрути",
+    "publisher": "State Service of Ukraine for Transport Safety (Ukrtransbezpeka)",
+    "publisher_uk": "Укртрансбезпека",
+    "category": "mobility",
+    "subcategory": "bus-routes",
+    "website": "https://data.gov.ua/dataset/237512fe-b6ea-4fb3-b4b7-8cf272f8217b",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=237512fe-b6ea-4fb3-b4b7-8cf272f8217b",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every licensed international coach line out of Ukraine with its carrier — the competitive map for cross-border passenger operators and ticket aggregators.",
+    "business_value_uk": "Ліцензовані автобусні лінії за кордон із перевізниками — карта конкуренції для операторів пасажирських перевезень і агрегаторів квитків.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "mobility",
+      "bus",
+      "routes",
+      "international",
+      "dsbt"
+    ],
+    "status": "live",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://logistics.dsbt.gov.ua/api/opendata/tb_route",
+      "records_path": "data"
+    },
+    "sample_fields": [
+      "routeNumber",
+      "routeName",
+      "carrier",
+      "countries",
+      "stops",
+      "schedule"
+    ],
+    "notes": "Same UA-only host as dsbt-interregional-bus-routes (curl 000 from a US IP). Field names unverified until pulled from an EU/UA host. First full pull from the US development host (2026-09-26) was refused: HttpError: ConnectTimeout: . Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (2,207 routes); status set to live.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "label": {
+          "uk": "Маршрут",
+          "en": "Route"
+        }
+      },
+      "subtitle": {
+        "key": "carrier",
+        "expr": "carrierResident[1].name",
+        "label": {
+          "uk": "Перевізник",
+          "en": "Carrier"
+        }
+      },
+      "badge": {
+        "key": "active",
+        "expr": "CASE WHEN isActive = 1 THEN 'yes' ELSE 'no' END",
+        "format": "badge",
+        "map": {
+          "yes": {
+            "uk": "Діє",
+            "en": "Active"
+          },
+          "no": {
+            "uk": "Не діє",
+            "en": "Not active"
+          }
+        }
+      },
+      "date": {
+        "key": "licence_until",
+        "expr": "TRY_CAST(licenseExpirationDate AS DATE)",
+        "label": {
+          "uk": "Дозвіл до",
+          "en": "Permit until"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "border",
+          "expr": "list_filter(crossingPoint, lambda p: p.isMain)[1].name",
+          "label": {
+            "uk": "Пункт пропуску",
+            "en": "Border crossing"
+          }
+        },
+        {
+          "key": "length",
+          "label": {
+            "uk": "Довжина",
+            "en": "Length"
+          },
+          "format": "number",
+          "unit": "км",
+          "digits": 0
+        }
+      ],
+      "where": "name IS NOT NULL",
+      "order_by": "isActive DESC, TRY_CAST(licenseExpirationDate AS DATE) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "customs-foreign-commercial-vehicles",
+    "name": "State Customs — foreign trucks entering Ukraine, monthly by country of registration",
+    "name_uk": "Держмитслужба — іноземні вантажівки, що заїхали в Україну",
+    "publisher": "State Customs Service of Ukraine",
+    "publisher_uk": "Державна митна служба України",
+    "category": "logistics",
+    "subcategory": "border-traffic",
+    "website": "https://data.gov.ua/dataset/scsu-number-of-foreign-vehicles",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=scsu-number-of-foreign-vehicles",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly inflow of foreign trucks by country of registration — a demand signal for freight forwarders, border logistics hubs and fuel or parking businesses near crossings.",
+    "business_value_uk": "Щомісячний в'їзд іноземних вантажівок за країною реєстрації — сигнал попиту для експедиторів, прикордонних хабів, АЗС і стоянок на кордоні.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "customs",
+      "border",
+      "trucks",
+      "logistics",
+      "data.gov.ua"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.gov.ua/dataset/c831e34e-973e-4d73-a82d-c9bc514d7285/resource/884d2c01-7027-4523-898f-291047356c87/download/foreignvehicles.csv",
+      "key": [
+        "year",
+        "month",
+        "countryCode"
+      ]
+    },
+    "sample_fields": [
+      "year",
+      "month",
+      "countryCode",
+      "vehicleCount"
+    ],
+    "notes": "Small CSV (~230 rows, 2026 YTD): the published file is aggregated by country only, not by checkpoint. Sibling customs datasets: duty-rates (import/export duty rates) and scsu-bi-trade-src (monthly anonymised declarations, see customs-declarations-monthly-vehicles).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "country",
+        "expr": "coalesce(list_transform(list_filter(['MD=Молдова','PL=Польща','CZ=Чехія','TR=Туреччина','RO=Румунія','SK=Словаччина','HU=Угорщина','BG=Болгарія','LT=Литва','DE=Німеччина','LV=Латвія','NL=Нідерланди','GE=Грузія','GR=Греція','MK=Північна Македонія','SI=Словенія','EE=Естонія','GB=Велика Британія','AT=Австрія','SE=Швеція','FI=Фінляндія','IT=Італія','CH=Швейцарія','AZ=Азербайджан','HR=Хорватія','DK=Данія','FR=Франція','NO=Норвегія','ES=Іспанія','KG=Киргизстан','LU=Люксембург','BE=Бельгія','AL=Албанія','KZ=Казахстан','UZ=Узбекистан','AM=Вірменія','BA=Боснія і Герцеговина','RS=Сербія','ME=Чорногорія','PT=Португалія','IE=Ірландія','CY=Кіпр','MT=Мальта','TJ=Таджикистан','TM=Туркменістан','IR=Іран','US=США','IL=Ізраїль','BY=Білорусь','RU=Росія','XK=Косово','IS=Ісландія','LI=Ліхтенштейн'], lambda p: contains(upper(trim(countryCode)), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2))[1], countryCode)",
+        "label": {
+          "uk": "Країна реєстрації",
+          "en": "Country of registration"
+        }
+      },
+      "value": {
+        "key": "vehicles",
+        "expr": "TRY_CAST(vehicleCount AS INTEGER)",
+        "label": {
+          "uk": "Заїхало вантажівок",
+          "en": "Trucks entered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "period",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(make_date(TRY_CAST(year AS INTEGER), TRY_CAST(month AS INTEGER), 1))] || ' ' || year(make_date(TRY_CAST(year AS INTEGER), TRY_CAST(month AS INTEGER), 1)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "(TRY_CAST(year AS INTEGER) * 100 + TRY_CAST(month AS INTEGER)) = (SELECT max((TRY_CAST(year AS INTEGER) * 100 + TRY_CAST(month AS INTEGER))) FROM t_customs_foreign_commercial_vehicles) AND TRY_CAST(vehicleCount AS INTEGER) > 0",
+      "order_by": "TRY_CAST(vehicleCount AS INTEGER) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "customs-declarations-monthly-vehicles",
+    "name": "State Customs — anonymized monthly import/export declarations (gzip CSV; filter HS 8701–8711 for vehicles)",
+    "name_uk": "Держмитслужба — митні декларації за місяць, зведено",
+    "publisher": "State Customs Service of Ukraine",
+    "publisher_uk": "Державна митна служба України",
+    "category": "trade",
+    "subcategory": "customs-declarations",
+    "website": "https://data.gov.ua/dataset/scsu-bi-trade-src",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=scsu-bi-trade-src",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Vehicle imports by HS code, origin country, customs value and month — the only public source for how many cars and trucks came in, from where and at what declared price.",
+    "business_value_uk": "Імпорт транспорту за кодом УКТЗЕД, країною походження й митною вартістю — єдине відкрите джерело про те, скільки авто ввезли й почім.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "customs",
+      "imports",
+      "vehicles",
+      "hs-codes",
+      "data.gov.ua"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "scsu-bi-trade-src",
+        "resource": {
+          "name_contains": "bi_trade_2024-01_uk-csv.gz"
+        }
+      },
+      "max_records": 50000
+    },
+    "sample_fields": [
+      "period",
+      "direction",
+      "hs_code",
+      "country",
+      "net_weight_kg",
+      "customs_value_usd"
+    ],
+    "notes": "Every resource is a ~10 MB .csv.gz (plain gzip, not zip): the csv/ckan recipes open zip archives but not gzip, so this pull would produce garbage until gzip support (or a custom connector) is added — hence docs-only. Resource order in package_show is not chronological; pick by name (bi_trade_YYYY-MM_uk-csv.gz). Companion English-labelled dataset: scsu-bi-trade-src-en."
+  },
+  {
+    "id": "kyiv-road-closures",
+    "name": "Kyiv — road closures and road works (ArcGIS GeoJSON)",
+    "name_uk": "Київ — перекриття та ремонти доріг",
+    "publisher": "Kyiv City State Administration — Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "road-works",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-perekryttia-ta-remonty-dorih-u-misti-kyievi-dep-transport",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=dani-pro-perekryttia-ta-remonty-dorih-u-misti-kyievi-dep-transport",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Live list of closed or under-repair Kyiv streets with dates and contractors — reroute couriers before the jam and see who wins city road work.",
+    "business_value_uk": "Актуальні перекриття й ремонти вулиць із датами й підрядниками — пустіть кур'єрів в об'їзд до затору й побачте, хто виграє дорожні підряди.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "more than daily",
+    "tags": [
+      "kyiv",
+      "roads",
+      "closures",
+      "geojson",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gisserver.kyivcity.gov.ua/mayno/rest/services/KYIV_API/%D0%9F%D0%B5%D1%80%D0%B5%D0%BA%D1%80%D0%B8%D1%82%D1%82%D1%8F/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "addressdescription",
+      "addresspostdistrict",
+      "workstatus",
+      "worktype",
+      "startdate",
+      "enddate",
+      "customername",
+      "contractotname",
+      "_lon",
+      "_lat",
+      "_geometry_type"
+    ],
+    "notes": "ArcGIS REST layer (supports where=, resultOffset, returnCountOnly). Dates are epoch milliseconds. The server can take 20–40 s on the first request. Dec 2026: gisserver.kyivcity.gov.ua no longer resolves and this layer is not on the new gis.kyivcity.gov.ua/server (checked 2026-12-26); the city's data portal still links the old address. Re-point the recipe when the city republishes it.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "work",
+        "expr": "trim(regexp_replace(coalesce(nullif(trim(addressdescription), ''), address), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "district",
+        "expr": "CASE WHEN addresspostdistrict IS NOT NULL THEN trim(addresspostdistrict) || ' район' END"
+      },
+      "date": {
+        "key": "start",
+        "expr": "make_timestamp((startdate + 10800000) * 1000)",
+        "label": {
+          "uk": "Початок",
+          "en": "Start"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "workstatus",
+        "expr": "trim(workstatus)",
+        "map": {
+          "Заплановані роботи": {
+            "uk": "Заплановано",
+            "en": "Planned"
+          },
+          "Відновлення руху": {
+            "uk": "Рух відновлено",
+            "en": "Traffic restored"
+          },
+          "Часткове обмеження руху": {
+            "uk": "Часткове обмеження руху",
+            "en": "Partial closure"
+          },
+          "Повне обмеження руху": {
+            "uk": "Повне перекриття",
+            "en": "Full closure"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "end",
+          "expr": "make_timestamp((enddate + 10800000) * 1000)",
+          "label": {
+            "uk": "До",
+            "en": "Until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "contractor",
+          "expr": "trim(contractotname)",
+          "label": {
+            "uk": "Виконавець",
+            "en": "Contractor"
+          }
+        }
+      ],
+      "where": "coalesce(nullif(trim(addressdescription), ''), address) IS NOT NULL AND rowid = (SELECT min(x.rowid) FROM t_kyiv_road_closures x WHERE x.addressdescription IS NOT DISTINCT FROM t_kyiv_road_closures.addressdescription AND x.startdate IS NOT DISTINCT FROM t_kyiv_road_closures.startdate AND x.enddate IS NOT DISTINCT FROM t_kyiv_road_closures.enddate)",
+      "order_by": "startdate DESC"
+    }
+  },
+  {
+    "id": "kyiv-parking-lots",
+    "name": "Kyiv — parking lots with operator, capacity and mode (ArcGIS GeoJSON)",
+    "name_uk": "Київ — паркінги та кількість місць",
+    "publisher": "Kyiv City State Administration — Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "parking",
+    "website": "https://data.kyivcity.gov.ua/dataset/dani-pro-parkuvannia-u-tomu-chysli-rozmishchennia-maidanchykiv-ikh-operatoriv-obladnan-dep-transport",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=dani-pro-parkuvannia-u-tomu-chysli-rozmishchennia-maidanchykiv-ikh-operatoriv-obladnan-dep-transport",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every official parking lot in Kyiv with capacity, area, operator and day/night mode — site selection for retail, EV charging and car washes, and a benchmark for parking operators.",
+    "business_value_uk": "Офіційні паркінги з місткістю, площею, оператором і режимом роботи — вибір місця для магазину, зарядки чи мийки й орієнтир для операторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "more than daily",
+    "tags": [
+      "kyiv",
+      "parking",
+      "geojson",
+      "arcgis"
+    ],
+    "recipe": {
+      "kind": "geojson",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/Parking/Parking/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "outSR": "4326",
+        "f": "geojson"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ]
+    },
+    "sample_fields": [
+      "objectid",
+      "subject",
+      "p_name",
+      "p_mode",
+      "cars",
+      "allsquare",
+      "freesquare",
+      "paysquare",
+      "privilege",
+      "_lon",
+      "_lat",
+      "_geometry_type"
+    ],
+    "notes": "~1.9 MB of polygons. The operators reference table is a one-row CSV in the same dataset: https://data.kyivcity.gov.ua/dataset/a2a5ba88-4d5f-4050-ab9e-171cbe5cdc6a/resource/37184ee6-6f36-4a36-aad1-49d0d0c3e44c/download/operators.csv Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 0 'Parking' of Parking/Parking, same fields (checked 2026-12-26).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "p_name",
+        "expr": "trim(p_name)"
+      },
+      "subtitle": {
+        "key": "operator",
+        "expr": "CASE WHEN subject ILIKE 'суб%господарювання' THEN 'Приватний оператор' ELSE trim(subject) END"
+      },
+      "value": {
+        "key": "cars",
+        "label": {
+          "uk": "для авто",
+          "en": "car spaces"
+        },
+        "format": "number",
+        "unit": "місць"
+      },
+      "badge": {
+        "key": "p_mode",
+        "expr": "nullif(nullif(lower(trim(p_mode)), '-'), '')",
+        "map": {
+          "денна": {
+            "uk": "Денна",
+            "en": "Daytime"
+          },
+          "нічна": {
+            "uk": "Нічна",
+            "en": "Overnight"
+          },
+          "цілодобова": {
+            "uk": "Цілодобова",
+            "en": "24/7"
+          },
+          "цілодобовий": {
+            "uk": "Цілодобова",
+            "en": "24/7"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "price",
+          "expr": "CASE WHEN TRY_CAST(price_t AS DOUBLE) IS NOT NULL THEN price_t || ' ₴/год' ELSE trim(price_t) END",
+          "label": {
+            "uk": "Тариф",
+            "en": "Rate"
+          }
+        },
+        {
+          "key": "payment_type",
+          "expr": "CASE WHEN trim(payment_type) = trim(price_t) THEN NULL ELSE trim(payment_type) END",
+          "label": {
+            "uk": "Оплата",
+            "en": "Payment"
+          }
+        }
+      ],
+      "where": "p_name IS NOT NULL AND cars > 0",
+      "order_by": "cars DESC"
+    }
+  },
+  {
+    "id": "kyiv-transport-fleet-private-carriers",
+    "name": "Kyiv City — vehicles serving bus routes of private carriers (fleet register CSV)",
+    "name_uk": "Київ — автобуси приватних перевізників на маршрутах",
+    "publisher": "Kyiv City State Administration — Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "public-transport-fleet",
+    "website": "https://data.kyivcity.gov.ua/dataset/vidomosti-pro-transportni-zasoby-iaki-obsluhovuiut-pasazhyrski-avtobusni-troleibusni-t-dep-transport",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=vidomosti-pro-transportni-zasoby-iaki-obsluhovuiut-pasazhyrski-avtobusni-troleibusni-t-dep-transport",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Route-by-route count, capacity and accessibility of the buses private carriers run in Kyiv — sales targeting for bus makers, parts and telematics suppliers.",
+    "business_value_uk": "Кількість, місткість і доступність автобусів приватних перевізників на кожному маршруті — цільові продажі для автовиробників і телематики.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "buses",
+      "fleet",
+      "public-transport"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://data.kyivcity.gov.ua/dataset/5bbec735-a634-442a-8e3d-03a75835139e/resource/a8a2b2c6-d709-45fa-ba5c-a42db698e20f/download/25383769_vehicles.csv",
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "vehicleNumber",
+      "vehicleVin",
+      "bodyType",
+      "brand",
+      "model",
+      "year",
+      "agencyId",
+      "agencyName",
+      "routeId",
+      "status",
+      "capacity",
+      "wheelchairAccessible",
+      "isLowFloor"
+    ],
+    "notes": "302 → signed MinIO URL (redirects are followed). Private carriers (e.g. ПП Універсал-Транс) report route/capacity but mostly 'null' for plate, VIN and brand. The municipal Київпастранс fleet is the sibling JSON resource (kyiv-transport-fleet-kyivpastrans).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "'Маршрут № ' || routeId"
+      },
+      "subtitle": {
+        "key": "agencyName",
+        "expr": "trim(agencyName)"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "trim(status)",
+        "map": {
+          "Використовується": {
+            "uk": "На маршруті",
+            "en": "In service"
+          },
+          "Резерв": {
+            "uk": "Резерв",
+            "en": "Reserve"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "buses",
+          "expr": "(SELECT count(*) FROM t_kyiv_transport_fleet_private_carriers x WHERE x.routeId = t_kyiv_transport_fleet_private_carriers.routeId)",
+          "label": {
+            "uk": "Автобусів на маршруті",
+            "en": "Buses on route"
+          },
+          "format": "number"
+        },
+        {
+          "key": "capacity",
+          "expr": "nullif(nullif(trim(capacity), 'null'), '')",
+          "label": {
+            "uk": "Місткість",
+            "en": "Capacity"
+          }
+        },
+        {
+          "key": "seats",
+          "expr": "nullif(nullif(trim(capacitySeated), 'null'), '')",
+          "label": {
+            "uk": "Сидячих місць",
+            "en": "Seats"
+          }
+        }
+      ],
+      "where": "uid LIKE '%.1' AND routeId IS NOT NULL",
+      "order_by": "TRY_CAST(routeId AS INTEGER) ASC NULLS LAST, routeId ASC"
+    }
+  },
+  {
+    "id": "kyiv-transport-fleet-kyivpastrans",
+    "name": "Kyiv — Kyivpastrans bus, trolleybus and tram fleet with plates and VINs (JSON)",
+    "name_uk": "Київпастранс — автобуси, трамваї й тролейбуси",
+    "publisher": "Kyiv City State Administration — Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "public-transport-fleet",
+    "website": "https://data.kyivcity.gov.ua/dataset/vidomosti-pro-transportni-zasoby-iaki-obsluhovuiut-pasazhyrski-avtobusni-troleibusni-t-dep-transport",
+    "docs_url": "https://data.kyivcity.gov.ua/api/3/action/package_show?id=vidomosti-pro-transportni-zasoby-iaki-obsluhovuiut-pasazhyrski-avtobusni-troleibusni-t-dep-transport",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Age, brand, model and VIN of every municipal bus, trolleybus and tram in Kyiv — the fleet-renewal pipeline for vehicle makers, parts suppliers and leasing.",
+    "business_value_uk": "Вік, марка, модель і VIN кожного комунального автобуса, тролейбуса й трамвая — план оновлення парку для виробників, дилерів і лізингу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "kyiv",
+      "buses",
+      "trams",
+      "trolleybuses",
+      "fleet",
+      "vin"
+    ],
+    "status": "docs-only",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://data.kyivcity.gov.ua/dataset/5bbec735-a634-442a-8e3d-03a75835139e/resource/efad1f37-779d-4d8e-9d1e-3a6b345775d6/download/31725604_vehicles.json",
+      "records_path": "",
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "vehicleNumber",
+      "vehicleVin",
+      "bodyType",
+      "brand",
+      "model",
+      "year",
+      "agencyId",
+      "agencyName",
+      "routeId",
+      "status",
+      "capacity"
+    ],
+    "notes": "Endpoint is live (200, ~780 KB JSON array, e.g. МАЗ 203-069 / 2017 / АА2056ТЕ) but the file starts with a UTF-8 BOM, which orjson rejects ('UTF-8 byte order mark (BOM) is not supported'). Flip to live once parse_json strips a leading BOM."
+  },
+  {
+    "id": "autoria-vehicle-categories",
+    "name": "AUTO.RIA — vehicle categories reference (public, no key)",
+    "name_uk": "AUTO.RIA — категорії транспорту",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "reference",
+    "website": "https://auto.ria.com/",
+    "docs_url": "https://developers.ria.com/docs",
+    "license": "Proprietary; free public reference data",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The category IDs (cars, trucks, buses, motorcycles, special machinery…) every AUTO.RIA endpoint keys on.",
+    "business_value_uk": "Ідентифікатори категорій транспорту (легкові, вантажні, автобуси, мото, спецтехніка), на яких тримаються всі запити до AUTO.RIA.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "rarely",
+    "tags": [
+      "autoria",
+      "reference",
+      "categories"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.auto.ria.com/categories",
+      "records_path": "",
+      "key": [
+        "value"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "value"
+    ],
+    "notes": "Category 1 = cars, 6 = trucks, 7 = buses, 4 = special machinery. Names are in Russian upstream.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "CASE trim(name) WHEN 'Легковые' THEN 'Легкові авто' WHEN 'Мото' THEN 'Мотоцикли' WHEN 'Водный транспорт' THEN 'Водний транспорт' WHEN 'Спецтехника' THEN 'Спецтехніка' WHEN 'Прицепы' THEN 'Причепи' WHEN 'Грузовики' THEN 'Вантажівки' WHEN 'Автобусы' THEN 'Автобуси' WHEN 'Автодома' THEN 'Автобудинки' WHEN 'Воздушный транспорт' THEN 'Повітряний транспорт' WHEN 'Сельхозтехника' THEN 'Сільгосптехніка' ELSE trim(name) END",
+        "label": {
+          "uk": "Категорія",
+          "en": "Category"
+        }
+      },
+      "order_by": "value ASC"
+    }
+  },
+  {
+    "id": "autoria-car-marks",
+    "name": "AUTO.RIA — car makes (marks) reference for category 1 (public, no key)",
+    "name_uk": "AUTO.RIA — марки легкових авто",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "reference",
+    "website": "https://auto.ria.com/",
+    "docs_url": "https://developers.ria.com/docs",
+    "license": "Proprietary; free public reference data",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Canonical make IDs used by the country's largest car marketplace — the join key for AUTO.RIA prices and the MVS registration data.",
+    "business_value_uk": "Канонічні коди марок найбільшого автомайданчика країни — ключ, щоб поєднати ціни AUTO.RIA з реєстраційними даними МВС.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "autoria",
+      "reference",
+      "marks",
+      "brands"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.auto.ria.com/categories/1/marks",
+      "records_path": "",
+      "key": [
+        "value"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "value"
+    ],
+    "notes": "Models per make: https://api.auto.ria.com/categories/1/marks/{value}/models (e.g. 79 = Toyota). Trucks: /categories/6/marks.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)",
+        "label": {
+          "uk": "Марка",
+          "en": "Make"
+        }
+      },
+      "where": "name IS NOT NULL AND trim(name) <> ''",
+      "order_by": "name ASC",
+      "limit": 24
+    }
+  },
+  {
+    "id": "autoria-regions",
+    "name": "AUTO.RIA — regions reference (public, no key)",
+    "name_uk": "AUTO.RIA — перелік областей",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "reference",
+    "website": "https://auto.ria.com/",
+    "docs_url": "https://developers.ria.com/docs",
+    "license": "Proprietary; free public reference data",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Region IDs used in AUTO.RIA listings — needed to map asking prices and stock by region.",
+    "business_value_uk": "Коди регіонів з оголошень — потрібні, щоб розкласти ціни й пропозицію авто по областях.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "rarely",
+    "tags": [
+      "autoria",
+      "reference",
+      "regions"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.auto.ria.com/states",
+      "records_path": "",
+      "key": [
+        "value"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "value"
+    ],
+    "notes": "Cities per region: https://api.auto.ria.com/states/{value}/cities.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(list_transform(list_filter(['Киев=Київська','Винниц=Вінницька','Волын=Волинська','Днепроп=Дніпропетровська','Донец=Донецька','Житомир=Житомирська','Закарпат=Закарпатська','Запорож=Запорізька','Ивано=Івано-Франківська','Кировоград=Кіровоградська','Львов=Львівська','Никола=Миколаївська','Одес=Одеська','Полтав=Полтавська','Ровен=Рівненська','Сумск=Сумська','Терноп=Тернопільська','Харьков=Харківська','Херсон=Херсонська','Хмельниц=Хмельницька','Черкас=Черкаська','Черниг=Чернігівська','Черновиц=Чернівецька','Луганск=Луганська','Крым=АР Крим'], lambda p: contains(trim(name), split_part(p, '=', 1))), lambda p: split_part(p, '=', 2) || CASE WHEN p LIKE '%а' THEN ' обл.' ELSE '' END)[1], trim(name))",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "order_by": "value ASC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "autoria-developers-search",
+    "name": "AUTO.RIA Developers API — listing search (free API key)",
+    "name_uk": "AUTO.RIA — оголошення про продаж авто",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "car-market",
+    "website": "https://developers.ria.com/",
+    "docs_url": "https://developers.ria.com/docs",
+    "license": "AUTO.RIA developer terms (per-key daily quota)",
+    "license_uk": "Умови API AUTO.RIA",
+    "business_value": "Live used- and new-car listings for any make, model and region — the raw feed for dealer pricing, collateral valuation and days-on-market dashboards.",
+    "business_value_uk": "Живі оголошення нових і вживаних авто будь-якої марки, моделі й регіону — сирі дані для цін дилера, оцінки застави й швидкості продажу.",
+    "refresh_seconds": 900,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "autoria",
+      "listings",
+      "prices",
+      "car-market"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "AUTORIA_API_KEY",
+      "param": "api_key",
+      "signup_url": "https://developers.ria.com/"
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://developers.ria.com/auto/search",
+      "params": {
+        "category_id": "1",
+        "countpage": "100",
+        "page": "0"
+      },
+      "records_path": "result.search_result.ids",
+      "max_records": 1000
+    },
+    "sample_fields": [
+      "value (auto_id)"
+    ],
+    "notes": "Search returns listing ids (stored as 'value'); details come from /auto/info?api_key=…&auto_id=… and market valuation from /auto/average_price?api_key=…&marka_id=…&model_id=…&yers=…. The expand step cannot carry the key as a query parameter, so add per-id detail once the key is available (or via a custom connector). 403 without a key."
+  },
+  {
+    "id": "autoria-fuel-prices-by-region",
+    "name": "AUTO.RIA fuel monitor — average pump prices by region and fuel type",
+    "name_uk": "AUTO.RIA — ціни на пальне по областях",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "fuel-prices",
+    "website": "https://auto.ria.com/uk/toplivo/",
+    "docs_url": "https://auto.ria.com/uk/toplivo/",
+    "license": "Site terms; cite AUTO.RIA",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Daily regional pump prices for A-95, A-92, diesel and LPG — fleet fuel budgeting and the cheapest region to refuel in on a route.",
+    "business_value_uk": "Щоденні ціни А-95, А-92, дизеля й газу по областях — бюджет пального для автопарку й найдешевша область для заправки на маршруті.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "daily",
+    "tags": [
+      "fuel",
+      "prices",
+      "regions",
+      "autoria"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://auto.ria.com/uk/toplivo/",
+      "selectors": {
+        "rows": "table#city tbody tr",
+        "fields": {
+          "region": "td.city a",
+          "region_url": {
+            "css": "td.city a",
+            "attr": "href"
+          },
+          "a100": "td.a100",
+          "a95_plus": "td.a95p",
+          "a95": "td.a95",
+          "a92": "td.a92",
+          "diesel": "td.dt",
+          "lpg": "td.gaz"
+        }
+      },
+      "key": [
+        "region"
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "a100",
+      "a95_plus",
+      "a95",
+      "a92",
+      "diesel",
+      "lpg"
+    ],
+    "notes": "Server-rendered table (#city) on a ~460 KB page; '-' means no quote. Per-network prices live on sub-pages (/toplivo/okko/, /toplivo/wog/ …).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "trim(region) || ' обл.'",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "a95",
+        "expr": "TRY_CAST(a95 AS DOUBLE)",
+        "label": {
+          "uk": "А-95",
+          "en": "A-95"
+        },
+        "format": "number",
+        "unit": "₴/л",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "diesel",
+          "expr": "TRY_CAST(diesel AS DOUBLE)",
+          "label": {
+            "uk": "Дизель",
+            "en": "Diesel"
+          },
+          "format": "number",
+          "unit": "₴/л",
+          "digits": 2
+        },
+        {
+          "key": "lpg",
+          "expr": "TRY_CAST(lpg AS DOUBLE)",
+          "label": {
+            "uk": "Газ",
+            "en": "LPG"
+          },
+          "format": "number",
+          "unit": "₴/л",
+          "digits": 2
+        }
+      ],
+      "link": {
+        "key": "region_url",
+        "label": {
+          "uk": "AUTO.RIA",
+          "en": "AUTO.RIA"
+        },
+        "format": "link"
+      },
+      "where": "region IS NOT NULL AND trim(region) <> '' AND TRY_CAST(a95 AS DOUBLE) IS NOT NULL",
+      "order_by": "TRY_CAST(a95 AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "autoria-fuel-prices-national",
+    "name": "AUTO.RIA fuel monitor — national average pump price and daily change by fuel type",
+    "name_uk": "AUTO.RIA — середні ціни на пальне в Україні",
+    "publisher": "RIA.com (AUTO.RIA)",
+    "publisher_uk": "AUTO.RIA",
+    "category": "vehicles",
+    "subcategory": "fuel-prices",
+    "website": "https://auto.ria.com/uk/toplivo/",
+    "docs_url": "https://auto.ria.com/uk/toplivo/",
+    "license": "Site terms; cite AUTO.RIA",
+    "license_uk": "Умови використання сайту",
+    "business_value": "One-line national fuel benchmark per day with the day-on-day change — a second independent series to cross-check Minfin.",
+    "business_value_uk": "Середня ціна пального по країні щодня зі зміною за добу — незалежний ряд для звірки з даними Мінфіну.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "daily",
+    "tags": [
+      "fuel",
+      "prices",
+      "benchmark",
+      "autoria"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://auto.ria.com/uk/toplivo/",
+      "selectors": {
+        "rows": "section.fuel-mid-common div.t-row",
+        "skip": 1,
+        "fields": {
+          "fuel": "a",
+          "price_uah_l": "div.t-cell.bold",
+          "change": "div.t-cell.rise",
+          "trend": {
+            "css": "div.t-cell.rise",
+            "attr": "class"
+          }
+        }
+      },
+      "key": [
+        "fuel"
+      ]
+    },
+    "sample_fields": [
+      "fuel",
+      "price_uah_l",
+      "change",
+      "trend"
+    ],
+    "notes": "Six rows (A-100, A-95+, A-95, A-92, ДП, Газ). The page shows the update date next to the table ('Інформація оновлена'). The change is printed without a sign: its direction is the cell's class, 'green' for a fall (the arrow is turned down) and 'red' for a rise; `trend` keeps that class.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "fuel",
+        "expr": "CASE trim(fuel) WHEN 'A-95' THEN 'Бензин А-95' WHEN 'A-95+' THEN 'Бензин А-95 преміум' WHEN 'A-92' THEN 'Бензин А-92' WHEN 'A-100' THEN 'Бензин А-100' WHEN 'ДП' THEN 'Дизельне паливо' WHEN 'Газ' THEN 'Автогаз' ELSE trim(fuel) END",
+        "label": {
+          "uk": "Пальне",
+          "en": "Fuel"
+        }
+      },
+      "value": {
+        "key": "price",
+        "expr": "TRY_CAST(price_uah_l AS DOUBLE)",
+        "label": {
+          "uk": "Середня ціна",
+          "en": "Average price"
+        },
+        "format": "number",
+        "unit": "₴/л",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "change",
+          "expr": "CASE WHEN (to_json(t_autoria_fuel_prices_national) ->> 'trend') LIKE '%green%' THEN -abs(TRY_CAST(change AS DOUBLE)) WHEN (to_json(t_autoria_fuel_prices_national) ->> 'trend') LIKE '%red%' THEN abs(TRY_CAST(change AS DOUBLE)) WHEN TRY_CAST(change AS DOUBLE) = 0 THEN 0 END",
+          "label": {
+            "uk": "Зміна",
+            "en": "Change"
+          },
+          "format": "change",
+          "unit": "₴",
+          "digits": 2,
+          "better": "down"
+        }
+      ],
+      "where": "TRY_CAST(price_uah_l AS DOUBLE) IS NOT NULL",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "ukrautoprom-stats-rss",
+    "name": "Ukrautoprom association — monthly sales, production and registration statistics (RSS)",
+    "name_uk": "Укравтопром — продажі та виробництво авто",
+    "publisher": "Ukrautoprom association",
+    "publisher_uk": "Укравтопром",
+    "category": "vehicles",
+    "subcategory": "car-market",
+    "website": "https://ukrautoprom.com.ua/category/statistika",
+    "docs_url": "https://ukrautoprom.com.ua/feed",
+    "license": "Editorial; cite Ukrautoprom",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Ukrautoprom's monthly new-car sales statistics posts by brand (archive: the series stops at December 2024) — the historical headline market-size numbers the industry quoted.",
+    "business_value_uk": "Щомісячні продажі нових авто за марками (архів: ряд закінчується груднем 2024) — історичні цифри обсягу ринку, які цитувала галузь.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "stale: last statistics post 2025-01-08 (December 2024 sales); the site now posts general industry news",
+    "tags": [
+      "car-market",
+      "statistics",
+      "archive",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://ukrautoprom.com.ua/category/statistika/feed"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Verified 2026-09-25: the statistics category (page and feed) ends with 'Статистика продажів автомобілів у грудні 2024'; the main /feed carries only industry news. For current monthly registration analytics use eauto-ida-market-research-rss. Numbers are inside each post's HTML/tables. The host intermittently answers 508 'Досягнуто ліміту ресурсів' — retry later.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Статистика",
+          "en": "Statistics"
+        },
+        "format": "link"
+      },
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "eauto-ida-market-research-rss",
+    "name": "Institute of Car Market Research (eauto.org.ua) — market analytics feed",
+    "name_uk": "Інститут досліджень авторинку — новини й аналітика",
+    "publisher": "Institute of Car Market Research (IDA)",
+    "publisher_uk": "Інститут досліджень авторинку",
+    "category": "vehicles",
+    "subcategory": "car-market",
+    "website": "https://eauto.org.ua/",
+    "docs_url": "https://eauto.org.ua/feed",
+    "license": "Editorial; cite IDA",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Ready-made monthly analysis of registration data (top models, average import age, EV share) — saves recomputing it from the raw MVS data.",
+    "business_value_uk": "Готова щомісячна аналітика реєстрацій — топ моделей, середній вік імпорту, частка електромобілів — без перерахунку сирих даних МВС.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "car-market",
+      "analytics",
+      "ev",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://eauto.org.ua/feed"
+    },
+    "sample_fields": [
+      "id",
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "Mirror at /rss.xml.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "(CASE WHEN length(trim(regexp_replace(summary, '\\s+', ' ', 'g'))) > 220 THEN rtrim(left(trim(regexp_replace(summary, '\\s+', ' ', 'g')), 219)) || '…' ELSE trim(regexp_replace(summary, '\\s+', ' ', 'g')) END)"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Стаття",
+          "en": "Article"
+        },
+        "format": "link"
+      },
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "patrolpolice-accident-stats-index",
+    "name": "Patrol Police — index of monthly and yearly road-accident statistics files",
+    "name_uk": "Патрульна поліція — звіти про ДТП",
+    "publisher": "Patrol Police Department of the National Police of Ukraine",
+    "publisher_uk": "Департамент патрульної поліції",
+    "category": "mobility",
+    "subcategory": "road-safety",
+    "website": "https://patrolpolice.gov.ua/statystyka/",
+    "docs_url": "https://patrolpolice.gov.ua/statystyka/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "A list of every published accident-statistics workbook, so the newest month can be picked up automatically.",
+    "business_value_uk": "Перелік усіх опублікованих файлів статистики ДТП — щоб автоматично підхоплювати найсвіжіший місяць.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "accidents",
+      "police",
+      "index",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://patrolpolice.gov.ua/statystyka/",
+      "selectors": {
+        "rows": "div.statistics",
+        "fields": {
+          "label": {},
+          "link_text": "a",
+          "file_url": {
+            "css": "a",
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "file_url"
+      ]
+    },
+    "sample_fields": [
+      "label",
+      "link_text",
+      "file_url"
+    ],
+    "notes": "Yearly files 2017–2025 plus one file per month of the current year; the upload path is /wp-content/uploads/YYYY/MM/MM.YYYY.xlsx (upload month = data month + 1).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "label",
+        "expr": "trim(split_part(label, ':', 1))"
+      },
+      "link": {
+        "key": "file_url",
+        "label": {
+          "uk": "Файл",
+          "en": "File"
+        },
+        "format": "link"
+      },
+      "where": "label IS NOT NULL",
+      "order_by": "rowid DESC"
+    }
+  },
+  {
+    "id": "patrolpolice-accidents-by-region-monthly",
+    "name": "Patrol Police — road accidents, killed and injured by region for the latest month (vs same month last year)",
+    "name_uk": "Патрульна поліція — ДТП по областях за місяць",
+    "publisher": "Patrol Police Department of the National Police of Ukraine",
+    "publisher_uk": "Департамент патрульної поліції",
+    "category": "mobility",
+    "subcategory": "road-safety",
+    "website": "https://patrolpolice.gov.ua/statystyka/",
+    "docs_url": "https://patrolpolice.gov.ua/statystyka/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Monthly accident, fatality and injury counts per region with year-on-year change — insurance pricing, driver-safety products and fleet risk benchmarks.",
+    "business_value_uk": "ДТП, загиблі й травмовані по областях за місяць зі зміною до минулого року — для страхових тарифів, безпеки водіїв і ризиків автопарку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "accidents",
+      "police",
+      "regions",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://patrolpolice.gov.ua/wp-content/uploads/2026/09/08.2026.xlsx",
+      "sheet": "3",
+      "header_row": 4,
+      "transform": {
+        "rename": {
+          "col_1": "region",
+          "2025": "accidents_prev_year",
+          "2026": "accidents_this_year",
+          "%": "accidents_change_pct",
+          "2025_2": "killed_prev_year",
+          "2026_2": "killed_this_year",
+          "%_2": "killed_change_pct",
+          "2025_3": "injured_prev_year",
+          "2026_3": "injured_this_year",
+          "%_3": "injured_change_pct"
+        },
+        "add": {
+          "period": "2026-08"
+        }
+      },
+      "key": [
+        "region",
+        "period"
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "period",
+      "accidents_prev_year",
+      "accidents_this_year",
+      "accidents_change_pct",
+      "killed_this_year",
+      "injured_this_year"
+    ],
+    "notes": "Sheet '3' = 'ДТП за місяць' (accidents with killed/injured). The URL, the 'period' constant and the year labels in rename must be bumped every month (see patrolpolice-accident-stats-index); sheet '2' holds the year-to-date table (patrolpolice-accidents-by-region-ytd). Post-hoc aggregates only — no incident feed.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN region = 'ЗАГАЛОМ' THEN 'Україна, усього' WHEN region = 'Київ' THEN 'м. Київ' WHEN region = 'Севастополь' THEN 'м. Севастополь' WHEN region LIKE '%Крим%' THEN 'АР Крим' ELSE replace(region, '*', '') || ' обл.' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "accidents_this_year",
+        "label": {
+          "uk": "ДТП з потерпілими",
+          "en": "Injury accidents"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "killed_this_year",
+          "label": {
+            "uk": "Загинули",
+            "en": "Killed"
+          },
+          "format": "number"
+        },
+        {
+          "key": "injured_this_year",
+          "label": {
+            "uk": "Травмовані",
+            "en": "Injured"
+          },
+          "format": "number"
+        },
+        {
+          "key": "accidents_change_pct",
+          "expr": "coalesce(accidents_change_pct, 0)",
+          "label": {
+            "uk": "ДТП до минулого року",
+            "en": "Accidents vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(period, '-', 2) AS INTEGER)] || ' ' || split_part(period, '-', 1))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "accidents_this_year IS NOT NULL AND region IS NOT NULL",
+      "order_by": "accidents_this_year DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "patrolpolice-accidents-by-region-ytd",
+    "name": "Patrol Police — road accidents, killed and injured by region, year to date (vs last year)",
+    "name_uk": "Патрульна поліція — ДТП по областях з початку року",
+    "publisher": "Patrol Police Department of the National Police of Ukraine",
+    "publisher_uk": "Департамент патрульної поліції",
+    "category": "mobility",
+    "subcategory": "road-safety",
+    "website": "https://patrolpolice.gov.ua/statystyka/",
+    "docs_url": "https://patrolpolice.gov.ua/statystyka/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Year-to-date accident, fatality and injury totals per region with year-on-year change — the smoothed series for regional risk scoring.",
+    "business_value_uk": "Підсумки аварій, загиблих і травмованих по областях з початку року порівняно з минулим — згладжений ряд для оцінки регіональних ризиків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "accidents",
+      "police",
+      "regions",
+      "ytd"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://patrolpolice.gov.ua/wp-content/uploads/2026/09/08.2026.xlsx",
+      "sheet": "2",
+      "header_row": 4,
+      "transform": {
+        "rename": {
+          "col_1": "region",
+          "2025": "accidents_prev_year",
+          "2026": "accidents_this_year",
+          "%": "accidents_change_pct",
+          "2025_2": "killed_prev_year",
+          "2026_2": "killed_this_year",
+          "%_2": "killed_change_pct",
+          "2025_3": "injured_prev_year",
+          "2026_3": "injured_this_year",
+          "%_3": "injured_change_pct"
+        },
+        "add": {
+          "period": "2026-01..2026-08"
+        },
+        "drop": [
+          "col_11",
+          "col_12",
+          "col_13",
+          "col_14",
+          "col_15"
+        ]
+      },
+      "key": [
+        "region",
+        "period"
+      ]
+    },
+    "sample_fields": [
+      "region",
+      "period",
+      "accidents_prev_year",
+      "accidents_this_year",
+      "accidents_change_pct",
+      "killed_this_year",
+      "injured_this_year"
+    ],
+    "notes": "Sheet '2' = 'за період з 01.01.2026 по 31.08.2026'. Same monthly URL bump as patrolpolice-accidents-by-region-monthly.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "CASE WHEN region = 'ЗАГАЛОМ' THEN 'Україна, усього' WHEN region = 'Київ' THEN 'м. Київ' WHEN region = 'Севастополь' THEN 'м. Севастополь' WHEN region LIKE '%Крим%' THEN 'АР Крим' ELSE replace(region, '*', '') || ' обл.' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "accidents_this_year",
+        "label": {
+          "uk": "ДТП з потерпілими",
+          "en": "Injury accidents"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "killed_this_year",
+          "label": {
+            "uk": "Загинули",
+            "en": "Killed"
+          },
+          "format": "number"
+        },
+        {
+          "key": "injured_this_year",
+          "label": {
+            "uk": "Травмовані",
+            "en": "Injured"
+          },
+          "format": "number"
+        },
+        {
+          "key": "accidents_change_pct",
+          "expr": "coalesce(accidents_change_pct, 0)",
+          "label": {
+            "uk": "ДТП до минулого року",
+            "en": "Accidents vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "down"
+        },
+        {
+          "key": "period_label",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(split_part(period, '..', 1), '-', 2) AS INTEGER)] || '–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(split_part(period, '..', 2), '-', 2) AS INTEGER)] || ' ' || split_part(split_part(period, '..', 2), '-', 1))",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "accidents_this_year IS NOT NULL AND region IS NOT NULL",
+      "order_by": "accidents_this_year DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrstat-transport-monthly-files-index",
+    "name": "State Statistics Service — file index of the monthly land-transport dataset page",
+    "name_uk": "Держстат — звіти про роботу транспорту за місяць",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "logistics",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "docs_url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "license": "Open government data (Derzhstat terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Finds the current XLSX file paths (they change with every release) for freight and passenger transport series.",
+    "business_value_uk": "Знаходить актуальні файли XLSX, чиї адреси змінюються з кожним випуском, для рядів вантажних і пасажирських перевезень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "transport",
+      "index",
+      "xlsx"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+      "selectors": {
+        "rows": "span.file a",
+        "fields": {
+          "title": {},
+          "path": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "path"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "path"
+    ],
+    "notes": "Paths are relative to https://stat.gov.ua. The old ukrstat.gov.ua host is unreachable; use stat.gov.ua.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(split_part(regexp_replace(title, '\\s+', ' ', 'g'), ' / ', 1))"
+      },
+      "meta": [
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_STRPTIME(regexp_extract(path, 'files/(\\d{4}-\\d{2})/', 1) || '-01', '%Y-%m-%d'))] || ' ' || year(TRY_STRPTIME(regexp_extract(path, 'files/(\\d{4}-\\d{2})/', 1) || '-01', '%Y-%m-%d')))",
+          "label": {
+            "uk": "Опубліковано",
+            "en": "Published"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://stat.gov.ua' || path",
+        "label": {
+          "uk": "Файл",
+          "en": "File"
+        },
+        "format": "link"
+      },
+      "where": "path IS NOT NULL",
+      "order_by": "regexp_extract(path, 'files/(\\d{4}-\\d{2})/', 1) DESC, rowid ASC"
+    }
+  },
+  {
+    "id": "ukrstat-freight-turnover-monthly",
+    "name": "State Statistics Service — freight turnover (ton-km) by transport mode, cumulative monthly",
+    "name_uk": "Держстат — вантажообіг за видами транспорту",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "logistics",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "docs_url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "license": "Open government data (Derzhstat terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official monthly ton-km by rail, road, water, pipeline and air with year-on-year percentages — the macro demand series for logistics and leasing.",
+    "business_value_uk": "Офіційні тонно-кілометри залізницею, автотранспортом, водою, трубопроводами й авіа з річною динамікою — макроряд попиту для логістики.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "freight",
+      "tonne-km",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2026-08/vant_2026.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "col_1": "mode",
+          "col_2": "measure",
+          "Січень/\nJanuary": "jan",
+          "Січень-лютий/\nJanuary-February": "jan_feb",
+          "Січень-березень/\nJanuary-March": "jan_mar",
+          "Січень-квітень/\nJanuary-April": "jan_apr",
+          "Січень-травень/\nJanuary-May": "jan_may",
+          "Січень-червень/\nJanuary-June": "jan_jun",
+          "Січень-липень/\nJanuary-July": "jan_jul",
+          "Січень-серпень/\nJanuary-August": "jan_aug",
+          "Січень-вересень/\nJanuary-September": "jan_sep",
+          "Січень-жовтень/\nJanuary-October": "jan_oct",
+          "Січень-листопад/\nJanuary-November": "jan_nov",
+          "Січень-грудень/\nJanuary-December": "jan_dec",
+          "col_15": "measure_en",
+          "col_16": "mode_en"
+        },
+        "add": {
+          "year": "2026",
+          "unit": "mln tonne-km"
+        },
+        "drop": [
+          "col_17"
+        ]
+      }
+    },
+    "sample_fields": [
+      "mode",
+      "mode_en",
+      "measure",
+      "jan",
+      "jan_feb",
+      "jan_aug",
+      "year",
+      "unit"
+    ],
+    "notes": "Sheet 0 is млн.ткм, sheet 1 тис.ткм. Rows alternate: value row (mode filled) then '% to same period last year' row (mode empty). 'к/с' = confidential. The file path changes each release — read ukrstat-transport-monthly-files-index for the new href. Trailing footnote rows (methodology, 'к/с' legend) come through as mode-only records.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "mode",
+        "expr": "CASE regexp_replace(trim(mode), '\\d+$', '') WHEN 'Транспорт' THEN 'Усі види транспорту' WHEN 'трамваями' THEN 'Трамвай' WHEN 'тролейбусами' THEN 'Тролейбус' WHEN 'поїздами метрополітену' THEN 'Метро' ELSE (upper(left(trim(regexp_replace(trim(mode), '\\d+$', '')), 1)) || substr(trim(regexp_replace(trim(mode), '\\d+$', '')), 2)) END",
+        "label": {
+          "uk": "Вид транспорту",
+          "en": "Transport"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE))",
+        "label": {
+          "uk": "Вантажообіг",
+          "en": "Freight turnover"
+        },
+        "format": "number",
+        "unit": "млн т·км",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "(SELECT coalesce(TRY_CAST(x.jan_dec AS DOUBLE), TRY_CAST(x.jan_nov AS DOUBLE), TRY_CAST(x.jan_oct AS DOUBLE), TRY_CAST(x.jan_sep AS DOUBLE), TRY_CAST(x.jan_aug AS DOUBLE), TRY_CAST(x.jan_jul AS DOUBLE), TRY_CAST(x.jan_jun AS DOUBLE), TRY_CAST(x.jan_may AS DOUBLE), TRY_CAST(x.jan_apr AS DOUBLE), TRY_CAST(x.jan_mar AS DOUBLE), TRY_CAST(x.jan_feb AS DOUBLE), TRY_CAST(x.jan AS DOUBLE)) FROM t_ukrstat_freight_turnover_monthly x WHERE x.rowid = t_ukrstat_freight_turnover_monthly.rowid + 1 AND x.mode IS NULL) - 100",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN TRY_CAST(jan_dec AS DOUBLE) IS NOT NULL THEN 'січень–грудень ' || year WHEN TRY_CAST(jan_nov AS DOUBLE) IS NOT NULL THEN 'січень–листопад ' || year WHEN TRY_CAST(jan_oct AS DOUBLE) IS NOT NULL THEN 'січень–жовтень ' || year WHEN TRY_CAST(jan_sep AS DOUBLE) IS NOT NULL THEN 'січень–вересень ' || year WHEN TRY_CAST(jan_aug AS DOUBLE) IS NOT NULL THEN 'січень–серпень ' || year WHEN TRY_CAST(jan_jul AS DOUBLE) IS NOT NULL THEN 'січень–липень ' || year WHEN TRY_CAST(jan_jun AS DOUBLE) IS NOT NULL THEN 'січень–червень ' || year WHEN TRY_CAST(jan_may AS DOUBLE) IS NOT NULL THEN 'січень–травень ' || year WHEN TRY_CAST(jan_apr AS DOUBLE) IS NOT NULL THEN 'січень–квітень ' || year WHEN TRY_CAST(jan_mar AS DOUBLE) IS NOT NULL THEN 'січень–березень ' || year WHEN TRY_CAST(jan_feb AS DOUBLE) IS NOT NULL THEN 'січень–лютий ' || year WHEN TRY_CAST(jan AS DOUBLE) IS NOT NULL THEN 'січень ' || year END",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "mode IS NOT NULL AND measure IS NOT NULL AND coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE)) IS NOT NULL",
+      "order_by": "rowid ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-freight-volume-monthly",
+    "name": "State Statistics Service — freight carried (tons) by transport mode, cumulative monthly",
+    "name_uk": "Держстат — перевезення вантажів за видами транспорту",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "logistics",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "docs_url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "license": "Open government data (Derzhstat terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official monthly tonnage by rail, road, water, pipeline and air — capacity planning and market sizing for carriers and forwarders.",
+    "business_value_uk": "Щомісячні тонни, перевезені кожним видом транспорту, — для планування потужностей і оцінки ринку перевізників та експедиторів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "freight",
+      "tonnes",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2026-11/opv_10_2026.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "col_1": "mode",
+          "col_2": "measure",
+          "Січень/\nJanuary": "jan",
+          "Січень-лютий/\nJanuary-February": "jan_feb",
+          "Січень-березень/\nJanuary-March": "jan_mar",
+          "Січень-квітень/\nJanuary-April": "jan_apr",
+          "Січень-травень/\nJanuary-May": "jan_may",
+          "Січень-червень/\nJanuary-June": "jan_jun",
+          "Січень-липень/\nJanuary-July": "jan_jul",
+          "Січень-серпень/\nJanuary-August": "jan_aug",
+          "Січень-вересень/\nJanuary-September": "jan_sep",
+          "Січень-жовтень/\nJanuary-October": "jan_oct",
+          "Січень-листопад/\nJanuary-November": "jan_nov",
+          "Січень-грудень/\nJanuary-December": "jan_dec",
+          "col_15": "measure_en",
+          "col_16": "mode_en"
+        },
+        "add": {
+          "year": "2026",
+          "unit": "mln tonnes"
+        },
+        "drop": [
+          "col_17"
+        ]
+      }
+    },
+    "sample_fields": [
+      "mode",
+      "mode_en",
+      "measure",
+      "jan",
+      "jan_feb",
+      "jan_aug",
+      "year",
+      "unit"
+    ],
+    "notes": "Same layout as ukrstat-freight-turnover-monthly (sheet 0 = млн.т). File path and name change each release (2026-08/op_vant_2026.xlsx, then 2026-11/opv_10_2026.xlsx = January-October; find the newest opv_* link on the dataset page, checked 2026-12-24). Trailing footnote rows (methodology, 'к/с' legend) come through as mode-only records.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "mode",
+        "expr": "CASE regexp_replace(trim(mode), '\\d+$', '') WHEN 'Транспорт' THEN 'Усі види транспорту' WHEN 'трамваями' THEN 'Трамвай' WHEN 'тролейбусами' THEN 'Тролейбус' WHEN 'поїздами метрополітену' THEN 'Метро' ELSE (upper(left(trim(regexp_replace(trim(mode), '\\d+$', '')), 1)) || substr(trim(regexp_replace(trim(mode), '\\d+$', '')), 2)) END",
+        "label": {
+          "uk": "Вид транспорту",
+          "en": "Transport"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE))",
+        "label": {
+          "uk": "Перевезено вантажів",
+          "en": "Freight carried"
+        },
+        "format": "number",
+        "unit": "млн т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "(SELECT coalesce(TRY_CAST(x.jan_dec AS DOUBLE), TRY_CAST(x.jan_nov AS DOUBLE), TRY_CAST(x.jan_oct AS DOUBLE), TRY_CAST(x.jan_sep AS DOUBLE), TRY_CAST(x.jan_aug AS DOUBLE), TRY_CAST(x.jan_jul AS DOUBLE), TRY_CAST(x.jan_jun AS DOUBLE), TRY_CAST(x.jan_may AS DOUBLE), TRY_CAST(x.jan_apr AS DOUBLE), TRY_CAST(x.jan_mar AS DOUBLE), TRY_CAST(x.jan_feb AS DOUBLE), TRY_CAST(x.jan AS DOUBLE)) FROM t_ukrstat_freight_volume_monthly x WHERE x.rowid = t_ukrstat_freight_volume_monthly.rowid + 1 AND x.mode IS NULL) - 100",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN TRY_CAST(jan_dec AS DOUBLE) IS NOT NULL THEN 'січень–грудень ' || year WHEN TRY_CAST(jan_nov AS DOUBLE) IS NOT NULL THEN 'січень–листопад ' || year WHEN TRY_CAST(jan_oct AS DOUBLE) IS NOT NULL THEN 'січень–жовтень ' || year WHEN TRY_CAST(jan_sep AS DOUBLE) IS NOT NULL THEN 'січень–вересень ' || year WHEN TRY_CAST(jan_aug AS DOUBLE) IS NOT NULL THEN 'січень–серпень ' || year WHEN TRY_CAST(jan_jul AS DOUBLE) IS NOT NULL THEN 'січень–липень ' || year WHEN TRY_CAST(jan_jun AS DOUBLE) IS NOT NULL THEN 'січень–червень ' || year WHEN TRY_CAST(jan_may AS DOUBLE) IS NOT NULL THEN 'січень–травень ' || year WHEN TRY_CAST(jan_apr AS DOUBLE) IS NOT NULL THEN 'січень–квітень ' || year WHEN TRY_CAST(jan_mar AS DOUBLE) IS NOT NULL THEN 'січень–березень ' || year WHEN TRY_CAST(jan_feb AS DOUBLE) IS NOT NULL THEN 'січень–лютий ' || year WHEN TRY_CAST(jan AS DOUBLE) IS NOT NULL THEN 'січень ' || year END",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "mode IS NOT NULL AND measure IS NOT NULL AND coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE)) IS NOT NULL",
+      "order_by": "rowid ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-passenger-turnover-monthly",
+    "name": "State Statistics Service — passenger turnover (passenger-km) by transport mode, cumulative monthly",
+    "name_uk": "Держстат — пасажирообіг за видами транспорту",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "docs_url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "license": "Open government data (Derzhstat terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official monthly passenger-km by rail, bus, air, tram, trolleybus and metro — demand series for bus operators, ticketing and mobility startups.",
+    "business_value_uk": "Щомісячні пасажиро-кілометри залізницею, автобусами, авіа, трамваями, тролейбусами й метро — попит для перевізників і мобільних стартапів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "passengers",
+      "passenger-km",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2026-08/pas_2026.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "col_1": "mode",
+          "col_2": "measure",
+          "Січень/\nJanuary": "jan",
+          "Січень-лютий/\nJanuary-February": "jan_feb",
+          "Січень-березень/\nJanuary-March": "jan_mar",
+          "Січень-квітень/\nJanuary-April": "jan_apr",
+          "Січень-травень/\nJanuary-May": "jan_may",
+          "Січень-червень/\nJanuary-June": "jan_jun",
+          "Січень-липень/\nJanuary-July": "jan_jul",
+          "Січень-серпень/\nJanuary-August": "jan_aug",
+          "Січень-вересень/\nJanuary-September": "jan_sep",
+          "Січень-жовтень/\nJanuary-October": "jan_oct",
+          "Січень-листопад/\nJanuary-November": "jan_nov",
+          "Січень-грудень/\nJanuary-December": "jan_dec",
+          "col_15": "measure_en",
+          "col_16": "mode_en"
+        },
+        "add": {
+          "year": "2026",
+          "unit": "mln passenger-km"
+        },
+        "drop": [
+          "col_17"
+        ]
+      }
+    },
+    "sample_fields": [
+      "mode",
+      "mode_en",
+      "measure",
+      "jan",
+      "jan_feb",
+      "jan_aug",
+      "year",
+      "unit"
+    ],
+    "notes": "Sheet 0 = млн пас.км. Includes city electric transport rows (trams, trolleybuses, metro). File path changes each release. Trailing footnote rows (methodology, 'к/с' legend) come through as mode-only records.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "mode",
+        "expr": "CASE regexp_replace(trim(mode), '\\d+$', '') WHEN 'Транспорт' THEN 'Усі види транспорту' WHEN 'трамваями' THEN 'Трамвай' WHEN 'тролейбусами' THEN 'Тролейбус' WHEN 'поїздами метрополітену' THEN 'Метро' ELSE (upper(left(trim(regexp_replace(trim(mode), '\\d+$', '')), 1)) || substr(trim(regexp_replace(trim(mode), '\\d+$', '')), 2)) END",
+        "label": {
+          "uk": "Вид транспорту",
+          "en": "Transport"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE))",
+        "label": {
+          "uk": "Пасажирообіг",
+          "en": "Passenger turnover"
+        },
+        "format": "number",
+        "unit": "млн пас.·км",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "(SELECT coalesce(TRY_CAST(x.jan_dec AS DOUBLE), TRY_CAST(x.jan_nov AS DOUBLE), TRY_CAST(x.jan_oct AS DOUBLE), TRY_CAST(x.jan_sep AS DOUBLE), TRY_CAST(x.jan_aug AS DOUBLE), TRY_CAST(x.jan_jul AS DOUBLE), TRY_CAST(x.jan_jun AS DOUBLE), TRY_CAST(x.jan_may AS DOUBLE), TRY_CAST(x.jan_apr AS DOUBLE), TRY_CAST(x.jan_mar AS DOUBLE), TRY_CAST(x.jan_feb AS DOUBLE), TRY_CAST(x.jan AS DOUBLE)) FROM t_ukrstat_passenger_turnover_monthly x WHERE x.rowid = t_ukrstat_passenger_turnover_monthly.rowid + 1 AND x.mode IS NULL) - 100",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN TRY_CAST(jan_dec AS DOUBLE) IS NOT NULL THEN 'січень–грудень ' || year WHEN TRY_CAST(jan_nov AS DOUBLE) IS NOT NULL THEN 'січень–листопад ' || year WHEN TRY_CAST(jan_oct AS DOUBLE) IS NOT NULL THEN 'січень–жовтень ' || year WHEN TRY_CAST(jan_sep AS DOUBLE) IS NOT NULL THEN 'січень–вересень ' || year WHEN TRY_CAST(jan_aug AS DOUBLE) IS NOT NULL THEN 'січень–серпень ' || year WHEN TRY_CAST(jan_jul AS DOUBLE) IS NOT NULL THEN 'січень–липень ' || year WHEN TRY_CAST(jan_jun AS DOUBLE) IS NOT NULL THEN 'січень–червень ' || year WHEN TRY_CAST(jan_may AS DOUBLE) IS NOT NULL THEN 'січень–травень ' || year WHEN TRY_CAST(jan_apr AS DOUBLE) IS NOT NULL THEN 'січень–квітень ' || year WHEN TRY_CAST(jan_mar AS DOUBLE) IS NOT NULL THEN 'січень–березень ' || year WHEN TRY_CAST(jan_feb AS DOUBLE) IS NOT NULL THEN 'січень–лютий ' || year WHEN TRY_CAST(jan AS DOUBLE) IS NOT NULL THEN 'січень ' || year END",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "mode IS NOT NULL AND measure IS NOT NULL AND coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE)) IS NOT NULL",
+      "order_by": "rowid ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ukrstat-passengers-carried-monthly",
+    "name": "State Statistics Service — passengers carried by transport mode, cumulative monthly",
+    "name_uk": "Держстат — перевезення пасажирів за видами транспорту",
+    "publisher": "State Statistics Service of Ukraine",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "docs_url": "https://stat.gov.ua/uk/datasets/diyalnist-pidpryyemstv-nazemnoho-transportu-misyachna",
+    "license": "Open government data (Derzhstat terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official monthly passenger counts by mode — the ridership baseline for bus and city-transport operators and fare-tech products.",
+    "business_value_uk": "Скільки людей щомісяця перевозить кожен вид транспорту — базова лінія пасажиропотоку для перевізників і сервісів оплати проїзду.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "passengers",
+      "ridership",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://stat.gov.ua/sites/default/files/2026-08/kpp_2026.xlsx",
+      "sheet": 0,
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "col_1": "mode",
+          "col_2": "measure",
+          "Січень/\nJanuary": "jan",
+          "Січень-лютий/\nJanuary-February": "jan_feb",
+          "Січень-березень/\nJanuary-March": "jan_mar",
+          "Січень-квітень/\nJanuary-April": "jan_apr",
+          "Січень-травень/\nJanuary-May": "jan_may",
+          "Січень-червень/\nJanuary-June": "jan_jun",
+          "Січень-липень/\nJanuary-July": "jan_jul",
+          "Січень-серпень/\nJanuary-August": "jan_aug",
+          "Січень-вересень/\nJanuary-September": "jan_sep",
+          "Січень-жовтень/\nJanuary-October": "jan_oct",
+          "Січень-листопад/\nJanuary-November": "jan_nov",
+          "Січень-грудень/\nJanuary-December": "jan_dec",
+          "col_15": "measure_en",
+          "col_16": "mode_en"
+        },
+        "add": {
+          "year": "2026",
+          "unit": "mln passengers"
+        },
+        "drop": [
+          "col_17"
+        ]
+      }
+    },
+    "sample_fields": [
+      "mode",
+      "mode_en",
+      "measure",
+      "jan",
+      "jan_feb",
+      "jan_aug",
+      "year",
+      "unit"
+    ],
+    "notes": "Sheet 0 = млн. File path changes each release. Trailing footnote rows (methodology, 'к/с' legend) come through as mode-only records.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "mode",
+        "expr": "CASE regexp_replace(trim(mode), '\\d+$', '') WHEN 'Транспорт' THEN 'Усі види транспорту' WHEN 'трамваями' THEN 'Трамвай' WHEN 'тролейбусами' THEN 'Тролейбус' WHEN 'поїздами метрополітену' THEN 'Метро' ELSE (upper(left(trim(regexp_replace(trim(mode), '\\d+$', '')), 1)) || substr(trim(regexp_replace(trim(mode), '\\d+$', '')), 2)) END",
+        "label": {
+          "uk": "Вид транспорту",
+          "en": "Transport"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE))",
+        "label": {
+          "uk": "Перевезено пасажирів",
+          "en": "Passengers carried"
+        },
+        "format": "number",
+        "unit": "млн",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "(SELECT coalesce(TRY_CAST(x.jan_dec AS DOUBLE), TRY_CAST(x.jan_nov AS DOUBLE), TRY_CAST(x.jan_oct AS DOUBLE), TRY_CAST(x.jan_sep AS DOUBLE), TRY_CAST(x.jan_aug AS DOUBLE), TRY_CAST(x.jan_jul AS DOUBLE), TRY_CAST(x.jan_jun AS DOUBLE), TRY_CAST(x.jan_may AS DOUBLE), TRY_CAST(x.jan_apr AS DOUBLE), TRY_CAST(x.jan_mar AS DOUBLE), TRY_CAST(x.jan_feb AS DOUBLE), TRY_CAST(x.jan AS DOUBLE)) FROM t_ukrstat_passengers_carried_monthly x WHERE x.rowid = t_ukrstat_passengers_carried_monthly.rowid + 1 AND x.mode IS NULL) - 100",
+          "label": {
+            "uk": "До минулого року",
+            "en": "vs last year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        },
+        {
+          "key": "period",
+          "expr": "CASE WHEN TRY_CAST(jan_dec AS DOUBLE) IS NOT NULL THEN 'січень–грудень ' || year WHEN TRY_CAST(jan_nov AS DOUBLE) IS NOT NULL THEN 'січень–листопад ' || year WHEN TRY_CAST(jan_oct AS DOUBLE) IS NOT NULL THEN 'січень–жовтень ' || year WHEN TRY_CAST(jan_sep AS DOUBLE) IS NOT NULL THEN 'січень–вересень ' || year WHEN TRY_CAST(jan_aug AS DOUBLE) IS NOT NULL THEN 'січень–серпень ' || year WHEN TRY_CAST(jan_jul AS DOUBLE) IS NOT NULL THEN 'січень–липень ' || year WHEN TRY_CAST(jan_jun AS DOUBLE) IS NOT NULL THEN 'січень–червень ' || year WHEN TRY_CAST(jan_may AS DOUBLE) IS NOT NULL THEN 'січень–травень ' || year WHEN TRY_CAST(jan_apr AS DOUBLE) IS NOT NULL THEN 'січень–квітень ' || year WHEN TRY_CAST(jan_mar AS DOUBLE) IS NOT NULL THEN 'січень–березень ' || year WHEN TRY_CAST(jan_feb AS DOUBLE) IS NOT NULL THEN 'січень–лютий ' || year WHEN TRY_CAST(jan AS DOUBLE) IS NOT NULL THEN 'січень ' || year END",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "mode IS NOT NULL AND measure IS NOT NULL AND coalesce(TRY_CAST(jan_dec AS DOUBLE), TRY_CAST(jan_nov AS DOUBLE), TRY_CAST(jan_oct AS DOUBLE), TRY_CAST(jan_sep AS DOUBLE), TRY_CAST(jan_aug AS DOUBLE), TRY_CAST(jan_jul AS DOUBLE), TRY_CAST(jan_jun AS DOUBLE), TRY_CAST(jan_may AS DOUBLE), TRY_CAST(jan_apr AS DOUBLE), TRY_CAST(jan_mar AS DOUBLE), TRY_CAST(jan_feb AS DOUBLE), TRY_CAST(jan AS DOUBLE)) IS NOT NULL",
+      "order_by": "rowid ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "echerha-border-queues",
+    "name": "eCherha — queues at border checkpoints (trucks / buses / cars)",
+    "name_uk": "єЧерга — черги вантажівок на кордоні",
+    "publisher": "Ministry for Development of Communities and Territories of Ukraine (eCherha)",
+    "publisher_uk": "Міністерство розвитку громад та територій України",
+    "category": "logistics",
+    "subcategory": "border-queues",
+    "website": "https://echerha.gov.ua/",
+    "docs_url": "https://echerha.gov.ua/workload",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "How long trucks wait at each EU border crossing right now — the number every exporter, forwarder and border fuel station wants.",
+    "business_value_uk": "Скільки зараз стоять вантажівки на кожному пункті пропуску до ЄС — цифра, яку хоче знати кожен експортер, експедитор і прикордонна АЗС.",
+    "refresh_seconds": 600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "border",
+      "queues",
+      "trucks",
+      "realtime"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "oauth",
+      "env": "ECHERHA_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://echerha.gov.ua/",
+      "notes": "No developer programme: the token is the app session bearer issued after login; /v5/auth/refresh renews it."
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://back.echerha.gov.ua/api/v5/queue/checkpoints",
+      "records_path": "data"
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "flowType",
+      "carrierType",
+      "queueLength",
+      "waitingTime"
+    ],
+    "notes": "Route found in the Nuxt bundle (BASE_URL https://back.echerha.gov.ua/api; routes /v5/queue/checkpoints, /v5/auth/refresh, /v5/contents/infos). Returns 401 'Не авторизовано' without a bearer; the public /workload pages are client-rendered (no numbers in HTML), so no scrape fallback. Aggregate queue lengths only — OPSEC-clean."
+  },
+  {
+    "id": "hsc-plates-for-sale",
+    "name": "HSC MVS open-data portal (Service Centers of the Ministry of Internal Affairs) — individual license plates available for order (UA-only host)",
+    "name_uk": "Сервісні центри МВС — вільні номерні знаки",
+    "publisher": "Main Service Center of the Ministry of Internal Affairs (HSC)",
+    "publisher_uk": "Головний сервісний центр МВС",
+    "category": "vehicles",
+    "subcategory": "licence-plates",
+    "website": "https://hsc.gov.ua/",
+    "docs_url": "https://opendata.hsc.gov.ua/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Which vanity and individual plates are available at which service center and price — for plate resellers, dealers and driving schools.",
+    "business_value_uk": "Які іменні та індивідуальні номери доступні, в якому сервісному центрі й за скільки — для перепродавців номерів, дилерів і автошкіл.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "plates",
+      "hsc",
+      "mvs",
+      "registration"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://opendata.hsc.gov.ua/",
+      "selectors": {
+        "rows": "table tr"
+      }
+    },
+    "sample_fields": [
+      "plate",
+      "service_centre",
+      "region",
+      "price"
+    ],
+    "notes": "opendata.hsc.gov.ua, hsc.gov.ua and hsc.gov.ua/e-plates/ all return 403 from the Akamai edge for non-UA IPs. The generic table selector is a placeholder — map the real sub-paths/JSON from an EU/UA host. After CMU resolution 1151 (2025-09-10) the plates-for-sale set moved here from data.gov.ua (last CSV there is 2022: https://data.gov.ua/dataset/cce9081c-2134-4e6f-a95b-254c29341931/resource/45abfd6c-cb81-4c3b-a313-94d0ce6716e4/download/nz-for-order-by-dep.csv). First full pull from the US development host (2026-09-26) was refused: RecipeError: hsc-plates-for-sale: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "openchargemap-ua",
+    "name": "Open Charge Map — EV charging stations in Ukraine (free API key)",
+    "name_uk": "Open Charge Map — зарядні станції для електромобілів",
+    "publisher": "Open Charge Map (community)",
+    "publisher_uk": "Open Charge Map",
+    "category": "vehicles",
+    "subcategory": "ev-charging",
+    "website": "https://openchargemap.org/",
+    "docs_url": "https://openchargemap.org/site/develop/api",
+    "license": "ODbL",
+    "license_uk": "Відкриті дані (ODbL)",
+    "business_value": "Every public EV charger in Ukraine with power and connector type — site planning for new chargers, routing for EV fleets and the EV-readiness signal by region.",
+    "business_value_uk": "Публічні зарядки для електромобілів із потужністю й типом роз'єму — місце для нових станцій, маршрути електропарків і готовність регіонів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "ev",
+      "charging",
+      "geo",
+      "odbl"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "OPENCHARGEMAP_API_KEY",
+      "param": "key",
+      "signup_url": "https://openchargemap.org/site/profile/applications"
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.openchargemap.io/v3/poi/",
+      "params": {
+        "output": "json",
+        "countrycode": "UA",
+        "maxresults": "5000",
+        "compact": "true",
+        "verbose": "false"
+      },
+      "records_path": "",
+      "key": [
+        "ID"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "ID",
+      "AddressInfo.Title",
+      "AddressInfo.Latitude",
+      "AddressInfo.Longitude",
+      "AddressInfo.Town",
+      "OperatorID",
+      "StatusTypeID",
+      "DateLastStatusUpdate",
+      "Connections"
+    ],
+    "notes": "403 'You must specify an API key' without a key; keys are free after registration. No Ukrainian government EV-charger register exists on data.gov.ua."
+  },
+  {
+    "id": "setam-vehicle-auctions",
+    "name": "SETAM (State Enforcement Service) — upcoming auctions of seized vehicles and machinery",
+    "name_uk": "СЕТАМ — аукціони арештованого транспорту й техніки",
+    "publisher": "SE 'SETAM' of the Ministry of Justice",
+    "publisher_uk": "ДП «СЕТАМ» Міністерства юстиції",
+    "category": "vehicles",
+    "subcategory": "auctions",
+    "website": "https://setam.net.ua/transport",
+    "docs_url": "https://setam.net.ua/api-i",
+    "license": "Public auction notices",
+    "license_uk": "Публічна інформація",
+    "business_value": "Below-market cars, trucks, vessels and machinery sold by bailiffs — a sourcing channel for dealers and fleet buyers, plus a distress signal on debtor companies.",
+    "business_value_uk": "Авто, вантажівки, судна й техніка від виконавців нижче ринку — канал закупівлі для дилерів і автопарків та сигнал проблем у боржників.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "auctions",
+      "seized",
+      "setam",
+      "distress"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://setam.net.ua/transport",
+      "selectors": {
+        "rows": "div.auctions-item",
+        "fields": {
+          "url": {
+            "css": "a[href^='/auction/']",
+            "attr": "href"
+          },
+          "title": "h3",
+          "region": "div.region-item span",
+          "lot_number": "div.number-item span",
+          "start_price_uah": "div.start-price-item span[itemprop='price']",
+          "guarantee_uah": "div.payment-item span[itemprop='price']",
+          "auction_state": "div.condition-item span",
+          "start_date": "div.start-date-item span",
+          "image": {
+            "css": "img",
+            "attr": "src"
+          }
+        }
+      },
+      "key": [
+        "url"
+      ]
+    },
+    "sample_fields": [
+      "url",
+      "title",
+      "region",
+      "lot_number",
+      "start_price_uah",
+      "guarantee_uah",
+      "auction_state",
+      "start_date"
+    ],
+    "notes": "First page only (20 lots per pull; the html recipe has no pagination). url is relative to https://setam.net.ua. Prozorro.Sale also lists vehicle lots but its search API needs a documented query.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "(CASE WHEN length(trim(regexp_replace(title, '\\s+', ' ', 'g'))) > 180 THEN rtrim(left(trim(regexp_replace(title, '\\s+', ' ', 'g')), 179)) || '…' ELSE trim(regexp_replace(title, '\\s+', ' ', 'g')) END)"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "trim(region)"
+      },
+      "value": {
+        "key": "start_price",
+        "expr": "TRY_CAST(replace(regexp_replace(start_price_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "TRY(make_date(TRY_CAST(split_part(replace(trim(start_date), ',', ''), ' ', 3) AS INTEGER), list_position(['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], lower(split_part(trim(start_date), ' ', 2))), TRY_CAST(split_part(trim(start_date), ' ', 1) AS INTEGER)))",
+        "label": {
+          "uk": "Торги",
+          "en": "Auction"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "auction_state",
+        "expr": "trim(auction_state)",
+        "map": {
+          "Реєстрація учасників": {
+            "uk": "Реєстрація учасників",
+            "en": "Registration open"
+          },
+          "Торги": {
+            "uk": "Йдуть торги",
+            "en": "Bidding"
+          },
+          "Торги відбулися": {
+            "uk": "Торги відбулися",
+            "en": "Sold"
+          },
+          "Торги не відбулися": {
+            "uk": "Торги не відбулися",
+            "en": "Not sold"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "guarantee",
+          "expr": "TRY_CAST(replace(regexp_replace(guarantee_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE)",
+          "label": {
+            "uk": "Гарантійний внесок",
+            "en": "Deposit"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://setam.net.ua' || url",
+        "label": {
+          "uk": "Лот",
+          "en": "Lot"
+        },
+        "format": "link"
+      },
+      "order_by": "TRY_CAST(replace(regexp_replace(start_price_uah, '[^0-9,.-]', '', 'g'), ',', '.') AS DOUBLE) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "mtsbu-osago-reports-index",
+    "name": "MTSBU — index of monthly motor-insurance (OSAGO / Green Card) statistics reports",
+    "name_uk": "МТСБУ — звіти про автоцивілку та «Зелену картку»",
+    "publisher": "Motor (Transport) Insurance Bureau of Ukraine",
+    "publisher_uk": "Моторне (транспортне) страхове бюро України",
+    "category": "vehicles",
+    "subcategory": "insurance",
+    "website": "https://mtsbu.ua/about/statistics",
+    "docs_url": "https://mtsbu.ua/about/statistics",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every monthly OSAGO market report (policies, premiums, claims by insurer) as a dated link list — the proxy for the insured fleet and a benchmark for insurtech.",
+    "business_value_uk": "Щомісячні звіти ринку ОСЦПВ — поліси, премії й виплати по страховиках — показник застрахованого автопарку й бенчмарк для інсуртеху.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "insurance",
+      "osago",
+      "green-card",
+      "mtsbu",
+      "index"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://mtsbu.ua/about/statistics",
+      "selectors": {
+        "rows": "a[href$='.pdf'], a[href$='.xlsx'], a[href$='.docx']",
+        "fields": {
+          "title": {},
+          "url": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "url"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "url"
+    ],
+    "notes": "~150 links: monthly PDFs ('Статистичні дані провадження ОСЦПВВНТЗ …'), two DOCX indicator descriptions and occasional XLSX. The figures are inside the PDFs — a table extractor is needed to go further. Not on data.gov.ua.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(replace(regexp_replace(title, '\\s*[\\d.,]+\\s*[KMG]B\\s*,?\\s*\\w*\\s*$', ''), 'Статистичні дані провадження ОСЦПВВНТЗ', 'Статистика автоцивілки (ОСЦПВ)'))"
+      },
+      "meta": [],
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Файл",
+          "en": "File"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "rowid ASC"
+    }
+  }
+]

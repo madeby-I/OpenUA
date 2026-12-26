@@ -1,0 +1,3055 @@
+{
+  "id": "business",
+  "title": {
+    "uk": "Бізнес",
+    "en": "Business"
+  },
+  "summary": {
+    "uk": "Гранти, банкрутства, санкції, перевірки і нові правила",
+    "en": "Grants, bankruptcies, sanctions, inspections and new rules"
+  },
+  "icon": "briefcase",
+  "also": ["tenders-by-region-kind", "government-business-rules", "finance-rates", "jobs-shortage"],
+  "order": 40,
+  "categories": [
+    "business",
+    "startups",
+    "legal"
+  ],
+  "ask": [
+    {
+      "uk": "Які гранти для малого бізнесу відкриті зараз?",
+      "en": "Which small-business grants are open right now?"
+    },
+    {
+      "uk": "Як перевірити контрагента на санкції і банкрутство?",
+      "en": "How do I check a counterparty for sanctions and bankruptcy?"
+    }
+  ],
+  "views": [
+    {
+      "id": "business-grants",
+      "title": {
+        "uk": "Гранти і програми",
+        "en": "Grants and programs"
+      },
+      "summary": {
+        "uk": "Які гранти відкриті зараз і до коли подати",
+        "en": "Which grants are open and the deadlines"
+      },
+      "size": "l",
+      "sources": [
+        "diia-business-grant-programs",
+        "diia-business-regional-sme-programs",
+        "diia-business-loan-offers",
+        "nbu-exchange-rates"
+      ],
+      "headline": {
+        "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n)\nSELECT count(*) AS open_grants FROM o",
+        "as_of": "live",
+        "value": {
+          "key": "open_grants",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Грантів для бізнесу приймають заявки",
+          "en": "Business grants open for applications"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зараз доступно",
+            "en": "Available now"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n)\nSELECT (SELECT count(*) FROM o WHERE deadline < CAST(timezone('Europe/Kyiv', now()) AS DATE) + INTERVAL 8 DAY) AS closing_soon, (SELECT count(*) FROM o WHERE deadline IS NULL) AS no_deadline, (WITH r AS (\n  SELECT title, list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Область')[1].value AS region, list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term\n  FROM t_diia_business_regional_sme_programs WHERE title IS NOT NULL\n), ro AS (\n  SELECT * FROM r WHERE term ILIKE '%безстрок%'\n    OR coalesce(TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y'),\n                TRY_STRPTIME(regexp_extract(coalesce(term, ''), '([0-9]{4}-[0-9]{2}-[0-9]{2})\\s*$', 1), '%Y-%m-%d'),\n                make_date(TRY_CAST(regexp_extract(coalesce(term, ''), '([0-9]{4})\\s*$', 1) AS INTEGER), 12, 31)) >= CAST(timezone('Europe/Kyiv', now()) AS DATE)\n) SELECT count(*) FROM ro) AS regional, (SELECT count(DISTINCT trim(title)) FROM t_diia_business_loan_offers WHERE title IS NOT NULL) AS loans",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "closing_soon",
+              "label": {
+                "uk": "Закриваються за тиждень",
+                "en": "Closing within a week"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "no_deadline",
+              "label": {
+                "uk": "Без кінцевого терміну",
+                "en": "No deadline"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "regional",
+              "label": {
+                "uk": "Програми громад і областей",
+                "en": "Local and regional programs"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "loans",
+              "label": {
+                "uk": "Пропозицій кредитів і лізингу",
+                "en": "Loan and leasing offers"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ],
+          "note": {
+            "uk": "Без великих конкурсів ЄС для консорціумів",
+            "en": "Without large EU calls for consortia"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Встигніть подати",
+            "en": "Apply before it closes"
+          },
+          "note": {
+            "uk": "Сума — максимальний грант",
+            "en": "The amount is the maximum grant"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n)\nSELECT title, regexp_replace(regexp_replace(grantor, '^(Міжнародна|Чеська) гуманітарна організація\\s+', ''), '^Урядовий проєкт\\s+', '') AS grantor, amount_text, amount_text__en, deadline, url FROM (SELECT DISTINCT ON (deadline, amount, cur) * FROM o WHERE deadline IS NOT NULL ORDER BY deadline, amount, cur, title) ORDER BY deadline, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Apply by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Можна подати будь-коли",
+            "en": "Apply any time"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n)\nSELECT title, regexp_replace(regexp_replace(grantor, '^(Міжнародна|Чеська) гуманітарна організація\\s+', ''), '^Урядовий проєкт\\s+', '') AS grantor, amount_text, amount_text__en, url FROM (SELECT DISTINCT ON (grantor) * FROM o WHERE deadline IS NULL ORDER BY grantor, amount_uah DESC NULLS LAST, title) ORDER BY grantor ILIKE '%єРобота%' DESC, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Програми підтримки в регіонах",
+            "en": "Support programs by region"
+          },
+          "sql": "WITH r AS (\n  SELECT title, list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Область')[1].value AS region, list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term\n  FROM t_diia_business_regional_sme_programs WHERE title IS NOT NULL\n), ro AS (\n  SELECT * FROM r WHERE term ILIKE '%безстрок%'\n    OR coalesce(TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y'),\n                TRY_STRPTIME(regexp_extract(coalesce(term, ''), '([0-9]{4}-[0-9]{2}-[0-9]{2})\\s*$', 1), '%Y-%m-%d'),\n                make_date(TRY_CAST(regexp_extract(coalesce(term, ''), '([0-9]{4})\\s*$', 1) AS INTEGER), 12, 31)) >= CAST(timezone('Europe/Kyiv', now()) AS DATE)\n) SELECT region, count(*) AS programmes FROM ro WHERE region IS NOT NULL AND trim(region) <> '' GROUP BY 1 ORDER BY 2 DESC, 1",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "programmes",
+              "label": {
+                "uk": "Програм",
+                "en": "Programs"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які гранти може отримати ветеран, що відкриває бізнес?",
+          "en": "Which grants can a veteran starting a business get?"
+        },
+        {
+          "uk": "Які гранти до 1 млн грн закриваються цього місяця?",
+          "en": "Which grants up to ₴1 million close this month?"
+        }
+      ]
+    },
+    {
+      "id": "business-grants-who",
+      "title": {
+        "uk": "Гранти: хто може подати",
+        "en": "Grants: who can apply"
+      },
+      "summary": {
+        "uk": "Відкриті гранти за тим, хто може їх отримати: ФОП, малі фірми, стартапи, ветерани, фермери",
+        "en": "Open grants by who can get them: sole traders, small firms, start-ups, veterans, farmers"
+      },
+      "size": "m",
+      "sources": [
+        "diia-business-grant-programs",
+        "nbu-exchange-rates"
+      ],
+      "headline": {
+        "sql": "SELECT grants AS n FROM (WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT grp.name, grp.name_en AS name__en, count(DISTINCT o.title) AS grants FROM grp JOIN o ON regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx) GROUP BY grp.name, grp.name_en ORDER BY grants DESC, grp.name) WHERE name = 'ФОП і малий бізнес'",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Відкритих грантів для ФОП і малого бізнесу",
+          "en": "Open grants for sole traders and small firms"
+        }
+      },
+      "blocks": [
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Відкритих грантів для кого",
+            "en": "Open grants, by who can apply"
+          },
+          "note": {
+            "uk": "Один грант може бути для кількох груп",
+            "en": "One grant can be open to several groups"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT grp.name, grp.name_en AS name__en, count(DISTINCT o.title) AS grants FROM grp JOIN o ON regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx) GROUP BY grp.name, grp.name_en ORDER BY grants DESC, grp.name",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Хто",
+                "en": "Who"
+              }
+            },
+            {
+              "key": "grants",
+              "label": {
+                "uk": "Грантів",
+                "en": "Grants"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Для ФОП і малого бізнесу",
+            "en": "For sole traders and small firms"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT title, grantor, amount_text, amount_text__en, deadline, url FROM (SELECT DISTINCT ON (o.title) o.* FROM o JOIN grp ON grp.k = 'small' AND regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx)) ORDER BY deadline NULLS LAST, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Apply by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Для стартапів і нової справи",
+            "en": "For start-ups and new businesses"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT title, grantor, amount_text, amount_text__en, deadline, url FROM (SELECT DISTINCT ON (o.title) o.* FROM o JOIN grp ON grp.k = 'start' AND regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx)) ORDER BY deadline NULLS LAST, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Apply by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Для ветеранів і переселенців",
+            "en": "For veterans and displaced people"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT title, grantor, amount_text, amount_text__en, deadline, url FROM (SELECT DISTINCT ON (o.title) o.* FROM o JOIN grp ON grp.k = 'vets' AND regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx)) ORDER BY deadline NULLS LAST, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Apply by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Для фермерів",
+            "en": "For farmers"
+          },
+          "sql": "WITH g AS (\n  SELECT trim(title) AS title, trim(companyName) AS grantor, externalLink AS url,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'finalProgramTerm')[1].value AS term,\n    list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'Для кого')[1].value AS forwhom,\n    TRY_CAST(regexp_replace(coalesce(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'grantAmount')[1].value, ''), '[^0-9]', '', 'g') AS DOUBLE) AS amount,\n    upper(trim(list_filter(serviceAttributes, lambda a: a.categoryAttribute.attribute.name = 'currency')[1].value)) AS cur\n  FROM t_diia_business_grant_programs WHERE title IS NOT NULL\n), p AS (\n  SELECT *, TRY_STRPTIME(regexp_extract(coalesce(term, ''), '[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}'), '%d.%m.%Y') AS deadline,\n    CASE WHEN amount IS NULL OR amount <= 0 THEN NULL\n      ELSE CASE WHEN amount >= 1e6 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.'), '.', ',') || ' млн'\n        WHEN amount >= 1e3 THEN replace(rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.'), '.', ',') || ' тис.'\n        ELSE format('{:.0f}', amount) END\n        || ' ' || CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') END END AS amount_text, CASE WHEN amount IS NULL OR amount <= 0 THEN NULL ELSE CASE cur WHEN 'UAH' THEN '₴' WHEN 'USD' THEN '$' WHEN 'EUR' THEN '€' WHEN 'GBP' THEN '£' ELSE coalesce(cur, '') || ' ' END || CASE WHEN amount >= 1e6 THEN rtrim(rtrim(format('{:.1f}', amount / 1e6), '0'), '.') || ' million' WHEN amount >= 1e3 THEN rtrim(rtrim(format('{:.1f}', amount / 1e3), '0'), '.') || ' thousand' ELSE format('{:.0f}', amount) END END AS amount_text__en,\n    amount * CASE WHEN cur = 'UAH' THEN 1 ELSE (SELECT max(rate) FROM t_nbu_exchange_rates r WHERE r.cc = cur) END AS amount_uah\n  FROM g\n), o AS (\n  SELECT * FROM p WHERE (deadline >= CAST(timezone('Europe/Kyiv', now()) AS DATE) OR (deadline IS NULL AND (term IS NULL OR term ILIKE '%постійн%' OR term ILIKE '%безстрок%')))\n    AND coalesce(amount_uah, 0) <= 50e6 AND NOT coalesce(forwhom ILIKE '%консорціум%щонайменше%', false)\n), grp(k, name, name_en, rx) AS (VALUES ('small', 'ФОП і малий бізнес', 'Sole traders and small firms', 'фоп|фізичн[а-яіїєґ]* ос[а-яіїєґ]*[ -]*підприєм|самозайнят|мал[а-яіїєґ]* (та|і|й) середн|мсп|мікро'), ('start', 'Стартапи і нова справа', 'Start-ups and new businesses', 'стартап|започаткув|почина|нов[а-яіїєґ]* бізнес|молод[а-яіїєґ]* підприєм'), ('vets', 'Ветерани, переселенці, постраждалі', 'Veterans, displaced and war-affected people', 'ветеран|впо|переміщ|постраждал|учасник[а-яіїєґ]* бойов'), ('farm', 'Фермери', 'Farmers', 'агра|фермер|сільськогосп|аграрі'), ('ngo', 'Громадські організації', 'Non-profits', 'громадськ[а-яіїєґ]* організац|благодійн|неприбутк|соціальн[а-яіїєґ]* підприєм'), ('science', 'Науковці й університети', 'Researchers and universities', 'університет|науков|дослідн'), ('culture', 'Культура й креативні галузі', 'Culture and creative work', 'культур|мистец|аудіовіз|креатив|сценічн'))\nSELECT title, grantor, amount_text, amount_text__en, deadline, url FROM (SELECT DISTINCT ON (o.title) o.* FROM o JOIN grp ON grp.k = 'farm' AND regexp_matches(lower(coalesce(o.forwhom, '') || ' ' || o.title), grp.rx)) ORDER BY deadline NULLS LAST, amount_uah DESC NULLS LAST, title",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "grantor",
+            "value": {
+              "key": "amount_text"
+            },
+            "meta": [
+              {
+                "key": "deadline",
+                "label": {
+                  "uk": "Подати до",
+                  "en": "Apply by"
+                },
+                "format": "date"
+              }
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які гранти є для ФОП?",
+          "en": "Which grants can a sole trader get?"
+        },
+        {
+          "uk": "Чи є гранти для ветеранів?",
+          "en": "Are there grants for veterans?"
+        }
+      ]
+    },
+    {
+      "id": "business-bankruptcy",
+      "title": {
+        "uk": "Банкрутства компаній",
+        "en": "Company bankruptcies"
+      },
+      "summary": {
+        "uk": "Які компанії йдуть у банкрутство",
+        "en": "Which companies are going bankrupt"
+      },
+      "size": "m",
+      "sources": [
+        "dsa-bankruptcy-cases"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"date\", '%d.%m.%Y'))::DATE FROM t_dsa_bankruptcy_cases) AS as_of FROM (WITH b AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm_name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, court_name AS court, TRY_STRPTIME(date, '%d.%m.%Y') AS day,\n    length(trim(coalesce(firm_edrpou, ''))) = 8 AS is_company,\n    CASE\n      WHEN type ILIKE '%превентивн%' THEN 'restructuring'\n      WHEN type ILIKE '%санац%' THEN 'sanation'\n      WHEN type ILIKE '%ліквідаційн%' THEN 'liquidation'\n      WHEN type ILIKE '%погашення боргів%' THEN 'debt_plan'\n      WHEN type ILIKE '%відкриття провадження%' THEN 'opened'\n      WHEN type ILIKE '%аукціон%' THEN 'auction'\n      WHEN type ILIKE '%зборів кредиторів%' THEN 'creditors'\n      ELSE 'other' END AS stage\n  FROM t_dsa_bankruptcy_cases WHERE firm_name IS NULL OR trim(firm_name) <> ''\n) SELECT count(*) AS opened FROM b WHERE is_company AND stage = 'opened' AND day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 30 DAY)",
+        "as_of": "as_of",
+        "value": {
+          "key": "opened",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Нових справ проти компаній за 30 днів",
+          "en": "New cases against companies, last 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "За останні 30 днів",
+            "en": "Last 30 days"
+          },
+          "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"date\", '%d.%m.%Y'))::DATE FROM t_dsa_bankruptcy_cases) AS as_of FROM (WITH b AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm_name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, court_name AS court, TRY_STRPTIME(date, '%d.%m.%Y') AS day,\n    length(trim(coalesce(firm_edrpou, ''))) = 8 AS is_company,\n    CASE\n      WHEN type ILIKE '%превентивн%' THEN 'restructuring'\n      WHEN type ILIKE '%санац%' THEN 'sanation'\n      WHEN type ILIKE '%ліквідаційн%' THEN 'liquidation'\n      WHEN type ILIKE '%погашення боргів%' THEN 'debt_plan'\n      WHEN type ILIKE '%відкриття провадження%' THEN 'opened'\n      WHEN type ILIKE '%аукціон%' THEN 'auction'\n      WHEN type ILIKE '%зборів кредиторів%' THEN 'creditors'\n      ELSE 'other' END AS stage\n  FROM t_dsa_bankruptcy_cases WHERE firm_name IS NULL OR trim(firm_name) <> ''\n) SELECT count(*) FILTER (WHERE is_company AND stage = 'opened') AS opened, count(*) FILTER (WHERE is_company AND stage = 'liquidation') AS liquidated, count(*) FILTER (WHERE is_company AND stage IN ('sanation', 'restructuring')) AS rescue, count(*) FILTER (WHERE NOT is_company AND stage IN ('opened', 'debt_plan')) AS people FROM b WHERE day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 30 DAY)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "liquidated",
+              "label": {
+                "uk": "Компаній визнано банкрутами",
+                "en": "Companies declared bankrupt"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "rescue",
+              "label": {
+                "uk": "Санація чи реструктуризація",
+                "en": "Rescue or restructuring"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "people",
+              "label": {
+                "uk": "Справ про неплатоспроможність громадян",
+                "en": "Personal insolvency cases"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Останні справи компаній",
+            "en": "Latest company cases"
+          },
+          "sql": "WITH b AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm_name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, court_name AS court, TRY_STRPTIME(date, '%d.%m.%Y') AS day,\n    length(trim(coalesce(firm_edrpou, ''))) = 8 AS is_company,\n    CASE\n      WHEN type ILIKE '%превентивн%' THEN 'restructuring'\n      WHEN type ILIKE '%санац%' THEN 'sanation'\n      WHEN type ILIKE '%ліквідаційн%' THEN 'liquidation'\n      WHEN type ILIKE '%погашення боргів%' THEN 'debt_plan'\n      WHEN type ILIKE '%відкриття провадження%' THEN 'opened'\n      WHEN type ILIKE '%аукціон%' THEN 'auction'\n      WHEN type ILIKE '%зборів кредиторів%' THEN 'creditors'\n      ELSE 'other' END AS stage\n  FROM t_dsa_bankruptcy_cases WHERE firm_name IS NULL OR trim(firm_name) <> ''\n) SELECT firm, CASE WHEN court ILIKE '%міста Києва%' THEN 'Київ' ELSE regexp_replace(regexp_replace(court, '^Господарський суд\\s+', ''), 'ої області$', 'а область') END AS region, stage, day FROM b WHERE is_company AND day IS NOT NULL ORDER BY day DESC, firm",
+          "as_of": "day",
+          "limit": 6,
+          "card": {
+            "title": "firm",
+            "subtitle": "region",
+            "date": {
+              "key": "day",
+              "format": "date"
+            },
+            "badge": {
+              "key": "stage",
+              "map": {
+                "opened": {
+                  "uk": "Відкрито справу",
+                  "en": "Case opened"
+                },
+                "liquidation": {
+                  "uk": "Банкрут, ліквідація",
+                  "en": "Bankrupt, liquidation"
+                },
+                "sanation": {
+                  "uk": "Санація",
+                  "en": "Rescue procedure"
+                },
+                "restructuring": {
+                  "uk": "Реструктуризація",
+                  "en": "Restructuring"
+                },
+                "debt_plan": {
+                  "uk": "Погашення боргів",
+                  "en": "Debt repayment"
+                },
+                "auction": {
+                  "uk": "Продаж майна",
+                  "en": "Asset sale"
+                },
+                "creditors": {
+                  "uk": "Збори кредиторів",
+                  "en": "Creditors' meeting"
+                },
+                "other": {
+                  "uk": "Інше повідомлення",
+                  "en": "Other notice"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше банкрутств",
+            "en": "Where bankruptcies concentrate"
+          },
+          "note": {
+            "uk": "За 90 днів",
+            "en": "Last 90 days"
+          },
+          "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"date\", '%d.%m.%Y'))::DATE FROM t_dsa_bankruptcy_cases) AS as_of FROM (WITH b AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm_name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, court_name AS court, TRY_STRPTIME(date, '%d.%m.%Y') AS day,\n    length(trim(coalesce(firm_edrpou, ''))) = 8 AS is_company,\n    CASE\n      WHEN type ILIKE '%превентивн%' THEN 'restructuring'\n      WHEN type ILIKE '%санац%' THEN 'sanation'\n      WHEN type ILIKE '%ліквідаційн%' THEN 'liquidation'\n      WHEN type ILIKE '%погашення боргів%' THEN 'debt_plan'\n      WHEN type ILIKE '%відкриття провадження%' THEN 'opened'\n      WHEN type ILIKE '%аукціон%' THEN 'auction'\n      WHEN type ILIKE '%зборів кредиторів%' THEN 'creditors'\n      ELSE 'other' END AS stage\n  FROM t_dsa_bankruptcy_cases WHERE firm_name IS NULL OR trim(firm_name) <> ''\n), r AS (SELECT CASE WHEN court ILIKE '%міста Києва%' THEN 'Київ' ELSE regexp_replace(regexp_replace(court, '^Господарський суд\\s+', ''), 'ої області$', 'а область') END AS region FROM b WHERE is_company AND stage IN ('opened', 'liquidation') AND day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 90 DAY AND trim(coalesce(court, '')) <> '') SELECT region, count(*) AS cases FROM r GROUP BY 1 ORDER BY 2 DESC, 1)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Регіон",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "cases",
+              "label": {
+                "uk": "Справ",
+                "en": "Cases"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Справи компаній по місяцях",
+            "en": "Company cases by month"
+          },
+          "note": {
+            "uk": "Поточний місяць ще триває",
+            "en": "The current month is not over yet"
+          },
+          "sql": "SELECT *, (SELECT max(TRY_STRPTIME(\"date\", '%d.%m.%Y'))::DATE FROM t_dsa_bankruptcy_cases) AS as_of FROM (WITH b AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm_name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, court_name AS court, TRY_STRPTIME(date, '%d.%m.%Y') AS day,\n    length(trim(coalesce(firm_edrpou, ''))) = 8 AS is_company,\n    CASE\n      WHEN type ILIKE '%превентивн%' THEN 'restructuring'\n      WHEN type ILIKE '%санац%' THEN 'sanation'\n      WHEN type ILIKE '%ліквідаційн%' THEN 'liquidation'\n      WHEN type ILIKE '%погашення боргів%' THEN 'debt_plan'\n      WHEN type ILIKE '%відкриття провадження%' THEN 'opened'\n      WHEN type ILIKE '%аукціон%' THEN 'auction'\n      WHEN type ILIKE '%зборів кредиторів%' THEN 'creditors'\n      ELSE 'other' END AS stage\n  FROM t_dsa_bankruptcy_cases WHERE firm_name IS NULL OR trim(firm_name) <> ''\n) SELECT CAST(month(date_trunc('month', day)) AS VARCHAR) AS m, date_trunc('month', day) AS ms, count(*) FILTER (WHERE stage = 'opened') AS opened, count(*) FILTER (WHERE stage = 'liquidation') AS liquidated, count(*) FILTER (WHERE stage IN ('sanation', 'restructuring')) AS rescue FROM b WHERE is_company AND day >= date_trunc('month', CAST(timezone('Europe/Kyiv', now()) AS DATE)) - INTERVAL 5 MONTH GROUP BY 1, 2 ORDER BY ms DESC)",
+          "as_of": "as_of",
+          "limit": 6,
+          "fields": [
+            {
+              "key": "m",
+              "label": {
+                "uk": "Місяць",
+                "en": "Month"
+              },
+              "map": {
+                "1": {
+                  "uk": "Січень",
+                  "en": "January"
+                },
+                "2": {
+                  "uk": "Лютий",
+                  "en": "February"
+                },
+                "3": {
+                  "uk": "Березень",
+                  "en": "March"
+                },
+                "4": {
+                  "uk": "Квітень",
+                  "en": "April"
+                },
+                "5": {
+                  "uk": "Травень",
+                  "en": "May"
+                },
+                "6": {
+                  "uk": "Червень",
+                  "en": "June"
+                },
+                "7": {
+                  "uk": "Липень",
+                  "en": "July"
+                },
+                "8": {
+                  "uk": "Серпень",
+                  "en": "August"
+                },
+                "9": {
+                  "uk": "Вересень",
+                  "en": "September"
+                },
+                "10": {
+                  "uk": "Жовтень",
+                  "en": "October"
+                },
+                "11": {
+                  "uk": "Листопад",
+                  "en": "November"
+                },
+                "12": {
+                  "uk": "Грудень",
+                  "en": "December"
+                }
+              }
+            },
+            {
+              "key": "opened",
+              "label": {
+                "uk": "Нові справи",
+                "en": "New cases"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "liquidated",
+              "label": {
+                "uk": "Ліквідації",
+                "en": "Liquidations"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "rescue",
+              "label": {
+                "uk": "Санації",
+                "en": "Rescues"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи є мій контрагент у справах про банкрутство?",
+          "en": "Is my counterparty in a bankruptcy case?"
+        },
+        {
+          "uk": "Які будівельні компанії збанкрутували цього місяця?",
+          "en": "Which construction firms went bankrupt this month?"
+        }
+      ]
+    },
+    {
+      "id": "business-sanctions",
+      "title": {
+        "uk": "Санкційні списки",
+        "en": "Sanctions lists"
+      },
+      "summary": {
+        "uk": "Хто під санкціями і хто доданий нещодавно",
+        "en": "Who is sanctioned and who was added lately"
+      },
+      "size": "s",
+      "sources": [
+        "opensanctions-ua-nsdc",
+        "opensanctions-ua-war-sanctions",
+        "opensanctions-ua-sfms-blacklist"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS added FROM t_opensanctions_ua_nsdc WHERE first_seen >= now() - INTERVAL 30 DAY",
+        "as_of": "live",
+        "value": {
+          "key": "added",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Додано до санкцій РНБО за 30 днів",
+          "en": "Added to NSDC sanctions, last 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Санкції в цифрах",
+            "en": "Sanctions in numbers"
+          },
+          "note": {
+            "uk": "Людей зі списку РНБО на сайті не показуємо, тому й не рахуємо",
+            "en": "People on the NSDC list are not shown on this site, so they are not counted here"
+          },
+          "sql": "WITH s AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS name, schema IN ('Organization', 'Company', 'LegalEntity') AS is_org,\n    CASE WHEN lower(split_part(coalesce(countries, ''), ';', 1)) IN ('ru', 'ua', 'by', 'ir', 'cn', 'hk', 'cy', 'ae', 'tr', 'ch', 'gb', 'nl', 'in', 'kz', 'sg', 'kg', 'lu', 'uz', 'de', 'lv', 'vg', 'mh', 'sc', 'ge', 'am', 'az', 'kp', 'sy', 'pa', 'lr', 'mt', 'gr', 'ee', 'lt', 'us', 'ag', 'kn', 'ws', 'km', 'cm', 'sl', 'tz', 'ga', 'gm', 'bz', 'vn', 'my', 'th', 'il', 'rs', 'md', 'tj', 'tm', 'bb', 'bs', 'ck', 'dk', 'id', 'im', 'it', 'dj', 'kh', 'gq', 'ky', 'no', 'dm', 'kr', 'bm', 'mu', 'sr', 'om', 'gi', 'mc', 'fi', 'hn', 'jp', 'bd', 'pk', 'lk', 'sa', 'qa', 'kw', 'bh', 'jo', 'lb', 'iq', 'eg', 'af', 'ye', 'ly', 'sd', 'fr', 'es', 'pl', 'cz', 'bg', 'ro', 'hu', 'sk', 'at', 'be', 'se', 'ie', 'pt', 'si', 'hr', 'ba', 'me', 'mk', 'al', 'ca', 'au', 'br', 'mx', 've', 'cu', 'ni', 'mm', 'mn', 'ph', 'tw', 'za', 'ng', 'ml', 'cf', 'vu', 'tv', 'pw', 'st', 'to', 'fj', 'np', 'la') THEN lower(split_part(coalesce(countries, ''), ';', 1)) ELSE 'other' END AS country, first_seen,\n    sanctions ILIKE '%- active -%' AS active,\n    nullif('№ ' || regexp_extract(coalesce(sanctions, ''), '^\\s*([0-9]+/[0-9]{4})', 1), '№ ') AS decree,\n    TRY_STRPTIME(regexp_extract(coalesce(sanctions, ''), '([0-9]{4}-[0-9]{2}-[0-9]{2})\\s*$', 1), '%Y-%m-%d') AS until\n  FROM t_opensanctions_ua_nsdc WHERE name IS NOT NULL\n) SELECT count(*) FILTER (WHERE is_org AND active) AS orgs, count(*) FILTER (WHERE first_seen >= now() - INTERVAL 30 DAY) AS added, (SELECT count(*) FROM t_opensanctions_ua_war_sanctions WHERE schema = 'Vessel') AS vessels, (SELECT count(*) FROM t_opensanctions_ua_sfms_blacklist) AS terror FROM s",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "orgs",
+              "label": {
+                "uk": "Компаній під санкціями РНБО",
+                "en": "Companies under NSDC sanctions"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "vessels",
+              "label": {
+                "uk": "Суден «тіньового флоту»",
+                "en": "Shadow-fleet vessels"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "terror",
+              "label": {
+                "uk": "У переліку терористів",
+                "en": "On the terrorist list"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нові компанії під санкціями РНБО",
+            "en": "Companies newly sanctioned by the NSDC"
+          },
+          "sql": "WITH s AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS name, schema IN ('Organization', 'Company', 'LegalEntity') AS is_org,\n    CASE WHEN lower(split_part(coalesce(countries, ''), ';', 1)) IN ('ru', 'ua', 'by', 'ir', 'cn', 'hk', 'cy', 'ae', 'tr', 'ch', 'gb', 'nl', 'in', 'kz', 'sg', 'kg', 'lu', 'uz', 'de', 'lv', 'vg', 'mh', 'sc', 'ge', 'am', 'az', 'kp', 'sy', 'pa', 'lr', 'mt', 'gr', 'ee', 'lt', 'us', 'ag', 'kn', 'ws', 'km', 'cm', 'sl', 'tz', 'ga', 'gm', 'bz', 'vn', 'my', 'th', 'il', 'rs', 'md', 'tj', 'tm', 'bb', 'bs', 'ck', 'dk', 'id', 'im', 'it', 'dj', 'kh', 'gq', 'ky', 'no', 'dm', 'kr', 'bm', 'mu', 'sr', 'om', 'gi', 'mc', 'fi', 'hn', 'jp', 'bd', 'pk', 'lk', 'sa', 'qa', 'kw', 'bh', 'jo', 'lb', 'iq', 'eg', 'af', 'ye', 'ly', 'sd', 'fr', 'es', 'pl', 'cz', 'bg', 'ro', 'hu', 'sk', 'at', 'be', 'se', 'ie', 'pt', 'si', 'hr', 'ba', 'me', 'mk', 'al', 'ca', 'au', 'br', 'mx', 've', 'cu', 'ni', 'mm', 'mn', 'ph', 'tw', 'za', 'ng', 'ml', 'cf', 'vu', 'tv', 'pw', 'st', 'to', 'fj', 'np', 'la') THEN lower(split_part(coalesce(countries, ''), ';', 1)) ELSE 'other' END AS country, first_seen,\n    sanctions ILIKE '%- active -%' AS active,\n    nullif('№ ' || regexp_extract(coalesce(sanctions, ''), '^\\s*([0-9]+/[0-9]{4})', 1), '№ ') AS decree,\n    TRY_STRPTIME(regexp_extract(coalesce(sanctions, ''), '([0-9]{4}-[0-9]{2}-[0-9]{2})\\s*$', 1), '%Y-%m-%d') AS until\n  FROM t_opensanctions_ua_nsdc WHERE name IS NOT NULL\n) SELECT name, country, first_seen, until, decree FROM s WHERE is_org AND active ORDER BY first_seen DESC, name",
+          "as_of": "first_seen",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "badge": {
+              "key": "country",
+              "map": {
+                "ru": {
+                  "uk": "Росія",
+                  "en": "Russia"
+                },
+                "ua": {
+                  "uk": "Україна",
+                  "en": "Ukraine"
+                },
+                "by": {
+                  "uk": "Білорусь",
+                  "en": "Belarus"
+                },
+                "ir": {
+                  "uk": "Іран",
+                  "en": "Iran"
+                },
+                "cn": {
+                  "uk": "Китай",
+                  "en": "China"
+                },
+                "hk": {
+                  "uk": "Гонконг",
+                  "en": "Hong Kong"
+                },
+                "cy": {
+                  "uk": "Кіпр",
+                  "en": "Cyprus"
+                },
+                "ae": {
+                  "uk": "ОАЕ",
+                  "en": "UAE"
+                },
+                "tr": {
+                  "uk": "Туреччина",
+                  "en": "Turkey"
+                },
+                "ch": {
+                  "uk": "Швейцарія",
+                  "en": "Switzerland"
+                },
+                "gb": {
+                  "uk": "Велика Британія",
+                  "en": "United Kingdom"
+                },
+                "nl": {
+                  "uk": "Нідерланди",
+                  "en": "Netherlands"
+                },
+                "in": {
+                  "uk": "Індія",
+                  "en": "India"
+                },
+                "kz": {
+                  "uk": "Казахстан",
+                  "en": "Kazakhstan"
+                },
+                "sg": {
+                  "uk": "Сінгапур",
+                  "en": "Singapore"
+                },
+                "kg": {
+                  "uk": "Киргизстан",
+                  "en": "Kyrgyzstan"
+                },
+                "lu": {
+                  "uk": "Люксембург",
+                  "en": "Luxembourg"
+                },
+                "uz": {
+                  "uk": "Узбекистан",
+                  "en": "Uzbekistan"
+                },
+                "de": {
+                  "uk": "Німеччина",
+                  "en": "Germany"
+                },
+                "lv": {
+                  "uk": "Латвія",
+                  "en": "Latvia"
+                },
+                "vg": {
+                  "uk": "Британські Віргінські о-ви",
+                  "en": "British Virgin Islands"
+                },
+                "mh": {
+                  "uk": "Маршаллові о-ви",
+                  "en": "Marshall Islands"
+                },
+                "sc": {
+                  "uk": "Сейшели",
+                  "en": "Seychelles"
+                },
+                "ge": {
+                  "uk": "Грузія",
+                  "en": "Georgia"
+                },
+                "am": {
+                  "uk": "Вірменія",
+                  "en": "Armenia"
+                },
+                "az": {
+                  "uk": "Азербайджан",
+                  "en": "Azerbaijan"
+                },
+                "kp": {
+                  "uk": "КНДР",
+                  "en": "North Korea"
+                },
+                "sy": {
+                  "uk": "Сирія",
+                  "en": "Syria"
+                },
+                "pa": {
+                  "uk": "Панама",
+                  "en": "Panama"
+                },
+                "lr": {
+                  "uk": "Ліберія",
+                  "en": "Liberia"
+                },
+                "mt": {
+                  "uk": "Мальта",
+                  "en": "Malta"
+                },
+                "gr": {
+                  "uk": "Греція",
+                  "en": "Greece"
+                },
+                "ee": {
+                  "uk": "Естонія",
+                  "en": "Estonia"
+                },
+                "lt": {
+                  "uk": "Литва",
+                  "en": "Lithuania"
+                },
+                "us": {
+                  "uk": "США",
+                  "en": "USA"
+                },
+                "ag": {
+                  "uk": "Антигуа і Барбуда",
+                  "en": "Antigua and Barbuda"
+                },
+                "kn": {
+                  "uk": "Сент-Кіттс і Невіс",
+                  "en": "Saint Kitts and Nevis"
+                },
+                "ws": {
+                  "uk": "Самоа",
+                  "en": "Samoa"
+                },
+                "km": {
+                  "uk": "Коморські о-ви",
+                  "en": "Comoros"
+                },
+                "cm": {
+                  "uk": "Камерун",
+                  "en": "Cameroon"
+                },
+                "sl": {
+                  "uk": "Сьєрра-Леоне",
+                  "en": "Sierra Leone"
+                },
+                "tz": {
+                  "uk": "Танзанія",
+                  "en": "Tanzania"
+                },
+                "ga": {
+                  "uk": "Габон",
+                  "en": "Gabon"
+                },
+                "gm": {
+                  "uk": "Гамбія",
+                  "en": "Gambia"
+                },
+                "bz": {
+                  "uk": "Беліз",
+                  "en": "Belize"
+                },
+                "vn": {
+                  "uk": "Вʼєтнам",
+                  "en": "Vietnam"
+                },
+                "my": {
+                  "uk": "Малайзія",
+                  "en": "Malaysia"
+                },
+                "th": {
+                  "uk": "Таїланд",
+                  "en": "Thailand"
+                },
+                "il": {
+                  "uk": "Ізраїль",
+                  "en": "Israel"
+                },
+                "rs": {
+                  "uk": "Сербія",
+                  "en": "Serbia"
+                },
+                "md": {
+                  "uk": "Молдова",
+                  "en": "Moldova"
+                },
+                "tj": {
+                  "uk": "Таджикистан",
+                  "en": "Tajikistan"
+                },
+                "tm": {
+                  "uk": "Туркменістан",
+                  "en": "Turkmenistan"
+                },
+                "bb": {
+                  "uk": "Барбадос",
+                  "en": "Barbados"
+                },
+                "bs": {
+                  "uk": "Багамські о-ви",
+                  "en": "Bahamas"
+                },
+                "ck": {
+                  "uk": "Острови Кука",
+                  "en": "Cook Islands"
+                },
+                "dk": {
+                  "uk": "Данія",
+                  "en": "Denmark"
+                },
+                "id": {
+                  "uk": "Індонезія",
+                  "en": "Indonesia"
+                },
+                "im": {
+                  "uk": "Острів Мен",
+                  "en": "Isle of Man"
+                },
+                "it": {
+                  "uk": "Італія",
+                  "en": "Italy"
+                },
+                "dj": {
+                  "uk": "Джибуті",
+                  "en": "Djibouti"
+                },
+                "kh": {
+                  "uk": "Камбоджа",
+                  "en": "Cambodia"
+                },
+                "gq": {
+                  "uk": "Екваторіальна Гвінея",
+                  "en": "Equatorial Guinea"
+                },
+                "ky": {
+                  "uk": "Кайманові о-ви",
+                  "en": "Cayman Islands"
+                },
+                "no": {
+                  "uk": "Норвегія",
+                  "en": "Norway"
+                },
+                "dm": {
+                  "uk": "Домініка",
+                  "en": "Dominica"
+                },
+                "kr": {
+                  "uk": "Південна Корея",
+                  "en": "South Korea"
+                },
+                "bm": {
+                  "uk": "Бермуди",
+                  "en": "Bermuda"
+                },
+                "mu": {
+                  "uk": "Маврикій",
+                  "en": "Mauritius"
+                },
+                "sr": {
+                  "uk": "Суринам",
+                  "en": "Suriname"
+                },
+                "om": {
+                  "uk": "Оман",
+                  "en": "Oman"
+                },
+                "gi": {
+                  "uk": "Гібралтар",
+                  "en": "Gibraltar"
+                },
+                "mc": {
+                  "uk": "Монако",
+                  "en": "Monaco"
+                },
+                "fi": {
+                  "uk": "Фінляндія",
+                  "en": "Finland"
+                },
+                "hn": {
+                  "uk": "Гондурас",
+                  "en": "Honduras"
+                },
+                "jp": {
+                  "uk": "Японія",
+                  "en": "Japan"
+                },
+                "bd": {
+                  "uk": "Бангладеш",
+                  "en": "Bangladesh"
+                },
+                "pk": {
+                  "uk": "Пакистан",
+                  "en": "Pakistan"
+                },
+                "lk": {
+                  "uk": "Шрі-Ланка",
+                  "en": "Sri Lanka"
+                },
+                "sa": {
+                  "uk": "Саудівська Аравія",
+                  "en": "Saudi Arabia"
+                },
+                "qa": {
+                  "uk": "Катар",
+                  "en": "Qatar"
+                },
+                "kw": {
+                  "uk": "Кувейт",
+                  "en": "Kuwait"
+                },
+                "bh": {
+                  "uk": "Бахрейн",
+                  "en": "Bahrain"
+                },
+                "jo": {
+                  "uk": "Йорданія",
+                  "en": "Jordan"
+                },
+                "lb": {
+                  "uk": "Ліван",
+                  "en": "Lebanon"
+                },
+                "iq": {
+                  "uk": "Ірак",
+                  "en": "Iraq"
+                },
+                "eg": {
+                  "uk": "Єгипет",
+                  "en": "Egypt"
+                },
+                "af": {
+                  "uk": "Афганістан",
+                  "en": "Afghanistan"
+                },
+                "ye": {
+                  "uk": "Ємен",
+                  "en": "Yemen"
+                },
+                "ly": {
+                  "uk": "Лівія",
+                  "en": "Libya"
+                },
+                "sd": {
+                  "uk": "Судан",
+                  "en": "Sudan"
+                },
+                "fr": {
+                  "uk": "Франція",
+                  "en": "France"
+                },
+                "es": {
+                  "uk": "Іспанія",
+                  "en": "Spain"
+                },
+                "pl": {
+                  "uk": "Польща",
+                  "en": "Poland"
+                },
+                "cz": {
+                  "uk": "Чехія",
+                  "en": "Czechia"
+                },
+                "bg": {
+                  "uk": "Болгарія",
+                  "en": "Bulgaria"
+                },
+                "ro": {
+                  "uk": "Румунія",
+                  "en": "Romania"
+                },
+                "hu": {
+                  "uk": "Угорщина",
+                  "en": "Hungary"
+                },
+                "sk": {
+                  "uk": "Словаччина",
+                  "en": "Slovakia"
+                },
+                "at": {
+                  "uk": "Австрія",
+                  "en": "Austria"
+                },
+                "be": {
+                  "uk": "Бельгія",
+                  "en": "Belgium"
+                },
+                "se": {
+                  "uk": "Швеція",
+                  "en": "Sweden"
+                },
+                "ie": {
+                  "uk": "Ірландія",
+                  "en": "Ireland"
+                },
+                "pt": {
+                  "uk": "Португалія",
+                  "en": "Portugal"
+                },
+                "si": {
+                  "uk": "Словенія",
+                  "en": "Slovenia"
+                },
+                "hr": {
+                  "uk": "Хорватія",
+                  "en": "Croatia"
+                },
+                "ba": {
+                  "uk": "Боснія і Герцеговина",
+                  "en": "Bosnia and Herzegovina"
+                },
+                "me": {
+                  "uk": "Чорногорія",
+                  "en": "Montenegro"
+                },
+                "mk": {
+                  "uk": "Північна Македонія",
+                  "en": "North Macedonia"
+                },
+                "al": {
+                  "uk": "Албанія",
+                  "en": "Albania"
+                },
+                "ca": {
+                  "uk": "Канада",
+                  "en": "Canada"
+                },
+                "au": {
+                  "uk": "Австралія",
+                  "en": "Australia"
+                },
+                "br": {
+                  "uk": "Бразилія",
+                  "en": "Brazil"
+                },
+                "mx": {
+                  "uk": "Мексика",
+                  "en": "Mexico"
+                },
+                "ve": {
+                  "uk": "Венесуела",
+                  "en": "Venezuela"
+                },
+                "cu": {
+                  "uk": "Куба",
+                  "en": "Cuba"
+                },
+                "ni": {
+                  "uk": "Нікарагуа",
+                  "en": "Nicaragua"
+                },
+                "mm": {
+                  "uk": "М'янма",
+                  "en": "Myanmar"
+                },
+                "mn": {
+                  "uk": "Монголія",
+                  "en": "Mongolia"
+                },
+                "ph": {
+                  "uk": "Філіппіни",
+                  "en": "Philippines"
+                },
+                "tw": {
+                  "uk": "Тайвань",
+                  "en": "Taiwan"
+                },
+                "za": {
+                  "uk": "ПАР",
+                  "en": "South Africa"
+                },
+                "ng": {
+                  "uk": "Нігерія",
+                  "en": "Nigeria"
+                },
+                "ml": {
+                  "uk": "Малі",
+                  "en": "Mali"
+                },
+                "cf": {
+                  "uk": "ЦАР",
+                  "en": "Central African Republic"
+                },
+                "vu": {
+                  "uk": "Вануату",
+                  "en": "Vanuatu"
+                },
+                "tv": {
+                  "uk": "Тувалу",
+                  "en": "Tuvalu"
+                },
+                "pw": {
+                  "uk": "Палау",
+                  "en": "Palau"
+                },
+                "st": {
+                  "uk": "Сан-Томе і Принсіпі",
+                  "en": "Sao Tome and Principe"
+                },
+                "to": {
+                  "uk": "Тонга",
+                  "en": "Tonga"
+                },
+                "fj": {
+                  "uk": "Фіджі",
+                  "en": "Fiji"
+                },
+                "np": {
+                  "uk": "Непал",
+                  "en": "Nepal"
+                },
+                "la": {
+                  "uk": "Лаос",
+                  "en": "Laos"
+                },
+                "other": {
+                  "uk": "Інша країна",
+                  "en": "Other country"
+                }
+              }
+            },
+            "date": {
+              "key": "first_seen",
+              "format": "date"
+            },
+            "meta": [
+              {
+                "key": "until",
+                "label": {
+                  "uk": "Діють до",
+                  "en": "In force until"
+                },
+                "format": "date"
+              }
+            ]
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Звідки компанії під санкціями",
+            "en": "Where sanctioned companies are based"
+          },
+          "sql": "WITH s AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS name, schema IN ('Organization', 'Company', 'LegalEntity') AS is_org,\n    CASE WHEN lower(split_part(coalesce(countries, ''), ';', 1)) IN ('ru', 'ua', 'by', 'ir', 'cn', 'hk', 'cy', 'ae', 'tr', 'ch', 'gb', 'nl', 'in', 'kz', 'sg', 'kg', 'lu', 'uz', 'de', 'lv', 'vg', 'mh', 'sc', 'ge', 'am', 'az', 'kp', 'sy', 'pa', 'lr', 'mt', 'gr', 'ee', 'lt', 'us', 'ag', 'kn', 'ws', 'km', 'cm', 'sl', 'tz', 'ga', 'gm', 'bz', 'vn', 'my', 'th', 'il', 'rs', 'md', 'tj', 'tm', 'bb', 'bs', 'ck', 'dk', 'id', 'im', 'it', 'dj', 'kh', 'gq', 'ky', 'no', 'dm', 'kr', 'bm', 'mu', 'sr', 'om', 'gi', 'mc', 'fi', 'hn', 'jp', 'bd', 'pk', 'lk', 'sa', 'qa', 'kw', 'bh', 'jo', 'lb', 'iq', 'eg', 'af', 'ye', 'ly', 'sd', 'fr', 'es', 'pl', 'cz', 'bg', 'ro', 'hu', 'sk', 'at', 'be', 'se', 'ie', 'pt', 'si', 'hr', 'ba', 'me', 'mk', 'al', 'ca', 'au', 'br', 'mx', 've', 'cu', 'ni', 'mm', 'mn', 'ph', 'tw', 'za', 'ng', 'ml', 'cf', 'vu', 'tv', 'pw', 'st', 'to', 'fj', 'np', 'la') THEN lower(split_part(coalesce(countries, ''), ';', 1)) ELSE 'other' END AS country, first_seen,\n    sanctions ILIKE '%- active -%' AS active,\n    nullif('№ ' || regexp_extract(coalesce(sanctions, ''), '^\\s*([0-9]+/[0-9]{4})', 1), '№ ') AS decree,\n    TRY_STRPTIME(regexp_extract(coalesce(sanctions, ''), '([0-9]{4}-[0-9]{2}-[0-9]{2})\\s*$', 1), '%Y-%m-%d') AS until\n  FROM t_opensanctions_ua_nsdc WHERE name IS NOT NULL\n) SELECT country, count(*) AS orgs FROM s WHERE is_org AND active GROUP BY 1 ORDER BY 2 DESC",
+          "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "country",
+              "label": {
+                "uk": "Країна",
+                "en": "Country"
+              },
+              "map": {
+                "ru": {
+                  "uk": "Росія",
+                  "en": "Russia"
+                },
+                "ua": {
+                  "uk": "Україна",
+                  "en": "Ukraine"
+                },
+                "by": {
+                  "uk": "Білорусь",
+                  "en": "Belarus"
+                },
+                "ir": {
+                  "uk": "Іран",
+                  "en": "Iran"
+                },
+                "cn": {
+                  "uk": "Китай",
+                  "en": "China"
+                },
+                "hk": {
+                  "uk": "Гонконг",
+                  "en": "Hong Kong"
+                },
+                "cy": {
+                  "uk": "Кіпр",
+                  "en": "Cyprus"
+                },
+                "ae": {
+                  "uk": "ОАЕ",
+                  "en": "UAE"
+                },
+                "tr": {
+                  "uk": "Туреччина",
+                  "en": "Turkey"
+                },
+                "ch": {
+                  "uk": "Швейцарія",
+                  "en": "Switzerland"
+                },
+                "gb": {
+                  "uk": "Велика Британія",
+                  "en": "United Kingdom"
+                },
+                "nl": {
+                  "uk": "Нідерланди",
+                  "en": "Netherlands"
+                },
+                "in": {
+                  "uk": "Індія",
+                  "en": "India"
+                },
+                "kz": {
+                  "uk": "Казахстан",
+                  "en": "Kazakhstan"
+                },
+                "sg": {
+                  "uk": "Сінгапур",
+                  "en": "Singapore"
+                },
+                "kg": {
+                  "uk": "Киргизстан",
+                  "en": "Kyrgyzstan"
+                },
+                "lu": {
+                  "uk": "Люксембург",
+                  "en": "Luxembourg"
+                },
+                "uz": {
+                  "uk": "Узбекистан",
+                  "en": "Uzbekistan"
+                },
+                "de": {
+                  "uk": "Німеччина",
+                  "en": "Germany"
+                },
+                "lv": {
+                  "uk": "Латвія",
+                  "en": "Latvia"
+                },
+                "vg": {
+                  "uk": "Британські Віргінські о-ви",
+                  "en": "British Virgin Islands"
+                },
+                "mh": {
+                  "uk": "Маршаллові о-ви",
+                  "en": "Marshall Islands"
+                },
+                "sc": {
+                  "uk": "Сейшели",
+                  "en": "Seychelles"
+                },
+                "ge": {
+                  "uk": "Грузія",
+                  "en": "Georgia"
+                },
+                "am": {
+                  "uk": "Вірменія",
+                  "en": "Armenia"
+                },
+                "az": {
+                  "uk": "Азербайджан",
+                  "en": "Azerbaijan"
+                },
+                "kp": {
+                  "uk": "КНДР",
+                  "en": "North Korea"
+                },
+                "sy": {
+                  "uk": "Сирія",
+                  "en": "Syria"
+                },
+                "pa": {
+                  "uk": "Панама",
+                  "en": "Panama"
+                },
+                "lr": {
+                  "uk": "Ліберія",
+                  "en": "Liberia"
+                },
+                "mt": {
+                  "uk": "Мальта",
+                  "en": "Malta"
+                },
+                "gr": {
+                  "uk": "Греція",
+                  "en": "Greece"
+                },
+                "ee": {
+                  "uk": "Естонія",
+                  "en": "Estonia"
+                },
+                "lt": {
+                  "uk": "Литва",
+                  "en": "Lithuania"
+                },
+                "us": {
+                  "uk": "США",
+                  "en": "USA"
+                },
+                "ag": {
+                  "uk": "Антигуа і Барбуда",
+                  "en": "Antigua and Barbuda"
+                },
+                "kn": {
+                  "uk": "Сент-Кіттс і Невіс",
+                  "en": "Saint Kitts and Nevis"
+                },
+                "ws": {
+                  "uk": "Самоа",
+                  "en": "Samoa"
+                },
+                "km": {
+                  "uk": "Коморські о-ви",
+                  "en": "Comoros"
+                },
+                "cm": {
+                  "uk": "Камерун",
+                  "en": "Cameroon"
+                },
+                "sl": {
+                  "uk": "Сьєрра-Леоне",
+                  "en": "Sierra Leone"
+                },
+                "tz": {
+                  "uk": "Танзанія",
+                  "en": "Tanzania"
+                },
+                "ga": {
+                  "uk": "Габон",
+                  "en": "Gabon"
+                },
+                "gm": {
+                  "uk": "Гамбія",
+                  "en": "Gambia"
+                },
+                "bz": {
+                  "uk": "Беліз",
+                  "en": "Belize"
+                },
+                "vn": {
+                  "uk": "Вʼєтнам",
+                  "en": "Vietnam"
+                },
+                "my": {
+                  "uk": "Малайзія",
+                  "en": "Malaysia"
+                },
+                "th": {
+                  "uk": "Таїланд",
+                  "en": "Thailand"
+                },
+                "il": {
+                  "uk": "Ізраїль",
+                  "en": "Israel"
+                },
+                "rs": {
+                  "uk": "Сербія",
+                  "en": "Serbia"
+                },
+                "md": {
+                  "uk": "Молдова",
+                  "en": "Moldova"
+                },
+                "tj": {
+                  "uk": "Таджикистан",
+                  "en": "Tajikistan"
+                },
+                "tm": {
+                  "uk": "Туркменістан",
+                  "en": "Turkmenistan"
+                },
+                "bb": {
+                  "uk": "Барбадос",
+                  "en": "Barbados"
+                },
+                "bs": {
+                  "uk": "Багамські о-ви",
+                  "en": "Bahamas"
+                },
+                "ck": {
+                  "uk": "Острови Кука",
+                  "en": "Cook Islands"
+                },
+                "dk": {
+                  "uk": "Данія",
+                  "en": "Denmark"
+                },
+                "id": {
+                  "uk": "Індонезія",
+                  "en": "Indonesia"
+                },
+                "im": {
+                  "uk": "Острів Мен",
+                  "en": "Isle of Man"
+                },
+                "it": {
+                  "uk": "Італія",
+                  "en": "Italy"
+                },
+                "dj": {
+                  "uk": "Джибуті",
+                  "en": "Djibouti"
+                },
+                "kh": {
+                  "uk": "Камбоджа",
+                  "en": "Cambodia"
+                },
+                "gq": {
+                  "uk": "Екваторіальна Гвінея",
+                  "en": "Equatorial Guinea"
+                },
+                "ky": {
+                  "uk": "Кайманові о-ви",
+                  "en": "Cayman Islands"
+                },
+                "no": {
+                  "uk": "Норвегія",
+                  "en": "Norway"
+                },
+                "dm": {
+                  "uk": "Домініка",
+                  "en": "Dominica"
+                },
+                "kr": {
+                  "uk": "Південна Корея",
+                  "en": "South Korea"
+                },
+                "bm": {
+                  "uk": "Бермуди",
+                  "en": "Bermuda"
+                },
+                "mu": {
+                  "uk": "Маврикій",
+                  "en": "Mauritius"
+                },
+                "sr": {
+                  "uk": "Суринам",
+                  "en": "Suriname"
+                },
+                "om": {
+                  "uk": "Оман",
+                  "en": "Oman"
+                },
+                "gi": {
+                  "uk": "Гібралтар",
+                  "en": "Gibraltar"
+                },
+                "mc": {
+                  "uk": "Монако",
+                  "en": "Monaco"
+                },
+                "fi": {
+                  "uk": "Фінляндія",
+                  "en": "Finland"
+                },
+                "hn": {
+                  "uk": "Гондурас",
+                  "en": "Honduras"
+                },
+                "jp": {
+                  "uk": "Японія",
+                  "en": "Japan"
+                },
+                "bd": {
+                  "uk": "Бангладеш",
+                  "en": "Bangladesh"
+                },
+                "pk": {
+                  "uk": "Пакистан",
+                  "en": "Pakistan"
+                },
+                "lk": {
+                  "uk": "Шрі-Ланка",
+                  "en": "Sri Lanka"
+                },
+                "sa": {
+                  "uk": "Саудівська Аравія",
+                  "en": "Saudi Arabia"
+                },
+                "qa": {
+                  "uk": "Катар",
+                  "en": "Qatar"
+                },
+                "kw": {
+                  "uk": "Кувейт",
+                  "en": "Kuwait"
+                },
+                "bh": {
+                  "uk": "Бахрейн",
+                  "en": "Bahrain"
+                },
+                "jo": {
+                  "uk": "Йорданія",
+                  "en": "Jordan"
+                },
+                "lb": {
+                  "uk": "Ліван",
+                  "en": "Lebanon"
+                },
+                "iq": {
+                  "uk": "Ірак",
+                  "en": "Iraq"
+                },
+                "eg": {
+                  "uk": "Єгипет",
+                  "en": "Egypt"
+                },
+                "af": {
+                  "uk": "Афганістан",
+                  "en": "Afghanistan"
+                },
+                "ye": {
+                  "uk": "Ємен",
+                  "en": "Yemen"
+                },
+                "ly": {
+                  "uk": "Лівія",
+                  "en": "Libya"
+                },
+                "sd": {
+                  "uk": "Судан",
+                  "en": "Sudan"
+                },
+                "fr": {
+                  "uk": "Франція",
+                  "en": "France"
+                },
+                "es": {
+                  "uk": "Іспанія",
+                  "en": "Spain"
+                },
+                "pl": {
+                  "uk": "Польща",
+                  "en": "Poland"
+                },
+                "cz": {
+                  "uk": "Чехія",
+                  "en": "Czechia"
+                },
+                "bg": {
+                  "uk": "Болгарія",
+                  "en": "Bulgaria"
+                },
+                "ro": {
+                  "uk": "Румунія",
+                  "en": "Romania"
+                },
+                "hu": {
+                  "uk": "Угорщина",
+                  "en": "Hungary"
+                },
+                "sk": {
+                  "uk": "Словаччина",
+                  "en": "Slovakia"
+                },
+                "at": {
+                  "uk": "Австрія",
+                  "en": "Austria"
+                },
+                "be": {
+                  "uk": "Бельгія",
+                  "en": "Belgium"
+                },
+                "se": {
+                  "uk": "Швеція",
+                  "en": "Sweden"
+                },
+                "ie": {
+                  "uk": "Ірландія",
+                  "en": "Ireland"
+                },
+                "pt": {
+                  "uk": "Португалія",
+                  "en": "Portugal"
+                },
+                "si": {
+                  "uk": "Словенія",
+                  "en": "Slovenia"
+                },
+                "hr": {
+                  "uk": "Хорватія",
+                  "en": "Croatia"
+                },
+                "ba": {
+                  "uk": "Боснія і Герцеговина",
+                  "en": "Bosnia and Herzegovina"
+                },
+                "me": {
+                  "uk": "Чорногорія",
+                  "en": "Montenegro"
+                },
+                "mk": {
+                  "uk": "Північна Македонія",
+                  "en": "North Macedonia"
+                },
+                "al": {
+                  "uk": "Албанія",
+                  "en": "Albania"
+                },
+                "ca": {
+                  "uk": "Канада",
+                  "en": "Canada"
+                },
+                "au": {
+                  "uk": "Австралія",
+                  "en": "Australia"
+                },
+                "br": {
+                  "uk": "Бразилія",
+                  "en": "Brazil"
+                },
+                "mx": {
+                  "uk": "Мексика",
+                  "en": "Mexico"
+                },
+                "ve": {
+                  "uk": "Венесуела",
+                  "en": "Venezuela"
+                },
+                "cu": {
+                  "uk": "Куба",
+                  "en": "Cuba"
+                },
+                "ni": {
+                  "uk": "Нікарагуа",
+                  "en": "Nicaragua"
+                },
+                "mm": {
+                  "uk": "М'янма",
+                  "en": "Myanmar"
+                },
+                "mn": {
+                  "uk": "Монголія",
+                  "en": "Mongolia"
+                },
+                "ph": {
+                  "uk": "Філіппіни",
+                  "en": "Philippines"
+                },
+                "tw": {
+                  "uk": "Тайвань",
+                  "en": "Taiwan"
+                },
+                "za": {
+                  "uk": "ПАР",
+                  "en": "South Africa"
+                },
+                "ng": {
+                  "uk": "Нігерія",
+                  "en": "Nigeria"
+                },
+                "ml": {
+                  "uk": "Малі",
+                  "en": "Mali"
+                },
+                "cf": {
+                  "uk": "ЦАР",
+                  "en": "Central African Republic"
+                },
+                "vu": {
+                  "uk": "Вануату",
+                  "en": "Vanuatu"
+                },
+                "tv": {
+                  "uk": "Тувалу",
+                  "en": "Tuvalu"
+                },
+                "pw": {
+                  "uk": "Палау",
+                  "en": "Palau"
+                },
+                "st": {
+                  "uk": "Сан-Томе і Принсіпі",
+                  "en": "Sao Tome and Principe"
+                },
+                "to": {
+                  "uk": "Тонга",
+                  "en": "Tonga"
+                },
+                "fj": {
+                  "uk": "Фіджі",
+                  "en": "Fiji"
+                },
+                "np": {
+                  "uk": "Непал",
+                  "en": "Nepal"
+                },
+                "la": {
+                  "uk": "Лаос",
+                  "en": "Laos"
+                },
+                "other": {
+                  "uk": "Інша країна",
+                  "en": "Other country"
+                }
+              }
+            },
+            {
+              "key": "orgs",
+              "label": {
+                "uk": "Компаній",
+                "en": "Companies"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нове на порталі «Війна і санкції»",
+            "en": "New on the War and Sanctions portal"
+          },
+          "note": {
+            "uk": "Компанії та судна, що допомагають війні проти України",
+            "en": "Firms and ships aiding the war against Ukraine"
+          },
+          "sql": "SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS name, CASE\n      WHEN schema = 'Vessel' OR program_ids ILIKE '%MARE%' THEN 'fleet'\n      WHEN program_ids ILIKE '%UAVS%' THEN 'drones'\n      WHEN program_ids ILIKE '%MILIND%' THEN 'military'\n      WHEN program_ids ILIKE '%KIDNAPPERS%' THEN 'children'\n      WHEN program_ids ILIKE '%STEALERS%' THEN 'looting'\n      WHEN program_ids ILIKE '%FINANCES%' THEN 'finance'\n      WHEN program_ids ILIKE '%PROPAGANDISTS%' THEN 'propaganda'\n      WHEN coalesce(program_ids, '') = '' AND (name ILIKE '%ship%' OR name ILIKE '%maritime%' OR name ILIKE '%marine%' OR name ILIKE '%tanker%' OR name ILIKE '%navigation%' OR name ILIKE '%fleet%') THEN 'fleet'\n      ELSE NULL END AS kind, CASE WHEN lower(split_part(coalesce(countries, ''), ';', 1)) IN ('ru', 'ua', 'by', 'ir', 'cn', 'hk', 'cy', 'ae', 'tr', 'ch', 'gb', 'nl', 'in', 'kz', 'sg', 'kg', 'lu', 'uz', 'de', 'lv', 'vg', 'mh', 'sc', 'ge', 'am', 'az', 'kp', 'sy', 'pa', 'lr', 'mt', 'gr', 'ee', 'lt', 'us', 'ag', 'kn', 'ws', 'km', 'cm', 'sl', 'tz', 'ga', 'gm', 'bz', 'vn', 'my', 'th', 'il', 'rs', 'md', 'tj', 'tm', 'bb', 'bs', 'ck', 'dk', 'id', 'im', 'it', 'dj', 'kh', 'gq', 'ky', 'no', 'dm', 'kr', 'bm', 'mu', 'sr', 'om', 'gi', 'mc', 'fi', 'hn', 'jp', 'bd', 'pk', 'lk', 'sa', 'qa', 'kw', 'bh', 'jo', 'lb', 'iq', 'eg', 'af', 'ye', 'ly', 'sd', 'fr', 'es', 'pl', 'cz', 'bg', 'ro', 'hu', 'sk', 'at', 'be', 'se', 'ie', 'pt', 'si', 'hr', 'ba', 'me', 'mk', 'al', 'ca', 'au', 'br', 'mx', 've', 'cu', 'ni', 'mm', 'mn', 'ph', 'tw', 'za', 'ng', 'ml', 'cf', 'vu', 'tv', 'pw', 'st', 'to', 'fj', 'np', 'la') THEN lower(split_part(coalesce(countries, ''), ';', 1)) ELSE 'other' END AS country, first_seen FROM t_opensanctions_ua_war_sanctions WHERE name IS NOT NULL AND schema IN ('Company', 'LegalEntity', 'Organization', 'Vessel') ORDER BY first_seen DESC, name",
+          "as_of": "first_seen",
+          "limit": 6,
+          "card": {
+            "title": "name",
+            "badge": {
+              "key": "kind",
+              "map": {
+                "fleet": {
+                  "uk": "Тіньовий флот",
+                  "en": "Shadow fleet"
+                },
+                "drones": {
+                  "uk": "Дрони",
+                  "en": "Drones"
+                },
+                "military": {
+                  "uk": "ВПК",
+                  "en": "Defense industry"
+                },
+                "children": {
+                  "uk": "Депортація дітей",
+                  "en": "Child deportation"
+                },
+                "looting": {
+                  "uk": "Крадіжка майна",
+                  "en": "Looting"
+                },
+                "finance": {
+                  "uk": "Фінанси",
+                  "en": "Finance"
+                },
+                "propaganda": {
+                  "uk": "Пропаганда",
+                  "en": "Propaganda"
+                },
+                "other": {
+                  "uk": "Інше",
+                  "en": "Other"
+                }
+              }
+            },
+            "date": {
+              "key": "first_seen",
+              "format": "date"
+            },
+            "meta": [
+              {
+                "key": "country",
+                "label": {
+                  "uk": "Країна",
+                  "en": "Country"
+                },
+                "map": {
+                  "ru": {
+                    "uk": "Росія",
+                    "en": "Russia"
+                  },
+                  "ua": {
+                    "uk": "Україна",
+                    "en": "Ukraine"
+                  },
+                  "by": {
+                    "uk": "Білорусь",
+                    "en": "Belarus"
+                  },
+                  "ir": {
+                    "uk": "Іран",
+                    "en": "Iran"
+                  },
+                  "cn": {
+                    "uk": "Китай",
+                    "en": "China"
+                  },
+                  "hk": {
+                    "uk": "Гонконг",
+                    "en": "Hong Kong"
+                  },
+                  "cy": {
+                    "uk": "Кіпр",
+                    "en": "Cyprus"
+                  },
+                  "ae": {
+                    "uk": "ОАЕ",
+                    "en": "UAE"
+                  },
+                  "tr": {
+                    "uk": "Туреччина",
+                    "en": "Turkey"
+                  },
+                  "ch": {
+                    "uk": "Швейцарія",
+                    "en": "Switzerland"
+                  },
+                  "gb": {
+                    "uk": "Велика Британія",
+                    "en": "United Kingdom"
+                  },
+                  "nl": {
+                    "uk": "Нідерланди",
+                    "en": "Netherlands"
+                  },
+                  "in": {
+                    "uk": "Індія",
+                    "en": "India"
+                  },
+                  "kz": {
+                    "uk": "Казахстан",
+                    "en": "Kazakhstan"
+                  },
+                  "sg": {
+                    "uk": "Сінгапур",
+                    "en": "Singapore"
+                  },
+                  "kg": {
+                    "uk": "Киргизстан",
+                    "en": "Kyrgyzstan"
+                  },
+                  "lu": {
+                    "uk": "Люксембург",
+                    "en": "Luxembourg"
+                  },
+                  "uz": {
+                    "uk": "Узбекистан",
+                    "en": "Uzbekistan"
+                  },
+                  "de": {
+                    "uk": "Німеччина",
+                    "en": "Germany"
+                  },
+                  "lv": {
+                    "uk": "Латвія",
+                    "en": "Latvia"
+                  },
+                  "vg": {
+                    "uk": "Британські Віргінські о-ви",
+                    "en": "British Virgin Islands"
+                  },
+                  "mh": {
+                    "uk": "Маршаллові о-ви",
+                    "en": "Marshall Islands"
+                  },
+                  "sc": {
+                    "uk": "Сейшели",
+                    "en": "Seychelles"
+                  },
+                  "ge": {
+                    "uk": "Грузія",
+                    "en": "Georgia"
+                  },
+                  "am": {
+                    "uk": "Вірменія",
+                    "en": "Armenia"
+                  },
+                  "az": {
+                    "uk": "Азербайджан",
+                    "en": "Azerbaijan"
+                  },
+                  "kp": {
+                    "uk": "КНДР",
+                    "en": "North Korea"
+                  },
+                  "sy": {
+                    "uk": "Сирія",
+                    "en": "Syria"
+                  },
+                  "pa": {
+                    "uk": "Панама",
+                    "en": "Panama"
+                  },
+                  "lr": {
+                    "uk": "Ліберія",
+                    "en": "Liberia"
+                  },
+                  "mt": {
+                    "uk": "Мальта",
+                    "en": "Malta"
+                  },
+                  "gr": {
+                    "uk": "Греція",
+                    "en": "Greece"
+                  },
+                  "ee": {
+                    "uk": "Естонія",
+                    "en": "Estonia"
+                  },
+                  "lt": {
+                    "uk": "Литва",
+                    "en": "Lithuania"
+                  },
+                  "us": {
+                    "uk": "США",
+                    "en": "USA"
+                  },
+                  "ag": {
+                    "uk": "Антигуа і Барбуда",
+                    "en": "Antigua and Barbuda"
+                  },
+                  "kn": {
+                    "uk": "Сент-Кіттс і Невіс",
+                    "en": "Saint Kitts and Nevis"
+                  },
+                  "ws": {
+                    "uk": "Самоа",
+                    "en": "Samoa"
+                  },
+                  "km": {
+                    "uk": "Коморські о-ви",
+                    "en": "Comoros"
+                  },
+                  "cm": {
+                    "uk": "Камерун",
+                    "en": "Cameroon"
+                  },
+                  "sl": {
+                    "uk": "Сьєрра-Леоне",
+                    "en": "Sierra Leone"
+                  },
+                  "tz": {
+                    "uk": "Танзанія",
+                    "en": "Tanzania"
+                  },
+                  "ga": {
+                    "uk": "Габон",
+                    "en": "Gabon"
+                  },
+                  "gm": {
+                    "uk": "Гамбія",
+                    "en": "Gambia"
+                  },
+                  "bz": {
+                    "uk": "Беліз",
+                    "en": "Belize"
+                  },
+                  "vn": {
+                    "uk": "Вʼєтнам",
+                    "en": "Vietnam"
+                  },
+                  "my": {
+                    "uk": "Малайзія",
+                    "en": "Malaysia"
+                  },
+                  "th": {
+                    "uk": "Таїланд",
+                    "en": "Thailand"
+                  },
+                  "il": {
+                    "uk": "Ізраїль",
+                    "en": "Israel"
+                  },
+                  "rs": {
+                    "uk": "Сербія",
+                    "en": "Serbia"
+                  },
+                  "md": {
+                    "uk": "Молдова",
+                    "en": "Moldova"
+                  },
+                  "tj": {
+                    "uk": "Таджикистан",
+                    "en": "Tajikistan"
+                  },
+                  "tm": {
+                    "uk": "Туркменістан",
+                    "en": "Turkmenistan"
+                  },
+                  "bb": {
+                    "uk": "Барбадос",
+                    "en": "Barbados"
+                  },
+                  "bs": {
+                    "uk": "Багамські о-ви",
+                    "en": "Bahamas"
+                  },
+                  "ck": {
+                    "uk": "Острови Кука",
+                    "en": "Cook Islands"
+                  },
+                  "dk": {
+                    "uk": "Данія",
+                    "en": "Denmark"
+                  },
+                  "id": {
+                    "uk": "Індонезія",
+                    "en": "Indonesia"
+                  },
+                  "im": {
+                    "uk": "Острів Мен",
+                    "en": "Isle of Man"
+                  },
+                  "it": {
+                    "uk": "Італія",
+                    "en": "Italy"
+                  },
+                  "dj": {
+                    "uk": "Джибуті",
+                    "en": "Djibouti"
+                  },
+                  "kh": {
+                    "uk": "Камбоджа",
+                    "en": "Cambodia"
+                  },
+                  "gq": {
+                    "uk": "Екваторіальна Гвінея",
+                    "en": "Equatorial Guinea"
+                  },
+                  "ky": {
+                    "uk": "Кайманові о-ви",
+                    "en": "Cayman Islands"
+                  },
+                  "no": {
+                    "uk": "Норвегія",
+                    "en": "Norway"
+                  },
+                  "dm": {
+                    "uk": "Домініка",
+                    "en": "Dominica"
+                  },
+                  "kr": {
+                    "uk": "Південна Корея",
+                    "en": "South Korea"
+                  },
+                  "bm": {
+                    "uk": "Бермуди",
+                    "en": "Bermuda"
+                  },
+                  "mu": {
+                    "uk": "Маврикій",
+                    "en": "Mauritius"
+                  },
+                  "sr": {
+                    "uk": "Суринам",
+                    "en": "Suriname"
+                  },
+                  "om": {
+                    "uk": "Оман",
+                    "en": "Oman"
+                  },
+                  "gi": {
+                    "uk": "Гібралтар",
+                    "en": "Gibraltar"
+                  },
+                  "mc": {
+                    "uk": "Монако",
+                    "en": "Monaco"
+                  },
+                  "fi": {
+                    "uk": "Фінляндія",
+                    "en": "Finland"
+                  },
+                  "hn": {
+                    "uk": "Гондурас",
+                    "en": "Honduras"
+                  },
+                  "jp": {
+                    "uk": "Японія",
+                    "en": "Japan"
+                  },
+                  "bd": {
+                    "uk": "Бангладеш",
+                    "en": "Bangladesh"
+                  },
+                  "pk": {
+                    "uk": "Пакистан",
+                    "en": "Pakistan"
+                  },
+                  "lk": {
+                    "uk": "Шрі-Ланка",
+                    "en": "Sri Lanka"
+                  },
+                  "sa": {
+                    "uk": "Саудівська Аравія",
+                    "en": "Saudi Arabia"
+                  },
+                  "qa": {
+                    "uk": "Катар",
+                    "en": "Qatar"
+                  },
+                  "kw": {
+                    "uk": "Кувейт",
+                    "en": "Kuwait"
+                  },
+                  "bh": {
+                    "uk": "Бахрейн",
+                    "en": "Bahrain"
+                  },
+                  "jo": {
+                    "uk": "Йорданія",
+                    "en": "Jordan"
+                  },
+                  "lb": {
+                    "uk": "Ліван",
+                    "en": "Lebanon"
+                  },
+                  "iq": {
+                    "uk": "Ірак",
+                    "en": "Iraq"
+                  },
+                  "eg": {
+                    "uk": "Єгипет",
+                    "en": "Egypt"
+                  },
+                  "af": {
+                    "uk": "Афганістан",
+                    "en": "Afghanistan"
+                  },
+                  "ye": {
+                    "uk": "Ємен",
+                    "en": "Yemen"
+                  },
+                  "ly": {
+                    "uk": "Лівія",
+                    "en": "Libya"
+                  },
+                  "sd": {
+                    "uk": "Судан",
+                    "en": "Sudan"
+                  },
+                  "fr": {
+                    "uk": "Франція",
+                    "en": "France"
+                  },
+                  "es": {
+                    "uk": "Іспанія",
+                    "en": "Spain"
+                  },
+                  "pl": {
+                    "uk": "Польща",
+                    "en": "Poland"
+                  },
+                  "cz": {
+                    "uk": "Чехія",
+                    "en": "Czechia"
+                  },
+                  "bg": {
+                    "uk": "Болгарія",
+                    "en": "Bulgaria"
+                  },
+                  "ro": {
+                    "uk": "Румунія",
+                    "en": "Romania"
+                  },
+                  "hu": {
+                    "uk": "Угорщина",
+                    "en": "Hungary"
+                  },
+                  "sk": {
+                    "uk": "Словаччина",
+                    "en": "Slovakia"
+                  },
+                  "at": {
+                    "uk": "Австрія",
+                    "en": "Austria"
+                  },
+                  "be": {
+                    "uk": "Бельгія",
+                    "en": "Belgium"
+                  },
+                  "se": {
+                    "uk": "Швеція",
+                    "en": "Sweden"
+                  },
+                  "ie": {
+                    "uk": "Ірландія",
+                    "en": "Ireland"
+                  },
+                  "pt": {
+                    "uk": "Португалія",
+                    "en": "Portugal"
+                  },
+                  "si": {
+                    "uk": "Словенія",
+                    "en": "Slovenia"
+                  },
+                  "hr": {
+                    "uk": "Хорватія",
+                    "en": "Croatia"
+                  },
+                  "ba": {
+                    "uk": "Боснія і Герцеговина",
+                    "en": "Bosnia and Herzegovina"
+                  },
+                  "me": {
+                    "uk": "Чорногорія",
+                    "en": "Montenegro"
+                  },
+                  "mk": {
+                    "uk": "Північна Македонія",
+                    "en": "North Macedonia"
+                  },
+                  "al": {
+                    "uk": "Албанія",
+                    "en": "Albania"
+                  },
+                  "ca": {
+                    "uk": "Канада",
+                    "en": "Canada"
+                  },
+                  "au": {
+                    "uk": "Австралія",
+                    "en": "Australia"
+                  },
+                  "br": {
+                    "uk": "Бразилія",
+                    "en": "Brazil"
+                  },
+                  "mx": {
+                    "uk": "Мексика",
+                    "en": "Mexico"
+                  },
+                  "ve": {
+                    "uk": "Венесуела",
+                    "en": "Venezuela"
+                  },
+                  "cu": {
+                    "uk": "Куба",
+                    "en": "Cuba"
+                  },
+                  "ni": {
+                    "uk": "Нікарагуа",
+                    "en": "Nicaragua"
+                  },
+                  "mm": {
+                    "uk": "М'янма",
+                    "en": "Myanmar"
+                  },
+                  "mn": {
+                    "uk": "Монголія",
+                    "en": "Mongolia"
+                  },
+                  "ph": {
+                    "uk": "Філіппіни",
+                    "en": "Philippines"
+                  },
+                  "tw": {
+                    "uk": "Тайвань",
+                    "en": "Taiwan"
+                  },
+                  "za": {
+                    "uk": "ПАР",
+                    "en": "South Africa"
+                  },
+                  "ng": {
+                    "uk": "Нігерія",
+                    "en": "Nigeria"
+                  },
+                  "ml": {
+                    "uk": "Малі",
+                    "en": "Mali"
+                  },
+                  "cf": {
+                    "uk": "ЦАР",
+                    "en": "Central African Republic"
+                  },
+                  "vu": {
+                    "uk": "Вануату",
+                    "en": "Vanuatu"
+                  },
+                  "tv": {
+                    "uk": "Тувалу",
+                    "en": "Tuvalu"
+                  },
+                  "pw": {
+                    "uk": "Палау",
+                    "en": "Palau"
+                  },
+                  "st": {
+                    "uk": "Сан-Томе і Принсіпі",
+                    "en": "Sao Tome and Principe"
+                  },
+                  "to": {
+                    "uk": "Тонга",
+                    "en": "Tonga"
+                  },
+                  "fj": {
+                    "uk": "Фіджі",
+                    "en": "Fiji"
+                  },
+                  "np": {
+                    "uk": "Непал",
+                    "en": "Nepal"
+                  },
+                  "la": {
+                    "uk": "Лаос",
+                    "en": "Laos"
+                  },
+                  "other": {
+                    "uk": "Інша країна",
+                    "en": "Other country"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи є моя компанія-партнер під санкціями?",
+          "en": "Is my partner company under sanctions?"
+        },
+        {
+          "uk": "Які китайські компанії потрапили під санкції цього року?",
+          "en": "Which Chinese firms were sanctioned this year?"
+        }
+      ]
+    },
+    {
+      "id": "business-newcomers",
+      "title": {
+        "uk": "ФОП і Дія.City",
+        "en": "Sole traders & Diia.City"
+      },
+      "summary": {
+        "uk": "Скільки ФОП і хто приходить у Дія.City",
+        "en": "How many sole traders, who joins Diia.City"
+      },
+      "size": "s",
+      "sources": [
+        "dps-single-tax-counts-monthly",
+        "diia-city-decisions",
+        "diia-city-residents"
+      ],
+      "headline": {
+        "sql": "WITH u0 AS (\n  SELECT trim(grup) AS grup, TRY_CAST(replace(replace(trim(v), ' ', ''), ',', '.') AS DOUBLE) AS thousands,\n    TRY_STRPTIME(regexp_extract(d, '([0-9]{4}-[0-9]{2}-[0-9]{2})', 1), '%Y-%m-%d') AS as_of\n  FROM (UNPIVOT t_dps_single_tax_counts_monthly ON COLUMNS('^kilk') INTO NAME d VALUE v)\n), u AS (\n  SELECT * FROM u0 WHERE as_of IS NOT DISTINCT FROM (SELECT max(as_of) FROM u0)\n) SELECT round(sum(thousands) * 1000) AS payers, strftime(max(as_of), '%Y-%m') AS as_of FROM u", "as_of": "as_of", "stale_by": "never",
+        "value": {
+          "key": "payers",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Платників єдиного податку",
+          "en": "Single-tax payers"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Головні цифри",
+            "en": "Key figures"
+          },
+          "sql": "WITH u0 AS (\n  SELECT trim(grup) AS grup, TRY_CAST(replace(replace(trim(v), ' ', ''), ',', '.') AS DOUBLE) AS thousands,\n    TRY_STRPTIME(regexp_extract(d, '([0-9]{4}-[0-9]{2}-[0-9]{2})', 1), '%Y-%m-%d') AS as_of\n  FROM (UNPIVOT t_dps_single_tax_counts_monthly ON COLUMNS('^kilk') INTO NAME d VALUE v)\n), u AS (\n  SELECT * FROM u0 WHERE as_of IS NOT DISTINCT FROM (SELECT max(as_of) FROM u0)\n), d AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(companyName), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi'), '^[\"«]([^\"«»]*)[\"»]$', '\\1') AS company, upper(trim(companyName)) AS raw_name, TRY_STRPTIME(date, '%d.%m.%Y') AS day, type, link\n  FROM t_diia_city_decisions WHERE companyName IS NOT NULL\n) SELECT (SELECT round(sum(thousands) * 1000) FROM u) AS payers, (SELECT max(as_of) FROM u) AS as_of, (SELECT count(*) FROM d WHERE type = 'appeal-join-approved' AND day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 30 DAY) AS joined, (SELECT count(*) FROM d WHERE type IN ('appeal-quit-approved', 'residence-status-termination', 'report-terminated') AND day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 30 DAY) AS left_city, (SELECT count(*) FROM t_diia_city_residents WHERE residenceStatus = 'active') AS residents",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "joined",
+              "label": {
+                "uk": "Нових у Дія.City за 30 днів",
+                "en": "New in Diia.City, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "left_city",
+              "label": {
+                "uk": "Вийшли з Дія.City за 30 днів",
+                "en": "Left Diia.City, 30 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "residents",
+              "label": {
+                "uk": "Діючих резидентів Дія.City",
+                "en": "Active Diia.City residents"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Єдиний податок за групами",
+            "en": "Single tax by group"
+          },
+          "sql": "WITH u0 AS (\n  SELECT trim(grup) AS grup, TRY_CAST(replace(replace(trim(v), ' ', ''), ',', '.') AS DOUBLE) AS thousands,\n    TRY_STRPTIME(regexp_extract(d, '([0-9]{4}-[0-9]{2}-[0-9]{2})', 1), '%Y-%m-%d') AS as_of\n  FROM (UNPIVOT t_dps_single_tax_counts_monthly ON COLUMNS('^kilk') INTO NAME d VALUE v)\n), u AS (\n  SELECT * FROM u0 WHERE as_of IS NOT DISTINCT FROM (SELECT max(as_of) FROM u0)\n) SELECT grup, thousands, strftime(as_of, '%Y-%m') AS as_of FROM u WHERE thousands IS NOT NULL ORDER BY grup", "as_of": "as_of", "stale_by": "never",
+          "limit": 4,
+          "fields": [
+            {
+              "key": "grup",
+              "label": {
+                "uk": "Група",
+                "en": "Group"
+              },
+              "map": {
+                "1": {
+                  "uk": "1 група — торгівля на ринках, побутові послуги",
+                  "en": "Group 1 — market stalls, household services"
+                },
+                "2": {
+                  "uk": "2 група — послуги, виробництво, ресторани",
+                  "en": "Group 2 — services, production, restaurants"
+                },
+                "3": {
+                  "uk": "3 група — будь-яка діяльність",
+                  "en": "Group 3 — any activity"
+                },
+                "4": {
+                  "uk": "4 група — сільгоспвиробники",
+                  "en": "Group 4 — farm producers"
+                }
+              }
+            },
+            {
+              "key": "thousands",
+              "label": {
+                "uk": "Платників",
+                "en": "Payers"
+              },
+              "format": "number",
+              "unit": "тис.",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Нові резиденти Дія.City",
+            "en": "New Diia.City residents"
+          },
+          "sql": "WITH d AS (\n  SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(companyName), 'товариство з обмеженою відповідальністю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi'), '^[\"«]([^\"«»]*)[\"»]$', '\\1') AS company, upper(trim(companyName)) AS raw_name, TRY_STRPTIME(date, '%d.%m.%Y') AS day, type, link\n  FROM t_diia_city_decisions WHERE companyName IS NOT NULL\n) SELECT d.company, d.day, d.link, CASE WHEN r.startupFlag = 'startup' THEN 'startup' END AS startup FROM d LEFT JOIN (SELECT DISTINCT ON (upper(trim(name))) upper(trim(name)) AS uname, startupFlag FROM t_diia_city_residents) r ON r.uname = d.raw_name WHERE d.type = 'appeal-join-approved' AND d.day IS NOT NULL ORDER BY d.day DESC, d.company",
+          "as_of": "day",
+          "limit": 6,
+          "card": {
+            "title": "company",
+            "date": {
+              "key": "day",
+              "format": "date"
+            },
+            "badge": {
+              "key": "startup",
+              "map": {
+                "startup": {
+                  "uk": "Стартап",
+                  "en": "Startup"
+                }
+              }
+            },
+            "link": "link"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Скільки ФОП третьої групи зараз в Україні?",
+          "en": "How many group-3 sole traders are there now?"
+        },
+        {
+          "uk": "Які IT-компанії стали резидентами Дія.City цього тижня?",
+          "en": "Which IT firms joined Diia.City this week?"
+        }
+      ]
+    },
+    {
+      "id": "business-inspections",
+      "title": {
+        "uk": "Планові перевірки",
+        "en": "Planned inspections"
+      },
+      "summary": {
+        "uk": "Кого і що перевірятимуть найближчим часом",
+        "en": "Who gets inspected soon and for what"
+      },
+      "size": "m",
+      "sources": [
+        "dsp-labour-inspection-plan-2026",
+        "dsp-labour-inspection-plan-2027",
+        "dsbt-transport-safety-inspection-plan-2026",
+        "dsbt-transport-safety-inspection-plan-2027",
+        "dls-drug-regulator-inspection-plan-2026",
+        "geonadra-subsoil-inspection-plan-2026",
+        "geonadra-subsoil-inspection-plan-2027"
+      ],
+      "headline": {
+        "sql": "WITH p AS (\n  SELECT 'labour' AS org, business_name AS firm, supervision_area AS area, risk_level AS risk, TRY_STRPTIME(start_date, '%d.%m.%Y') AS starts, duration_days AS days FROM t_dsp_labour_inspection_plan_2026\n  UNION ALL SELECT 'labour', business_name, NULL, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsp_labour_inspection_plan_2027\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2026\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2027\n  UNION ALL SELECT 'medicines', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dls_drug_regulator_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2027\n), i AS (\n  SELECT *, CASE\n      WHEN org = 'labour' AND area IS NULL THEN 'labour_any'\n      WHEN area ILIKE '%охорони праці%' THEN 'safety'\n      WHEN area ILIKE '%гігієни праці%' THEN 'hygiene'\n      WHEN area ILIKE '%зайнятість%' OR area ILIKE '%працевлаштування%' THEN 'employment'\n      WHEN area ILIKE '%законодавства про працю%' THEN 'labour_law'\n      WHEN area ILIKE '%гірнич%' THEN 'mining'\n      WHEN area ILIKE '%вибухов%' THEN 'explosives'\n      WHEN area ILIKE '%залізнич%' THEN 'rail'\n      WHEN area ILIKE '%електричного транспорту%' THEN 'tram'\n      WHEN area ILIKE '%автомобільн%' THEN 'road'\n      WHEN area ILIKE '%наркотичн%' THEN 'narcotics'\n      WHEN area ILIKE '%крові%' THEN 'blood'\n      WHEN area ILIKE '%лікарськ%' THEN 'medicines'\n      WHEN area ILIKE '%надр%' THEN 'subsoil'\n      ELSE 'other' END AS topic,\n    firm ILIKE '%фізична особа%' OR firm ILIKE 'ФОП %' AS is_person\n  FROM p WHERE firm IS NOT NULL AND starts IS NOT NULL\n) SELECT count(DISTINCT (org, firm, starts)) AS upcoming FROM i WHERE starts >= CAST(timezone('Europe/Kyiv', now()) AS DATE) AND starts < CAST(timezone('Europe/Kyiv', now()) AS DATE) + INTERVAL 30 DAY",
+        "as_of": "live",
+        "value": {
+          "key": "upcoming",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Перевірок у найближчі 30 днів",
+          "en": "Inspections in the next 30 days"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Річні плани перевірок",
+            "en": "Annual inspection plans"
+          },
+          "note": {
+            "uk": "План Держлікслужби на 2027 рік опубліковано лише в PDF, тут його немає",
+            "en": "The medicines regulator's 2027 plan is published only as a PDF and is not included"
+          },
+          "sql": "WITH p AS (\n  SELECT 'labour' AS org, business_name AS firm, supervision_area AS area, risk_level AS risk, TRY_STRPTIME(start_date, '%d.%m.%Y') AS starts, duration_days AS days FROM t_dsp_labour_inspection_plan_2026\n  UNION ALL SELECT 'labour', business_name, NULL, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsp_labour_inspection_plan_2027\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2026\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2027\n  UNION ALL SELECT 'medicines', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dls_drug_regulator_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2027\n), i AS (\n  SELECT *, CASE\n      WHEN org = 'labour' AND area IS NULL THEN 'labour_any'\n      WHEN area ILIKE '%охорони праці%' THEN 'safety'\n      WHEN area ILIKE '%гігієни праці%' THEN 'hygiene'\n      WHEN area ILIKE '%зайнятість%' OR area ILIKE '%працевлаштування%' THEN 'employment'\n      WHEN area ILIKE '%законодавства про працю%' THEN 'labour_law'\n      WHEN area ILIKE '%гірнич%' THEN 'mining'\n      WHEN area ILIKE '%вибухов%' THEN 'explosives'\n      WHEN area ILIKE '%залізнич%' THEN 'rail'\n      WHEN area ILIKE '%електричного транспорту%' THEN 'tram'\n      WHEN area ILIKE '%автомобільн%' THEN 'road'\n      WHEN area ILIKE '%наркотичн%' THEN 'narcotics'\n      WHEN area ILIKE '%крові%' THEN 'blood'\n      WHEN area ILIKE '%лікарськ%' THEN 'medicines'\n      WHEN area ILIKE '%надр%' THEN 'subsoil'\n      ELSE 'other' END AS topic,\n    firm ILIKE '%фізична особа%' OR firm ILIKE 'ФОП %' AS is_person\n  FROM p WHERE firm IS NOT NULL AND starts IS NOT NULL\n), v AS (SELECT org, firm, starts, max(CASE WHEN risk ILIKE 'високий%' THEN 1 ELSE 0 END) AS hi FROM i GROUP BY ALL), y AS (SELECT max(year(starts)) AS yr FROM v)\nSELECT count(*) FILTER (WHERE starts >= CAST(timezone('Europe/Kyiv', now()) AS DATE) AND starts < CAST(timezone('Europe/Kyiv', now()) AS DATE) + INTERVAL 7 DAY) AS week, count(*) FILTER (WHERE starts >= CAST(timezone('Europe/Kyiv', now()) AS DATE) AND starts < CAST(timezone('Europe/Kyiv', now()) AS DATE) + INTERVAL 30 DAY) AS month, CAST((SELECT yr FROM y) AS VARCHAR) AS plan_year, count(*) FILTER (WHERE year(starts) = (SELECT yr FROM y)) AS year_total, 100.0 * sum(hi) FILTER (WHERE year(starts) = (SELECT yr FROM y)) / nullif(count(*) FILTER (WHERE year(starts) = (SELECT yr FROM y)), 0) AS high_risk FROM v",
+          "as_of": "plan_year",
+          "fields": [
+            {
+              "key": "week",
+              "label": {
+                "uk": "Починаються за 7 днів",
+                "en": "Starting within 7 days"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "year_total",
+              "label": {
+                "uk": "Перевірок у цьому плані",
+                "en": "Inspections in that plan"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "high_risk",
+              "label": {
+                "uk": "З них з високим ризиком",
+                "en": "Of them high-risk"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Що перевірятимуть за 30 днів",
+            "en": "What gets checked in 30 days"
+          },
+          "sql": "WITH p AS (\n  SELECT 'labour' AS org, business_name AS firm, supervision_area AS area, risk_level AS risk, TRY_STRPTIME(start_date, '%d.%m.%Y') AS starts, duration_days AS days FROM t_dsp_labour_inspection_plan_2026\n  UNION ALL SELECT 'labour', business_name, NULL, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsp_labour_inspection_plan_2027\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2026\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2027\n  UNION ALL SELECT 'medicines', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dls_drug_regulator_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2027\n), i AS (\n  SELECT *, CASE\n      WHEN org = 'labour' AND area IS NULL THEN 'labour_any'\n      WHEN area ILIKE '%охорони праці%' THEN 'safety'\n      WHEN area ILIKE '%гігієни праці%' THEN 'hygiene'\n      WHEN area ILIKE '%зайнятість%' OR area ILIKE '%працевлаштування%' THEN 'employment'\n      WHEN area ILIKE '%законодавства про працю%' THEN 'labour_law'\n      WHEN area ILIKE '%гірнич%' THEN 'mining'\n      WHEN area ILIKE '%вибухов%' THEN 'explosives'\n      WHEN area ILIKE '%залізнич%' THEN 'rail'\n      WHEN area ILIKE '%електричного транспорту%' THEN 'tram'\n      WHEN area ILIKE '%автомобільн%' THEN 'road'\n      WHEN area ILIKE '%наркотичн%' THEN 'narcotics'\n      WHEN area ILIKE '%крові%' THEN 'blood'\n      WHEN area ILIKE '%лікарськ%' THEN 'medicines'\n      WHEN area ILIKE '%надр%' THEN 'subsoil'\n      ELSE 'other' END AS topic,\n    firm ILIKE '%фізична особа%' OR firm ILIKE 'ФОП %' AS is_person\n  FROM p WHERE firm IS NOT NULL AND starts IS NOT NULL\n) SELECT topic, count(DISTINCT (org, firm, starts)) AS checks FROM i WHERE starts >= CAST(timezone('Europe/Kyiv', now()) AS DATE) AND starts < CAST(timezone('Europe/Kyiv', now()) AS DATE) + INTERVAL 30 DAY GROUP BY 1 ORDER BY 2 DESC",
+          "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "topic",
+              "label": {
+                "uk": "Сфера",
+                "en": "Area"
+              },
+              "map": {
+                "labour_any": {
+                  "uk": "Праця та охорона праці",
+                  "en": "Labor and workplace safety"
+                },
+                "safety": {
+                  "uk": "Охорона праці",
+                  "en": "Workplace safety"
+                },
+                "hygiene": {
+                  "uk": "Гігієна праці",
+                  "en": "Occupational hygiene"
+                },
+                "employment": {
+                  "uk": "Зайнятість і працевлаштування",
+                  "en": "Employment rules"
+                },
+                "labour_law": {
+                  "uk": "Трудове законодавство",
+                  "en": "Labor law"
+                },
+                "mining": {
+                  "uk": "Гірничий нагляд",
+                  "en": "Mining safety"
+                },
+                "explosives": {
+                  "uk": "Вибухові матеріали",
+                  "en": "Explosives"
+                },
+                "rail": {
+                  "uk": "Залізничний транспорт",
+                  "en": "Rail transport"
+                },
+                "tram": {
+                  "uk": "Трамваї і тролейбуси",
+                  "en": "Trams and trolleybuses"
+                },
+                "road": {
+                  "uk": "Автоперевезення",
+                  "en": "Road transport"
+                },
+                "narcotics": {
+                  "uk": "Наркотичні засоби",
+                  "en": "Controlled drugs"
+                },
+                "blood": {
+                  "uk": "Донорство крові",
+                  "en": "Blood donation"
+                },
+                "medicines": {
+                  "uk": "Ліки",
+                  "en": "Medicines"
+                },
+                "subsoil": {
+                  "uk": "Надра",
+                  "en": "Subsoil use"
+                },
+                "other": {
+                  "uk": "Інше",
+                  "en": "Other"
+                }
+              }
+            },
+            {
+              "key": "checks",
+              "label": {
+                "uk": "Перевірок",
+                "en": "Inspections"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Перевірки найближчими днями",
+            "en": "Inspections starting soon"
+          },
+          "note": {
+            "uk": "Держпраці, Укртрансбезпека, Держлікслужба, Держгеонадра",
+            "en": "Four state inspectorates"
+          },
+          "sql": "WITH p AS (\n  SELECT 'labour' AS org, business_name AS firm, supervision_area AS area, risk_level AS risk, TRY_STRPTIME(start_date, '%d.%m.%Y') AS starts, duration_days AS days FROM t_dsp_labour_inspection_plan_2026\n  UNION ALL SELECT 'labour', business_name, NULL, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsp_labour_inspection_plan_2027\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2026\n  UNION ALL SELECT 'transport', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dsbt_transport_safety_inspection_plan_2027\n  UNION ALL SELECT 'medicines', business_name, supervision_area, risk_level, TRY_STRPTIME(start_date, '%d.%m.%Y'), duration_days FROM t_dls_drug_regulator_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2026\n  UNION ALL SELECT 'subsoil', business_name, supervision_area, risk_level, TRY_CAST(start_date AS TIMESTAMP), duration_days FROM t_geonadra_subsoil_inspection_plan_2027\n), i AS (\n  SELECT *, CASE\n      WHEN org = 'labour' AND area IS NULL THEN 'labour_any'\n      WHEN area ILIKE '%охорони праці%' THEN 'safety'\n      WHEN area ILIKE '%гігієни праці%' THEN 'hygiene'\n      WHEN area ILIKE '%зайнятість%' OR area ILIKE '%працевлаштування%' THEN 'employment'\n      WHEN area ILIKE '%законодавства про працю%' THEN 'labour_law'\n      WHEN area ILIKE '%гірнич%' THEN 'mining'\n      WHEN area ILIKE '%вибухов%' THEN 'explosives'\n      WHEN area ILIKE '%залізнич%' THEN 'rail'\n      WHEN area ILIKE '%електричного транспорту%' THEN 'tram'\n      WHEN area ILIKE '%автомобільн%' THEN 'road'\n      WHEN area ILIKE '%наркотичн%' THEN 'narcotics'\n      WHEN area ILIKE '%крові%' THEN 'blood'\n      WHEN area ILIKE '%лікарськ%' THEN 'medicines'\n      WHEN area ILIKE '%надр%' THEN 'subsoil'\n      ELSE 'other' END AS topic,\n    firm ILIKE '%фізична особа%' OR firm ILIKE 'ФОП %' AS is_person\n  FROM p WHERE firm IS NOT NULL AND starts IS NOT NULL\n) SELECT CASE WHEN length(firm) > 60 THEN regexp_replace(left(firm, 60), '\\s+\\S*$', '') || '…' ELSE firm END AS firm, org, topic, starts, days FROM (SELECT DISTINCT ON (firm, org, starts) regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(firm), 'товариство з обмеженою відповідальн[іи]стю', 'ТОВ', 'gi'), 'товариство з додатковою відповідальністю', 'ТДВ', 'gi'), 'приватне акціонерне товариство', 'ПрАТ', 'gi'), 'публічне акціонерне товариство', 'ПАТ', 'gi'), 'відкрите акціонерне товариство', 'ВАТ', 'gi'), 'закрите акціонерне товариство', 'ЗАТ', 'gi'), 'акціонерне товариство', 'АТ', 'gi'), 'комунальне некомерційне підприємство', 'КНП', 'gi'), 'комунальне підприємство', 'КП', 'gi'), 'державне підприємство', 'ДП', 'gi'), 'приватне підприємство', 'ПП', 'gi'), 'приватне сільськогосподарське підприємство', 'ПСП', 'gi'), 'фермерське господарство', 'ФГ', 'gi'), 'сільськогосподарський виробничий кооператив', 'СВК', 'gi') AS firm, org, topic, starts, days, risk FROM i WHERE NOT is_person AND starts >= CAST(timezone('Europe/Kyiv', now()) AS DATE) ORDER BY firm, org, starts, days DESC) ORDER BY starts, CASE WHEN regexp_matches(firm, '^(ТОВ|ПП|ПСП|ПрАТ|ПАТ|АТ|ТДВ|ФГ|СВК|МАЛЕ ПП)[\\s\"«]') THEN 0 ELSE 1 END, CASE WHEN risk ILIKE 'високий%' THEN 0 ELSE 1 END, firm",
+          "as_of": "live",
+          "stale_by": "starts",
+          "limit": 6,
+          "card": {
+            "title": "firm",
+            "badge": {
+              "key": "org",
+              "map": {
+                "labour": {
+                  "uk": "Держпраці",
+                  "en": "Labor inspectorate"
+                },
+                "transport": {
+                  "uk": "Укртрансбезпека",
+                  "en": "Transport safety"
+                },
+                "medicines": {
+                  "uk": "Держлікслужба",
+                  "en": "Medicines regulator"
+                },
+                "subsoil": {
+                  "uk": "Держгеонадра",
+                  "en": "Geology service"
+                }
+              }
+            },
+            "date": {
+              "key": "starts",
+              "format": "date"
+            },
+            "meta": [
+              {
+                "key": "topic",
+                "label": {
+                  "uk": "Що",
+                  "en": "What"
+                },
+                "map": {
+                  "labour_any": {
+                    "uk": "Праця та охорона праці",
+                    "en": "Labor and workplace safety"
+                  },
+                  "safety": {
+                    "uk": "Охорона праці",
+                    "en": "Workplace safety"
+                  },
+                  "hygiene": {
+                    "uk": "Гігієна праці",
+                    "en": "Occupational hygiene"
+                  },
+                  "employment": {
+                    "uk": "Зайнятість і працевлаштування",
+                    "en": "Employment rules"
+                  },
+                  "labour_law": {
+                    "uk": "Трудове законодавство",
+                    "en": "Labor law"
+                  },
+                  "mining": {
+                    "uk": "Гірничий нагляд",
+                    "en": "Mining safety"
+                  },
+                  "explosives": {
+                    "uk": "Вибухові матеріали",
+                    "en": "Explosives"
+                  },
+                  "rail": {
+                    "uk": "Залізничний транспорт",
+                    "en": "Rail transport"
+                  },
+                  "tram": {
+                    "uk": "Трамваї і тролейбуси",
+                    "en": "Trams and trolleybuses"
+                  },
+                  "road": {
+                    "uk": "Автоперевезення",
+                    "en": "Road transport"
+                  },
+                  "narcotics": {
+                    "uk": "Наркотичні засоби",
+                    "en": "Controlled drugs"
+                  },
+                  "blood": {
+                    "uk": "Донорство крові",
+                    "en": "Blood donation"
+                  },
+                  "medicines": {
+                    "uk": "Ліки",
+                    "en": "Medicines"
+                  },
+                  "subsoil": {
+                    "uk": "Надра",
+                    "en": "Subsoil use"
+                  },
+                  "other": {
+                    "uk": "Інше",
+                    "en": "Other"
+                  }
+                }
+              },
+              {
+                "key": "days",
+                "label": {
+                  "uk": "Триватиме",
+                  "en": "Lasts"
+                },
+                "format": "number",
+                "unit": "дн.",
+                "digits": 0
+              }
+            ]
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи запланована перевірка Держпраці в моїй компанії?",
+          "en": "Is a labor inspection planned at my company?"
+        },
+        {
+          "uk": "Яких перевізників перевірятимуть наступного місяця?",
+          "en": "Which carriers will be inspected next month?"
+        }
+      ]
+    },
+    {
+      "id": "business-new-rules",
+      "title": {
+        "uk": "Нові правила",
+        "en": "New rules"
+      },
+      "summary": {
+        "uk": "Що нового ухвалили уряд і влада",
+        "en": "What the government just adopted"
+      },
+      "size": "m",
+      "sources": [
+        "rada-legislation-publications",
+        "rada-primary-acts-registry"
+      ],
+      "headline": {
+        "sql": "WITH f AS (\n  SELECT nreg, CAST(min(TRY_STRPTIME(pubdat, '%Y%m%d')) AS DATE) AS day FROM t_rada_legislation_publications WHERE nreg IS NOT NULL GROUP BY 1\n), a AS (\n  SELECT nreg, day, CASE\n      WHEN regexp_matches(nreg, '^[0-9]+-20$') THEN 'law'\n      WHEN nreg LIKE '%-п' THEN 'cmu_resolution'\n      WHEN nreg LIKE '%-р' THEN 'cmu_order'\n      WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'decree'\n      ELSE 'other' END AS kind\n  FROM f WHERE day IS NOT NULL\n)\nSELECT count(*) AS acts FROM a WHERE kind <> 'other' AND day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 14 DAY",
+        "as_of": "live",
+        "value": {
+          "key": "acts",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Законів, рішень уряду й указів за 2 тижні",
+          "en": "Laws, Cabinet acts and decrees, 2 weeks"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Офіційно опубліковано за 2 тижні",
+            "en": "Officially published, last 2 weeks"
+          },
+          "sql": "WITH f AS (\n  SELECT nreg, CAST(min(TRY_STRPTIME(pubdat, '%Y%m%d')) AS DATE) AS day FROM t_rada_legislation_publications WHERE nreg IS NOT NULL GROUP BY 1\n), a AS (\n  SELECT nreg, day, CASE\n      WHEN regexp_matches(nreg, '^[0-9]+-20$') THEN 'law'\n      WHEN nreg LIKE '%-п' THEN 'cmu_resolution'\n      WHEN nreg LIKE '%-р' THEN 'cmu_order'\n      WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'decree'\n      ELSE 'other' END AS kind\n  FROM f WHERE day IS NOT NULL\n)\nSELECT count(*) FILTER (WHERE kind = 'law') AS laws, count(*) FILTER (WHERE kind = 'cmu_resolution') AS resolutions, count(*) FILTER (WHERE kind = 'cmu_order') AS orders, count(*) FILTER (WHERE kind = 'decree') AS decrees FROM a WHERE day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 14 DAY",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "laws",
+              "label": {
+                "uk": "Закони",
+                "en": "Laws"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "resolutions",
+              "label": {
+                "uk": "Постанови уряду",
+                "en": "Cabinet resolutions"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "orders",
+              "label": {
+                "uk": "Розпорядження уряду",
+                "en": "Cabinet orders"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "decrees",
+              "label": {
+                "uk": "Укази Президента",
+                "en": "Presidential decrees"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Щойно опубліковані",
+            "en": "Just published"
+          },
+          "sql": "WITH f AS (\n  SELECT nreg, CAST(min(TRY_STRPTIME(pubdat, '%Y%m%d')) AS DATE) AS day FROM t_rada_legislation_publications WHERE nreg IS NOT NULL GROUP BY 1\n), a AS (\n  SELECT nreg, day, CASE\n      WHEN regexp_matches(nreg, '^[0-9]+-20$') THEN 'law'\n      WHEN nreg LIKE '%-п' THEN 'cmu_resolution'\n      WHEN nreg LIKE '%-р' THEN 'cmu_order'\n      WHEN regexp_matches(nreg, '^[0-9]+/[0-9]{4}$') THEN 'decree'\n      ELSE 'other' END AS kind\n  FROM f WHERE day IS NOT NULL\n)\nSELECT coalesce(nullif(trim(r.nazva), ''), '№ ' || CASE a.kind\n      WHEN 'law' THEN split_part(a.nreg, '-', 1) || '-IX'\n      WHEN 'cmu_order' THEN split_part(a.nreg, '-', 1) || '-р'\n      WHEN 'cmu_resolution' THEN split_part(a.nreg, '-', 1)\n      ELSE a.nreg END) AS what, a.kind, a.day, 'https://zakon.rada.gov.ua/laws/show/' || a.nreg AS link\nFROM a LEFT JOIN (SELECT DISTINCT ON (nreg) nreg, nazva FROM t_rada_primary_acts_registry) r ON r.nreg = a.nreg\nWHERE a.kind <> 'other' AND a.day >= CAST(timezone('Europe/Kyiv', now()) AS DATE) - INTERVAL 30 DAY\nORDER BY a.day DESC, CASE a.kind WHEN 'law' THEN 0 WHEN 'decree' THEN 1 WHEN 'cmu_resolution' THEN 2 ELSE 3 END, TRY_CAST(regexp_extract(a.nreg, '^[0-9]+') AS INTEGER) DESC",
+          "as_of": "day",
+          "limit": 6,
+          "card": {
+            "title": "what",
+            "badge": {
+              "key": "kind",
+              "map": {
+                "law": {
+                  "uk": "Закон",
+                  "en": "Law"
+                },
+                "cmu_resolution": {
+                  "uk": "Постанова уряду",
+                  "en": "Cabinet resolution"
+                },
+                "cmu_order": {
+                  "uk": "Розпорядження уряду",
+                  "en": "Cabinet order"
+                },
+                "decree": {
+                  "uk": "Указ Президента",
+                  "en": "Presidential decree"
+                }
+              }
+            },
+            "date": {
+              "key": "day",
+              "format": "date"
+            },
+            "link": "link"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які нові рішення уряду змінюють податки для ФОП?",
+          "en": "Which new government acts change taxes for sole traders?"
+        },
+        {
+          "uk": "Що змінилося з компенсацією за зруйноване майно бізнесу?",
+          "en": "What changed in compensation for destroyed business property?"
+        }
+      ]
+    }
+  ]
+}

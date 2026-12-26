@@ -1,0 +1,4264 @@
+[
+  {
+    "id": "derzhgeonadra-subsoil-permits-register",
+    "name": "Derzhgeonadra — State Register of Special Subsoil-Use Permits",
+    "name_uk": "Держгеонадра — спецдозволи на надра",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-permits",
+    "website": "https://data.gov.ua/dataset/f70c2db7-9fca-4202-9076-6abe30ff837f",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=7a4bd73a-a4e4-4a75-b47c-5b041597c63d",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every valid or suspended license to mine, drill or extract groundwater — who holds it, for which minerals (incl. lithium, titanium, graphite) and until when; the starting point for critical-minerals deals, quarry M&A and supplier due diligence.",
+    "business_value_uk": "Усі чинні й зупинені спецдозволи на видобуток і воду: власник, копалини (зокрема літій, титан, графіт), строк — старт для угод із сировиною.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2025-11-18)",
+    "tags": [
+      "subsoil",
+      "mining",
+      "permits",
+      "licences",
+      "critical-minerals",
+      "register"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "7a4bd73a-a4e4-4a75-b47c-5b041597c63d",
+        "resource": {
+          "id": "4acee820-bd84-4731-94df-a1194d373f8e"
+        }
+      },
+      "delimiter": ",",
+      "key": [
+        "permit_number",
+        "issued_on"
+      ],
+      "transform": {
+        "rename": {
+          "DIYA": "status",
+          "REGNOM": "permit_number",
+          "NM_VLASN": "holder",
+          "KOR_KOP": "minerals",
+          "DAT_LIC": "issued_on",
+          "TERMIN_DII": "valid_until",
+          "STOP_DAT": "suspended_on",
+          "numberSd": "permit_number",
+          "vlasnSd": "holder",
+          "typeMineral": "minerals",
+          "startSd": "issued_on",
+          "endSd": "valid_until",
+          "nameDeposit": "site",
+          "edrpouVl": "holder_edrpou"
+        }
+      }
+    },
+    "sample_fields": [
+      "status",
+      "permit_number",
+      "holder",
+      "minerals",
+      "issued_on",
+      "valid_until",
+      "suspended_on"
+    ],
+    "notes": "CSV resource 14_list_spez_dosvoliv (~3.6k permits, 770 KB, UTF-8 BOM, ';'). Since late 2026 the file is comma-separated with new headers (numberSd, vlasnSd, edrpouVl, nameDeposit, typeMineral, startSd, endSd) and no status or suspension date: the badge now marks permits still in force by their end date (2026-12-24). No coordinates; the permit map lives on geo.gov.ua / nadra.gov.ua (login). Permit numbers are reused across decades, so the key is number + issue date. 'null' literal marks an empty suspended_on.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "holder",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(holder), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "minerals",
+        "expr": "trim(regexp_replace(replace(trim(minerals), '*', ', '), '\\s{2,}', ', ', 'g'))",
+        "label": {
+          "uk": "Корисні копалини",
+          "en": "Minerals"
+        }
+      },
+      "date": {
+        "key": "issued_on",
+        "expr": "TRY_CAST(issued_on AS DATE)",
+        "label": {
+          "uk": "Видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "CASE WHEN TRY_CAST(valid_until AS DATE) >= current_date THEN 'Дійсний' END",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "Дійсний": {
+            "uk": "Діє",
+            "en": "Valid"
+          },
+          "Тимчасово заборонено (зупинено)": {
+            "uk": "Зупинено",
+            "en": "Suspended"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "valid_until",
+          "expr": "TRY_CAST(valid_until AS DATE)",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "suspended_on",
+          "expr": "NULL::DATE",
+          "label": {
+            "uk": "Зупинено з",
+            "en": "Suspended since"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "TRY_CAST(issued_on AS DATE) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "derzhgeonadra-permit-applications-status",
+    "name": "Derzhgeonadra — applications for subsoil permits without auction, extensions and amendments (status log)",
+    "name_uk": "Держгеонадра — заяви на спецдозволи без аукціону",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-permits",
+    "website": "https://data.gov.ua/dataset/590f8e0a-46c1-4108-8f5f-41b0b5e6492a",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=decb648e-df99-4460-ad0b-f03276defbab",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The pipeline of subsoil sites (groundwater, sand, clay, gas) that companies have applied for outside auctions and how each application ended — an early signal of new quarries and well fields near you, and of competitors' expansion.",
+    "business_value_uk": "Заявки на ділянки надр поза аукціонами та їхні результати — ранній сигнал про нові кар'єри й свердловини поруч і розширення конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2026-08-13)",
+    "tags": [
+      "subsoil",
+      "permits",
+      "applications",
+      "mining",
+      "groundwater"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "decb648e-df99-4460-ad0b-f03276defbab",
+        "resource": {
+          "id": "2e98b048-1a95-4ee0-8e82-158bae26fcb0"
+        }
+      },
+      "delimiter": ";",
+      "header_row": 1,
+      "transform": {
+        "rename": {
+          "назва об’єкта": "site_name",
+          "корисна копалина": "mineral",
+          "вид користування надрами": "use_type",
+          "місцезнаходження": "location",
+          "кінцевий результат розгляду заяви (наказ про надання/лист про повернення заяви)": "outcome",
+          "контактні дані відділу використання надр та забезпечення виконання процедур надання спеціальних дозволів": "contact"
+        }
+      }
+    },
+    "sample_fields": [
+      "site_name",
+      "mineral",
+      "use_type",
+      "location",
+      "outcome"
+    ],
+    "notes": "Resource 27_Info_area_nadr (~1k rows, cp1251, ';'). Row 1 holds machine names (name_obj, kor_kop, tupe_kk, location, end_result, kontakts_date) and row 2 the Ukrainian captions, so header_row=1 uses the captions and renames them. The file has no applicant name or date; the record hash is the key.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "site_name",
+        "expr": "upper(left(trim(regexp_replace(regexp_replace(site_name, '\\s*\\(свердловин[^)]*\\)', '', 'gi'), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_replace(site_name, '\\s*\\(свердловин[^)]*\\)', '', 'gi'), '\\s+', ' ', 'g')), 2)"
+      },
+      "subtitle": {
+        "key": "location",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(location, '\\s*Прив.язка.*$', '', 'i'), 'Область:\\s*([^\\s,]+)', '\\1 обл.,'), 'Район:\\s*([^\\s,]+)', '\\1 р-н,'), 'Населений пункт:\\s*', ''), '\\s+', ' ', 'g'), '[\\s,]+$', ''))",
+        "label": {
+          "uk": "Розташування",
+          "en": "Location"
+        }
+      },
+      "badge": {
+        "key": "outcome",
+        "expr": "trim(outcome)",
+        "label": {
+          "uk": "Рішення",
+          "en": "Decision"
+        },
+        "format": "badge",
+        "map": {
+          "Надання": {
+            "uk": "Дозвіл надано",
+            "en": "Granted"
+          },
+          "Відмова": {
+            "uk": "Відмовлено",
+            "en": "Refused"
+          },
+          "Без розгляду": {
+            "uk": "Залишено без розгляду",
+            "en": "Dismissed without review"
+          },
+          "Скасування рішення": {
+            "uk": "Рішення скасовано",
+            "en": "Decision revoked"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "mineral",
+          "expr": "upper(left(trim(regexp_replace(mineral, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(mineral, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Корисна копалина",
+            "en": "Mineral"
+          }
+        },
+        {
+          "key": "use_type",
+          "expr": "list_transform([trim(regexp_replace(use_type, '\\s+', ' ', 'g'))], lambda u: CASE WHEN u ILIKE 'геологічне вивчення нафтогазоносних%' THEN 'Геологічне вивчення з видобуванням нафти і газу' WHEN u ILIKE 'геологічне вивчення%' THEN 'Геологічне вивчення з подальшим видобуванням' WHEN u ILIKE 'видобування нафти і газу%' THEN 'Видобування нафти і газу' WHEN u ILIKE 'видобування%' THEN 'Видобування корисних копалин' WHEN u ILIKE 'будівництва та експлуатації підземних споруд%' THEN 'Підземні споруди, не пов’язані з видобуванням' WHEN u = '' THEN NULL ELSE upper(left(u, 1)) || substr(u, 2) END)[1]",
+          "label": {
+            "uk": "Мета",
+            "en": "Purpose"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(outcome), '') IS NOT NULL AND NULLIF(trim(site_name), '') IS NOT NULL"
+    }
+  },
+  {
+    "id": "derzhgeonadra-mineral-reserves-balance",
+    "name": "Derzhgeonadra — State balance of mineral reserves: metallic and non-metallic deposits",
+    "name_uk": "Держгеонадра — запаси руд і нерудних копалин",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-reserves",
+    "website": "https://data.gov.ua/dataset/b196ead2-873f-4afe-a665-248ff098d82e",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=b196ead2-873f-4afe-a665-248ff098d82e",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Booked reserves (categories A, B, C1, C2) per deposit and site for every metallic and non-metallic mineral — how much ore, sand, granite or kaolin a deposit really holds before you bid for it or buy its output.",
+    "business_value_uk": "Запаси категорій A, B, C1, C2 по кожному родовищу руд і нерудних копалин — скільки там сировини, перш ніж купувати ділянку чи продукцію.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (last upload 2024-06-13)",
+    "tags": [
+      "subsoil",
+      "reserves",
+      "minerals",
+      "critical-minerals",
+      "deposits"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "b196ead2-873f-4afe-a665-248ff098d82e",
+        "resource": {
+          "id": "2688a312-33be-4a72-9208-d77ded637b9a"
+        }
+      },
+      "delimiter": ",",
+      "encoding": "cp1251",
+      "transform": {
+        "rename": {
+          "NAME_BALANS": "balance_group",
+          "SYS_NUMBER_DEPOSIT": "deposit_sys_no",
+          "NUMBER_FIELD": "field_no",
+          "NUMBER_SITE": "site_no",
+          "NUMBER_BLOCK": "block_no",
+          "NAME_OBJECT": "object_name",
+          "TYPE_KK": "mineral",
+          "ED_VIMYR": "unit",
+          "CATEGORY_A": "reserves_a",
+          "CATEGORY_B": "reserves_b",
+          "CATEGORY_C1": "reserves_c1",
+          "SUMMA_А_В_С": "reserves_abc1",
+          "CATEGORY_C2": "reserves_c2",
+          "ZABALANSOVY": "off_balance",
+          "NEVYZN_PROM_ZNACH": "undetermined_value",
+          "UMOVNO_BAL;;;": "conditionally_balance"
+        }
+      }
+    },
+    "sample_fields": [
+      "balance_group",
+      "deposit_sys_no",
+      "object_name",
+      "mineral",
+      "unit",
+      "reserves_a",
+      "reserves_b",
+      "reserves_c1",
+      "reserves_c2"
+    ],
+    "notes": "Resource 20_metali-nemetali_balansi (~10.9k rows, 1.1 MB, cp1251). Values in the unit given per row (тис.т, тис.м3, …); the last column header arrives as 'UMOVNO_BAL;;;' and values carry trailing ';;;' — cast with TRY_CAST(replace(conditionally_balance, ';', '') AS DOUBLE). Sibling resources in the same dataset: hydrocarbons balance (irregular column count), drinking and mineral water balances.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "object_name",
+        "expr": "list_transform([trim(regexp_replace(replace(replace(object_name, '<', '('), '>', ')'), '\\s+', ' ', 'g'))], lambda x: CASE WHEN x = upper(x) AND x NOT LIKE '%\"%' AND x NOT LIKE '%«%' THEN upper(left(x, 1)) || lower(substr(x, 2)) ELSE x END)[1]",
+        "label": {
+          "uk": "Родовище / ділянка",
+          "en": "Deposit / site"
+        }
+      },
+      "subtitle": {
+        "key": "mineral",
+        "expr": "CASE WHEN length(trim(mineral)) <= 3 THEN trim(balance_group) || ', марка ' || trim(mineral) ELSE upper(left(trim(regexp_replace(mineral, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(mineral, '\\s+', ' ', 'g')), 2) END",
+        "label": {
+          "uk": "Корисна копалина",
+          "en": "Mineral"
+        }
+      },
+      "value": {
+        "key": "reserves_abc1",
+        "expr": "list_transform([TRY_CAST(reserves_abc1 AS DOUBLE)], lambda v: replace(replace(format(CASE WHEN v < 100 THEN '{:,.1f}' ELSE '{:,.0f}' END, v), ',', ' '), '.', ',') || ' ' || (CASE WHEN unit ILIKE '%куб%' OR unit ILIKE '%м3%' THEN (CASE WHEN unit ILIKE 'млн%' THEN 'млн м³' ELSE 'тис. м³' END) WHEN unit ILIKE '%тис%т%' OR unit ILIKE '%тисячі тонн%' THEN 'тис. т' WHEN unit ILIKE '%(тонни)%' THEN 'т' WHEN unit = 'руда' THEN 'тис. т руди' END))[1]",
+        "label": {
+          "uk": "Розвідані запаси (A+B+C1)",
+          "en": "Proven reserves (A+B+C1)"
+        },
+        "format": "text"
+      },
+      "meta": [
+        {
+          "key": "balance_group",
+          "expr": "upper(left(trim(regexp_replace(balance_group, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(balance_group, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Група",
+            "en": "Group"
+          }
+        }
+      ],
+      "where": "TRY_CAST(reserves_abc1 AS DOUBLE) > 0 AND (CASE WHEN unit ILIKE '%куб%' OR unit ILIKE '%м3%' THEN (CASE WHEN unit ILIKE 'млн%' THEN 'млн м³' ELSE 'тис. м³' END) WHEN unit ILIKE '%тис%т%' OR unit ILIKE '%тисячі тонн%' THEN 'тис. т' WHEN unit ILIKE '%(тонни)%' THEN 'т' WHEN unit = 'руда' THEN 'тис. т руди' END) IS NOT NULL",
+      "order_by": "TRY_CAST(reserves_abc1 AS DOUBLE) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "derzhgeonadra-oil-gas-wells-register",
+    "name": "Derzhgeonadra — State register of oil and gas wells",
+    "name_uk": "Держгеонадра — нафтові й газові свердловини",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-wells",
+    "website": "https://data.gov.ua/dataset/e03ee89d-c069-4a5d-9006-a64fdda480a7",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=e03ee89d-c069-4a5d-9006-a64fdda480a7",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "All ~13k oil and gas wells with category, status (producing, idle, liquidated), field and the operator/owner — maps who drills where for oilfield-service, equipment and gas-trading businesses.",
+    "business_value_uk": "Близько 13 тис. нафтових і газових свердловин зі статусом, родовищем і оператором — хто де бурить; для нафтосервісу й газотрейдингу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2025-06-20)",
+    "tags": [
+      "subsoil",
+      "oil",
+      "gas",
+      "wells",
+      "register"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e03ee89d-c069-4a5d-9006-a64fdda480a7",
+        "resource": {
+          "name_contains": "derj_reestr_oil_gas_sverdl",
+          "index": 0
+        }
+      },
+      "encoding": "cp1251",
+      "delimiter": ",",
+      "key": [
+        "well_sys_no",
+        "field",
+        "owner",
+        "subsoil_user",
+        "permit_no"
+      ],
+      "transform": {
+        "rename": {
+          "numSv": "well_sys_no",
+          "kategorySv": "category",
+          "nameSv": "well_name",
+          "stanSv": "state",
+          "nameDeposit": "field",
+          "nameVlasnyk": "owner",
+          "nameNadr": "subsoil_user",
+          "numSd": "permit_no",
+          "dateSd": "permit_date"
+        }
+      }
+    },
+    "sample_fields": [
+      "well_sys_no",
+      "category",
+      "well_name",
+      "state",
+      "field",
+      "owner",
+      "subsoil_user",
+      "permit_no",
+      "permit_date"
+    ],
+    "notes": "Resource 19-ngsverdlovini_DD_MM_YY.csv (2 MB, cp1251). owner/subsoil_user are '<EDRPOU-like code>-<name>' strings (e.g. '135390-ПАТ \"УКРНАФТА\"'; the prefix is an internal code, not always the EDRPOU). No coordinates. A few wells (~15) are listed once per field or owner, so the key is well_sys_no + field + owner. 2026-12-24: the dataset now holds 16_Derj_reestr_oil_gas_sverdl.csv (11,527 rows, cp1251, first resource) plus a same-named 719-byte UTF-8 structure file (second resource). New columns numSv, kategorySv, nameSv, stanSv, nameDeposit, nameVlasnyk, nameNadr, numSd (special-permit number), dateSd (permit date, DD-MM-YYYY); owner/subsoil_user are now plain names without the code prefix. 75 rows repeat well + field + owner with a different permit, so the key adds subsoil_user and permit_no.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "well_name",
+        "expr": "'Свердловина ' || trim(well_name)"
+      },
+      "subtitle": {
+        "key": "field",
+        "expr": "trim(field)",
+        "label": {
+          "uk": "Родовище",
+          "en": "Field"
+        }
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN regexp_matches(trim(state), '\\d') THEN NULL ELSE trim(state) END",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "Експлуатація(Діюча)": {
+            "uk": "Діє",
+            "en": "Operating"
+          },
+          "Ліквідована": {
+            "uk": "Ліквідована",
+            "en": "Abandoned"
+          },
+          "У Дослідженні": {
+            "uk": "Досліджується",
+            "en": "Under testing"
+          },
+          "Законсервована": {
+            "uk": "Законсервована",
+            "en": "Suspended"
+          },
+          "В Бурінні": {
+            "uk": "Буриться",
+            "en": "Drilling"
+          },
+          "Контрольно-Спостережна": {
+            "uk": "Спостережна",
+            "en": "Observation"
+          },
+          "Закінчено Будівництво": {
+            "uk": "Збудована",
+            "en": "Construction finished"
+          },
+          "Експлуатація(Без Дії)": {
+            "uk": "Простоює",
+            "en": "Idle"
+          },
+          "Нагнітальна": {
+            "uk": "Нагнітальна",
+            "en": "Injection"
+          },
+          "Спеціальна": {
+            "uk": "Спеціальна",
+            "en": "Special"
+          },
+          "Капремонт": {
+            "uk": "Капремонт",
+            "en": "Major repair"
+          },
+          "Будівництво": {
+            "uk": "Будується",
+            "en": "Under construction"
+          },
+          "В Монтажі": {
+            "uk": "Монтаж",
+            "en": "Equipment installation"
+          },
+          "Передана На Баланс": {
+            "uk": "Передана на баланс",
+            "en": "Transferred"
+          },
+          "Доведено До Проектної Глибини": {
+            "uk": "Пробурена",
+            "en": "Drilled to depth"
+          },
+          "В Облаштуванні": {
+            "uk": "Облаштовується",
+            "en": "Being equipped"
+          },
+          "Контрольно-Розвантажувальна": {
+            "uk": "Контрольно-розвантажувальна",
+            "en": "Pressure relief"
+          },
+          "У Дпр": {
+            "uk": "Дослідно-промислова розробка",
+            "en": "Pilot production"
+          },
+          "Скид": {
+            "uk": "Скидна",
+            "en": "Disposal"
+          },
+          "Відновлення": {
+            "uk": "Відновлюється",
+            "en": "Being restored"
+          },
+          "Повернення Пластової Води": {
+            "uk": "Закачування пластової води",
+            "en": "Produced-water injection"
+          },
+          "В Очікуванні Ліквідації": {
+            "uk": "Очікує ліквідації",
+            "en": "Awaiting abandonment"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "subsoil_user",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(subsoil_user, '^\\s*\\d+\\s*-\\s*', '')), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')",
+          "label": {
+            "uk": "Надрокористувач",
+            "en": "Operator"
+          }
+        },
+        {
+          "key": "category",
+          "expr": "upper(left(trim(regexp_replace(category, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(category, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Призначення",
+            "en": "Purpose"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(well_name), '') IS NOT NULL",
+      "order_by": "TRY_CAST(well_sys_no AS INT) DESC"
+    }
+  },
+  {
+    "id": "derzhgeonadra-groundwater-deposits-cadastre",
+    "name": "Derzhgeonadra — State cadastre of groundwater deposits (drinking, technical, mineral)",
+    "name_uk": "Держгеонадра — родовища підземних вод",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-water",
+    "website": "https://data.gov.ua/dataset/c6baa963-c86a-4154-869a-96650013326d",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=c6baa963-c86a-4154-869a-96650013326d",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every approved groundwater deposit with center coordinates, water type, aquifer and booked extraction reserves — site selection for bottlers, breweries, food plants and irrigated farms.",
+    "business_value_uk": "Родовища підземних вод з координатами, типом і запасами — де ставити завод із розливу води, пивоварню, харчове виробництво чи зрошення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2024-11-25)",
+    "tags": [
+      "subsoil",
+      "groundwater",
+      "water",
+      "deposits",
+      "cadastre"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "c6baa963-c86a-4154-869a-96650013326d",
+        "resource": {
+          "name_contains": "18_vd_"
+        }
+      },
+      "encoding": "cp1251",
+      "delimiter": ",",
+      "transform": {
+        "rename": {
+          "NAME_DEPOSIT": "deposit",
+          "KOORD_CENTER": "centre_dms",
+          "NAME_KOR_KOP": "water_type",
+          "NAME_GORISONT": "aquifer",
+          "EXP_ZAPAS": "reserves_by_category",
+          "PRIZNACHENA": "purpose"
+        }
+      }
+    },
+    "sample_fields": [
+      "deposit",
+      "centre_dms",
+      "water_type",
+      "aquifer",
+      "reserves_by_category",
+      "purpose"
+    ],
+    "notes": "Resource 18_vd_2024.csv (~2.2k deposits, cp1251). centre_dms is 'lat° ′ ″  lon° ′ ″' with comma decimal seconds (e.g. ' 48 10 54,426  37 48 36,197'); reserves_by_category is text 'A - x; B - y: C1 - z; C2 - w' in thousand m3/day. Mud and brine deposits are sibling resources in the same dataset.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "deposit",
+        "expr": "list_transform([trim(regexp_replace(deposit, '\\s+', ' ', 'g'))], lambda x: CASE WHEN x = upper(x) AND x NOT LIKE '%\"%' AND x NOT LIKE '%«%' THEN upper(left(x, 1)) || lower(substr(x, 2)) ELSE x END)[1]"
+      },
+      "subtitle": {
+        "key": "water_type",
+        "expr": "upper(left(trim(regexp_replace(regexp_replace(water_type, '^Води\\s+підземні\\s+', 'Підземні ', 'i'), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_replace(water_type, '^Води\\s+підземні\\s+', 'Підземні ', 'i'), '\\s+', ' ', 'g')), 2)",
+        "label": {
+          "uk": "Вода",
+          "en": "Water"
+        }
+      },
+      "value": {
+        "key": "reserves_by_category",
+        "expr": "(coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'A\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'B\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'C1\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0))",
+        "label": {
+          "uk": "Затверджені запаси (A+B+C1)",
+          "en": "Approved reserves (A+B+C1)"
+        },
+        "format": "number",
+        "unit": "тис. м³/добу",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "purpose",
+          "expr": "upper(left(trim(regexp_replace(purpose, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(purpose, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Призначення",
+            "en": "Use"
+          }
+        }
+      ],
+      "where": "water_type ILIKE 'Води підземні%' AND (coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'A\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'B\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0) + coalesce(TRY_CAST(replace(regexp_extract(reserves_by_category, 'C1\\s*-\\s*([\\d,.]+)', 1), ',', '.') AS DOUBLE), 0)) > 0",
+      "order_by": "\"value\" DESC"
+    }
+  },
+  {
+    "id": "derzhgeonadra-psa-competition-sites",
+    "name": "Derzhgeonadra — subsoil areas offered in production-sharing (PSA) competitions",
+    "name_uk": "Держгеонадра — конкурси на угоди про розподіл продукції",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-tenders",
+    "website": "https://data.gov.ua/dataset/c355dd96-09ce-4aac-8cd0-c86e058b9e52",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=56ddeb1e-8849-44fe-9782-0b9185460ae9",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Hydrocarbon and mineral blocks the Cabinet puts out to production-sharing tenders — dates, area, commodity, polygon and the resolution — for investors and service companies tracking upstream opportunities.",
+    "business_value_uk": "Ділянки нафти, газу й руд, які уряд виставляє на конкурси угод про розподіл продукції: дати, площа, контур — для інвесторів і сервісників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (last upload 2025-11-04)",
+    "tags": [
+      "subsoil",
+      "psa",
+      "tenders",
+      "oil",
+      "gas",
+      "critical-minerals"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "56ddeb1e-8849-44fe-9782-0b9185460ae9",
+        "resource": {
+          "name_contains": "deposits"
+        }
+      },
+      "delimiter": ",",
+      "key": [
+        "name",
+        "siteName",
+        "tenderDocumentNumber"
+      ]
+    },
+    "sample_fields": [
+      "tenderStatus",
+      "tenderDateFrom",
+      "tenderDateUntil",
+      "tenderWinnerTitle",
+      "tenderDocumentNumber",
+      "name",
+      "siteName",
+      "siteArea",
+      "siteCommodity",
+      "adminUnitL1",
+      "siteGeometry"
+    ],
+    "notes": "Small file (~13 rows); siteGeometry is WKT POLYGON in WGS84; tenderDocumentUrl links the Cabinet resolution on zakon.rada.gov.ua.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "siteName",
+        "expr": "trim(siteName)"
+      },
+      "subtitle": {
+        "key": "adminUnitL2",
+        "expr": "trim(regexp_replace(adminUnitL2, '\\.$', '')) || CASE WHEN adminUnitL2 LIKE '%,%' THEN ' області' ELSE ' область' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "siteArea",
+        "expr": "TRY_CAST(replace(siteArea, ',', '.') AS DOUBLE)",
+        "label": {
+          "uk": "Площа",
+          "en": "Area"
+        },
+        "format": "number",
+        "unit": "км²",
+        "digits": 1
+      },
+      "date": {
+        "key": "tenderDocumentDate",
+        "label": {
+          "uk": "Конкурс оголошено",
+          "en": "Announced"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "tenderStatus",
+        "expr": "CASE WHEN tenderDateUntil < current_date THEN 'closed' ELSE trim(tenderStatus) END",
+        "label": {
+          "uk": "Конкурс",
+          "en": "Competition"
+        },
+        "format": "badge",
+        "map": {
+          "Діючий": {
+            "uk": "Конкурс оголошено",
+            "en": "Open competition"
+          },
+          "closed": {
+            "uk": "Прийом заявок завершено",
+            "en": "Bidding closed"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "siteCommodity",
+          "expr": "upper(left(trim(regexp_replace(siteCommodity, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(siteCommodity, '\\s+', ' ', 'g')), 2)",
+          "label": {
+            "uk": "Що можна видобувати",
+            "en": "Resources"
+          }
+        },
+        {
+          "key": "tenderDateUntil",
+          "label": {
+            "uk": "Заявки до",
+            "en": "Bids until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "tenderWinnerTitle",
+          "expr": "NULLIF(trim(tenderWinnerTitle), '')",
+          "label": {
+            "uk": "Переможець",
+            "en": "Winner"
+          }
+        }
+      ],
+      "link": {
+        "key": "tenderDocumentUrl",
+        "label": {
+          "uk": "Постанова",
+          "en": "Resolution"
+        },
+        "format": "link"
+      },
+      "order_by": "tenderDocumentDate DESC, TRY_CAST(replace(siteArea, ',', '.') AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "derzhgeonadra-news-rss",
+    "name": "Derzhgeonadra — news and announcements (RSS)",
+    "name_uk": "Держгеонадра — новини та оголошення",
+    "publisher": "State Service of Geology and Subsoil of Ukraine (Derzhgeonadra)",
+    "publisher_uk": "Державна служба геології та надр України",
+    "category": "environment",
+    "subcategory": "subsoil-news",
+    "website": "https://www.geo.gov.ua/",
+    "docs_url": "https://www.geo.gov.ua/feed/",
+    "license": "Official government website content",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Subsoil auction announcements, permit suspensions/cancellations and critical-minerals investment news straight from the regulator.",
+    "business_value_uk": "Анонси аукціонів надр, зупинення й анулювання дозволів і новини про інвестиції в критичну сировину — напряму від регулятора.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "several times a week",
+    "tags": [
+      "subsoil",
+      "news",
+      "auctions",
+      "regulator",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.geo.gov.ua/feed/",
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "WordPress feed (10 latest posts). The same posts are available as JSON at https://www.geo.gov.ua/wp-json/wp/v2/posts.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(title, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "NULLIF(trim(regexp_replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "prozorro-sale-subsoil-auctions-active",
+    "name": "Prozorro.Sale — subsoil-use permit auctions (open and upcoming)",
+    "name_uk": "Prozorro.Продажі — відкриті аукціони на надра",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "environment",
+    "subcategory": "subsoil-auctions",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Subsoil permits Derzhgeonadra is auctioning right now — site, mineral, start price, guarantee and bid deadline — the only way to buy a new quarry, well field or critical-minerals license.",
+    "business_value_uk": "Спецдозволи на надра, що продаються зараз: ділянка, копалина, стартова ціна, гарантія й дедлайн — єдиний шлях отримати новий кар'єр.",
+    "refresh_seconds": 3600,
+    "volatile": true,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "subsoil",
+      "auctions",
+      "permits",
+      "prozorro-sale",
+      "mining"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "subsoil-english",
+              "subsoil-dutch"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "in",
+            "value": [
+              "active_rectification",
+              "active_tendering",
+              "active_auction",
+              "active_qualification",
+              "pending_payment"
+            ]
+          }
+        ],
+        "sort": [
+          {
+            "field": "datePublished",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 100,
+      "transform": {
+        "drop": [
+          "documents",
+          "bankAccounts",
+          "bankAccount",
+          "questions",
+          "bids",
+          "awards",
+          "disqualifiedBids",
+          "cancellations",
+          "x_documentRequirements",
+          "x_platformLegalDetails",
+          "previousAuctionBidder",
+          "_meta",
+          "_score"
+        ],
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "sellingMethod",
+      "status",
+      "title.uk_UA",
+      "value.amount",
+      "guarantee.amount",
+      "items",
+      "tenderPeriod.endDate",
+      "auctionPeriod.startDate"
+    ],
+    "notes": "Usually 5–20 live lots. Titles name the site and the geological-information fee; items[] carry the mineral and location. Completed results are in prozorro-sale-subsoil-auctions-results.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "coalesce(NULLIF(upper(left(trim(regexp_replace(regexp_extract(items[1].description.uk_UA, 'Вид корисної копалини:\\s*(?:основна корисна копалина\\s*-\\s*)?([^.,;]+)', 1), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_extract(items[1].description.uk_UA, 'Вид корисної копалини:\\s*(?:основна корисна копалина\\s*-\\s*)?([^.,;]+)', 1), '\\s+', ' ', 'g')), 2), '') || ' — ', '') || coalesce(NULLIF(regexp_replace(trim(regexp_extract(\"title.uk_UA\", '[–-]\\s*(.+?)\\.\\s*Вартість', 1)), '^Ділянк', 'ділянк'), ''), trim(\"title.uk_UA\"))"
+      },
+      "subtitle": {
+        "key": "items",
+        "expr": "items[1].address.region.uk_UA",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "value.amount",
+        "expr": "\"value.amount\"",
+        "label": {
+          "uk": "Стартова ціна",
+          "en": "Starting price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "auctionPeriod.startDate",
+        "expr": "\"auctionPeriod.startDate\"",
+        "label": {
+          "uk": "Аукціон",
+          "en": "Auction"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "active_rectification": {
+            "uk": "Уточнення умов",
+            "en": "Clarification of terms"
+          },
+          "active_tendering": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "active_auction": {
+            "uk": "Йде аукціон",
+            "en": "Auction running"
+          },
+          "active_qualification": {
+            "uk": "Кваліфікація переможця",
+            "en": "Winner qualification"
+          },
+          "active_awarded": {
+            "uk": "Переможця визначено",
+            "en": "Winner chosen"
+          },
+          "pending_payment": {
+            "uk": "Очікується оплата",
+            "en": "Awaiting payment"
+          },
+          "pending_admission": {
+            "uk": "Очікується рішення",
+            "en": "Awaiting decision"
+          },
+          "complete": {
+            "uk": "Продано",
+            "en": "Sold"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "tenderPeriod.endDate",
+          "expr": "\"tenderPeriod.endDate\"",
+          "label": {
+            "uk": "Заявки до",
+            "en": "Bids until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "term",
+          "expr": "NULLIF(regexp_extract(items[1].description.uk_UA, '(\\d+)\\s+(рік|роки|років)', 0), '')",
+          "label": {
+            "uk": "Строк дозволу",
+            "en": "Permit term"
+          }
+        },
+        {
+          "key": "guarantee.amount",
+          "expr": "\"guarantee.amount\"",
+          "label": {
+            "uk": "Гарантійний внесок",
+            "en": "Deposit"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "link": {
+        "key": "auctionUrl",
+        "label": {
+          "uk": "Аукціон",
+          "en": "Auction"
+        },
+        "format": "link"
+      },
+      "order_by": "(status = 'active_tendering') DESC, \"auctionPeriod.startDate\" DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "prozorro-sale-subsoil-auctions-results",
+    "name": "Prozorro.Sale — completed and failed subsoil-permit auctions (results)",
+    "name_uk": "Prozorro.Продажі — результати аукціонів на надра",
+    "publisher": "Prozorro.Sale",
+    "publisher_uk": "ДП «Прозорро.Продажі»",
+    "category": "environment",
+    "subcategory": "subsoil-auctions",
+    "website": "https://prozorro.sale/",
+    "docs_url": "https://prozorro.sale/",
+    "license": "Open data (Prozorro.Sale)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Start vs final price and the winning company for every subsoil auction — real market prices for mining rights and a list of who is accumulating licenses.",
+    "business_value_uk": "Стартова й фінальна ціна та переможець кожного аукціону надр — реальні ринкові ціни на право видобутку й список тих, хто скуповує ліцензії.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "subsoil",
+      "auctions",
+      "results",
+      "prozorro-sale",
+      "prices"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://procedure.prozorro.sale/api/search/procedures",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "limit": 100,
+        "page": 1,
+        "filters": [
+          {
+            "field": "sellingMethod",
+            "operator": "in",
+            "value": [
+              "subsoil-english",
+              "subsoil-dutch"
+            ]
+          },
+          {
+            "field": "status",
+            "operator": "in",
+            "value": [
+              "complete",
+              "unsuccessful",
+              "cancelled"
+            ]
+          }
+        ],
+        "sort": [
+          {
+            "field": "dateModified",
+            "direction": "desc"
+          }
+        ]
+      },
+      "records_path": "payload",
+      "key": [
+        "_id"
+      ],
+      "max_records": 100,
+      "transform": {
+        "drop": [
+          "documents",
+          "bankAccounts",
+          "bankAccount",
+          "questions",
+          "bids",
+          "awards",
+          "disqualifiedBids",
+          "cancellations",
+          "x_documentRequirements",
+          "x_platformLegalDetails",
+          "previousAuctionBidder",
+          "_meta",
+          "_score"
+        ],
+        "flatten": true
+      }
+    },
+    "sample_fields": [
+      "_id",
+      "auctionId",
+      "status",
+      "dateCompleted",
+      "title.uk_UA",
+      "value.amount",
+      "contracts",
+      "items"
+    ],
+    "notes": "~500 finished subsoil auctions since 2019 (2026-09); the newest 100 by dateModified each pull, accumulating in the lake. The winning price and buyer are in contracts[] (bids/awards are dropped to keep rows small); contracts[].buyers carries the winner's EDRPOU and legal name plus the contact person's name (Prozorro masks the other contact fields). transform.flatten expands nested objects into dotted columns; lists (items, contracts) stay as JSON.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title.uk_UA",
+        "expr": "coalesce(NULLIF(upper(left(trim(regexp_replace(regexp_extract(items[1].description.uk_UA, 'Вид корисної копалини:\\s*(?:основна корисна копалина\\s*-\\s*)?([^.,;]+)', 1), '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(regexp_extract(items[1].description.uk_UA, 'Вид корисної копалини:\\s*(?:основна корисна копалина\\s*-\\s*)?([^.,;]+)', 1), '\\s+', ' ', 'g')), 2), '') || ' — ', '') || coalesce(NULLIF(regexp_replace(trim(regexp_extract(\"title.uk_UA\", '[–-]\\s*(.+?)\\.\\s*Вартість', 1)), '^Ділянк', 'ділянк'), ''), trim(\"title.uk_UA\"))"
+      },
+      "subtitle": {
+        "key": "contracts",
+        "expr": "'Переможець: ' || (regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(contracts[1].buyers[1].name.uk_UA), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Переможець",
+          "en": "Winner"
+        }
+      },
+      "value": {
+        "key": "contracts.value",
+        "expr": "contracts[1].value.amount",
+        "label": {
+          "uk": "Ціна продажу",
+          "en": "Sale price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "dateModified",
+        "expr": "coalesce(\"dateCompleted\", \"dateModified\")",
+        "label": {
+          "uk": "Завершено",
+          "en": "Completed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Результат",
+          "en": "Result"
+        },
+        "format": "badge",
+        "map": {
+          "active_rectification": {
+            "uk": "Уточнення умов",
+            "en": "Clarification of terms"
+          },
+          "active_tendering": {
+            "uk": "Прийом заяв",
+            "en": "Accepting applications"
+          },
+          "active_auction": {
+            "uk": "Йде аукціон",
+            "en": "Auction running"
+          },
+          "active_qualification": {
+            "uk": "Кваліфікація переможця",
+            "en": "Winner qualification"
+          },
+          "active_awarded": {
+            "uk": "Переможця визначено",
+            "en": "Winner chosen"
+          },
+          "pending_payment": {
+            "uk": "Очікується оплата",
+            "en": "Awaiting payment"
+          },
+          "pending_admission": {
+            "uk": "Очікується рішення",
+            "en": "Awaiting decision"
+          },
+          "complete": {
+            "uk": "Продано",
+            "en": "Sold"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "value.amount",
+          "expr": "\"value.amount\"",
+          "label": {
+            "uk": "Стартова ціна",
+            "en": "Starting price"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "items",
+          "expr": "items[1].address.region.uk_UA",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "term",
+          "expr": "NULLIF(regexp_extract(items[1].description.uk_UA, '(\\d+)\\s+(рік|роки|років)', 0), '')",
+          "label": {
+            "uk": "Строк дозволу",
+            "en": "Permit term"
+          }
+        }
+      ],
+      "link": {
+        "key": "auctionUrl",
+        "label": {
+          "uk": "Аукціон",
+          "en": "Auction"
+        },
+        "format": "link"
+      },
+      "order_by": "coalesce(\"dateCompleted\", \"dateModified\") DESC"
+    }
+  },
+  {
+    "id": "mepr-harmful-impact-facilities-register",
+    "name": "EkoSystem — register of facilities with a harmful impact on air (declared pollutants per site)",
+    "name_uk": "ЕкоСистема — підприємства, що забруднюють повітря",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "air-emissions",
+    "website": "https://eco.gov.ua/reyestr-obyektiv-yaki-spravlyayut-shkidlivij-vpliv",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "Every registered emitting site with the operator's EDRPOU, NACE code, address and tons of each pollutant — find industrial emitters for filtration, monitoring and ESG services or screen a supplier's footprint.",
+    "business_value_uk": "Забруднювачі з ЄДРПОУ, КВЕД, адресою й тоннами викидів кожної речовини — клієнти для фільтрів, моніторингу й ESG та перевірка постачальника.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (new registrations daily)",
+    "tags": [
+      "air",
+      "emissions",
+      "pollutants",
+      "facilities",
+      "edrpou",
+      "register"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "harmfulEffects",
+        "per_page": "100",
+        "lang": "ua"
+      },
+      "records_path": "data",
+      "key": [
+        "requestID"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 30
+      }
+    },
+    "sample_fields": [
+      "requestID",
+      "unitsName",
+      "unitsEdrpou",
+      "unitsActivityKind",
+      "addressInfo",
+      "pollutantsTogether",
+      "dayRegister",
+      "dayDeregister"
+    ],
+    "notes": "Public JSON behind the EkoSystem register page (Laravel paginator; per_page is capped at 100, ~24 pages / 2.3k sites in 2026-09). pollutantsTogether is 'name - tonnes/year, …' text. dayCorrect/dayDeregister are '-' when empty.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "unitsName",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(unitsName), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "addressInfo",
+        "expr": "trim(regexp_replace(regexp_replace(addressInfo, '^(Україна,\\s*)?\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Об'єкт",
+          "en": "Site"
+        }
+      },
+      "value": {
+        "key": "pollutantsTogether",
+        "expr": "list_sum(list_transform(regexp_extract_all(pollutantsTogether, ' - ([\\d.]+)', 1), lambda x: TRY_CAST(x AS DOUBLE)))",
+        "label": {
+          "uk": "Дозволені викиди",
+          "en": "Permitted emissions"
+        },
+        "format": "number",
+        "unit": "т/рік",
+        "digits": 2
+      },
+      "date": {
+        "key": "dayRegister",
+        "expr": "try_strptime(dayRegister, '%d.%m.%Y')",
+        "label": {
+          "uk": "Взято на облік",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "dayDeregister",
+        "expr": "CASE WHEN try_strptime(dayDeregister, '%d.%m.%Y') IS NOT NULL THEN 'off' ELSE 'on' END",
+        "label": {
+          "uk": "Облік",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "on": {
+            "uk": "На обліку",
+            "en": "Registered"
+          },
+          "off": {
+            "uk": "Знято з обліку",
+            "en": "Deregistered"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "pollutants_n",
+          "expr": "len(regexp_extract_all(pollutantsTogether, ' - ([\\d.]+)', 1))",
+          "label": {
+            "uk": "Забруднювальних речовин",
+            "en": "Pollutants"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "try_strptime(dayRegister, '%d.%m.%Y') IS NOT NULL",
+      "order_by": "try_strptime(dayRegister, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "mepr-ghg-mrv-installations",
+    "name": "EkoSystem — GHG monitoring, reporting and verification (MRV) register of installations",
+    "name_uk": "ЕкоСистема — хто звітує про парникові гази",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "ghg-emissions",
+    "website": "https://eco.gov.ua/ustanovky-z-monitorynhu-vykydiv-parnykovykh-haziv",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which installations (boilers >20 MW, steel, cement, chemicals) must monitor and report greenhouse gases, with operator EDRPOU and activity — the future ETS/CBAM participants and a lead list for MRV verifiers and decarbonization vendors.",
+    "business_value_uk": "Хто мусить звітувати про парникові гази — котельні понад 20 МВт, сталь, цемент, хімія: майбутні учасники ETS/CBAM і клієнти верифікаторів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "ghg",
+      "mrv",
+      "emissions",
+      "cbam",
+      "ets",
+      "installations"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "emissions",
+        "per_page": "100",
+        "lang": "ua"
+      },
+      "records_path": "data",
+      "key": [
+        "registrationNumber"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 10
+      }
+    },
+    "sample_fields": [
+      "registrationNumber",
+      "dateCreated",
+      "operatorFullName",
+      "operatorCode",
+      "operatorAddress",
+      "installationFullName",
+      "emissionsActivities"
+    ],
+    "notes": "~520 installations (2026-09), 6 pages of 100. operatorCode = EDRPOU. emissionsActivities is the Annex-1 activity text of the MRV law.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "operatorFullName",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(operatorFullName), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "installationFullName",
+        "expr": "CASE WHEN regexp_matches(trim(installationFullName), '^(ТОВ|ПП|ПрАТ|ПАТ|АТ|КП|ДП|ТДВ)[\\s«\"]') THEN NULL ELSE trim(installationFullName) END",
+        "label": {
+          "uk": "Установка",
+          "en": "Installation"
+        }
+      },
+      "date": {
+        "key": "dateCreated",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "emissionsActivities",
+          "expr": "trim(regexp_replace(emissionsActivities, '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Діяльність",
+            "en": "Activity"
+          }
+        },
+        {
+          "key": "operatorAddress",
+          "expr": "trim(regexp_replace(regexp_replace(operatorAddress, '^(Україна,\\s*)?\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        }
+      ],
+      "order_by": "dateCreated DESC"
+    }
+  },
+  {
+    "id": "mepr-integrated-environmental-permits",
+    "name": "EkoSystem — Unified state register of integrated environmental permits (IED)",
+    "name_uk": "ЕкоСистема — інтегровані довкіллєві дозволи",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "integrated-permits",
+    "website": "https://eco.gov.ua/intehrovanyi-dozvil",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "New EU-style single environmental permits for large industrial sites (paper, metals, energy) with site coordinates and status — shows which plants are upgrading to best available techniques and will buy pollution-control equipment.",
+    "business_value_uk": "Дозволи за стандартами ЄС для великих заводів з координатами й статусом — хто модернізується й купуватиме очисне обладнання.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (register opened 2026)",
+    "tags": [
+      "ied",
+      "integrated-permit",
+      "bat",
+      "industrial",
+      "permits"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "integrated",
+        "per_page": "100",
+        "lang": "ua",
+        "sort_created_at": "desc"
+      },
+      "records_path": "data",
+      "key": [
+        "docNumber"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 5
+      }
+    },
+    "sample_fields": [
+      "legalEntityName",
+      "edrpou",
+      "industrialSiteName",
+      "addressIndustrialSite",
+      "docNumber",
+      "status",
+      "creationDate",
+      "industrialSiteCoordinates.latitude",
+      "industrialSiteCoordinates.longitude",
+      "url"
+    ],
+    "notes": "The integrated-permit regime started in 2026; only a handful of applications exist yet (1 in 2026-09), so row count will grow. status is the application stage (e.g. 'Очікує на сплату та публікацію оголошення').",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "legalEntityName",
+        "expr": "list_transform([trim(legalEntityName)], lambda t: CASE WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 AND t LIKE '\"%' THEN substr(t, 2) WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN t || '\"' WHEN t LIKE '%(%' AND t NOT LIKE '%)%' THEN t || ')' ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "industrialSiteName",
+        "expr": "trim(industrialSiteName) || coalesce(', ' || NULLIF(trim(addressIndustrialSite), ''), '')",
+        "label": {
+          "uk": "Майданчик",
+          "en": "Site"
+        }
+      },
+      "date": {
+        "key": "creationDate",
+        "expr": "try_strptime(creationDate, '%d.%m.%Y, %H:%M')",
+        "label": {
+          "uk": "Подано",
+          "en": "Filed"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "trim(status)",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "Очікує на сплату та публікацію оголошення": {
+            "uk": "Очікує оплати й публікації",
+            "en": "Awaiting payment and notice"
+          }
+        }
+      },
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Картка дозволу",
+          "en": "Permit page"
+        },
+        "format": "link"
+      },
+      "order_by": "try_strptime(creationDate, '%d.%m.%Y, %H:%M') DESC"
+    }
+  },
+  {
+    "id": "mepr-hazardous-waste-licensees",
+    "name": "EkoSystem — register of licensees for hazardous waste management",
+    "name_uk": "ЕкоСистема — ліцензії на небезпечні відходи",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "waste-permits",
+    "website": "https://eco.gov.ua/reiestr-litsenziativ-z-upravlinnia-nebezpechnymy-vidkhodamy",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "The short list of companies legally licensed to collect, treat or dispose of hazardous waste, with EDRPOU, address and the waste codes they may handle — whom to hire (or compete with) for oil, chemical, battery or medical waste.",
+    "business_value_uk": "Компанії з ліцензією на збирання, обробку чи знешкодження небезпечних відходів і дозволеними кодами — кого найняти або з ким конкурувати.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "waste",
+      "hazardous-waste",
+      "licences",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "licenses",
+        "per_page": "100",
+        "lang": "ua"
+      },
+      "records_path": "data",
+      "key": [
+        "code",
+        "type"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 5
+      }
+    },
+    "sample_fields": [
+      "code",
+      "name",
+      "type",
+      "stan",
+      "decisionNumber",
+      "decisionDate",
+      "term",
+      "address",
+      "authority",
+      "wastes",
+      "qr"
+    ],
+    "notes": "~36 licensees under the 2023 Waste Management Law (2026-09). code = EDRPOU; stan = licence state (Діюча …); term = validity (Безстроковий = open-ended); wastes is a long '─'-separated list of waste categories; qr links the official QR extract.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "address",
+        "expr": "trim(regexp_replace(regexp_replace(address, '^(Україна,\\s*)?\\d{5},\\s*', ''), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Адреса",
+          "en": "Address"
+        }
+      },
+      "date": {
+        "key": "decisionDate",
+        "expr": "try_strptime(trim(decisionDate), '%d.%m.%Y')",
+        "label": {
+          "uk": "Ліцензію видано",
+          "en": "License issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "stan",
+        "expr": "trim(stan)",
+        "label": {
+          "uk": "Ліцензія",
+          "en": "License"
+        },
+        "format": "badge",
+        "map": {
+          "Діюча": {
+            "uk": "Діє",
+            "en": "Valid"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "wastes",
+          "expr": "trim(regexp_replace(wastes, '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Відходи",
+            "en": "Waste"
+          }
+        },
+        {
+          "key": "term",
+          "expr": "lower(trim(term))",
+          "label": {
+            "uk": "Строк",
+            "en": "Term"
+          }
+        },
+        {
+          "key": "change",
+          "expr": "NULLIF(NULLIF(trim(change), '-'), '')",
+          "label": {
+            "uk": "Зміни",
+            "en": "Changes"
+          }
+        }
+      ],
+      "link": {
+        "key": "qr",
+        "label": {
+          "uk": "Ліцензія",
+          "en": "License"
+        },
+        "format": "link"
+      },
+      "order_by": "try_strptime(trim(decisionDate), '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "mepr-waste-transboundary-conclusions",
+    "name": "EkoSystem — conclusions on transboundary movement of waste (import/export/transit, 'e-Zelenka')",
+    "name_uk": "ЕкоСистема — ввезення й вивезення відходів",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "waste-trade",
+    "website": "https://eco.gov.ua/e-zelenka",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "Which companies import or export waste (scrap paper, plastics, metals) and when their permit was issued — a buyer/supplier map for the recycling trade.",
+    "business_value_uk": "Хто ввозить і вивозить відходи — макулатуру, пластик, метал — і коли отримав висновок; карта покупців і постачальників для ринку переробки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous",
+    "tags": [
+      "waste",
+      "import",
+      "export",
+      "recycling",
+      "green-list",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "conclusions",
+        "per_page": "100",
+        "lang": "ua"
+      },
+      "records_path": "data",
+      "key": [
+        "validity",
+        "code"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 35
+      }
+    },
+    "sample_fields": [
+      "name",
+      "code",
+      "modeOfMovement",
+      "dateConclusion",
+      "validity"
+    ],
+    "notes": "~2.7k conclusions (2026-09), 28 pages. code = EDRPOU; validity holds the conclusion number (e.g. '13779/23'); modeOfMovement = Імпортування / Експортування / Транзит.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "date": {
+        "key": "dateConclusion",
+        "expr": "try_strptime(dateConclusion, '%d.%m.%Y')",
+        "label": {
+          "uk": "Висновок видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "modeOfMovement",
+        "expr": "trim(modeOfMovement)",
+        "label": {
+          "uk": "Напрям",
+          "en": "Direction"
+        },
+        "format": "badge",
+        "map": {
+          "Імпортування": {
+            "uk": "Імпорт відходів",
+            "en": "Import"
+          },
+          "Експортування": {
+            "uk": "Експорт відходів",
+            "en": "Export"
+          },
+          "Транзит": {
+            "uk": "Транзит відходів",
+            "en": "Transit"
+          }
+        }
+      },
+      "where": "try_strptime(dateConclusion, '%d.%m.%Y') IS NOT NULL",
+      "order_by": "try_strptime(dateConclusion, '%d.%m.%Y') DESC"
+    }
+  },
+  {
+    "id": "mepr-waste-declarations",
+    "name": "EkoSystem — register of waste declarations filed by businesses",
+    "name_uk": "ЕкоСистема — декларації про відходи",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "waste-reporting",
+    "website": "https://eco.gov.ua/reyestr-deklaracij-pro-vidhodi",
+    "docs_url": "https://eco.gov.ua/registers",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "Tens of thousands of waste-generating companies and institutions with EDRPOU, region and whether they filed on time — a lead list for waste collectors, recyclers and environmental consultants.",
+    "business_value_uk": "Десятки тисяч утворювачів відходів з ЄДРПОУ, регіоном і вчасністю декларування — клієнти для вивезення, переробки й екоконсалтингу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual reporting cycle",
+    "tags": [
+      "waste",
+      "declarations",
+      "reporting",
+      "edrpou",
+      "leads"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://eco.gov.ua/api/search",
+      "params": {
+        "type": "declarations",
+        "per_page": "100",
+        "lang": "ua"
+      },
+      "records_path": "data",
+      "key": [
+        "workflowNumber"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 100
+      }
+    },
+    "sample_fields": [
+      "companyName",
+      "edrpouOrRnokpp",
+      "placeOfRegistration",
+      "year",
+      "inTime",
+      "workflowNumber",
+      "activityRegion"
+    ],
+    "notes": "The API reports ~82k declarations but its search window stops at page 100 (10k rows; deeper pages return {}), and there is no working sort/year filter, so each pull sees the same first 10k (mostly reporting year 2023). edrpouOrRnokpp can be an individual entrepreneur's RNOKPP (personal tax number) — treat as personal data.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "companyName",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(companyName), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "activityRegion",
+        "expr": "trim(regexp_replace(regexp_replace(activityRegion, '\\([а-яіїєґ]{1,3}\\)', '', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Де діє",
+          "en": "Where"
+        }
+      },
+      "badge": {
+        "key": "inTime",
+        "expr": "trim(inTime)",
+        "label": {
+          "uk": "Подано",
+          "en": "Filed"
+        },
+        "format": "badge",
+        "map": {
+          "Так": {
+            "uk": "Вчасно",
+            "en": "On time"
+          },
+          "Ні": {
+            "uk": "Із запізненням",
+            "en": "Late"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "year",
+          "expr": "trim(year) || ' рік'",
+          "label": {
+            "uk": "Декларація за",
+            "en": "Declaration for"
+          }
+        }
+      ],
+      "where": "NULLIF(trim(companyName), '') IS NOT NULL",
+      "order_by": "year DESC, TRY_CAST(workflowNumber AS INT) DESC"
+    }
+  },
+  {
+    "id": "mepr-prtr-facilities-register",
+    "name": "EkoSystem — National Pollutant Release and Transfer Register (PRTR): facilities",
+    "name_uk": "ЕкоСистема — реєстр викидів і перенесення забруднювачів",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine — EkoSystem platform (Міндовкілля / ЕкоСистема)",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України (ЕкоСистема)",
+    "category": "environment",
+    "subcategory": "prtr",
+    "website": "https://eco.gov.ua/registers/natsionalnyi-reiestr-vykydiv-ta-perenesennia-zabrudniuvachiv",
+    "docs_url": "https://eco.gov.ua/registers/natsionalnyi-reiestr-vykydiv-ta-perenesennia-zabrudniuvachiv",
+    "license": "Open government data",
+    "license_uk": "Відкриті дані",
+    "business_value": "The EU-style PRTR list of industrial facilities that must report releases to air, water and soil and off-site waste transfers — the complete list of Ukraine's large polluters.",
+    "business_value_uk": "Підприємства, що за нормами ЄС звітують про викиди в повітря, воду й ґрунт і передачу відходів, — повний перелік великих забруднювачів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "every 2 weeks",
+    "tags": [
+      "prtr",
+      "emissions",
+      "pollutants",
+      "facilities",
+      "waste-transfer"
+    ],
+    "status": "disabled",
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://eco.gov.ua/img/eco-prod-october/sites/1/uploaded-files/obektiv-rvpz.xlsx"
+    },
+    "notes": "Disabled because the upstream file store is down: on 2026-09-26 every file under https://eco.gov.ua/img/eco-prod-october/ (this XLSX, the operator-reports XLSX '%20звітів%20операторів%20РВПЗ.xlsx', even the site's og-image) answers nginx 502 from both curl and a browser, while the eco.gov.ua pages and /api/search work. Re-enable (drop status) once the XLSX downloads; the column layout is unverified, so check it with a first fetch. The page says the register is refreshed every 2 weeks; a PRTR operator-reports sibling lives at the same path."
+  },
+  {
+    "id": "davr-special-water-use-permits",
+    "name": "State Water Resources Agency — special water-use permits issued (monthly register)",
+    "name_uk": "Держводагентство — дозволи на водокористування",
+    "publisher": "State Agency of Water Resources of Ukraine (Держводагентство)",
+    "publisher_uk": "Державне агентство водних ресурсів України",
+    "category": "environment",
+    "subcategory": "water-permits",
+    "website": "https://data.gov.ua/dataset/water-use-permits",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=1c93eb7e-f0a2-4c7b-bab6-d5a2cf755ecc",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every new permit to withdraw surface water or groundwater or discharge wastewater, with the user's EDRPOU, region, purpose and annual limits (thousand m³) — reveals new plants, farms and housing projects and their water footprint.",
+    "business_value_uk": "Нові дозволи на забір води чи скид стоків з ЄДРПОУ, метою й лімітами — видно нові заводи, ферми й житлові проєкти та їхні потреби у воді.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "water",
+      "permits",
+      "water-use",
+      "wastewater",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "1c93eb7e-f0a2-4c7b-bab6-d5a2cf755ecc",
+        "resource": {
+          "format": "CSV",
+          "index": -1
+        }
+      },
+      "delimiter": ",",
+      "key": [
+        "number",
+        "issued"
+      ]
+    },
+    "sample_fields": [
+      "divisionName",
+      "number",
+      "issued",
+      "status",
+      "userName",
+      "userld",
+      "startDate",
+      "endDate",
+      "region",
+      "purpose",
+      "surfaceWithdrawalLimit",
+      "undergroundWithdrawalLimit",
+      "surfaceWaterDisposal"
+    ],
+    "notes": "Picks the newest monthly CSV (permits_registry_<month>_<year>.csv, ~600 rows, e.g. August 2026 uploaded 2026-09-02); the lake accumulates months. userld (sic) = user EDRPOU; limits in thousand m³/year; 'null' literal = empty. The live e-service registry at e-services.davr.gov.ua times out from outside Ukraine.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "userName",
+        "expr": "CASE WHEN userName NOT LIKE '%\"%' AND userName NOT LIKE '%«%' AND userName NOT ILIKE '%товариств%' AND userName NOT ILIKE '%підприємств%' AND userName NOT ILIKE '%господарств%' THEN list_transform([trim(regexp_replace(userName, '\\s+', ' ', 'g'))], lambda t: CASE WHEN t = upper(t) THEN array_to_string(list_transform(string_split(lower(t), ' '), lambda w: upper(left(w, 1)) || substr(w, 2)), ' ') ELSE t END)[1] ELSE regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(userName), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g') END"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "trim(region) || CASE WHEN trim(region) LIKE '%ька' THEN ' область' ELSE '' END",
+        "label": {
+          "uk": "Область",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "undergroundWithdrawalLimit",
+        "expr": "NULLIF((coalesce(TRY_CAST(undergroundWithdrawalLimit AS DOUBLE), 0) + coalesce(TRY_CAST(surfaceWithdrawalLimit AS DOUBLE), 0)), 0)",
+        "label": {
+          "uk": "Ліміт забору води",
+          "en": "Water intake limit"
+        },
+        "format": "number",
+        "unit": "тис. м³/рік",
+        "digits": 1
+      },
+      "date": {
+        "key": "issued",
+        "expr": "try_strptime(issued, '%Y.%m.%d')",
+        "label": {
+          "uk": "Видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "lower(trim(status))",
+        "label": {
+          "uk": "Дозвіл",
+          "en": "Permit"
+        },
+        "format": "badge",
+        "map": {
+          "діючий": {
+            "uk": "Діє",
+            "en": "Valid"
+          },
+          "анульований": {
+            "uk": "Анульовано",
+            "en": "Canceled"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "purpose",
+          "expr": "NULLIF(trim(regexp_replace(regexp_replace(purpose, '[;\\s]+$', ''), '\\s+', ' ', 'g')), '')",
+          "label": {
+            "uk": "Призначення",
+            "en": "Purpose"
+          }
+        },
+        {
+          "key": "endDate",
+          "expr": "try_strptime(endDate, '%Y.%m.%d')",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "try_strptime(issued, '%Y.%m.%d') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "davr-water-cadastre-use-by-industry",
+    "name": "State Water Resources Agency — water withdrawal, use and discharge by economic activity (water cadastre)",
+    "name_uk": "Держводагентство — використання води за галузями",
+    "publisher": "State Agency of Water Resources of Ukraine (Держводагентство)",
+    "publisher_uk": "Державне агентство водних ресурсів України",
+    "category": "environment",
+    "subcategory": "water-use",
+    "website": "https://data.gov.ua/dataset/cadastre-water-use",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=97bc7732-7d99-428a-b80d-735c87451b56",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Annual water withdrawal, consumption (drinking, production, irrigation) and wastewater discharge per NACE division — benchmarks for water-intensive investments and sizing water-treatment markets.",
+    "business_value_uk": "Річний забір, використання й скидання води за розділами КВЕД — орієнтир для водомістких інвестицій і оцінки ринку водоочищення.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (2025 data uploaded 2026-04-20)",
+    "tags": [
+      "water",
+      "cadastre",
+      "water-use",
+      "wastewater",
+      "nace",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "97bc7732-7d99-428a-b80d-735c87451b56",
+        "resource": {
+          "format": "CSV",
+          "index": -2
+        }
+      },
+      "delimiter": ",",
+      "key": [
+        "name"
+      ]
+    },
+    "sample_fields": [
+      "name",
+      "numb_reporning",
+      "take_ntrl_total",
+      "take_ntrl_ugr",
+      "use_ntrl_total",
+      "use_ntrl_prod",
+      "use_ntrl_irrig",
+      "waste_total",
+      "use_rrc_total"
+    ],
+    "notes": "Each year three CSVs are appended in the order admin_<year>, nace_<year>, river_basin_areas_<year>; index -2 of the CSV list is the newest nace file (~700 NACE rows). Volumes in million m³; numb_reporning = number of reporting water users. The admin (oblast/district) cut is davr-water-cadastre-use-by-region.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "upper(left(trim(regexp_replace(regexp_replace(name, '^\\s*\\[[^\\]]*\\]\\s*', ''), '\\s+', ' ', 'g')), 1)) || lower(substr(trim(regexp_replace(regexp_replace(name, '^\\s*\\[[^\\]]*\\]\\s*', ''), '\\s+', ' ', 'g')), 2))",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "take_ntrl_total",
+        "expr": "TRY_CAST(take_ntrl_total AS DOUBLE)",
+        "label": {
+          "uk": "Забрано води",
+          "en": "Water withdrawn"
+        },
+        "format": "number",
+        "unit": "млн м³",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "use_ntrl_total",
+          "expr": "TRY_CAST(use_ntrl_total AS DOUBLE)",
+          "label": {
+            "uk": "Використано",
+            "en": "Used"
+          },
+          "format": "number",
+          "unit": "млн м³",
+          "digits": 1
+        },
+        {
+          "key": "waste_total",
+          "expr": "TRY_CAST(waste_total AS DOUBLE)",
+          "label": {
+            "uk": "Скинуто зворотних вод",
+            "en": "Discharged"
+          },
+          "format": "number",
+          "unit": "млн м³",
+          "digits": 1
+        }
+      ],
+      "where": "regexp_matches(name, '^\\s*\\[[A-Z]\\]') AND TRY_CAST(take_ntrl_total AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(take_ntrl_total AS DOUBLE) DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "davr-water-cadastre-use-by-region",
+    "name": "State Water Resources Agency — water withdrawal, use and discharge by region and district (water cadastre)",
+    "name_uk": "Держводагентство — використання води за регіонами",
+    "publisher": "State Agency of Water Resources of Ukraine (Держводагентство)",
+    "publisher_uk": "Державне агентство водних ресурсів України",
+    "category": "environment",
+    "subcategory": "water-use",
+    "website": "https://data.gov.ua/dataset/cadastre-water-use",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=97bc7732-7d99-428a-b80d-735c87451b56",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How much water each region and district withdraws, uses and discharges and how many permitted users it has — regional water-stress screening for plant, farm and data-center site selection.",
+    "business_value_uk": "Скільки води забирає, використовує й скидає кожна область і район та скільки там водокористувачів — оцініть дефіцит до вибору майданчика.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual (2025 data uploaded 2026-04-20)",
+    "tags": [
+      "water",
+      "cadastre",
+      "water-use",
+      "regions",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "97bc7732-7d99-428a-b80d-735c87451b56",
+        "resource": {
+          "format": "CSV",
+          "index": -3
+        }
+      },
+      "delimiter": ","
+    },
+    "sample_fields": [
+      "name",
+      "numb_reporning",
+      "take_ntrl_total",
+      "take_ntrl_ugr",
+      "use_ntrl_total",
+      "use_ntrl_prod",
+      "use_ntrl_irrig",
+      "waste_total"
+    ],
+    "notes": "Index -3 of the CSV list = newest admin_<year>.csv (~1.4k rows: Ukraine, oblasts, then districts/hromadas in order; names repeat across oblasts, so rows are keyed by hash). Volumes in million m³.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN trim(name) = 'місто Київ' THEN 'м. Київ' ELSE trim(name) END",
+        "label": {
+          "uk": "Територія",
+          "en": "Area"
+        }
+      },
+      "value": {
+        "key": "take_ntrl_total",
+        "expr": "TRY_CAST(take_ntrl_total AS DOUBLE)",
+        "label": {
+          "uk": "Забрано води",
+          "en": "Water withdrawn"
+        },
+        "format": "number",
+        "unit": "млн м³",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "use_ntrl_total",
+          "expr": "TRY_CAST(use_ntrl_total AS DOUBLE)",
+          "label": {
+            "uk": "Використано",
+            "en": "Used"
+          },
+          "format": "number",
+          "unit": "млн м³",
+          "digits": 1
+        },
+        {
+          "key": "waste_total",
+          "expr": "TRY_CAST(waste_total AS DOUBLE)",
+          "label": {
+            "uk": "Скинуто зворотних вод",
+            "en": "Discharged"
+          },
+          "format": "number",
+          "unit": "млн м³",
+          "digits": 1
+        }
+      ],
+      "where": "TRY_CAST(take_ntrl_total AS DOUBLE) > 0 AND (trim(name) = 'Україна' OR trim(name) ILIKE '%область' OR trim(name) = 'місто Київ')",
+      "order_by": "TRY_CAST(take_ntrl_total AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrforest-felling-tickets-latest",
+    "name": "State Forest Resources Agency — felling tickets (logging permits) register, newest issued",
+    "name_uk": "Держлісагентство — нові лісорубні квитки",
+    "publisher": "State Forest Resources Agency of Ukraine — Forest Information & Analytical Centre (Держлісагентство, ДП «ЛІАЦ»)",
+    "publisher_uk": "Державне агентство лісових ресурсів України (ДП «ЛІАЦ»)",
+    "category": "environment",
+    "subcategory": "timber-permits",
+    "website": "https://lk.ukrforest.com/forest-tickets/index",
+    "docs_url": "https://lk.ukrforest.com/",
+    "license": "Open government register",
+    "license_uk": "Відкритий державний реєстр",
+    "business_value": "Every new logging permit — region, forest office and forestry, cutting type (final, sanitary, thinning), validity and status — shows where and when roundwood will come to market for sawmills, pellet plants and timber traders.",
+    "business_value_uk": "Нові лісорубні квитки: область, лісгосп, вид рубки, строк і статус — де й коли з'явиться кругляк для пилорам, пелетних заводів і трейдерів.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "daily",
+    "tags": [
+      "forest",
+      "timber",
+      "logging",
+      "permits",
+      "felling-tickets"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://lk.ukrforest.com/forest-tickets/index",
+      "params": {
+        "sort": "-date_of_issue",
+        "per-page": "100"
+      },
+      "key": [
+        "reg_number"
+      ],
+      "selectors": {
+        "rows": "table.table-striped tbody tr",
+        "fields": {
+          "ticket_id": {
+            "css": "td:nth-child(12) a",
+            "attr": "href"
+          },
+          "oblast": "td:nth-child(1)",
+          "forest_user": "td:nth-child(2)",
+          "number": "td:nth-child(3)",
+          "reg_number": "td:nth-child(4)",
+          "valid_from": "td:nth-child(5)",
+          "harvest_until": "td:nth-child(6)",
+          "forest_office": "td:nth-child(7)",
+          "forestry": "td:nth-child(8)",
+          "cutting_type": "td:nth-child(9)",
+          "status": "td:nth-child(10)",
+          "cutting_status": "td:nth-child(11)"
+        }
+      }
+    },
+    "sample_fields": [
+      "reg_number",
+      "oblast",
+      "forest_user",
+      "valid_from",
+      "harvest_until",
+      "forest_office",
+      "forestry",
+      "cutting_type",
+      "status",
+      "cutting_status",
+      "ticket_id"
+    ],
+    "notes": "~488k tickets in the live register; the page returns the 100 newest by issue date (per-page is capped at 100) and the lake accumulates. The server is slow (35–40 s per page). ticket_id is the detail path (/<id>); plot polygons at /tickets/view-fields-coordinates?id=<id>. Annual bulk dumps (72 MB XLSX for 2025) are on data.gov.ua dataset 43148f84.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "cutting_type",
+        "expr": "upper(left(trim(regexp_replace(cutting_type, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(cutting_type, '\\s+', ' ', 'g')), 2)"
+      },
+      "subtitle": {
+        "key": "forest_user",
+        "expr": "trim(regexp_replace(regexp_replace(forest_user, '\\s*\\(Філія\\s+(\"[^\"]+\").*$', ', філія \\1', 'i'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Лісокористувач",
+          "en": "Forest user"
+        }
+      },
+      "date": {
+        "key": "valid_from",
+        "expr": "try_strptime(valid_from, '%d.%m.%Y')",
+        "label": {
+          "uk": "Діє з",
+          "en": "Valid from"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "status",
+        "expr": "trim(status)",
+        "label": {
+          "uk": "Квиток",
+          "en": "Ticket"
+        },
+        "format": "badge",
+        "map": {
+          "Діючий": {
+            "uk": "Діє",
+            "en": "Valid"
+          },
+          "Недіючий": {
+            "uk": "Не діє",
+            "en": "Not valid"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "oblast",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        },
+        {
+          "key": "forestry",
+          "expr": "NULLIF(NULLIF(trim(forestry), '-'), '')",
+          "label": {
+            "uk": "Лісництво",
+            "en": "Forestry"
+          }
+        },
+        {
+          "key": "harvest_until",
+          "expr": "try_strptime(harvest_until, '%d.%m.%Y')",
+          "label": {
+            "uk": "Рубати до",
+            "en": "Harvest until"
+          },
+          "format": "date"
+        }
+      ],
+      "order_by": "try_strptime(valid_from, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "ukrforest-timber-origin-certificates",
+    "name": "State Forest Resources Agency — certificates of origin for timber and sawn wood (export register)",
+    "name_uk": "Держлісагентство — сертифікати походження деревини",
+    "publisher": "State Forest Resources Agency of Ukraine — Forest Information & Analytical Centre (Держлісагентство, ДП «ЛІАЦ»)",
+    "publisher_uk": "Державне агентство лісових ресурсів України (ДП «ЛІАЦ»)",
+    "category": "environment",
+    "subcategory": "timber-trade",
+    "website": "https://crt.ukrforest.com/",
+    "docs_url": "https://data.gov.ua/dataset/e0d04ade-8003-41ff-9b95-a1ff26221ee4",
+    "license": "Open government register",
+    "license_uk": "Відкритий державний реєстр",
+    "business_value": "Newest timber-origin certificates with the exporter's EDRPOU and the forest user that supplied the wood — who is exporting Ukrainian timber products and from which forest offices.",
+    "business_value_uk": "Свіжі сертифікати походження деревини з ЄДРПОУ експортера й постачальника — хто вивозить українські лісоматеріали і з яких лісгоспів.",
+    "refresh_seconds": 43200,
+    "upstream_refresh": "daily",
+    "tags": [
+      "forest",
+      "timber",
+      "export",
+      "certificates",
+      "edrpou"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://crt.ukrforest.com/",
+      "params": {
+        "per-page": "100",
+        "sort": "-data"
+      },
+      "key": [
+        "number"
+      ],
+      "selectors": {
+        "rows": "table.certificate-public tbody tr",
+        "fields": {
+          "series": "td:nth-child(2)",
+          "number": "td:nth-child(3)",
+          "issued_on": "td:nth-child(4)",
+          "exporter_code": "td:nth-child(5)",
+          "forest_user": "td:nth-child(6)",
+          "state": "td:nth-child(7)"
+        }
+      }
+    },
+    "sample_fields": [
+      "number",
+      "issued_on",
+      "exporter_code",
+      "forest_user",
+      "state"
+    ],
+    "notes": "The public page lists the latest 100 certificates (per-page capped at 100); the lake accumulates. exporter_code is an EDRPOU, or an individual's tax/passport number for sole traders (personal data). Yearly XLSX dumps are on data.gov.ua (a0e80e23).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "forest_user",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(forest_user, 'ДЕРЖАВНОГО\\s+СПЕЦІАЛІЗОВАНОГО\\s+ГОСПОДАРСЬКОГО\\s+ПІДПРИЄМСТВА\\s+\"ЛІСИ\\s+УКРАЇНИ\"', 'ДП «Ліси України»', 'i'), '^ФІЛІЯ\\s+', 'Філія ', 'i'), '\\s+', ' ', 'g'))"
+      },
+      "date": {
+        "key": "issued_on",
+        "expr": "try_strptime(issued_on, '%d.%m.%Y')",
+        "label": {
+          "uk": "Видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "certificates",
+          "expr": "(SELECT count(*) FROM t_ukrforest_timber_origin_certificates c WHERE c.forest_user = t_ukrforest_timber_origin_certificates.forest_user AND c.issued_on = t_ukrforest_timber_origin_certificates.issued_on)",
+          "label": {
+            "uk": "Сертифікатів за день",
+            "en": "Certificates that day"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "exporters",
+          "expr": "(SELECT count(DISTINCT c.exporter_code) FROM t_ukrforest_timber_origin_certificates c WHERE c.forest_user = t_ukrforest_timber_origin_certificates.forest_user AND c.issued_on = t_ukrforest_timber_origin_certificates.issued_on)",
+          "label": {
+            "uk": "Експортерів",
+            "en": "Exporters"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "number = (SELECT max(c.number) FROM t_ukrforest_timber_origin_certificates c WHERE c.forest_user = t_ukrforest_timber_origin_certificates.forest_user AND c.issued_on = t_ukrforest_timber_origin_certificates.issued_on)",
+      "order_by": "try_strptime(issued_on, '%d.%m.%Y') DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "lisy-ukrainy-news-rss",
+    "name": "SE Forests of Ukraine (Lisy Ukrainy) — news, timber auction sessions and sales announcements (RSS)",
+    "name_uk": "«Ліси України» — новини та аукціони деревини",
+    "publisher": "State Specialized Enterprise Forests of Ukraine (ДП «Ліси України»)",
+    "publisher_uk": "ДП «Ліси України»",
+    "category": "environment",
+    "subcategory": "timber-trade",
+    "website": "https://e-forest.gov.ua/",
+    "docs_url": "https://e-forest.gov.ua/feed/",
+    "license": "Official website content",
+    "license_uk": "Умови використання сайту",
+    "business_value": "The state forest monopoly's announcements of quarterly and additional roundwood auction sessions, exchange-contract results and firewood/seedling sales — the calendar every sawmill and timber buyer works to.",
+    "business_value_uk": "Анонси квартальних і додаткових аукціонів кругляка, підсумки біржових торгів, продаж дров і саджанців — календар кожної пилорами.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "forest",
+      "timber",
+      "auctions",
+      "news",
+      "rss"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://e-forest.gov.ua/feed/",
+      "key": [
+        "link"
+      ]
+    },
+    "sample_fields": [
+      "title",
+      "link",
+      "published_at",
+      "summary"
+    ],
+    "notes": "WordPress feed (10 latest posts, mixed with corporate news). The auctions themselves run on the Ukrainian Energy Exchange (ueex.com.ua, calendar HTML only); contract results are posted as articles like 'Відомості про укладені біржові договори…'.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(title, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "NULLIF(trim(regexp_replace(regexp_replace(summary, '<[^>]+>', '', 'g'), '\\s+', ' ', 'g')), '')",
+        "label": {
+          "uk": "Коротко",
+          "en": "Summary"
+        }
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Читати",
+          "en": "Read"
+        },
+        "format": "link"
+      },
+      "order_by": "published_at DESC"
+    }
+  },
+  {
+    "id": "mepr-allowable-annual-cut",
+    "name": "Ministry of Economy, Environment and Agriculture — allowable annual cut by forest user",
+    "name_uk": "Мінекономіки — дозволені обсяги рубок",
+    "publisher": "Ministry of Economy, Environment and Agriculture of Ukraine",
+    "publisher_uk": "Міністерство економіки, довкілля та сільського господарства України",
+    "category": "environment",
+    "subcategory": "timber-supply",
+    "website": "https://eco.gov.ua/registers/rozrahunkovi-lisosiki",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=755bbabe-c725-4c89-95d3-b2e6fa35699a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The approved maximum final-felling volume per forest user and species group — the hard ceiling on future roundwood supply that sawmills and wood processors plan around.",
+    "business_value_uk": "Граничний обсяг рубок головного користування за лісокористувачами й породами — стеля майбутньої пропозиції кругляка для деревообробки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual / on approval",
+    "tags": [
+      "forest",
+      "timber",
+      "allowable-cut",
+      "supply"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "755bbabe-c725-4c89-95d3-b2e6fa35699a",
+        "resource": {
+          "name_contains": "rozrakhunkovaLisosika.csv"
+        }
+      },
+      "delimiter": ","
+    },
+    "sample_fields": [
+      "forestUserName",
+      "categoryName",
+      "groupName",
+      "metricName",
+      "value",
+      "approvalStartYear",
+      "approvalEndYear",
+      "orderNumber",
+      "orderDate",
+      "orderTitle"
+    ],
+    "notes": "~2k rows (830 KB): one row per forest user × forest category × species group (CON = conifers, HWD/SOFT hardwoods …) × metric (area ha / volume thousand m³ per year) from the approving order. value is numeric text ('null' literal when empty). The 15 MB 7z of the scanned orders is a sibling resource and is not fetched.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "forestUserName",
+        "expr": "upper(left(trim(forestUserName), 1)) || substr(trim(forestUserName), 2)"
+      },
+      "subtitle": {
+        "key": "categoryName",
+        "label": {
+          "uk": "Категорія лісів",
+          "en": "Forest category"
+        }
+      },
+      "value": {
+        "key": "value",
+        "expr": "TRY_CAST(value AS DOUBLE)",
+        "label": {
+          "uk": "Дозволена рубка на рік",
+          "en": "Allowable cut per year"
+        },
+        "format": "number",
+        "unit": "тис. м³",
+        "digits": 2
+      },
+      "date": {
+        "key": "orderDate",
+        "label": {
+          "uk": "Наказ від",
+          "en": "Order date"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "approvalStartYear",
+          "expr": "approvalStartYear || '–' || approvalEndYear || ' рр.'",
+          "label": {
+            "uk": "Період",
+            "en": "Period"
+          }
+        }
+      ],
+      "where": "metricCode = 'CATEGORY_TOTAL' AND TRY_CAST(value AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(value AS DOUBLE) DESC"
+    }
+  },
+  {
+    "id": "ivano-frankivsk-oda-eia-conclusions",
+    "name": "Ivano-Frankivsk Regional Administration — environmental impact assessment (EIA) conclusions",
+    "name_uk": "Івано-Франківська ОДА — висновки з оцінки впливу на довкілля",
+    "publisher": "Ivano-Frankivsk Oblast State Administration (Івано-Франківська ОДА)",
+    "publisher_uk": "Івано-Франківська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "eia",
+    "website": "https://data.gov.ua/dataset/298d0e5c-cefc-442e-8ee4-fbe31e3b0c54",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=70b4c228-7877-4b1b-9482-7b2079d4a1c9",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Planned quarries, hydro and wind plants, farms and factories that received an EIA conclusion in the region — a leading indicator of new investment projects and contractors' pipeline.",
+    "business_value_uk": "Кар'єри, ГЕС і вітряки, ферми й заводи на Прикарпатті з висновком ОВД — ранній індикатор нових інвестпроєктів і замовлень для підрядників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "every 2 weeks",
+    "tags": [
+      "eia",
+      "ovd",
+      "projects",
+      "investment",
+      "ivano-frankivsk"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "70b4c228-7877-4b1b-9482-7b2079d4a1c9",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        }
+      },
+      "key": [
+        "case_number"
+      ]
+    },
+    "sample_fields": [
+      "case_number",
+      "output_number",
+      "date_of_issue",
+      "organization_name",
+      "edrpou",
+      "planned_activity_name",
+      "district",
+      "locality"
+    ],
+    "notes": "~270 conclusions since 2020. The oblast appends a dated snapshot (JSON + CSV) every ~2 weeks (375 resources); the recipe takes the last JSON. case_number is the national EIA register case (look it up on eia.menr.gov.ua for pre-2024 cases). Only Ivano-Frankivsk publishes its EIA conclusions as open data; the national register moved to EkoSystem (my.eco.gov.ua/ovd-citizen), which requires a login.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "planned_activity_name",
+        "expr": "upper(left(trim(regexp_replace(planned_activity_name, '\\s+', ' ', 'g')), 1)) || substr(trim(regexp_replace(planned_activity_name, '\\s+', ' ', 'g')), 2)"
+      },
+      "subtitle": {
+        "key": "organization_name",
+        "expr": "'Замовник: ' || (regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(organization_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Замовник",
+          "en": "Developer"
+        }
+      },
+      "date": {
+        "key": "date_of_issue",
+        "label": {
+          "uk": "Висновок видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "locality",
+          "expr": "trim(locality) || coalesce(', ' || NULLIF(trim(district), ''), '')",
+          "label": {
+            "uk": "Де",
+            "en": "Where"
+          }
+        }
+      ],
+      "order_by": "date_of_issue DESC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-air-pollutant-ghg-emissions",
+    "name": "Ukrstat SDMX — emissions of pollutants and greenhouse gases into the atmosphere (DF_POLLUTANTS_GASES_EMISSIONS)",
+    "name_uk": "Держстат — викиди в атмосферу за регіонами",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "environment",
+    "subcategory": "air-emissions",
+    "website": "https://stat.gov.ua/uk/topics/navkolyshnie-seredovyshche",
+    "docs_url": "https://stat.gov.ua/uk/development-api",
+    "license": "Ukrstat open data policy (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на Держстат)",
+    "business_value": "Official annual tons of SO2, NOx, dust, CO2 and methane from stationary and mobile sources by region and pollutant, plus intensity per GDP — the regional baseline for ESG reporting and clean-tech market sizing.",
+    "business_value_uk": "Скільки тонн SO2, NOx, пилу, CO2 і метану викидає кожна область і на одиницю ВВП — база для ESG-звітів і оцінки ринку чистих технологій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "emissions",
+      "air",
+      "ghg",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_POLLUTANTS_GASES_EMISSIONS/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "SOURCE_OF_POLLUTION",
+        "POLLUTANT_TYPE",
+        "POLLUTANT_SOURCE_CATEGORY",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "SOURCE_OF_POLLUTION",
+      "POLLUTANT_TYPE",
+      "POLLUTANT_SOURCE_CATEGORY",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "OBS_FLAG"
+    ],
+    "notes": "~1.7k series. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text — TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load — schedule these one at a time. The portal-only sibling DF_AIR_EMS_AGGR_PORTAL returns 403. Disabled 2026-12-26: Ukrstat withdrew this dataflow (last in its dataflow list on 2026-10-22; data requests answer 404 'Dataflow not found', the engine saw 403). The closest published table, DF_ACCOUNT_OF_EMISSIONS_INTO_ATMOSPHERIC_AIR, holds national totals by industry (NACE section) and households for 2024, not regions and pollution sources, so it would be a new source, not a replacement.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "CASE WHEN t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION = 'UA00000000000000000' THEN 'Україна (усього)' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION LIMIT 1) LIKE '%ька' THEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION LIMIT 1) || ' область' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION LIMIT 1) IN ('Київ', 'Севастополь') THEN 'м. ' || (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION LIMIT 1) ELSE (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION LIMIT 1) END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "(TRY_CAST(OBS_VALUE AS DOUBLE)) / 1000",
+        "label": {
+          "uk": "Викиди забруднювальних речовин",
+          "en": "Air pollutant emissions"
+        },
+        "format": "number",
+        "unit": "тис. т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "co2",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) / 1000 FROM t_ukrstat_sdmx_air_pollutant_ghg_emissions s WHERE s.INDICATOR = 'AIR_EMS_GRN' AND s.SCALE = '0' AND s.POLLUTANT_SOURCE_CATEGORY = '_Z' AND s.SOURCE_OF_POLLUTION = 'STR_POL_SRC' AND s.POLLUTANT_TYPE = '07000' AND s.REGION = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_air_pollutant_ghg_emissions.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "Діоксид вуглецю",
+            "en": "Carbon dioxide"
+          },
+          "format": "number",
+          "unit": "тис. т",
+          "digits": 0
+        },
+        {
+          "key": "enterprises",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_air_pollutant_ghg_emissions s WHERE s.INDICATOR = 'AIR_EMS_GRN_ENB' AND s.POLLUTANT_TYPE = '00000' AND s.SOURCE_OF_POLLUTION = 'STR_POL_SRC' AND s.REGION = t_ukrstat_sdmx_air_pollutant_ghg_emissions.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_air_pollutant_ghg_emissions.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "Підприємств із викидами",
+            "en": "Emitting enterprises"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'AIR_EMS_GRN' AND SCALE = '0' AND POLLUTANT_SOURCE_CATEGORY = '_Z' AND SOURCE_OF_POLLUTION = 'STR_POL_SRC' AND POLLUTANT_TYPE = '00000' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(m.TIME_PERIOD) FROM t_ukrstat_sdmx_air_pollutant_ghg_emissions m WHERE m.INDICATOR = 'AIR_EMS_GRN')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    },
+    "status": "disabled"
+  },
+  {
+    "id": "ukrstat-sdmx-waste-generation-management",
+    "name": "Ukrstat SDMX — waste generation and management (DF_WASTE_GENERATION_MANAGEMENT_AGGREGATED_INDICATORS)",
+    "name_uk": "Держстат — утворення й переробка відходів",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "environment",
+    "subcategory": "waste",
+    "website": "https://stat.gov.ua/uk/topics/navkolyshnie-seredovyshche",
+    "docs_url": "https://stat.gov.ua/uk/development-api",
+    "license": "Ukrstat open data policy (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на Держстат)",
+    "business_value": "Tons of waste generated, recovered, incinerated and landfilled by hazard class, source and region — the market size for recycling, waste-to-energy and landfill operators.",
+    "business_value_uk": "Скільки відходів утворено, перероблено, спалено й захоронено — за класами небезпеки й областями; обсяг ринку для переробників і полігонів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "waste",
+      "recycling",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_WASTE_GENERATION_MANAGEMENT_AGGREGATED_INDICATORS/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "WASTE_GNR_AND_TREAT_SOURCE",
+        "WASTE_HAZARD_CLASS",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "WASTE_GNR_AND_TREAT_SOURCE",
+      "WASTE_HAZARD_CLASS",
+      "BREAKDOWN",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "OBS_FLAG"
+    ],
+    "notes": "~5.3k series, 1.1 MB. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text — TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load — schedule these one at a time. Replaces the portal-only DF_WASTE_GEN_AND_TREAT_PORTAL (403).",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "CASE WHEN t_ukrstat_sdmx_waste_generation_management.REGION = 'UA00000000000000000' THEN 'Україна (усього)' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_waste_generation_management.REGION LIMIT 1) LIKE '%ька' THEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_waste_generation_management.REGION LIMIT 1) || ' область' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_waste_generation_management.REGION LIMIT 1) IN ('Київ', 'Севастополь') THEN 'м. ' || (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_waste_generation_management.REGION LIMIT 1) ELSE (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_waste_generation_management.REGION LIMIT 1) END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Утворено відходів",
+          "en": "Waste generated"
+        },
+        "format": "number",
+        "unit": "тис. т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "hazardous",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_waste_generation_management s WHERE s.INDICATOR = 'ENV_WAS_GEN' AND s.SCALE = '3' AND s.BREAKDOWN = 'TOTAL' AND s.WASTE_GNR_AND_TREAT_SOURCE = 'WASTE_FROM_ECONOMIC_ACTIVITY_RGS' AND s.WASTE_HAZARD_CLASS = '0123' AND s.REGION = t_ukrstat_sdmx_waste_generation_management.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_waste_generation_management.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "З них небезпечних (I–III клас)",
+            "en": "Of which hazardous (class I–III)"
+          },
+          "format": "number",
+          "unit": "тис. т",
+          "digits": 1
+        },
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'ENV_WAS_GEN' AND SCALE = '3' AND BREAKDOWN = 'TOTAL' AND WASTE_GNR_AND_TREAT_SOURCE = 'WASTE_FROM_ECONOMIC_ACTIVITY_RGS' AND WASTE_HAZARD_CLASS = '0000' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(m.TIME_PERIOD) FROM t_ukrstat_sdmx_waste_generation_management m WHERE m.INDICATOR = 'ENV_WAS_GEN' AND m.WASTE_GNR_AND_TREAT_SOURCE = 'WASTE_FROM_ECONOMIC_ACTIVITY_RGS')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-waste-treatment-facilities",
+    "name": "Ukrstat SDMX — waste treatment and disposal facilities: capacity and landfill area (DF_WASTE_GENERATION_MANAGEMENT_TREATMENT_FACILITIES)",
+    "name_uk": "Держстат — полігони та установки для відходів",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "environment",
+    "subcategory": "waste",
+    "website": "https://stat.gov.ua/uk/topics/navkolyshnie-seredovyshche",
+    "docs_url": "https://stat.gov.ua/uk/development-api",
+    "license": "Ukrstat open data policy (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на Держстат)",
+    "business_value": "National capacity and remaining landfill area by type of treatment facility — how close Ukraine is to running out of landfill space, i.e. the demand signal for sorting and recycling plants.",
+    "business_value_uk": "Потужності й вільна площа полігонів за типами об'єктів — скільки ще місця на звалищах, а отже який попит на сортування й переробку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "waste",
+      "landfill",
+      "capacity"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_WASTE_GENERATION_MANAGEMENT_TREATMENT_FACILITIES/+/*",
+      "params": {
+        "lastNObservations": "5",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "WASTE_TREATMENT_TYPE_CODE",
+        "WASTE_TREATMENT_PLACE_TYPE_CODE",
+        "MEASURE_TYPE",
+        "CAPACITY_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "WASTE_TREATMENT_TYPE_CODE",
+      "WASTE_TREATMENT_PLACE_TYPE_CODE",
+      "MEASURE_TYPE",
+      "CAPACITY_TYPE",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE"
+    ],
+    "notes": "Small cube (~18 series nationally); lastNObservations=5 keeps five years. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text — TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load — schedule these one at a time. Replaces the portal-only DF_WASTE_FACILITIES_AND_PLACES_PORTAL (403).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "WASTE_TREATMENT_TYPE_CODE",
+        "expr": "CASE WHEN INDICATOR = 'ENV_WAS_NBMDS' THEN 'Полігони відходів (усі)' WHEN INDICATOR = 'ENV_WASH_NBMDS' THEN 'Полігони побутових відходів' WHEN WASTE_TREATMENT_TYPE_CODE = '11' THEN 'Спалювання з виробленням енергії' WHEN WASTE_TREATMENT_TYPE_CODE = '12' THEN 'Спалювання для знешкодження' WHEN WASTE_TREATMENT_TYPE_CODE = '13' THEN 'Відновлення (перероблення) відходів' WHEN WASTE_TREATMENT_TYPE_CODE = '14' THEN 'Інше постійне зберігання та видалення' END",
+        "label": {
+          "uk": "Об'єкти",
+          "en": "Facilities"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Кількість",
+          "en": "Number"
+        },
+        "format": "number",
+        "unit": "од.",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "capacity",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_waste_treatment_facilities s WHERE s.INDICATOR = 'ENV_WAS_CPFCL' AND s.REGION = t_ukrstat_sdmx_waste_treatment_facilities.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_waste_treatment_facilities.TIME_PERIOD AND s.WASTE_TREATMENT_TYPE_CODE = t_ukrstat_sdmx_waste_treatment_facilities.WASTE_TREATMENT_TYPE_CODE LIMIT 1)",
+          "label": {
+            "uk": "Потужність установок",
+            "en": "Facility capacity"
+          },
+          "format": "number",
+          "unit": "тис. т",
+          "digits": 1
+        },
+        {
+          "key": "remaining",
+          "expr": "CASE WHEN INDICATOR IN ('ENV_WAS_NBMDS', 'ENV_WASH_NBMDS') THEN (SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_waste_treatment_facilities s WHERE s.INDICATOR = replace(t_ukrstat_sdmx_waste_treatment_facilities.INDICATOR, '_NBMDS', '_CPMDS') AND s.CAPACITY_TYPE = 'REMAINING' AND s.MEASURE_TYPE = 'VOLUME' AND s.REGION = t_ukrstat_sdmx_waste_treatment_facilities.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_waste_treatment_facilities.TIME_PERIOD LIMIT 1) END",
+          "label": {
+            "uk": "Вільний об'єм полігонів",
+            "en": "Remaining landfill volume"
+          },
+          "format": "number",
+          "unit": "млн м³",
+          "digits": 1
+        },
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR IN ('ENV_WAS_NBFCL', 'ENV_WAS_NBMDS', 'ENV_WASH_NBMDS') AND REGION = 'UA00000000000000000' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(m.TIME_PERIOD) FROM t_ukrstat_sdmx_waste_treatment_facilities m)",
+      "order_by": "CASE INDICATOR WHEN 'ENV_WAS_NBMDS' THEN 1 WHEN 'ENV_WASH_NBMDS' THEN 2 ELSE 3 END ASC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 10
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-environmental-protection-costs",
+    "name": "Ukrstat SDMX — capital investment and current costs of environmental protection (DF_COSTS_OF_ENVIRONMENTAL_PROTECTION)",
+    "name_uk": "Держстат — витрати на охорону довкілля",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "environment",
+    "subcategory": "environmental-spending",
+    "website": "https://stat.gov.ua/uk/topics/navkolyshnie-seredovyshche",
+    "docs_url": "https://stat.gov.ua/uk/development-api",
+    "license": "Ukrstat open data policy (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на Держстат)",
+    "business_value": "How much enterprises spend on air, water, waste and soil protection by industry, region and environmental domain — the addressable market for environmental engineering, equipment and services.",
+    "business_value_uk": "Витрати підприємств на захист повітря, води, ґрунтів і роботу з відходами за галузями й областями — ринок для екоінжинірингу й обладнання.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "environmental-protection",
+      "capex",
+      "nace",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_COSTS_OF_ENVIRONMENTAL_PROTECTION/+/*.UA00000000000000000+UA01000000000013043+UA05000000000010236+UA07000000000024379+UA12000000000090473+UA14000000000091971+UA18000000000041385+UA21000000000011690+UA23000000000064947+UA26000000000069363+UA32000000000030281+UA35000000000016081+UA44000000000018893+UA46000000000026241+UA48000000000039575+UA51000000000030770+UA53000000000028050+UA56000000000066151+UA59000000000057109+UA61000000000060328+UA63000000000041885+UA65000000000030969+UA68000000000099709+UA71000000000010357+UA73000000000044923+UA74000000000025378+UA80000000000093317+UA85000000000065278.*.*.*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "AREA",
+        "NACE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "AREA",
+      "NACE",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "OBS_FLAG"
+    ],
+    "notes": "The full cube is ~83k series (12 MB) because it goes down to every hromada; the series key keeps REGION = Ukraine + 24 oblasts + Kyiv + Crimea/Sevastopol ('+' is the SDMX OR), ~2.6k series: NACE detail only at national level, AREA (air, water, waste, soil …) by oblast. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text — TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load — schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "CASE WHEN t_ukrstat_sdmx_environmental_protection_costs.REGION = 'UA00000000000000000' THEN 'Україна (усього)' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_environmental_protection_costs.REGION LIMIT 1) LIKE '%ька' THEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_environmental_protection_costs.REGION LIMIT 1) || ' область' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_environmental_protection_costs.REGION LIMIT 1) IN ('Київ', 'Севастополь') THEN 'м. ' || (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_environmental_protection_costs.REGION LIMIT 1) ELSE (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_environmental_protection_costs.REGION LIMIT 1) END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Витрати на охорону довкілля",
+          "en": "Environmental protection spending"
+        },
+        "format": "number",
+        "unit": "млн ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "capex",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) / 1000 FROM t_ukrstat_sdmx_environmental_protection_costs s WHERE s.INDICATOR = 'CAP_INV_ENV_PROT' AND s.AREA = '_T' AND s.NACE = '_T' AND s.REGION = t_ukrstat_sdmx_environmental_protection_costs.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_environmental_protection_costs.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "Капітальні інвестиції",
+            "en": "Capital investment"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "opex",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) / 1000 FROM t_ukrstat_sdmx_environmental_protection_costs s WHERE s.INDICATOR = 'CURR_EXP_ENV_PROT' AND s.AREA = '_T' AND s.NACE = '_T' AND s.REGION = t_ukrstat_sdmx_environmental_protection_costs.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_environmental_protection_costs.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "Поточні витрати",
+            "en": "Current spending"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 1
+        },
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "INDICATOR = 'TTL_ENV_PROT_EXP' AND AREA = '_T' AND NACE = '_T' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(m.TIME_PERIOD) FROM t_ukrstat_sdmx_environmental_protection_costs m WHERE m.INDICATOR = 'TTL_ENV_PROT_EXP')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-forestry-activity",
+    "name": "Ukrstat SDMX — forestry activity: felling, roundwood output, reforestation (DF_FORESTRY_ACTIVITY)",
+    "name_uk": "Держстат — заготівля деревини",
+    "publisher": "State Statistics Service of Ukraine (Держстат)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "environment",
+    "subcategory": "forestry",
+    "website": "https://stat.gov.ua/uk/topics/silske-lisove-ta-rybne-hospodarstvo",
+    "docs_url": "https://stat.gov.ua/uk/development-api",
+    "license": "Ukrstat open data policy (free reuse with attribution)",
+    "license_uk": "Відкриті дані (з посиланням на Держстат)",
+    "business_value": "Official annual roundwood and fuelwood output, felling area by cutting system, species and reforestation by region — supply trends for sawmills, furniture makers and biomass boilers.",
+    "business_value_uk": "Заготівля деревини й дров, площі рубок, породи й лісовідновлення за областями — тренди пропозиції для пилорам, меблевиків і біокотелень.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "forestry",
+      "timber",
+      "roundwood",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_FORESTRY_ACTIVITY/+/*",
+      "params": {
+        "lastNObservations": "1",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,NOTES_OBS,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "SPECIES_COMPOSITION_STANDS",
+        "FORMS_REPROD",
+        "SYS_TYPES_FELLING",
+        "TYPES_CELLS",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS"
+        }
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "BREAKDOWN",
+      "SPECIES_COMPOSITION_STANDS",
+      "SYS_TYPES_FELLING",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "OBS_FLAG"
+    ],
+    "notes": "~6.3k series, 1 MB. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); lastNObservations keeps the newest point per series and the lake accumulates history. Dimension cells are codes (decode via .../sdmx/3.0/structure/datastructure/SSSU/); OBS_VALUE is text — TRY_CAST(OBS_VALUE AS DOUBLE); OBS_FLAG 'c' = confidential under martial law. The Ukrstat SDMX host is slow under concurrent load — schedule these one at a time.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "REGION",
+        "expr": "CASE WHEN t_ukrstat_sdmx_forestry_activity.REGION = 'UA00000000000000000' THEN 'Україна (усього)' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_forestry_activity.REGION LIMIT 1) LIKE '%ька' THEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_forestry_activity.REGION LIMIT 1) || ' область' WHEN (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_forestry_activity.REGION LIMIT 1) IN ('Київ', 'Севастополь') THEN 'м. ' || (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_forestry_activity.REGION LIMIT 1) ELSE (SELECT k.\"names.uk\" FROM t_ukrstat_sdmx_katottg_codelist k WHERE k.id = t_ukrstat_sdmx_forestry_activity.REGION LIMIT 1) END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Заготовлено деревини",
+          "en": "Wood harvested"
+        },
+        "format": "number",
+        "unit": "тис. м³",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        },
+        {
+          "key": "area",
+          "expr": "(SELECT TRY_CAST(s.OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_forestry_activity s WHERE s.INDICATOR = 'AREA_WOOD_HARVESTED' AND s.REGION = t_ukrstat_sdmx_forestry_activity.REGION AND s.TIME_PERIOD = t_ukrstat_sdmx_forestry_activity.TIME_PERIOD LIMIT 1)",
+          "label": {
+            "uk": "Площа рубок",
+            "en": "Area felled"
+          },
+          "format": "number",
+          "unit": "тис. га",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'HARVESTING_WOOD' AND BREAKDOWN_CATEGORY = '_Z' AND SYS_TYPES_FELLING = '_T' AND TRY_CAST(OBS_VALUE AS DOUBLE) > 0 AND TIME_PERIOD = (SELECT max(m.TIME_PERIOD) FROM t_ukrstat_sdmx_forestry_activity m WHERE m.INDICATOR = 'HARVESTING_WOOD')",
+      "order_by": "TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ivano-frankivsk-oda-air-emission-permits",
+    "name": "Ivano-Frankivsk Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Івано-Франківська ОДА — дозволи на викиди в повітря",
+    "publisher": "Ivano-Frankivsk Oblast State Administration (Івано-Франківська ОДА)",
+    "publisher_uk": "Івано-Франківська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/b0797d9a-b5ec-4c73-aae4-a491840aa74f",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=94409436-a198-4b9d-9738-844405c5df94",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Ivano-Frankivsk region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Підприємства Прикарпаття з дозволом на викиди: ЄДРПОУ, майданчик, строк — ліди для фільтрації й екоконсалтингу та перевірка постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (full register snapshot)",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "ivano-frankivsk"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "94409436-a198-4b9d-9738-844405c5df94",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        }
+      },
+      "key": [
+        "permit_number",
+        "issue_date"
+      ]
+    },
+    "sample_fields": [
+      "organization_name",
+      "edrpou",
+      "permit_number",
+      "issue_date",
+      "validity_date",
+      "actual_region",
+      "actual_district",
+      "actual_locality",
+      "actual_street"
+    ],
+    "notes": "~820 permits. The dataset appends a dated full snapshot every month ('Станом на YYYY-MM-DD … (оновлений).json', 855 resources); the recipe takes the last JSON. validity_date 'необмежений' = open-ended (group III).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(organization_name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(actual_locality) || coalesce(', ' || NULLIF(trim(actual_district), ''), '')",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "issue_date",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN validity_date ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(validity_date, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(validity_date, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        }
+      ],
+      "where": "issue_date <= current_date",
+      "order_by": "issue_date DESC"
+    }
+  },
+  {
+    "id": "dnipropetrovsk-oda-air-emission-permits",
+    "name": "Dnipropetrovsk Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Дніпропетровська ОДА — дозволи на викиди в повітря",
+    "publisher": "Dnipropetrovsk Oblast State Administration (Дніпропетровська ОДА)",
+    "publisher_uk": "Дніпропетровська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/26fa7372-da16-4223-88ea-df33343d50ae",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=2b75e171-9846-4c7c-b7d5-fdfc1790de11",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Dnipropetrovsk region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Хто на Дніпропетровщині має дозвіл на викиди — ЄДРПОУ, майданчик і строк; клієнти для газоочистки, моніторингу та екоконсультантів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly (year-to-date list of permits issued)",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "dnipropetrovsk"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "2b75e171-9846-4c7c-b7d5-fdfc1790de11",
+        "resource": {
+          "format": "CSV",
+          "index": -1
+        }
+      },
+      "encoding": "cp1251",
+      "delimiter": ";",
+      "header_row": 3,
+      "key": [
+        "permissionNumber"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "identifier",
+      "prefLabel",
+      "permissionNumber",
+      "permissionDate",
+      "validityPeriod"
+    ],
+    "notes": "Monthly CSV 'na YYYY-MM-01.csv' listing permits issued since 1 January of the current year (~100 by September). Three title/caption rows precede the machine header (id;identifier;prefLabel;…), hence header_row=3. identifier = EDRPOU; permissionNumber embeds the KATOTTG code and the group (I/II/III).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "trim(regexp_replace(replace(replace(prefLabel, '“', '\"'), '”', '\"'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "'Дніпропетровська область'",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "permissionDate",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN validityPeriod ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(validityPeriod, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(validityPeriod, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        }
+      ],
+      "where": "permissionDate <= current_date",
+      "order_by": "permissionDate DESC"
+    }
+  },
+  {
+    "id": "volyn-oda-air-emission-permits",
+    "name": "Volyn Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Волинська ОДА — дозволи на викиди в повітря",
+    "publisher": "Volyn Oblast State Administration (Волинська ОДА)",
+    "publisher_uk": "Волинська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/permitsvoladm",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=a42fb5e2-89e1-4c9b-bf15-caf15ff3672e",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Volyn region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Волинські власники дозволів на викиди з ЄДРПОУ, адресою майданчика й строком дії — ліди для екосервісів і швидка перевірка контрагентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (full register, last upload 2026-08-26)",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "volyn"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a42fb5e2-89e1-4c9b-bf15-caf15ff3672e",
+        "resource": {
+          "name_contains": "permits.json"
+        }
+      },
+      "key": [
+        "uid",
+        "issued_on"
+      ],
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "date.value": "issued_on",
+          "date.until": "valid_until"
+        }
+      }
+    },
+    "sample_fields": [
+      "uid",
+      "entity.id",
+      "entity.name",
+      "kind",
+      "issued_on",
+      "valid_until",
+      "address.admin.unit.l3",
+      "address.post.name",
+      "catuttc",
+      "emissions.text",
+      "authority.name"
+    ],
+    "notes": "Full register (~460 permits, 1 MB JSON) following the national open-data schema (permits_schema.json alongside). entity.id = EDRPOU (null for sole traders, whose full names appear in entity.name); emissions = t/year; kind = object group. The oblast reuses a few uid values for different operators (5 in 2026-08), so the key is uid + issued_on (date.value renamed; date.until is valid_until).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "list_transform([regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(\"entity.name\"), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g')], lambda t: CASE WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 AND t LIKE '\"%' THEN substr(t, 2) WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN t || '\"' WHEN t LIKE '%(%' AND t NOT LIKE '%)%' THEN t || ')' ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(\"address.post.name\") || coalesce(', ' || NULLIF(trim(\"address.admin.unit.l3\"), '') || ' р-н', '')",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "issued_on",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN valid_until ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(valid_until, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(valid_until, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        },
+        {
+          "key": "group",
+          "expr": "CASE replace(replace(CAST(kind AS VARCHAR), 'І', 'I'), 'i', 'I') WHEN '1' THEN 'I' WHEN 'I' THEN 'I' WHEN '2' THEN 'II' WHEN 'II' THEN 'II' WHEN '3' THEN 'III' WHEN 'III' THEN 'III' END || ' група'",
+          "label": {
+            "uk": "Група об'єкта",
+            "en": "Site group"
+          }
+        }
+      ],
+      "where": "issued_on <= current_date",
+      "order_by": "issued_on DESC",
+      "badge": {
+        "key": "cancellation",
+        "expr": "CASE WHEN cancellation IS NOT NULL THEN 'cancelled' ELSE 'valid' END",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "valid": {
+            "uk": "Діє",
+            "en": "Valid"
+          },
+          "cancelled": {
+            "uk": "Анульовано",
+            "en": "Canceled"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "ternopil-oda-air-emission-permits",
+    "name": "Ternopil Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Тернопільська ОДА — дозволи на викиди в повітря",
+    "publisher": "Ternopil Oblast State Administration (Тернопільська ОДА)",
+    "publisher_uk": "Тернопільська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/oda-te-emissions-permit",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=44af60a4-7363-49f5-80db-f41a9250055f",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Ternopil region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Тернопільські підприємства з дозволами на викиди — оператор, майданчик, строк; кому продавати фільтри й моніторинг і кого перевірити.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "ternopil"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "44af60a4-7363-49f5-80db-f41a9250055f",
+        "resource": {
+          "name_contains": "vykydyDozvil"
+        }
+      }
+    },
+    "sample_fields": [
+      "id",
+      "name",
+      "permissionNum",
+      "termFrom",
+      "to",
+      "group",
+      "addressAdminUnitL3",
+      "addressPostName",
+      "renewalPermits"
+    ],
+    "notes": "Permits issued in the current year (~36 by mid-2026). id = EDRPOU; to = validity ('необмеж.' = open-ended). A permit number can repeat when a permit is renewed, so rows are keyed by hash. The 2023 full XLS base in the same dataset is not machine-readable (.xls).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "list_transform([regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(name), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), '\\s+', ' ', 'g')], lambda t: CASE WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 AND t LIKE '\"%' THEN substr(t, 2) WHEN (length(t) - length(replace(t, '\"', ''))) % 2 = 1 THEN t || '\"' WHEN t LIKE '%(%' AND t NOT LIKE '%)%' THEN t || ')' ELSE t END)[1]"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "CASE WHEN addressPostName IN ('село', 'місто', 'селище') THEN NULL ELSE trim(addressPostName) END",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "coalesce(TRY_CAST(\"term from\" AS DATE), TRY_CAST(\"to\" AS DATE), TRY_CAST(\"group\" AS DATE))",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN TRY_CAST(\"term from\" AS DATE) IS NOT NULL THEN CASE WHEN \"to\" ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(\"to\", 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(\"to\", 10) AS DATE), '%Y-%m-%d') END END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        }
+      ],
+      "where": "coalesce(TRY_CAST(\"term from\" AS DATE), TRY_CAST(\"to\" AS DATE), TRY_CAST(\"group\" AS DATE)) <= current_date",
+      "order_by": "coalesce(TRY_CAST(\"term from\" AS DATE), TRY_CAST(\"to\" AS DATE), TRY_CAST(\"group\" AS DATE)) DESC"
+    }
+  },
+  {
+    "id": "odesa-oda-air-emission-permits",
+    "name": "Odesa Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Одеська ОДА — дозволи на викиди в повітря",
+    "publisher": "Odesa Oblast State Administration (Одеська ОДА)",
+    "publisher_uk": "Одеська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/9af12db6-7dbe-4aaa-8efe-31e18421ce75",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=509282e2-fea3-4d4a-8183-e29b81ca05bf",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Odesa region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Одеські підприємства з дозволами на викиди: ЄДРПОУ, адреса, строк дії — база для продавців газоочистки й моніторингу, перевірка партнерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "odesa"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "509282e2-fea3-4d4a-8183-e29b81ca05bf",
+        "resource": {
+          "format": "CSV",
+          "index": 0
+        }
+      }
+    },
+    "sample_fields": [
+      "companyId",
+      "companyName",
+      "companyLegalForm",
+      "companyGroup",
+      "permissionNum",
+      "permissionIssued",
+      "permissionValid",
+      "permissionStatusInfo",
+      "addressPostName",
+      "addressThoroughfare"
+    ],
+    "notes": "~120 permits issued since late 2025. companyId = EDRPOU; permission numbers repeat for re-issued permits, so rows are keyed by hash.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "upper(left(trim(companyLegalForm), 1)) || upper(substr(trim(companyLegalForm), 2)) || ' ' || upper(left(regexp_replace(trim(companyName), '([a-zа-яіїєґ’''])([A-ZА-ЯІЇЄҐ])', '\\1 \\2', 'g'), 1)) || substr(regexp_replace(trim(companyName), '([a-zа-яіїєґ’''])([A-ZА-ЯІЇЄҐ])', '\\1 \\2', 'g'), 2)"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(addressPostName) || coalesce(', ' || NULLIF(trim(addressAdminUnitL2), '') || ' р-н', '')",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "coalesce(TRY_CAST(permissionIssued AS DATE), try_strptime(permissionIssued, '%d.%m.%Y'))",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN permissionValid ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(permissionValid, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(permissionValid, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        },
+        {
+          "key": "group",
+          "expr": "CASE replace(replace(trim(companyGroup), 'І', 'I'), 'i', 'I') WHEN '1' THEN 'I' WHEN 'I' THEN 'I' WHEN '2' THEN 'II' WHEN 'II' THEN 'II' WHEN '3' THEN 'III' WHEN 'III' THEN 'III' END || ' група'",
+          "label": {
+            "uk": "Група об'єкта",
+            "en": "Site group"
+          }
+        }
+      ],
+      "where": "coalesce(TRY_CAST(permissionIssued AS DATE), try_strptime(permissionIssued, '%d.%m.%Y')) <= current_date",
+      "order_by": "coalesce(TRY_CAST(permissionIssued AS DATE), try_strptime(permissionIssued, '%d.%m.%Y')) DESC"
+    }
+  },
+  {
+    "id": "vinnytsia-oda-air-emission-permits",
+    "name": "Vinnytsia Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Вінницька ОДА — дозволи на викиди в повітря",
+    "publisher": "Vinnytsia Oblast State Administration (Вінницька ОДА)",
+    "publisher_uk": "Вінницька обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/5a0404da-a9f7-49cd-8a95-f0a162d893ef",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=110ba5fd-42e3-43f8-80f3-e640514c1c76",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Vinnytsia region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Кому на Вінниччині видано дозвіл на викиди в повітря — код, майданчик, строк; пошук клієнтів для екоконсалтингу й контроль постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly (full register since 2021)",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "vinnytsia"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "110ba5fd-42e3-43f8-80f3-e640514c1c76",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "key": [
+        "permissionNum",
+        "permissionIssued"
+      ],
+      "transform": {
+        "drop": [
+          "col_13",
+          "col_14",
+          "col_15",
+          "col_16",
+          "col_17",
+          "col_18",
+          "col_19",
+          "col_20",
+          "col_21",
+          "col_22",
+          "col_23",
+          "col_24",
+          "col_25",
+          "col_26",
+          "col_27",
+          "col_28",
+          "col_29",
+          "col_30",
+          "col_31",
+          "col_32"
+        ]
+      }
+    },
+    "sample_fields": [
+      "companyId",
+      "companyName",
+      "companyGroup",
+      "permissionNum",
+      "permissionIssued",
+      "permissionValid",
+      "permissionStatusIssued",
+      "addressPostName",
+      "addressThoroughfare"
+    ],
+    "notes": "Full register of ~1.5k permits issued since 2021 (newest XLSX 'voda-list-permits-pollutant-emissions<MMYYYY>.xlsx'; earlier uploads were CSV). companyId = EDRPOU (leading zeros lost); dates come as ISO timestamps; 20 empty trailing columns are dropped.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(companyName), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(addressPostName)",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "TRY_CAST(permissionIssued AS DATE)",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN permissionValid ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(permissionValid, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(permissionValid, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        },
+        {
+          "key": "group",
+          "expr": "CASE replace(replace(trim(json_extract_string(companyGroup, '$')), 'І', 'I'), 'i', 'I') WHEN '1' THEN 'I' WHEN 'I' THEN 'I' WHEN '2' THEN 'II' WHEN 'II' THEN 'II' WHEN '3' THEN 'III' WHEN 'III' THEN 'III' END || ' група'",
+          "label": {
+            "uk": "Група об'єкта",
+            "en": "Site group"
+          }
+        }
+      ],
+      "where": "TRY_CAST(permissionIssued AS DATE) <= current_date",
+      "order_by": "TRY_CAST(permissionIssued AS DATE) DESC"
+    }
+  },
+  {
+    "id": "zhytomyr-oda-air-emission-permits",
+    "name": "Zhytomyr Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Житомирська ОДА — дозволи на викиди в повітря",
+    "publisher": "Zhytomyr Oblast State Administration (Житомирська ОДА)",
+    "publisher_uk": "Житомирська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/15a1cb0b-ba85-4a4f-83a9-1d6de5000e97",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=3cd2c403-26b0-403b-a7f8-45ca61026f5e",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Zhytomyr region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Дозволи на викиди житомирських підприємств з ЄДРПОУ й строком дії — ліди для фільтрації та моніторингу повітря, перевірка контрагентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "zhytomyr"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "3cd2c403-26b0-403b-a7f8-45ca61026f5e",
+        "resource": {
+          "name_contains": "download/permision"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "applicantId",
+      "objectName",
+      "number",
+      "group",
+      "issuedDate",
+      "validThrough",
+      "cancellation",
+      "addressAdminUnitL3",
+      "addressPostName"
+    ],
+    "notes": "Permits issued since 2025 (~230). applicantId = EDRPOU; uid = register number 'YYYY-NNNN'. The selector matches '/download/permision' so it skips structure_permision.csv.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(regexp_replace(objectName, '\"\\s+([^\"]*?)\\s+\"', '\"\\1\"', 'g')), 'сільськогосподарське\\s+товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'СТОВ', 'gi'), 'товариство\\s+з\\s+обмеженою\\s+відповідальн[а-яіїєґ]+', 'ТОВ', 'gi'), 'товариство\\s+з\\s+додатковою\\s+відповідальн[а-яіїєґ]+', 'ТДВ', 'gi'), 'приватне\\s+акціонерне\\s+товариство', 'ПрАТ', 'gi'), 'публічне\\s+акціонерне\\s+товариство', 'ПАТ', 'gi'), 'акціонерне\\s+товариство', 'АТ', 'gi'), 'комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'gi'), 'комунальне\\s+підприємство', 'КП', 'gi'), 'приватне\\s+підприємство', 'ПП', 'gi'), 'державне\\s+підприємство', 'ДП', 'gi'), 'фермерське\\s+господарство', 'ФГ', 'gi'), '\\s+', ' ', 'g')"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(addressPostName) || coalesce(', ' || NULLIF(trim(addressAdminUnitL3), ''), '')",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "issuedDate",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN validThrough ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(validThrough, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(validThrough, 10) AS DATE), '%Y-%m-%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        },
+        {
+          "key": "group",
+          "expr": "CASE replace(replace(trim(\"group\"), 'І', 'I'), 'i', 'I') WHEN '1' THEN 'I' WHEN 'I' THEN 'I' WHEN '2' THEN 'II' WHEN 'II' THEN 'II' WHEN '3' THEN 'III' WHEN 'III' THEN 'III' END || ' група'",
+          "label": {
+            "uk": "Група об'єкта",
+            "en": "Site group"
+          }
+        }
+      ],
+      "where": "issuedDate <= current_date",
+      "order_by": "issuedDate DESC"
+    }
+  },
+  {
+    "id": "rivne-oda-air-emission-permits",
+    "name": "Rivne Regional Administration — permits for air emissions from stationary sources",
+    "name_uk": "Рівненська ОДА — дозволи на викиди в повітря",
+    "publisher": "Rivne Oblast State Administration (Рівненська ОДА)",
+    "publisher_uk": "Рівненська обласна державна адміністрація",
+    "category": "environment",
+    "subcategory": "air-emission-permits",
+    "website": "https://data.gov.ua/dataset/07bbd767-f860-442f-b53e-5739d2c7128e",
+    "docs_url": "https://data.gov.ua/api/3/action/package_show?id=4561f7c1-b589-4270-8a63-aac569e0f5a5",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which enterprises in Rivne region received a permit to emit pollutants from stationary sources — operator EDRPOU, site and permit validity — a lead list for air-filtration, monitoring and environmental-consulting firms and a compliance check on suppliers.",
+    "business_value_uk": "Рівненщина: хто з підприємств має дозвіл на викиди, де майданчик і до коли діє — для продажу очисного обладнання й екоаудиту постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "air",
+      "emission-permits",
+      "permits",
+      "pollution",
+      "edrpou",
+      "rivne"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4561f7c1-b589-4270-8a63-aac569e0f5a5",
+        "resource": {
+          "name_contains": "perelik_dozvoliv"
+        }
+      },
+      "key": [
+        "Number_permission"
+      ]
+    },
+    "sample_fields": [
+      "Identification_number",
+      "Name_subject",
+      "Type_subject",
+      "Number_permission",
+      "Date_permission",
+      "Type_permission",
+      "Period_permission",
+      "Group_subject",
+      "District_subject",
+      "Name_settlement"
+    ],
+    "notes": "Permits issued in the latest period (~30 in Q1 2026). Identification_number = EDRPOU.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "organization",
+        "expr": "CASE WHEN Type_subject IN ('null', '') OR Type_subject IS NULL THEN '' ELSE trim(Type_subject) || ' ' END || trim(replace(replace(replace(Name_subject, '„', '«'), '”', '»'), '\"', ''))"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "trim(Name_settlement) || coalesce(', ' || NULLIF(trim(District_subject), '') || ' р-н', '')",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "date": {
+        "key": "issued",
+        "expr": "Date_permission",
+        "label": {
+          "uk": "Дозвіл видано",
+          "en": "Permit issued"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "valid",
+          "expr": "CASE WHEN Type_permission ILIKE 'необм%' THEN 'безстроково' ELSE CASE WHEN Period_permission ILIKE 'необм%' THEN 'безстроково' WHEN TRY_CAST(left(Period_permission, 10) AS DATE) IS NOT NULL THEN strftime(TRY_CAST(left(Period_permission, 10) AS DATE), '%Y-%m-%d') END END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          }
+        },
+        {
+          "key": "group",
+          "expr": "CASE replace(replace(trim(Group_subject), 'І', 'I'), 'i', 'I') WHEN '1' THEN 'I' WHEN 'I' THEN 'I' WHEN '2' THEN 'II' WHEN 'II' THEN 'II' WHEN '3' THEN 'III' WHEN 'III' THEN 'III' END || ' група'",
+          "label": {
+            "uk": "Група об'єкта",
+            "en": "Site group"
+          }
+        }
+      ],
+      "where": "Date_permission <= current_date",
+      "order_by": "Date_permission DESC"
+    }
+  },
+  {
+    "id": "climatetrace-ukraine-industrial-emitters",
+    "name": "Climate TRACE — facility-level greenhouse-gas estimates for Ukrainian power plants, mines, steel, cement and refineries",
+    "name_uk": "Climate TRACE — викиди CO₂ великих підприємств",
+    "publisher": "Climate TRACE coalition",
+    "publisher_uk": "Коаліція Climate TRACE",
+    "category": "environment",
+    "subcategory": "ghg-emissions",
+    "website": "https://climatetrace.org/",
+    "docs_url": "https://api.climatetrace.org/v6/swagger/index.html",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Satellite- and model-based CO2e estimates, capacity and utilization for ~140 named Ukrainian plants and mines — independent emissions numbers for CBAM exposure, ESG screening and competitor capacity tracking.",
+    "business_value_uk": "Супутникові оцінки CO2e, потужність і завантаження ~140 українських заводів і шахт — незалежні цифри для CBAM, ESG і аналізу конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly model releases",
+    "tags": [
+      "ghg",
+      "co2",
+      "facilities",
+      "steel",
+      "cement",
+      "power",
+      "coal",
+      "cbam"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.climatetrace.org/v6/assets",
+      "params": {
+        "countries": "UKR",
+        "sectors": "power,manufacturing,mineral-extraction,fossil-fuel-operations",
+        "limit": "1000"
+      },
+      "records_path": "assets",
+      "key": [
+        "Id"
+      ],
+      "transform": {
+        "drop": [
+          "Thumbnail",
+          "Confidence"
+        ]
+      }
+    },
+    "sample_fields": [
+      "Id",
+      "Name",
+      "Sector",
+      "AssetType",
+      "EmissionsSummary",
+      "Owners",
+      "SectorRanks",
+      "Centroid"
+    ],
+    "notes": "sectors takes the top-level sector names (power, manufacturing, mineral-extraction, fossil-fuel-operations, waste, …); the sub-sector names are ignored. EmissionsSummary is a list with the latest-year co2e_100yr quantity (t), capacity and activity; Centroid.Geometry = [lon, lat]. Thumbnail (a Mapbox URL) and the bulky Confidence block are dropped. Adding 'waste' brings ~520 wastewater/landfill assets.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "Name",
+        "expr": "CASE WHEN Name = 'Ukraine_OtherBasins_OtherResources' THEN 'Інші родовища та мережі України (сукупно)' WHEN Name = 'Ukraine' THEN 'Хімічні підприємства України (сукупно)' WHEN Name LIKE 'Starobeshev%' THEN 'Старобешівська ТЕС' WHEN Name LIKE 'Zuevskaya%' THEN 'Зуївська ТЕС' WHEN Name LIKE 'ArcelorMittal%' THEN 'АрселорМіттал Кривий Ріг' WHEN Name LIKE '%Zaporizhstal%' THEN 'Запоріжсталь' WHEN Name LIKE 'Nikolayev Alumina%' THEN 'Миколаївський глиноземний завод' WHEN Name LIKE '%Kametstal' THEN 'Камет-Сталь' WHEN Name LIKE 'Yenakiieve%' THEN 'Єнакіївський меткомбінат' WHEN Name LIKE 'Alchevsk%' THEN 'Алчевський меткомбінат' WHEN Name LIKE '%Ilyich%' THEN 'ММК імені Ілліча' WHEN Name LIKE 'Heroes of Space%' THEN 'Шахта «Героїв космосу»' WHEN Name LIKE 'Kyiv CHP-5%' THEN 'Київська ТЕЦ-5' WHEN Name LIKE '% Coal Mine' THEN 'Шахта ' || replace(Name, ' Coal Mine', '') WHEN Name LIKE '% power station' THEN 'Електростанція ' || replace(Name, ' power station', '') ELSE trim(Name) END"
+      },
+      "subtitle": {
+        "key": "Sector",
+        "expr": "CASE Sector WHEN 'iron-and-steel' THEN 'Металургія' WHEN 'coal-mining' THEN 'Видобуток вугілля' WHEN 'textiles-leather-apparel' THEN 'Текстиль і одяг' WHEN 'iron-mining' THEN 'Видобуток залізної руди' WHEN 'cement' THEN 'Цемент' WHEN 'food-beverage-tobacco' THEN 'Харчова промисловість' WHEN 'oil-and-gas-refining' THEN 'Нафтопереробка' WHEN 'aluminum' THEN 'Алюміній' WHEN 'oil-and-gas-transport' THEN 'Транспорт нафти й газу' WHEN 'chemicals' THEN 'Хімія' WHEN 'oil-and-gas-production' THEN 'Видобуток нафти й газу' WHEN 'electricity-generation' THEN 'Електростанції' WHEN 'petrochemical-steam-cracking' THEN 'Нафтохімія' END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Sector"
+        }
+      },
+      "value": {
+        "key": "EmissionsSummary",
+        "expr": "(list_filter(EmissionsSummary, lambda e: e.Gas = 'co2e_100yr')[1].EmissionsQuantity) / 1000",
+        "label": {
+          "uk": "Викиди парникових газів",
+          "en": "Greenhouse gas emissions"
+        },
+        "format": "number",
+        "unit": "тис. т CO₂-екв.",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "Owners",
+          "expr": "list_transform([NULLIF(array_to_string(list_distinct(list_transform(Owners, lambda o: trim(o.CompanyName))), ', '), '')], lambda o: CASE WHEN o IS NULL THEN NULL WHEN o ILIKE '%Pavlogradugol%' THEN 'ДТЕК Павлоградвугілля' WHEN o ILIKE 'Energy of Donbass%' THEN 'Енергія Донбасу' WHEN o ILIKE 'Centrenergo%' THEN 'Центренерго' WHEN o ILIKE 'Naftogaz%' THEN 'Нафтогаз України' WHEN o ILIKE 'Kyivteploenergo%' THEN 'Київтеплоенерго' WHEN o ILIKE '%Vostokugol%' THEN 'Востоквугілля' WHEN o ILIKE 'Mariupol%Illicha%' THEN NULL WHEN lower(Name) LIKE '%' || lower(split_part(replace(o, '-', ' '), ' ', 1)) || '%' THEN NULL ELSE o END)[1]",
+          "label": {
+            "uk": "Власник",
+            "en": "Owner"
+          }
+        }
+      ],
+      "where": "list_filter(EmissionsSummary, lambda e: e.Gas = 'co2e_100yr')[1].EmissionsQuantity > 0",
+      "order_by": "list_filter(EmissionsSummary, lambda e: e.Gas = 'co2e_100yr')[1].EmissionsQuantity DESC"
+    }
+  }
+]

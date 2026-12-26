@@ -1,0 +1,2920 @@
+[
+  {
+    "id": "ogp-form1-criminal-offences-national",
+    "name": "Unified Report on Criminal Offenses (Form 1) - Ukraine, latest month",
+    "name_uk": "Злочинність в Україні — щомісячний звіт",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://data.gov.ua/dataset/a3fb85ad-56dc-496e-921a-9bc72f3a2e7a",
+    "docs_url": "https://gp.gov.ua/ua/posts/pro-zareyestrovani-kriminalni-pravoporushennya-ta-rezultati-yih-dosudovogo-rozsliduvannya-2",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many crimes were registered, solved and sent to court nationwide, by severity, place (city / village / public places) and crime type (theft, fraud, robbery...), plus victims and material damage - the baseline for any crime-risk estimate.",
+    "business_value_uk": "Злочини по країні — зареєстровані, розкриті, передані до суду — за видом і місцем, з потерпілими й збитками: база для оцінки ризиків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, 4th-8th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "form-1",
+      "criminal-offences",
+      "theft",
+      "fraud",
+      "national"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "tableName",
+      "metricCode",
+      "metricName",
+      "value",
+      "level1",
+      "level2",
+      "level3",
+      "row_num"
+    ],
+    "notes": "Values are cumulative since 1 January of the year up to the month in period. Since December 2026 the publisher keeps one JSON file with every month since 2018 (cells describe the form, reports hold the numbers); the recipe reads the newest report. Long format: one row per (tableCode, subtable, row_num, metricCode) cell. ~41k cells per release, ~105 MB file, downloaded only when the dataset changes. Sections: 1 all offences (tables 1.1-1.22, one per Criminal Code chapter: subtable_name says which), 3 SBU, 4 BEB (economic security), 5 DBR, 6 NABU, 7 victims, 8 material damage and recovery, 9 offences of past years. A chapter's own total is its row_num 1.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a3fb85ad-56dc-496e-921a-9bc72f3a2e7a",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        },
+        "layout": "form-reports"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.subtableIndex": "subtable",
+          "dimensions.subtableName": "subtable_name",
+          "rowNum": "row_num"
+        }
+      },
+      "key": [
+        "tableCode",
+        "subtable",
+        "row_num",
+        "metricCode"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN level2 IS NULL THEN 'Усі кримінальні правопорушення' ELSE regexp_replace(trim(level2), '\\s+', ' ', 'g') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspects",
+          "expr": "(SELECT x.value FROM t_ogp_form1_criminal_offences_national x WHERE x.rowid = t_ogp_form1_criminal_offences_national.rowid + 1 AND x.metricCode = 'm2')",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "court",
+          "expr": "(SELECT x.value FROM t_ogp_form1_criminal_offences_national x WHERE x.rowid = t_ogp_form1_criminal_offences_national.rowid + 6 AND x.metricCode = 'm7')",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "tableCode = '1' AND metricCode = 'm1' AND level3 IS NULL AND ( (level1 = 'за видами правопорушень' AND level2 NOT LIKE 'з рядка%' AND level2 NOT LIKE 'злочини (%' AND level2 NOT LIKE 'проступки (%') OR (level1 = 'Усього кримінальних правопорушень' AND level2 IS NULL AND row_num = '1' AND rowid = (SELECT min(rowid) FROM t_ogp_form1_criminal_offences_national)) )",
+      "order_by": "value DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ogp-form5-offences-at-enterprises-by-kved",
+    "name": "Criminal offenses at enterprises by type of economic activity (Form 5) - Ukraine, latest month",
+    "name_uk": "Злочини на підприємствах за галузями",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://data.gov.ua/dataset/c90915f9-117d-44d4-bf13-920347125225",
+    "docs_url": "https://gp.gov.ua/ua/posts/pro-kriminalni-pravoporushennya-vchineni-na-pidpriyemstvah-v-ustanovah-organizaciyah-za-vidami-ekonomichnoyi-diyalnosti-2",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Crimes committed at companies broken down by KVED industry (retail, manufacturing, construction, agriculture...), with suspects and material damage - the fraud / theft / embezzlement risk profile of your own sector.",
+    "business_value_uk": "Злочини на підприємствах за галузями КВЕД з підозрюваними й збитками — профіль ризиків шахрайства, крадіжок і розтрат саме у вашій сфері.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, 4th-8th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "form-5",
+      "kved",
+      "industry",
+      "enterprises",
+      "fraud",
+      "embezzlement"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "tableName",
+      "metricCode",
+      "metricName",
+      "value",
+      "level1",
+      "level2",
+      "row_num"
+    ],
+    "notes": "Values are cumulative since 1 January of the year up to the month in period. Since December 2026 the publisher keeps one JSON file with every month since 2018 (cells describe the form, reports hold the numbers); the recipe reads the newest report. Long format: one row per (tableCode, subtable, row_num, metricCode) cell. ~11k cells per release. Tables: 1 all offences by KVED section/division, 1.1 felonies, 1.2 misdemeanours, 2.x suspects by KVED, 3.x offences by KVED differentiated by Criminal Code article, 4 material damage by KVED. level1 = KVED section, level2 = KVED division. The publisher's file has no report for some months (July-September 2026).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "c90915f9-117d-44d4-bf13-920347125225",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        },
+        "layout": "form-reports"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.subtableIndex": "subtable",
+          "dimensions.subtableName": "subtable_name",
+          "rowNum": "row_num"
+        }
+      },
+      "key": [
+        "tableCode",
+        "subtable",
+        "row_num",
+        "metricCode"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN level1 LIKE 'Усього%' THEN 'Усі види діяльності' ELSE trim(level1) END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "property",
+          "expr": "(SELECT x.value FROM t_ogp_form5_offences_at_enterprises_by_kved x WHERE x.rowid = t_ogp_form5_offences_at_enterprises_by_kved.rowid + 1 AND x.metricCode = 'm2')",
+          "label": {
+            "uk": "Проти власності",
+            "en": "Against property"
+          },
+          "format": "number"
+        },
+        {
+          "key": "damage",
+          "expr": "(SELECT x.value * 1000 FROM t_ogp_form5_offences_at_enterprises_by_kved x WHERE x.rowid = t_ogp_form5_offences_at_enterprises_by_kved.rowid + 25 AND x.metricCode = 'm26')",
+          "label": {
+            "uk": "Встановлено збитків",
+            "en": "Damage established"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "recovered",
+          "expr": "(SELECT x.value * 1000 FROM t_ogp_form5_offences_at_enterprises_by_kved x WHERE x.rowid = t_ogp_form5_offences_at_enterprises_by_kved.rowid + 27 AND x.metricCode = 'm28')",
+          "label": {
+            "uk": "Відшкодовано",
+            "en": "Recovered"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "tableCode = '1' AND metricCode = 'm1' AND level2 IS NULL AND regexp_matches(row_num, '^\\d+$')",
+      "order_by": "value DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "ogp-form2-persons-who-committed-offences",
+    "name": "Unified Report on persons who committed criminal offenses (Form 2) - Ukraine, latest month",
+    "name_uk": "Хто вчиняє злочини — звіт про осіб",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://data.gov.ua/dataset/09ac0204-8dde-4124-8f90-eac8f6952474",
+    "docs_url": "https://gp.gov.ua/ua/posts/pro-osib-yaki-vchinili-kriminalni-pravoporushennya-2",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Who the suspects are - age, employment status, repeat offenders, officials - by crime type; shows how often employees and company officers end up as suspects in property and economic crimes.",
+    "business_value_uk": "Портрет підозрюваних — вік, зайнятість, рецидив, посада — за видами злочинів: як часто працівники й керівники стають фігурантами справ.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, 4th-8th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "form-2",
+      "offenders",
+      "suspects",
+      "national"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "tableName",
+      "metricCode",
+      "metricName",
+      "value",
+      "level1",
+      "level2",
+      "level3",
+      "row_num"
+    ],
+    "notes": "Values are cumulative since 1 January of the year up to the month in period. Since December 2026 the publisher keeps one JSON file with every month since 2018 (cells describe the form, reports hold the numbers); the recipe reads the newest report. Long format: one row per (tableCode, subtable, row_num, metricCode) cell. Counts persons, not cases. Largest of the files (~120 MB): ~52k cells per release, so the 50k-record cap leaves out the last ~1,600 cells (the end of table 6, misdemeanour offenders).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "09ac0204-8dde-4124-8f90-eac8f6952474",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        },
+        "layout": "form-reports"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.subtableIndex": "subtable",
+          "dimensions.subtableName": "subtable_name",
+          "rowNum": "row_num"
+        }
+      },
+      "key": [
+        "tableCode",
+        "subtable",
+        "row_num",
+        "metricCode"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "group",
+        "expr": "CASE WHEN row_num = '1' THEN 'Усі особи' ELSE regexp_replace(regexp_replace(trim(level1), '\\s*\\(р\\..*$', ''), '\\s+', ' ', 'g') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Повідомлено про підозру",
+          "en": "Suspects"
+        },
+        "format": "number",
+        "unit": "осіб"
+      },
+      "meta": [
+        {
+          "key": "custody",
+          "expr": "(SELECT x.value FROM t_ogp_form2_persons_who_committed_offences x WHERE x.rowid = t_ogp_form2_persons_who_committed_offences.rowid + 5 AND x.metricCode = 'm6')",
+          "label": {
+            "uk": "Під вартою",
+            "en": "In custody"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "tableCode = '1' AND metricCode = 'm1' AND level2 IS NULL AND level3 IS NULL AND (row_num = '1' OR level1 LIKE 'Кримінальні правопорушення проти%' OR level1 LIKE 'Кримінальні правопорушення у сфері%')",
+      "order_by": "value DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ogp-form1kib-cybercrime",
+    "name": "Cybercrime report (Form 1-KIB) - Ukraine, latest month",
+    "name_uk": "Кіберзлочини — звіт прокуратури",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://data.gov.ua/dataset/dd289ad8-3cba-460a-bc1d-43e4a333b6c0",
+    "docs_url": "https://www.gp.gov.ua/ua/posts/pro-rezultati-diyalnosti-organiv-pravoporyadku-shodo-stanu-zapobigannya-ta-protidiyi-pravoporushennyam-yaki-vchineno-u-sferi-kiberbezpeki-kiberzlochini",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Registered cybercrimes (online fraud, unauthorized access, card fraud) by Criminal Code article and investigating agency - the size of the online-fraud threat to e-commerce and fintech.",
+    "business_value_uk": "Кіберзлочини — онлайн-шахрайство, злами, карткові махінації — за статтями КК і відомствами: масштаб загрози для е-комерції та фінтеху.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, 4th-8th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "cybercrime",
+      "online-fraud",
+      "form-1-kib"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "metricName",
+      "value",
+      "breakdownCode",
+      "breakdownName",
+      "article_code",
+      "article_name",
+      "level1",
+      "level2"
+    ],
+    "notes": "Values are cumulative since 1 January of the year up to the month in period. Since December 2026 the publisher keeps one JSON file with every month since 2018 (cells describe the form, reports hold the numbers); the recipe reads the newest report. Long format: one row per (tableCode, subtable, row_num, metricCode) cell. ~600 cells per release, years 2025 on. Counts cases, offences and people side by side: level1 and metricName say which.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "dd289ad8-3cba-460a-bc1d-43e4a333b6c0",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        },
+        "layout": "form-reports"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.subtableIndex": "subtable",
+          "dimensions.subtableName": "subtable_name",
+          "rowNum": "row_num"
+        }
+      },
+      "key": [
+        "tableCode",
+        "subtable",
+        "row_num",
+        "metricCode"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN level2 IS NULL THEN 'Усі кіберзлочини' WHEN level3 = 'із застосуванням фішингу' THEN 'Шахрайство із застосуванням фішингу' ELSE upper(left(regexp_replace(trim(level2), '^про\\s+', ''), 1)) || substr(regexp_replace(trim(level2), '^про\\s+', ''), 2) END",
+        "label": {
+          "uk": "Кіберзлочин",
+          "en": "Cybercrime"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspects",
+          "expr": "(SELECT x.value FROM t_ogp_form1kib_cybercrime x WHERE x.rowid = t_ogp_form1kib_cybercrime.rowid + 1 AND x.metricCode = 'm4')",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "tableCode = '2' AND metricCode = 'm3' AND ( (level2 IS NULL AND level1 LIKE 'Усього%') OR (level3 IS NULL AND level2 NOT LIKE 'досудове%' AND level2 NOT LIKE 'з рядк%' AND level2 <> 'Інші') OR level3 = 'із застосуванням фішингу')",
+      "order_by": "value DESC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ogp-form1dn-domestic-violence",
+    "name": "Domestic-violence offenses report (Form 1-DN) - Ukraine, latest month",
+    "name_uk": "Домашнє насильство — звіт прокуратури",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://data.gov.ua/dataset/2e78086e-2e51-4b45-90f5-d18872cc8827",
+    "docs_url": "https://www.gp.gov.ua/ua/posts/pro-rezultati-diyalnosti-organiv-pravoporyadku-shodo-stanu-zapobigannya-ta-protidiyi-pravoporushennyam-pov-yazanim-z-domashnim-nasilstvom",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Domestic-violence criminal cases and outcomes nationally - input for HR, workplace-safety and social-service planning.",
+    "business_value_uk": "Кримінальні справи про домашнє насильство та їх результати по країні — дані для HR, безпеки на роботі й планування соціальних послуг.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, 4th-8th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "domestic-violence",
+      "form-1-dn"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "metricName",
+      "value",
+      "breakdownCode",
+      "breakdownName",
+      "level1",
+      "level2",
+      "level3"
+    ],
+    "notes": "Values are cumulative since 1 January of the year up to the month in period. Since December 2026 the publisher keeps one JSON file with every month since 2018 (cells describe the form, reports hold the numbers); the recipe reads the newest report. Long format: one row per (tableCode, subtable, row_num, metricCode) cell. ~4.3k cells per release, years 2024 on. Tables 1 and 1.1 count offences, 2 offenders, 3 victims and child witnesses, 4 outcomes by article.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "2e78086e-2e51-4b45-90f5-d18872cc8827",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        },
+        "layout": "form-reports"
+      },
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.subtableIndex": "subtable",
+          "dimensions.subtableName": "subtable_name",
+          "rowNum": "row_num"
+        }
+      },
+      "key": [
+        "tableCode",
+        "subtable",
+        "row_num",
+        "metricCode"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN level2 IS NULL THEN 'Усі правопорушення, пов''язані з домашнім насильством' ELSE regexp_replace(trim(level2), '\\s+', ' ', 'g') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspects",
+          "expr": "(SELECT x.value FROM t_ogp_form1dn_domestic_violence x WHERE x.rowid = t_ogp_form1dn_domestic_violence.rowid + 1 AND x.metricCode = 'm2')",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "court",
+          "expr": "(SELECT x.value FROM t_ogp_form1dn_domestic_violence x WHERE x.rowid = t_ogp_form1dn_domestic_violence.rowid + 6 AND x.metricCode = 'm7')",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "tableCode = '1' AND metricCode = 'm1' AND level3 IS NULL AND value IS NOT NULL AND (level2 IS NULL OR level2 LIKE '%ст. %' OR level2 = 'Інші')",
+      "order_by": "value DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ogp-formp-prosecution-activity",
+    "name": "Report on the work of prosecution bodies (Form P) - Ukraine, latest half-year",
+    "name_uk": "Робота прокуратури — справи в інтересах держави",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "legal",
+    "subcategory": "prosecution-statistics",
+    "website": "https://data.gov.ua/dataset/866cf015-08e1-43e1-b7ef-5ab687fff1af",
+    "docs_url": "https://new.gp.gov.ua/ua/posts/pro-robotu-organiv-prokuraturi-2",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Prosecutors' own activity: indictments, procedural supervision, and representation of state interests in commercial courts (claims against companies over land, property and budget money) - shows where the state litigates against business.",
+    "business_value_uk": "Робота прокуратури, зокрема позови держави до компаній у господарських судах щодо землі, майна й бюджету, — де держава судиться з бізнесом.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "semi-annual / quarterly",
+    "tags": [
+      "prosecutor",
+      "form-p",
+      "prosecution",
+      "state-interests",
+      "commercial-courts"
+    ],
+    "sample_fields": [
+      "tableCode",
+      "tableName",
+      "metricCode",
+      "metricName",
+      "value",
+      "level1",
+      "level2",
+      "level3",
+      "row_num"
+    ],
+    "notes": "Values are cumulative since 1 January of the current year up to the latest reported month (the resource name says which month, e.g. 'Форма 1 (серпень 2026).json'); the file carries no per-row period, so the typed table always holds the latest release. Long format: one row per (table, row, metric) cell. Published per half-year/9 months/year (forma_p_6m_2026.json); the resource list also has a multi-year forma_p.json panel with a different structure that this entry skips (it takes the last JSON resource).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "866cf015-08e1-43e1-b7ef-5ab687fff1af",
+        "resource": {
+          "format": "JSON",
+          "index": -1
+        }
+      },
+      "records_path": "observations",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "dimensions.level1Name": "level1",
+          "dimensions.level2Name": "level2",
+          "dimensions.level3Name": "level3",
+          "dimensions.level4Name": "level4",
+          "dimensions.level5Name": "level5",
+          "dimensions.rowNum": "row_num",
+          "dimensions.articleCode": "article_code",
+          "dimensions.articleName": "article_name"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "area",
+        "expr": "CASE WHEN level1 = 'УСЬОГО' AND level2 IS NULL THEN 'Усі справи в інтересах держави' ELSE upper(left(trim(level2), 1)) || substr(trim(level2), 2) END",
+        "label": {
+          "uk": "Напрям",
+          "en": "Area"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Справ",
+          "en": "Cases"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "claimed",
+          "expr": "(SELECT x.value * 1000 FROM t_ogp_formp_prosecution_activity x WHERE x.rowid = t_ogp_formp_prosecution_activity.rowid + 1 AND x.metricCode = 'm2')",
+          "label": {
+            "uk": "Сума позовів",
+            "en": "Claim amount"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "won",
+          "expr": "(SELECT x.value FROM t_ogp_formp_prosecution_activity x WHERE x.rowid = t_ogp_formp_prosecution_activity.rowid + 6 AND x.metricCode = 'm7')",
+          "label": {
+            "uk": "Задоволено позовів",
+            "en": "Claims granted"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "tableCode = '1' AND metricCode = 'm1' AND level3 IS NULL AND ( level1 = 'УСЬОГО' OR (level1 = 'За сферами захисту' AND level2 IS NOT NULL AND level2 <> 'інші') OR (level1 = 'з рядка 1:' AND level2 LIKE 'У%сфері%'))",
+      "order_by": "rowid ASC",
+      "limit": 15
+    }
+  },
+  {
+    "id": "ogp-dashboard-business-cases-monthly",
+    "name": "Prosecutor General's Office dashboard - criminal cases concerning business: registered, closed, pending, sent to court (monthly)",
+    "name_uk": "Кримінальні справи щодо бізнесу — щомісяця",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "legal",
+    "subcategory": "business-criminal-cases",
+    "website": "https://dashboard.gp.gov.ua/?section=key-indicators&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Monthly count of criminal cases the Prosecutor General flags as concerning companies (as suspects or victims) - a direct gauge of law-enforcement pressure on business and how many cases get closed vs. stay open.",
+    "business_value_uk": "Щомісячна кількість кримінальних справ щодо компаній — підозрюваних чи потерпілих — і скільки закрито: прямий індикатор тиску силовиків.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "business-pressure",
+      "criminal-cases",
+      "prosecutor",
+      "dashboard",
+      "monthly"
+    ],
+    "sample_fields": [
+      "label",
+      "points"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. One record per series ('Зареєстровано', 'Закрито', 'Перебуває у провадженні', 'Скеровано до суду...'); points = list of {x: month start, y: count, delta, trend} for the last months (unnest(points) in SQL).",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/key-indicators",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.2.charts.0.data.sets",
+      "key": [
+        "label"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "CASE WHEN trim(label) LIKE 'Скеровано до суду%' THEN 'Скеровано до суду' ELSE (upper(left(trim(label), 1)) || substr(trim(label), 2)) END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "points[-1].y",
+        "label": {
+          "uk": "Останній місяць",
+          "en": "Latest month"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "points[-2].y",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_CAST(points[-1].x AS DATE))] || ' ' || year(TRY_CAST(points[-1].x AS DATE)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "len(points) > 0",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "ogp-dashboard-business-cases-damages-monthly",
+    "name": "Prosecutor General's Office dashboard - damages established and recovered in business-related criminal cases (UAH thousand, monthly)",
+    "name_uk": "Збитки державі у справах щодо бізнесу",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "legal",
+    "subcategory": "business-criminal-cases",
+    "website": "https://dashboard.gp.gov.ua/?section=key-indicators&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Money at stake in business-related criminal cases: damage to the state established by investigators, amounts recovered and civil claims filed each month (thousand UAH).",
+    "business_value_uk": "Гроші на кону в справах щодо бізнесу: встановлені слідством збитки державі, відшкодовані суми й цивільні позови щомісяця.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "business-pressure",
+      "damages",
+      "civil-claims",
+      "prosecutor",
+      "dashboard"
+    ],
+    "sample_fields": [
+      "label",
+      "points"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. Three series with monthly points; values in UAH thousand.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/key-indicators",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.7.charts.0.data.sets",
+      "key": [
+        "label"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "CASE WHEN trim(label) LIKE 'Встановлені у ході досудового розслідування збитки%' THEN 'Встановлено збитків державі й громадам' WHEN trim(label) LIKE 'Відшкодовано збитків%' THEN 'Відшкодовано збитків' WHEN trim(label) LIKE 'Пред''явлено цивільний позов%' THEN 'Пред''явлено цивільних позовів' ELSE regexp_replace(trim(label), ',?\\s*тис\\.\\s*грн\\.?$', '') END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "points[-1].y * 1000",
+        "label": {
+          "uk": "Останній місяць",
+          "en": "Latest month"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "points[-2].y * 1000",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_CAST(points[-1].x AS DATE))] || ' ' || year(TRY_CAST(points[-1].x AS DATE)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "len(points) > 0",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "ogp-stoppressure-reports-by-region",
+    "name": "StopTysk (Stop Pressure) - business complaints about law-enforcement pressure by region",
+    "name_uk": "СтопТиск — скарги бізнесу на тиск за регіонами",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "business-pressure",
+    "website": "https://dashboard.gp.gov.ua/?section=stop-pressure&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "How many companies in each region complained to the Prosecutor General's 'StopTysk' portal about pressure from the police, tax authorities or security services: a regional map of how hostile law enforcement is to business.",
+    "business_value_uk": "Скарги бізнесу на тиск поліції, податкової чи СБУ за областями — регіональна карта того, наскільки правоохоронці ворожі до підприємців.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (portal counter)",
+    "tags": [
+      "business-pressure",
+      "stoptysk",
+      "region",
+      "oblast",
+      "complaints",
+      "prosecutor"
+    ],
+    "sample_fields": [
+      "id",
+      "label",
+      "value"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. 27 rows: 'primary' = complaints handled by the OGP itself, the rest are oblast ids (kyiv, kyiv-oblast, lviv-oblast...) with label (Ukrainian name) and value (cumulative count since the portal launched in 2025).",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/stop-pressure",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.6.charts.0.data.sets",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "CASE WHEN trim(label) = 'Офіс Генерального прокурора' THEN 'Офіс Генпрокурора (центр)' WHEN trim(label) LIKE '%область' THEN replace(trim(label), 'область', 'обл.') ELSE trim(label) END",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Скарг на тиск",
+          "en": "Pressure complaints"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "where": "label IS NOT NULL",
+      "order_by": "value DESC",
+      "limit": 30
+    }
+  },
+  {
+    "id": "ogp-stoppressure-reports-monthly",
+    "name": "StopTysk (Stop Pressure): business complaints received and reviewed each month",
+    "name_uk": "СтопТиск — скарги бізнесу на тиск щомісяця",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "business-pressure",
+    "website": "https://dashboard.gp.gov.ua/?section=stop-pressure&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Trend of business complaints about law-enforcement pressure received and reviewed by the Prosecutor General each month since the StopTysk portal opened.",
+    "business_value_uk": "Як щомісяця змінюється кількість скарг підприємців на тиск силовиків і скільки з них розглянуто — від самого запуску порталу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly points, counter updated continuously",
+    "tags": [
+      "business-pressure",
+      "stoptysk",
+      "complaints",
+      "prosecutor",
+      "monthly"
+    ],
+    "sample_fields": [
+      "label",
+      "points"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. Two series ('Отримано повідомлень', 'Розглянуто повідомлень'); points are cumulative monthly totals.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/stop-pressure",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.2.charts.0.data.sets",
+      "key": [
+        "label"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "CASE trim(label) WHEN 'Отримано повідомлень' THEN 'Отримано скарг' WHEN 'Розглянуто повідомлень' THEN 'Розглянуто скарг' ELSE upper(left(trim(label), 1)) || substr(trim(label), 2) END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "total",
+        "expr": "points[-1].y",
+        "label": {
+          "uk": "Усього від старту",
+          "en": "Total since launch"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "last_month",
+          "expr": "points[-1].y - points[-2].y",
+          "label": {
+            "uk": "За останній місяць",
+            "en": "Last month"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_CAST(points[-1].x AS DATE))] || ' ' || year(TRY_CAST(points[-1].x AS DATE)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "len(points) > 0",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "ogp-dashboard-business-property-arrest-petitions",
+    "name": "OGP dashboard - petitions to arrest (and to lift arrest of) property in business-related cases (monthly)",
+    "name_uk": "Арешти майна у справах щодо бізнесу",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "legal",
+    "subcategory": "business-criminal-cases",
+    "website": "https://dashboard.gp.gov.ua/?section=petitions-searches&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Monthly number of court petitions to freeze company property in criminal cases, how many were granted, refused or returned, and how often arrests were lifted: the asset-freeze risk for businesses.",
+    "business_value_uk": "Арешти майна компаній щомісяця: скільки клопотань задоволено, відхилено чи повернуто і як часто арешт знімають — ризик для ваших активів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "business-pressure",
+      "asset-arrest",
+      "court-petitions",
+      "prosecutor",
+      "dashboard"
+    ],
+    "sample_fields": [
+      "label",
+      "points"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. Eight series (arrest: total/granted/refused/returned; lifting arrest: total/granted/refused/returned) with monthly points back to October 2021.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/petitions-searches",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.7.charts.0.data.sets",
+      "key": [
+        "label"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "(upper(left(trim(label), 1)) || substr(trim(label), 2))",
+        "label": {
+          "uk": "Клопотання",
+          "en": "Petitions"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "list_filter(points, lambda p: p.y > 0)[-1].y",
+        "label": {
+          "uk": "Останні дані",
+          "en": "Latest data"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "list_filter(points, lambda p: p.y > 0)[-2].y",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_CAST(list_filter(points, lambda p: p.y > 0)[-1].x AS DATE))] || ' ' || year(TRY_CAST(list_filter(points, lambda p: p.y > 0)[-1].x AS DATE)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "len(list_filter(points, lambda p: p.y > 0)) > 0",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "ogp-dashboard-business-cases-court-verdicts",
+    "name": "OGP dashboard - business-related criminal cases in first-instance courts: indictments vs. verdicts (monthly)",
+    "name_uk": "Справи щодо бізнесу в судах: обвинувачення й вироки",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "legal",
+    "subcategory": "business-criminal-cases",
+    "website": "https://dashboard.gp.gov.ua/?section=first-instance&department=&article=&period=all",
+    "docs_url": "https://dashboard.gp.gov.ua/faq",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "How many business-related criminal cases reach first-instance courts with an indictment each month versus how many verdicts are delivered: the court backlog a company faces once charged.",
+    "business_value_uk": "Скільки бізнес-справ щомісяця йде до суду з обвинувальним актом і скільки вироків ухвалено — черга, яка чекає на обвинувачену компанію.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "business-pressure",
+      "courts",
+      "verdicts",
+      "indictments",
+      "prosecutor",
+      "dashboard"
+    ],
+    "sample_fields": [
+      "label",
+      "points"
+    ],
+    "notes": "Undocumented JSON behind the OGP public dashboard (dashboard.gp.gov.ua, bundle src/dashboard/service/api.js): POST {'period': '1m'|'3m'|'6m'|'12m'|'all', 'organizations': ['NPU'|'SBU'|'NABU'|'DBR'|'BEBU'], 'articles': [...]}. records_path is positional (charts.<row>.charts.<n>) - if OGP reorders the page the entry must be re-pointed. Two series with monthly points back to November 2020.",
+    "recipe": {
+      "kind": "http_json",
+      "method": "POST",
+      "url": "https://dashboard.gp.gov.ua/ext/chart-data/first-instance",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "period": "all"
+      },
+      "records_path": "charts.1.charts.0.data.sets",
+      "key": [
+        "label"
+      ],
+      "transform": {
+        "drop": [
+          "lineStyle",
+          "fillStyle",
+          "color",
+          "opacity"
+        ]
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "label",
+        "expr": "CASE WHEN trim(label) LIKE 'Кількість справ, по яких складено обвинувальний акт%' THEN 'Справ передано до суду з обвинуваченням' WHEN trim(label) LIKE 'Всього винесених вироків%' THEN 'Винесено вироків' ELSE (upper(left(trim(label), 1)) || substr(trim(label), 2)) END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "latest",
+        "expr": "points[-1].y",
+        "label": {
+          "uk": "Останній місяць",
+          "en": "Latest month"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "prev",
+          "expr": "points[-2].y",
+          "label": {
+            "uk": "Місяцем раніше",
+            "en": "Previous month"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "month",
+          "expr": "(['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][month(TRY_CAST(points[-1].x AS DATE))] || ' ' || year(TRY_CAST(points[-1].x AS DATE)))",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "len(points) > 0",
+      "order_by": "rowid ASC"
+    }
+  },
+  {
+    "id": "chernivtsi-oblast-prosecutor-form1-offences",
+    "name": "Chernivtsi region: registered criminal offenses by type (prosecutor Form 1), latest month",
+    "name_uk": "Злочинність у Чернівецькій області",
+    "publisher": "Chernivtsi regional prosecutor's office",
+    "publisher_uk": "Чернівецька обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/fd744e80-d46e-49e4-82c3-3ff5bd7558b0",
+    "docs_url": "https://data.gov.ua/organization/chernivetska-oblasna-prokuratura",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Crime level in Chernivtsi region by type (theft, fraud, robbery, economic crimes...), where it happens (cities vs. villages, public places) and how many cases are solved: a regional security-risk input for siting shops, warehouses and offices.",
+    "business_value_uk": "Злочинність на Буковині за видами — крадіжки, шахрайство, грабежі — і частка розкритих; врахуйте це, обираючи місце для магазину чи складу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-1"
+    ],
+    "sample_fields": [
+      "label_1",
+      "label_2",
+      "label_3",
+      "row_num",
+      "registered",
+      "suspicion_served",
+      "sent_to_court_total",
+      "closed_total"
+    ],
+    "notes": "Oblast prosecutor's own Form 1 export (same layout as the national XLSX on gp.gov.ua): sheet '1' = Section 1 (table 1.1 totals by gravity / place / weapon / victim type, then tables 1.2-1.22 per Criminal Code chapter and article, stacked in one sheet), header = the column-number row (row 6). Hierarchical labels sit in label_1..label_7. The sheet repeats its header and column-number rows between the stacked tables (row_num 'рядок' / 'Б'), so the numeric columns come out typed JSON: filter with TRY_CAST(row_num::VARCHAR AS INTEGER) IS NOT NULL and cast the values. Cumulative Jan-to-reporting-month. Dedicated Form 1 dataset; one XLSX appended per month, the last XLSX is the newest.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "fd744e80-d46e-49e4-82c3-3ff5bd7558b0",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_29"
+        ],
+        "rename": {
+          "А": "label_1",
+          "col_2": "label_2",
+          "col_3": "label_3",
+          "col_4": "label_4",
+          "col_5": "label_5",
+          "col_6": "label_6",
+          "col_7": "label_7",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "suspicion_served",
+          "3": "suspended_total",
+          "4": "suspended_suspect_ill",
+          "5": "suspended_suspect_whereabouts_unknown",
+          "6": "suspended_international_request",
+          "7": "sent_to_court_total",
+          "8": "sent_to_court_indictment",
+          "9": "sent_to_court_release_petition",
+          "10": "sent_to_court_medical_measures",
+          "11": "sent_to_court_educational_measures",
+          "12": "sent_to_court_other_petition",
+          "13": "by_repeat_offenders",
+          "14": "by_group",
+          "15": "by_intoxicated",
+          "16": "by_minors",
+          "17": "closed_total",
+          "18": "closed_no_offence",
+          "19": "closed_art284_p10",
+          "20": "pending_no_decision"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN rowid = 0 THEN 'Усі кримінальні правопорушення' ELSE regexp_replace(regexp_replace(trim(label_2), '\\s+', ' ', 'g'), '\\*$', '') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "expr": "TRY_CAST(registered AS INTEGER)",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(TRY_CAST(suspicion_served AS INTEGER), 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "sent_to_court_total",
+          "expr": "coalesce(TRY_CAST(sent_to_court_total AS INTEGER), 0)",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "(rowid = 0 OR (regexp_matches(label_2, 'ст\\.\\s?\\d') AND label_3 IS NULL)) AND TRY_CAST(registered AS INTEGER) > 0",
+      "order_by": "TRY_CAST(registered AS INTEGER) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "sumy-oblast-prosecutor-form1-offences",
+    "name": "Sumy region: registered criminal offenses by type (prosecutor Form 1), latest month",
+    "name_uk": "Злочинність у Сумській області",
+    "publisher": "Sumy regional prosecutor's office",
+    "publisher_uk": "Сумська обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/9269afda-5348-4631-ad77-b1fc0a625f59",
+    "docs_url": "https://data.gov.ua/organization/prokuratura-sumskoi-oblasti",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Crime level in Sumy region by type (theft, fraud, robbery, economic crimes...), where it happens (cities vs. villages, public places) and how many cases are solved: a regional security-risk input for siting shops, warehouses and offices.",
+    "business_value_uk": "Які злочини найчастіші на Сумщині, де стаються — у містах, селах, на вулицях — і скільки розкрито: безпекова оцінка до відкриття точки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-1"
+    ],
+    "sample_fields": [
+      "label_1",
+      "label_2",
+      "label_3",
+      "row_num",
+      "registered",
+      "suspicion_served",
+      "sent_to_court_total",
+      "closed_total"
+    ],
+    "notes": "Oblast prosecutor's own Form 1 export (same layout as the national XLSX on gp.gov.ua): sheet '1' = Section 1 (table 1.1 totals by gravity / place / weapon / victim type, then tables 1.2-1.22 per Criminal Code chapter and article, stacked in one sheet), header = the column-number row (row 6). Hierarchical labels sit in label_1..label_7. The sheet repeats its header and column-number rows between the stacked tables (row_num 'рядок' / 'Б'), so the numeric columns come out typed JSON: filter with TRY_CAST(row_num::VARCHAR AS INTEGER) IS NOT NULL and cast the values. Cumulative Jan-to-reporting-month. Dedicated Form 1 dataset; one XLSX appended per month (occasionally a month is uploaded twice).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9269afda-5348-4631-ad77-b1fc0a625f59",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_29"
+        ],
+        "rename": {
+          "А": "label_1",
+          "col_2": "label_2",
+          "col_3": "label_3",
+          "col_4": "label_4",
+          "col_5": "label_5",
+          "col_6": "label_6",
+          "col_7": "label_7",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "suspicion_served",
+          "3": "suspended_total",
+          "4": "suspended_suspect_ill",
+          "5": "suspended_suspect_whereabouts_unknown",
+          "6": "suspended_international_request",
+          "7": "sent_to_court_total",
+          "8": "sent_to_court_indictment",
+          "9": "sent_to_court_release_petition",
+          "10": "sent_to_court_medical_measures",
+          "11": "sent_to_court_educational_measures",
+          "12": "sent_to_court_other_petition",
+          "13": "by_repeat_offenders",
+          "14": "by_group",
+          "15": "by_intoxicated",
+          "16": "by_minors",
+          "17": "closed_total",
+          "18": "closed_no_offence",
+          "19": "closed_art284_p10",
+          "20": "pending_no_decision"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN rowid = 0 THEN 'Усі кримінальні правопорушення' ELSE regexp_replace(regexp_replace(trim(label_2), '\\s+', ' ', 'g'), '\\*$', '') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "expr": "TRY_CAST(registered AS INTEGER)",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(TRY_CAST(suspicion_served AS INTEGER), 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "sent_to_court_total",
+          "expr": "coalesce(TRY_CAST(sent_to_court_total AS INTEGER), 0)",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "(rowid = 0 OR (regexp_matches(label_2, 'ст\\.\\s?\\d') AND label_3 IS NULL)) AND TRY_CAST(registered AS INTEGER) > 0",
+      "order_by": "TRY_CAST(registered AS INTEGER) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "volyn-oblast-prosecutor-form1-offences",
+    "name": "Volyn region: registered criminal offenses by type (prosecutor Form 1), latest month",
+    "name_uk": "Злочинність у Волинській області",
+    "publisher": "Volyn regional prosecutor's office",
+    "publisher_uk": "Волинська обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/e0b46b3d-e43f-4812-b841-f31177962ef4",
+    "docs_url": "https://data.gov.ua/organization/volynska-oblasna-prokuratura",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Crime level in Volyn region by type (theft, fraud, robbery, economic crimes...), where it happens (cities vs. villages, public places) and how many cases are solved: a regional security-risk input for siting shops, warehouses and offices.",
+    "business_value_uk": "Кримінальна статистика Волині: крадіжки, шахрайство, грабежі, економічні злочини й розкриття — для вибору місця під офіс чи склад.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-1"
+    ],
+    "sample_fields": [
+      "label_1",
+      "label_2",
+      "label_3",
+      "row_num",
+      "registered",
+      "suspicion_served",
+      "sent_to_court_total",
+      "closed_total"
+    ],
+    "notes": "Oblast prosecutor's own Form 1 export (same layout as the national XLSX on gp.gov.ua): sheet '1' = Section 1 (table 1.1 totals by gravity / place / weapon / victim type, then tables 1.2-1.22 per Criminal Code chapter and article, stacked in one sheet), header = the column-number row (row 6). Hierarchical labels sit in label_1..label_7. The sheet repeats its header and column-number rows between the stacked tables (row_num 'рядок' / 'Б'), so the numeric columns come out typed JSON: filter with TRY_CAST(row_num::VARCHAR AS INTEGER) IS NOT NULL and cast the values. Cumulative Jan-to-reporting-month. Mixed dataset (forms 1, 1-DN, 1-KIB, 1-OZ, 2, 5 every month, 380+ files); the office uploads Form 1 last in each monthly batch, which is what the last-XLSX selector relies on - re-check if the order changes.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "e0b46b3d-e43f-4812-b841-f31177962ef4",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_29"
+        ],
+        "rename": {
+          "А": "label_1",
+          "col_2": "label_2",
+          "col_3": "label_3",
+          "col_4": "label_4",
+          "col_5": "label_5",
+          "col_6": "label_6",
+          "col_7": "label_7",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "suspicion_served",
+          "3": "suspended_total",
+          "4": "suspended_suspect_ill",
+          "5": "suspended_suspect_whereabouts_unknown",
+          "6": "suspended_international_request",
+          "7": "sent_to_court_total",
+          "8": "sent_to_court_indictment",
+          "9": "sent_to_court_release_petition",
+          "10": "sent_to_court_medical_measures",
+          "11": "sent_to_court_educational_measures",
+          "12": "sent_to_court_other_petition",
+          "13": "by_repeat_offenders",
+          "14": "by_group",
+          "15": "by_intoxicated",
+          "16": "by_minors",
+          "17": "closed_total",
+          "18": "closed_no_offence",
+          "19": "closed_art284_p10",
+          "20": "pending_no_decision"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN rowid = 0 THEN 'Усі кримінальні правопорушення' ELSE regexp_replace(regexp_replace(trim(label_2), '\\s+', ' ', 'g'), '\\*$', '') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "expr": "TRY_CAST(registered AS INTEGER)",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(TRY_CAST(suspicion_served AS INTEGER), 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "sent_to_court_total",
+          "expr": "coalesce(TRY_CAST(sent_to_court_total AS INTEGER), 0)",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "(rowid = 0 OR (regexp_matches(label_2, 'ст\\.\\s?\\d') AND label_3 IS NULL)) AND TRY_CAST(registered AS INTEGER) > 0",
+      "order_by": "TRY_CAST(registered AS INTEGER) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "kyiv-city-prosecutor-form1-offences",
+    "name": "Kyiv city: registered criminal offenses by type (prosecutor Form 1), latest month",
+    "name_uk": "Злочинність у Києві",
+    "publisher": "Kyiv city prosecutor's office",
+    "publisher_uk": "Київська міська прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/5c94bc78-02bb-4904-9f4a-b14bb684d0f6",
+    "docs_url": "https://data.gov.ua/organization/prokuratura-mista-kyieva",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Crime level in Kyiv city by type (theft, fraud, robbery, economic crimes...), where it happens (cities vs. villages, public places) and how many cases are solved - a regional security-risk input for siting shops, warehouses and offices.",
+    "business_value_uk": "Скільки й яких злочинів фіксують у столиці та яку частку розкривають — орієнтир безпеки для розміщення магазинів, складів і офісів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-1"
+    ],
+    "sample_fields": [
+      "label_1",
+      "label_2",
+      "label_3",
+      "row_num",
+      "registered",
+      "suspicion_served",
+      "sent_to_court_total",
+      "closed_total"
+    ],
+    "notes": "Oblast prosecutor's own Form 1 export (same layout as the national XLSX on gp.gov.ua): sheet '1' = Section 1 (table 1.1 totals by gravity / place / weapon / victim type, then tables 1.2-1.22 per Criminal Code chapter and article, stacked in one sheet), header = the column-number row (row 6). Hierarchical labels sit in label_1..label_7. The sheet repeats its header and column-number rows between the stacked tables (row_num 'рядок' / 'Б'), so the numeric columns come out typed JSON: filter with TRY_CAST(row_num::VARCHAR AS INTEGER) IS NOT NULL and cast the values. Cumulative Jan-to-reporting-month. Dedicated Form 1 dataset, but uploads lag by months (as of 2026-09 the newest file is the Jan-Mar 2026 report).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "5c94bc78-02bb-4904-9f4a-b14bb684d0f6",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_29"
+        ],
+        "rename": {
+          "А": "label_1",
+          "col_2": "label_2",
+          "col_3": "label_3",
+          "col_4": "label_4",
+          "col_5": "label_5",
+          "col_6": "label_6",
+          "col_7": "label_7",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "suspicion_served",
+          "3": "suspended_total",
+          "4": "suspended_suspect_ill",
+          "5": "suspended_suspect_whereabouts_unknown",
+          "6": "suspended_international_request",
+          "7": "sent_to_court_total",
+          "8": "sent_to_court_indictment",
+          "9": "sent_to_court_release_petition",
+          "10": "sent_to_court_medical_measures",
+          "11": "sent_to_court_educational_measures",
+          "12": "sent_to_court_other_petition",
+          "13": "by_repeat_offenders",
+          "14": "by_group",
+          "15": "by_intoxicated",
+          "16": "by_minors",
+          "17": "closed_total",
+          "18": "closed_no_offence",
+          "19": "closed_art284_p10",
+          "20": "pending_no_decision"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "crime",
+        "expr": "CASE WHEN rowid = 0 THEN 'Усі кримінальні правопорушення' ELSE regexp_replace(regexp_replace(trim(label_2), '\\s+', ' ', 'g'), '\\*$', '') END",
+        "label": {
+          "uk": "Правопорушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "expr": "TRY_CAST(registered AS INTEGER)",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(TRY_CAST(suspicion_served AS INTEGER), 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        },
+        {
+          "key": "sent_to_court_total",
+          "expr": "coalesce(TRY_CAST(sent_to_court_total AS INTEGER), 0)",
+          "label": {
+            "uk": "Направлено до суду",
+            "en": "Sent to court"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "(rowid = 0 OR (regexp_matches(label_2, 'ст\\.\\s?\\d') AND label_3 IS NULL)) AND TRY_CAST(registered AS INTEGER) > 0",
+      "order_by": "TRY_CAST(registered AS INTEGER) DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "chernivtsi-oblast-prosecutor-form5-offences-by-kved",
+    "name": "Chernivtsi region: criminal offenses at enterprises by KVED industry (prosecutor Form 5), latest month",
+    "name_uk": "Злочини на підприємствах Чернівецької області",
+    "publisher": "Chernivtsi regional prosecutor's office",
+    "publisher_uk": "Чернівецька обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/413958b3-01c5-4d58-8cc8-13d20b4472e1",
+    "docs_url": "https://data.gov.ua/organization/chernivetska-oblasna-prokuratura",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which industries in Chernivtsi region suffer the most fraud, embezzlement, bribery and economic crime, with damage and recovered amounts: a sector-by-region risk check before investing or opening a branch.",
+    "business_value_uk": "Які галузі на Буковині найбільше потерпають від шахрайства, розтрат і хабарів, зі збитками й відшкодуванням — ризик-чек перед інвестицією.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-5",
+      "kved",
+      "industry"
+    ],
+    "sample_fields": [
+      "kved_section",
+      "kved_division",
+      "row_num",
+      "registered",
+      "against_property",
+      "embezzlement_abuse_of_office",
+      "economic_activity_offences",
+      "bribery_undue_advantage",
+      "damage_established",
+      "damage_recovered"
+    ],
+    "notes": "Oblast prosecutor's Form 5 export: sheet '1' = Section 1, offences at enterprises by KVED section (kved_section) and division (kved_division), with property / embezzlement / economic / bribery splits, suspects, court outcomes, damage established, recovered and property arrested (damage columns in UAH thousand). Cumulative Jan-to-reporting-month; last row is the form's control row. Dedicated Form 5 dataset; one XLSX appended per month.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "413958b3-01c5-4d58-8cc8-13d20b4472e1",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 6,
+      "transform": {
+        "drop": [
+          "А_2",
+          "Б_2",
+          "col_3",
+          "col_4",
+          "col_26",
+          "col_27",
+          "col_28"
+        ],
+        "rename": {
+          "А": "kved_section",
+          "col_2": "kved_division",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "against_property",
+          "3": "embezzlement_abuse_of_office",
+          "4": "embezzlement_large_scale",
+          "5": "economic_activity_offences",
+          "6": "official_misconduct",
+          "7": "bribery_undue_advantage",
+          "8": "suspicion_served",
+          "9": "suspicion_served_of_registered",
+          "10": "sent_to_court",
+          "11": "sent_to_court_of_registered",
+          "12": "sent_indictment",
+          "13": "sent_indictment_of_registered",
+          "14": "sent_release_petition",
+          "15": "sent_release_petition_of_registered",
+          "16": "sent_medical_measures",
+          "17": "sent_medical_measures_of_registered",
+          "18": "sent_other_petition",
+          "19": "sent_other_petition_of_registered",
+          "20": "closed_total",
+          "21": "closed_of_registered",
+          "22": "closed_no_offence",
+          "23": "closed_no_offence_of_registered",
+          "24": "closed_art284_p10",
+          "25": "closed_art284_p10_of_registered",
+          "26": "damage_established",
+          "27": "damage_established_of_registered",
+          "28": "damage_recovered",
+          "29": "damage_recovered_of_registered",
+          "30": "property_arrested",
+          "31": "property_arrested_of_registered"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN trim(kved_section) LIKE 'Усього%' THEN 'Усі види діяльності' ELSE trim(kved_section) END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "against_property",
+          "expr": "coalesce(against_property, 0)",
+          "label": {
+            "uk": "Проти власності",
+            "en": "Against property"
+          },
+          "format": "number"
+        },
+        {
+          "key": "damage",
+          "expr": "coalesce(damage_established, 0) * 1000",
+          "label": {
+            "uk": "Встановлено збитків",
+            "en": "Damage established"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(suspicion_served, 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "kved_division IS NULL AND kved_section IS NOT NULL AND trim(kved_section) NOT LIKE 'з них%' AND kved_section NOT ILIKE '%контрольний%' AND registered > 0",
+      "order_by": "registered DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "sumy-oblast-prosecutor-form5-offences-by-kved",
+    "name": "Sumy region: criminal offenses at enterprises by KVED industry (prosecutor Form 5), latest month",
+    "name_uk": "Злочини на підприємствах Сумської області",
+    "publisher": "Sumy regional prosecutor's office",
+    "publisher_uk": "Сумська обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/dabaafc4-5364-430b-95dc-29e5d8cd3a0a",
+    "docs_url": "https://data.gov.ua/organization/prokuratura-sumskoi-oblasti",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which industries in Sumy region suffer the most fraud, embezzlement, bribery and economic crime, with damage and recovered amounts: a sector-by-region risk check before investing or opening a branch.",
+    "business_value_uk": "Шахрайство, розкрадання й хабарі на підприємствах Сумщини за галузями, із сумами збитків і повернень — оцініть ризик до відкриття філії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-5",
+      "kved",
+      "industry"
+    ],
+    "sample_fields": [
+      "kved_section",
+      "kved_division",
+      "row_num",
+      "registered",
+      "against_property",
+      "embezzlement_abuse_of_office",
+      "economic_activity_offences",
+      "bribery_undue_advantage",
+      "damage_established",
+      "damage_recovered"
+    ],
+    "notes": "Oblast prosecutor's Form 5 export: sheet '1' = Section 1, offences at enterprises by KVED section (kved_section) and division (kved_division), with property / embezzlement / economic / bribery splits, suspects, court outcomes, damage established, recovered and property arrested (damage columns in UAH thousand). Cumulative Jan-to-reporting-month; last row is the form's control row. Dedicated Form 5 dataset (titled 'Адміністративні дані...'); one XLSX appended per month.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "dabaafc4-5364-430b-95dc-29e5d8cd3a0a",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 6,
+      "transform": {
+        "drop": [
+          "А_2",
+          "Б_2",
+          "col_3",
+          "col_4",
+          "col_26",
+          "col_27",
+          "col_28"
+        ],
+        "rename": {
+          "А": "kved_section",
+          "col_2": "kved_division",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "against_property",
+          "3": "embezzlement_abuse_of_office",
+          "4": "embezzlement_large_scale",
+          "5": "economic_activity_offences",
+          "6": "official_misconduct",
+          "7": "bribery_undue_advantage",
+          "8": "suspicion_served",
+          "9": "suspicion_served_of_registered",
+          "10": "sent_to_court",
+          "11": "sent_to_court_of_registered",
+          "12": "sent_indictment",
+          "13": "sent_indictment_of_registered",
+          "14": "sent_release_petition",
+          "15": "sent_release_petition_of_registered",
+          "16": "sent_medical_measures",
+          "17": "sent_medical_measures_of_registered",
+          "18": "sent_other_petition",
+          "19": "sent_other_petition_of_registered",
+          "20": "closed_total",
+          "21": "closed_of_registered",
+          "22": "closed_no_offence",
+          "23": "closed_no_offence_of_registered",
+          "24": "closed_art284_p10",
+          "25": "closed_art284_p10_of_registered",
+          "26": "damage_established",
+          "27": "damage_established_of_registered",
+          "28": "damage_recovered",
+          "29": "damage_recovered_of_registered",
+          "30": "property_arrested",
+          "31": "property_arrested_of_registered"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN trim(kved_section) LIKE 'Усього%' THEN 'Усі види діяльності' ELSE trim(kved_section) END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "against_property",
+          "expr": "coalesce(against_property, 0)",
+          "label": {
+            "uk": "Проти власності",
+            "en": "Against property"
+          },
+          "format": "number"
+        },
+        {
+          "key": "damage",
+          "expr": "coalesce(damage_established, 0) * 1000",
+          "label": {
+            "uk": "Встановлено збитків",
+            "en": "Damage established"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(suspicion_served, 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "kved_division IS NULL AND kved_section IS NOT NULL AND trim(kved_section) NOT LIKE 'з них%' AND kved_section NOT ILIKE '%контрольний%' AND registered > 0",
+      "order_by": "registered DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "cherkasy-oblast-prosecutor-form5-offences-by-kved",
+    "name": "Cherkasy region: criminal offenses at enterprises by KVED industry (prosecutor Form 5), latest month",
+    "name_uk": "Злочини на підприємствах Черкаської області",
+    "publisher": "Cherkasy regional prosecutor's office",
+    "publisher_uk": "Черкаська обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/a852390b-5d44-4d8f-9a41-fe6013507b71",
+    "docs_url": "https://data.gov.ua/organization/prokuratura-cherkaskoi-oblasti",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which industries in Cherkasy region suffer the most fraud, embezzlement, bribery and economic crime, with damage and recovered amounts: a sector-by-region risk check before investing or opening a branch.",
+    "business_value_uk": "Галузевий зріз економічних злочинів на Черкащині — від розтрат до хабарів — зі збитками й відшкодуванням, щоб зважити ризики входу в регіон.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-5",
+      "kved",
+      "industry"
+    ],
+    "sample_fields": [
+      "kved_section",
+      "kved_division",
+      "row_num",
+      "registered",
+      "against_property",
+      "embezzlement_abuse_of_office",
+      "economic_activity_offences",
+      "bribery_undue_advantage",
+      "damage_established",
+      "damage_recovered"
+    ],
+    "notes": "Oblast prosecutor's Form 5 export: sheet '1' = Section 1, offences at enterprises by KVED section (kved_section) and division (kved_division), with property / embezzlement / economic / bribery splits, suspects, court outcomes, damage established, recovered and property arrested (damage columns in UAH thousand). Cumulative Jan-to-reporting-month; last row is the form's control row. Mixed dataset (330+ files: forms 1, 1-OZ, 2, 5 each month); Form 5 is uploaded last in each monthly batch, which the last-XLSX selector relies on.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a852390b-5d44-4d8f-9a41-fe6013507b71",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 6,
+      "transform": {
+        "drop": [
+          "А_2",
+          "Б_2",
+          "col_3",
+          "col_4",
+          "col_26",
+          "col_27",
+          "col_28"
+        ],
+        "rename": {
+          "А": "kved_section",
+          "col_2": "kved_division",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "against_property",
+          "3": "embezzlement_abuse_of_office",
+          "4": "embezzlement_large_scale",
+          "5": "economic_activity_offences",
+          "6": "official_misconduct",
+          "7": "bribery_undue_advantage",
+          "8": "suspicion_served",
+          "9": "suspicion_served_of_registered",
+          "10": "sent_to_court",
+          "11": "sent_to_court_of_registered",
+          "12": "sent_indictment",
+          "13": "sent_indictment_of_registered",
+          "14": "sent_release_petition",
+          "15": "sent_release_petition_of_registered",
+          "16": "sent_medical_measures",
+          "17": "sent_medical_measures_of_registered",
+          "18": "sent_other_petition",
+          "19": "sent_other_petition_of_registered",
+          "20": "closed_total",
+          "21": "closed_of_registered",
+          "22": "closed_no_offence",
+          "23": "closed_no_offence_of_registered",
+          "24": "closed_art284_p10",
+          "25": "closed_art284_p10_of_registered",
+          "26": "damage_established",
+          "27": "damage_established_of_registered",
+          "28": "damage_recovered",
+          "29": "damage_recovered_of_registered",
+          "30": "property_arrested",
+          "31": "property_arrested_of_registered"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN trim(kved_section) LIKE 'Усього%' THEN 'Усі види діяльності' ELSE trim(kved_section) END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "against_property",
+          "expr": "coalesce(against_property, 0)",
+          "label": {
+            "uk": "Проти власності",
+            "en": "Against property"
+          },
+          "format": "number"
+        },
+        {
+          "key": "damage",
+          "expr": "coalesce(damage_established, 0) * 1000",
+          "label": {
+            "uk": "Встановлено збитків",
+            "en": "Damage established"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(suspicion_served, 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "kved_division IS NULL AND kved_section IS NOT NULL AND trim(kved_section) NOT LIKE 'з них%' AND kved_section NOT ILIKE '%контрольний%' AND registered > 0",
+      "order_by": "registered DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "vinnytsia-oblast-prosecutor-form5-offences-by-kved",
+    "name": "Vinnytsia region: criminal offenses at enterprises by KVED industry (prosecutor Form 5), latest month",
+    "name_uk": "Злочини на підприємствах Вінницької області",
+    "publisher": "Vinnytsia regional prosecutor's office",
+    "publisher_uk": "Вінницька обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/a178b502-9d71-4f71-b01f-98a95d1da8a8",
+    "docs_url": "https://data.gov.ua/organization/vinnytska-oblasna-prokuratura",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which industries in Vinnytsia region suffer the most fraud, embezzlement, bribery and economic crime, with damage and recovered amounts: a sector-by-region risk check before investing or opening a branch.",
+    "business_value_uk": "У яких секторах Вінниччини найчастіше крадуть, шахраюють і дають хабарі та скільки вдається повернути — ризик-чек перед інвестицією.",
+    "refresh_seconds": 604800,
+    "status": "disabled",
+    "upstream_refresh": "monthly, ~5th-9th of the following month",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "form-5",
+      "kved",
+      "industry"
+    ],
+    "sample_fields": [
+      "kved_section",
+      "kved_division",
+      "row_num",
+      "registered",
+      "against_property",
+      "embezzlement_abuse_of_office",
+      "economic_activity_offences",
+      "bribery_undue_advantage",
+      "damage_established",
+      "damage_recovered"
+    ],
+    "notes": "Oblast prosecutor's Form 5 export: sheet '1' = Section 1, offences at enterprises by KVED section (kved_section) and division (kved_division), with property / embezzlement / economic / bribery splits, suspects, court outcomes, damage established, recovered and property arrested (damage columns in UAH thousand). Cumulative Jan-to-reporting-month; last row is the form's control row. Mixed dataset (390+ files: forms 1, 1-DN, 1-KIB, 1-OZ, 2, 5); Form 5 is uploaded last in each monthly batch, which the last-XLSX selector relies on. Uploads lag about a month. Disabled 2026-12-24: since December 2026 the prosecutor uploads the monthly forms as ODS, which OpenUA cannot read yet, and the newest XLSX is a different form; needs ODS support and a name filter ('вчинені на підприємствах').",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a178b502-9d71-4f71-b01f-98a95d1da8a8",
+        "resource": {
+          "format": "XLSX",
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 6,
+      "transform": {
+        "drop": [
+          "А_2",
+          "Б_2",
+          "col_3",
+          "col_4",
+          "col_26",
+          "col_27",
+          "col_28"
+        ],
+        "rename": {
+          "А": "kved_section",
+          "col_2": "kved_division",
+          "Б": "row_num",
+          "1": "registered",
+          "2": "against_property",
+          "3": "embezzlement_abuse_of_office",
+          "4": "embezzlement_large_scale",
+          "5": "economic_activity_offences",
+          "6": "official_misconduct",
+          "7": "bribery_undue_advantage",
+          "8": "suspicion_served",
+          "9": "suspicion_served_of_registered",
+          "10": "sent_to_court",
+          "11": "sent_to_court_of_registered",
+          "12": "sent_indictment",
+          "13": "sent_indictment_of_registered",
+          "14": "sent_release_petition",
+          "15": "sent_release_petition_of_registered",
+          "16": "sent_medical_measures",
+          "17": "sent_medical_measures_of_registered",
+          "18": "sent_other_petition",
+          "19": "sent_other_petition_of_registered",
+          "20": "closed_total",
+          "21": "closed_of_registered",
+          "22": "closed_no_offence",
+          "23": "closed_no_offence_of_registered",
+          "24": "closed_art284_p10",
+          "25": "closed_art284_p10_of_registered",
+          "26": "damage_established",
+          "27": "damage_established_of_registered",
+          "28": "damage_recovered",
+          "29": "damage_recovered_of_registered",
+          "30": "property_arrested",
+          "31": "property_arrested_of_registered"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "sector",
+        "expr": "CASE WHEN trim(kved_section) LIKE 'Усього%' THEN 'Усі види діяльності' ELSE trim(kved_section) END",
+        "label": {
+          "uk": "Галузь",
+          "en": "Industry"
+        }
+      },
+      "value": {
+        "key": "registered",
+        "label": {
+          "uk": "Обліковано",
+          "en": "Registered"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "against_property",
+          "expr": "coalesce(against_property, 0)",
+          "label": {
+            "uk": "Проти власності",
+            "en": "Against property"
+          },
+          "format": "number"
+        },
+        {
+          "key": "damage",
+          "expr": "coalesce(damage_established, 0) * 1000",
+          "label": {
+            "uk": "Встановлено збитків",
+            "en": "Damage established"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "suspicion_served",
+          "expr": "coalesce(suspicion_served, 0)",
+          "label": {
+            "uk": "Повідомлено про підозру",
+            "en": "Suspicion served"
+          },
+          "format": "number"
+        }
+      ],
+      "where": "kved_division IS NULL AND kved_section IS NOT NULL AND trim(kved_section) NOT LIKE 'з них%' AND kved_section NOT ILIKE '%контрольний%' AND registered > 0",
+      "order_by": "registered DESC",
+      "limit": 25
+    }
+  },
+  {
+    "id": "npu-admin-offences-petty-theft-drugs-traffic",
+    "name": "National Police: administrative offenses detected (Form 1-AP, part 1: petty theft, drugs, transport), latest month",
+    "name_uk": "Нацполіція — адмінпорушення: ПДР, дрібні крадіжки, наркотики",
+    "publisher": "National Police of Ukraine",
+    "publisher_uk": "Національна поліція України",
+    "category": "security",
+    "subcategory": "administrative-offences",
+    "website": "https://data.gov.ua/dataset/4cc90c25-474c-4cb3-8d28-dfc7dc38deab",
+    "docs_url": "https://data.gov.ua/organization/natsionalna-politsiia-ukrayiny",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Petty theft (shoplifting, art. 51 of the Administrative Offenses Code), small-scale drug possession, animal cruelty and transport offenses caught by police nationwide: the shoplifting pressure retailers face and how many cases end in a fine.",
+    "business_value_uk": "Скільки магазинних крадіжок, дрібних наркосправ і транспортних порушень фіксує поліція — масштаб проблеми для рітейлу й частка штрафів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~10th of the following month",
+    "tags": [
+      "police",
+      "administrative-offences",
+      "petty-theft",
+      "shoplifting",
+      "form-1-ap",
+      "kupap"
+    ],
+    "sample_fields": [
+      "offence",
+      "koap_article",
+      "persons_detected",
+      "offences_detected",
+      "protocols_drawn",
+      "rulings_issued"
+    ],
+    "notes": "National Police Form 1-AP ('Звіт про стан застосування адміністративного законодавства', f81YYMM.xlsx), cumulative Jan-to-month, one XLSX appended to the dataset per month (the last resource is the newest). Section I is split over sheets '1'-'5' by Code of Administrative Offences (KUpAP) article range; the numeric header row is used as the header. Sheet '1' = KUpAP articles 44-122 (drugs, petty theft art. 51, IP infringement 51-2, transport); header row index 10.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4cc90c25-474c-4cb3-8d28-dfc7dc38deab",
+        "resource": {
+          "index": -1
+        }
+      },
+      "sheet": "1",
+      "header_row": 10,
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_32"
+        ],
+        "rename": {
+          "А": "offence",
+          "Б": "row_num",
+          "В": "koap_article",
+          "1": "persons_detected",
+          "2": "persons_detained",
+          "3": "persons_repeat",
+          "4": "persons_minors",
+          "5": "persons_minors_female",
+          "6": "persons_women",
+          "7": "offences_detected",
+          "8": "protocols_drawn",
+          "9": "protocols_by_minors",
+          "10": "protocols_by_minors_incl",
+          "11": "protocols_by_women",
+          "12": "protocols_alcohol",
+          "13": "protocols_drugs",
+          "14": "protocols_group",
+          "15": "protocols_decided",
+          "16": "protocols_decided_by_courts",
+          "17": "protocols_decided_by_police",
+          "18": "rulings_issued",
+          "19": "rulings_by_minors",
+          "20": "rulings_by_minors_incl",
+          "21": "rulings_by_women",
+          "22": "rulings_alcohol",
+          "23": "rulings_drugs",
+          "24": "rulings_group",
+          "25": "rulings_decided",
+          "26": "rulings_decided_by_courts",
+          "27": "rulings_decided_by_police"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "offence",
+        "expr": "trim(regexp_replace(offence, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Порушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "offences_detected",
+        "label": {
+          "uk": "Виявлено порушень",
+          "en": "Offenses found"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "persons_detected",
+          "label": {
+            "uk": "Осіб",
+            "en": "Persons"
+          },
+          "format": "number"
+        },
+        {
+          "key": "article",
+          "expr": "CASE WHEN (koap_article->>'$') LIKE '%ст%' THEN (koap_article->>'$') ELSE 'ст. ' || (koap_article->>'$') END",
+          "label": {
+            "uk": "Стаття КУпАП",
+            "en": "Code article"
+          }
+        }
+      ],
+      "where": "offence IS NOT NULL AND offences_detected > 0 AND koap_article IS NOT NULL",
+      "order_by": "offences_detected DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "npu-admin-offences-trade-economic",
+    "name": "National Police: administrative offenses detected (Form 1-AP, part 3: trade, business and economic offenses), latest month",
+    "name_uk": "Нацполіція — адмінпорушення в торгівлі та бізнесі",
+    "publisher": "National Police of Ukraine",
+    "publisher_uk": "Національна поліція України",
+    "category": "security",
+    "subcategory": "administrative-offences",
+    "website": "https://data.gov.ua/dataset/4cc90c25-474c-4cb3-8d28-dfc7dc38deab",
+    "docs_url": "https://data.gov.ua/organization/natsionalna-politsiia-ukrayiny",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Police cases against sellers and companies: trade-rule violations (155), cheating customers (155-2), alcohol/tobacco sales breaches (156), street trading (160), illegal business activity (164), unfair competition (164-3), petty corruption (172-x): the enforcement risk for retail and hospitality.",
+    "business_value_uk": "Порушення правил торгівлі, обман покупців, продаж алкоголю й тютюну, нелегальний бізнес — справи поліції, що загрожують рітейлу й HoReCa.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly, ~10th of the following month",
+    "tags": [
+      "police",
+      "administrative-offences",
+      "trade",
+      "alcohol",
+      "retail",
+      "business-activity",
+      "form-1-ap",
+      "kupap"
+    ],
+    "sample_fields": [
+      "offence",
+      "koap_article",
+      "persons_detected",
+      "offences_detected",
+      "protocols_drawn",
+      "rulings_issued"
+    ],
+    "notes": "National Police Form 1-AP ('Звіт про стан застосування адміністративного законодавства', f81YYMM.xlsx), cumulative Jan-to-month, one XLSX appended to the dataset per month (the last resource is the newest). Section I is split over sheets '1'-'5' by Code of Administrative Offences (KUpAP) article range; the numeric header row is used as the header. Sheet '3' = KUpAP articles 140-172-9 (road works, trade, alcohol and tobacco sales, business activity, corruption); header row index 5.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "4cc90c25-474c-4cb3-8d28-dfc7dc38deab",
+        "resource": {
+          "index": -1
+        }
+      },
+      "sheet": "3",
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_2",
+          "col_32"
+        ],
+        "rename": {
+          "А": "offence",
+          "Б": "row_num",
+          "В": "koap_article",
+          "1": "persons_detected",
+          "2": "persons_detained",
+          "3": "persons_repeat",
+          "4": "persons_minors",
+          "5": "persons_minors_female",
+          "6": "persons_women",
+          "7": "offences_detected",
+          "8": "protocols_drawn",
+          "9": "protocols_by_minors",
+          "10": "protocols_by_minors_incl",
+          "11": "protocols_by_women",
+          "12": "protocols_alcohol",
+          "13": "protocols_drugs",
+          "14": "protocols_group",
+          "15": "protocols_decided",
+          "16": "protocols_decided_by_courts",
+          "17": "protocols_decided_by_police",
+          "18": "rulings_issued",
+          "19": "rulings_by_minors",
+          "20": "rulings_by_minors_incl",
+          "21": "rulings_by_women",
+          "22": "rulings_alcohol",
+          "23": "rulings_drugs",
+          "24": "rulings_group",
+          "25": "rulings_decided",
+          "26": "rulings_decided_by_courts",
+          "27": "rulings_decided_by_police"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "offence",
+        "expr": "trim(regexp_replace(offence, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Порушення",
+          "en": "Offense"
+        }
+      },
+      "value": {
+        "key": "offences_detected",
+        "label": {
+          "uk": "Виявлено порушень",
+          "en": "Offenses found"
+        },
+        "format": "number"
+      },
+      "meta": [
+        {
+          "key": "persons_detected",
+          "label": {
+            "uk": "Осіб",
+            "en": "Persons"
+          },
+          "format": "number"
+        },
+        {
+          "key": "article",
+          "expr": "CASE WHEN (koap_article->>'$') LIKE '%ст%' THEN (koap_article->>'$') ELSE 'ст. ' || (koap_article->>'$') END",
+          "label": {
+            "uk": "Стаття КУпАП",
+            "en": "Code article"
+          }
+        }
+      ],
+      "where": "offence IS NOT NULL AND offences_detected > 0 AND koap_article IS NOT NULL",
+      "order_by": "offences_detected DESC",
+      "limit": 20
+    }
+  },
+  {
+    "id": "ogp-form1-monthly-release-links",
+    "name": "Prosecutor General: Form 1 (registered criminal offenses) monthly release links",
+    "name_uk": "Прокуратура — щомісячні звіти про злочинність",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://new.gp.gov.ua/ua/posts/pro-zareyestrovani-kriminalni-pravoporushennya-ta-rezultati-yih-dosudovogo-rozsliduvannya-2",
+    "docs_url": "https://new.gp.gov.ua/ua/posts/statistika",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Month-by-month download links to the national Form 1 crime report (the JSON entry only keeps the latest month): use them to pull any past month for trend analysis or to detect a new release.",
+    "business_value_uk": "Посилання на кожен місячний звіт про злочинність — щоб завантажити будь-який минулий місяць для аналізу трендів чи помітити новий випуск.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (a new link around the 5th-10th)",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "form-1",
+      "release-index",
+      "xlsx"
+    ],
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "HTML page on new.gp.gov.ua listing every monthly XLSX of the current and previous year (links go to old.gp.gov.ua/ua/file_downloader.html?...file_id=N and download as .xlsx). www.gp.gov.ua sits behind a Cloudflare challenge (403 to scripts); the new.gp.gov.ua host serves the same page. Earlier years (2013-2024) are on a separate linked page.",
+    "recipe": {
+      "kind": "html",
+      "url": "https://new.gp.gov.ua/ua/posts/pro-zareyestrovani-kriminalni-pravoporushennya-ta-rezultati-yih-dosudovogo-rozsliduvannya-2",
+      "selectors": {
+        "rows": "div.news-block a[href*='file_downloader']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(link, 'file_id=(\\d+)', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "ogp-form5-monthly-release-links",
+    "name": "Prosecutor General: Form 5 (offenses at enterprises by KVED) monthly release links",
+    "name_uk": "Прокуратура — щомісячні звіти про злочини на підприємствах",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://new.gp.gov.ua/ua/posts/pro-kriminalni-pravoporushennya-vchineni-na-pidpriyemstvah-v-ustanovah-organizaciyah-za-vidami-ekonomichnoyi-diyalnosti-2",
+    "docs_url": "https://new.gp.gov.ua/ua/posts/statistika",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Month-by-month download links to the national industry (KVED) crime report, for building a sector crime-trend series.",
+    "business_value_uk": "Помісячні посилання на галузевий звіт про злочини за КВЕД — щоб зібрати часовий ряд кримінальних ризиків у своєму секторі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (a new link around the 5th-10th)",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "form-5",
+      "kved",
+      "industry",
+      "release-index",
+      "xlsx"
+    ],
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "HTML page on new.gp.gov.ua listing every monthly XLSX of the current and previous year (links go to old.gp.gov.ua/ua/file_downloader.html?...file_id=N and download as .xlsx). www.gp.gov.ua sits behind a Cloudflare challenge (403 to scripts); the new.gp.gov.ua host serves the same page.",
+    "recipe": {
+      "kind": "html",
+      "url": "https://new.gp.gov.ua/ua/posts/pro-kriminalni-pravoporushennya-vchineni-na-pidpriyemstvah-v-ustanovah-organizaciyah-za-vidami-ekonomichnoyi-diyalnosti-2",
+      "selectors": {
+        "rows": "div.news-block a[href*='file_downloader']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(trim(regexp_replace(title, '\\s+', ' ', 'g')), 'Звіт про кримінальні правопорушення, вчинені на підприємствах, установах, організаціях за видами економічної діяльності', 'Злочини на підприємствах за видами діяльності')"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(link, 'file_id=(\\d+)', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "ogp-beb-investigations-monthly-release-links",
+    "name": "Prosecutor General: Economic Security Bureau (BEB) pre-trial investigation reports, monthly release links",
+    "name_uk": "Бюро економічної безпеки — звіти про розслідування",
+    "publisher": "Office of the Prosecutor General of Ukraine",
+    "publisher_uk": "Офіс Генерального прокурора",
+    "category": "security",
+    "subcategory": "crime-statistics",
+    "website": "https://new.gp.gov.ua/ua/posts/byuro-ekonomichnoyi-bezpeki-ukrayini-2",
+    "docs_url": "https://new.gp.gov.ua/ua/posts/statistika",
+    "license": "public information (Law 'On Access to Public Information')",
+    "license_uk": "Публічна інформація",
+    "business_value": "Monthly reports on the cases the Economic Security Bureau (BEB), the agency that investigates tax evasion, smuggling and economic crimes by companies, opened, closed and sent to court: the tax-enforcement pressure indicator.",
+    "business_value_uk": "Скільки справ про ухилення від податків і контрабанду БЕБ щомісяця відкриває, закриває й передає до суду — індикатор податкового тиску.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "monthly (a new link around the 5th-10th)",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "beb",
+      "economic-crime",
+      "tax-evasion",
+      "investigations",
+      "release-index",
+      "xlsx"
+    ],
+    "sample_fields": [
+      "title",
+      "link"
+    ],
+    "notes": "HTML page on new.gp.gov.ua listing every monthly XLSX of the current and previous year (links go to old.gp.gov.ua/ua/file_downloader.html?...file_id=N and download as .xlsx). www.gp.gov.ua sits behind a Cloudflare challenge (403 to scripts); the new.gp.gov.ua host serves the same page. Sibling pages exist for the National Police, SBU and DBR (links on /ua/posts/pro-robotu-organiv-dosudovogo-rozsliduvannya).",
+    "recipe": {
+      "kind": "html",
+      "url": "https://new.gp.gov.ua/ua/posts/byuro-ekonomichnoyi-bezpeki-ukrayini-2",
+      "selectors": {
+        "rows": "div.news-block a[href*='file_downloader']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "replace(trim(title), 'Звіт про роботу органів досудового розслідування Бюро економічної безпеки України', 'Робота слідчих Бюро економічної безпеки')"
+      },
+      "link": {
+        "key": "link",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(link, 'file_id=(\\d+)', 1) AS BIGINT) DESC"
+    }
+  },
+  {
+    "id": "kyiv-oblast-prosecutor-stat-reports-list",
+    "name": "Kyiv Regional Prosecutor's Office - list of statistical reports (all forms, with download links)",
+    "name_uk": "Київська обласна прокуратура — статистичні звіти",
+    "publisher": "Kyiv Regional Prosecutor's Office",
+    "publisher_uk": "Київська обласна прокуратура",
+    "category": "security",
+    "subcategory": "crime-statistics-regional",
+    "website": "https://data.gov.ua/dataset/87e0025c-be36-479d-997f-ed47b569a095",
+    "docs_url": "https://data.gov.ua/organization/kyivska-oblasna-prokuratura",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Machine-readable index of every Kyiv region crime report (Forms 1, 2, 5 by industry, cybercrime, domestic violence, organized crime, investigators' workload incl. BEB) with direct links - the entry point for crime data on the region around the capital, where most warehouses and logistics hubs sit.",
+    "business_value_uk": "Усі кримінальні звіти Київщини з прямими посиланнями в одному покажчику — старт для оцінки безпеки регіону, де більшість складів і хабів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "crime",
+      "prosecutor",
+      "region",
+      "oblast",
+      "kyiv-oblast",
+      "release-index"
+    ],
+    "sample_fields": [
+      "uid",
+      "title",
+      "issuedDate",
+      "url",
+      "text",
+      "publisherName"
+    ],
+    "notes": "CSV 'ListOfReporst' (sic) maintained next to a ~24 MB ZIP of all report files in the same dataset; links point to kobl.gp.gov.ua/ua/documents.html?...file_id=N (XLSX).",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "87e0025c-be36-479d-997f-ed47b569a095",
+        "resource": {
+          "format": "CSV"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "report",
+        "expr": "CASE WHEN title LIKE 'Форма № 1 КІБ%' THEN 'Кіберзлочини' WHEN title LIKE 'Форма № 1 ДН%' THEN 'Домашнє насильство' WHEN title LIKE 'Форма № 1 СЛ-БЕБ%' THEN 'Слідство Бюро економічної безпеки' WHEN title LIKE 'Форма № 1 СЛ-НП%' THEN 'Слідство Національної поліції' WHEN title LIKE 'Форма № 1 ОЗ%' OR title LIKE 'Форма № 1-ОЗ%' THEN 'Організовані злочинні групи' WHEN title LIKE 'Форма № 1 за%' THEN 'Кримінальні правопорушення' WHEN title LIKE 'Форма № 2 за%' THEN 'Особи, які вчинили правопорушення' WHEN title LIKE 'Форма № 5 за%' THEN 'Злочини на підприємствах' WHEN title LIKE 'Форма № П %' OR title LIKE 'Форма П %' THEN 'Захист інтересів держави в суді' ELSE regexp_replace(trim(title), '\\s+за\\s+.+$', '') END || coalesce(' — ' || regexp_extract(title, 'за\\s+(.+)$', 1), '')"
+      },
+      "date": {
+        "key": "issued",
+        "expr": "TRY_CAST(right(trim(issuedDate), 10) AS DATE)",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "link": {
+        "key": "url",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "TRY_CAST(right(trim(issuedDate), 10) AS DATE) DESC NULLS LAST, rowid DESC"
+    }
+  },
+  {
+    "id": "worldbank-ukraine-homicide-bribery-indicators",
+    "name": "World Bank WDI - Ukraine intentional homicides and business bribery indicators",
+    "name_uk": "Світовий банк — хабарі бізнесу та вбивства в Україні",
+    "publisher": "World Bank",
+    "publisher_uk": "Світовий банк",
+    "category": "security",
+    "subcategory": "crime-statistics-international",
+    "website": "https://data.worldbank.org/indicator/VC.IHR.PSRC.P5?locations=UA",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Internationally comparable crime and corruption yardsticks for Ukraine - homicide rate (UNODC) and the share of firms facing bribe requests or informal payments (Enterprise Surveys) - for investor decks and country-risk comparisons.",
+    "business_value_uk": "Рівень убивств і частка фірм, від яких вимагали хабар, у міжнародному порівнянні — для інвестпрезентацій і оцінки країнового ризику.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (WDI revisions several times a year)",
+    "tags": [
+      "crime",
+      "homicide",
+      "bribery",
+      "corruption",
+      "enterprise-surveys",
+      "world-bank"
+    ],
+    "sample_fields": [
+      "indicator_id",
+      "indicator_name",
+      "date",
+      "value"
+    ],
+    "notes": "Six WDI series (source=2): VC.IHR.PSRC.P5 / .FE.P5 / .MA.P5 homicides per 100k, IC.FRM.BRIB.ZS bribery incidence, IC.FRM.CORR.ZS informal payments, IC.TAX.GIFT.ZS gifts expected by tax officials. Homicide data end in 2021; Enterprise Survey rounds are 2008, 2013, 2019. Theft/security-cost series (IC.FRM.THEV/SECU) are not served by the v2 API.",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/VC.IHR.PSRC.P5;VC.IHR.PSRC.FE.P5;VC.IHR.PSRC.MA.P5;IC.FRM.BRIB.ZS;IC.FRM.CORR.ZS;IC.TAX.GIFT.ZS",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "1000",
+        "date": "2000:2030"
+      },
+      "records_path": "1",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.id": "country_id",
+          "country.value": "country_name"
+        }
+      },
+      "key": [
+        "indicator_id",
+        "date"
+      ]
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "coalesce(list_transform(list_filter(['homicides, female=Умисні вбивства жінок, на 100 тис. жінок','homicides, male=Умисні вбивства чоловіків, на 100 тис. чоловіків','homicides=Умисні вбивства, на 100 тис. населення','Bribery incidence=Фірми, від яких вимагали хабар, %','Informal payments=Фірми, що платять неформально чиновникам, %','gifts=Фірми, від яких чекають подарунків податківцям, %'], lambda p: contains(indicator_name, split_part(p, '=', 1))), lambda p: split_part(p, '=', 2))[1], indicator_name)",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "date",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "value IS NOT NULL AND date = (SELECT max(x.date) FROM t_worldbank_ukraine_homicide_bribery_indicators x WHERE x.indicator_id = t_worldbank_ukraine_homicide_bribery_indicators.indicator_id AND x.value IS NOT NULL)",
+      "order_by": "indicator_name ASC"
+    }
+  }
+]

@@ -1,0 +1,3552 @@
+[
+  {
+    "id": "lvivavtodor-gtfs-static",
+    "name": "Lviv public transport timetable — GTFS static (Lvivavtodor)",
+    "name_uk": "Львів — розклад громадського транспорту",
+    "publisher": "Lviv City Council / LKP Lvivavtodor",
+    "publisher_uk": "Львівська міська рада, ЛКП «Львівавтодор»",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://opendata.city-adm.lviv.ua/dataset/lviv-public-transport-gtfs-real-time",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Open data (Lviv City Council portal terms)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official timetable for every Lviv bus, tram and trolleybus route — the input for journey planners, walk-to-stop site selection and shift/delivery scheduling in Lviv.",
+    "business_value_uk": "Офіційний розклад автобусів, трамваїв і тролейбусів Львова — для планувальників поїздок, вибору локації біля зупинок і графіків доставок.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "lviv",
+      "bus",
+      "tram",
+      "trolleybus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://track.ua-gis.com/gtfs/lviv/static.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Official Lviv feed, also listed on data.gov.ua (dataset 7748f981) and in the Mobility Database as mdb-2374. Zip ~3.8 MB, 10 members (agency, calendar, calendar_dates, feed_info, routes, trips, stop_times ~17 MB, stops, shapes, attributions); regenerated nightly. agency.txt = 7 carriers (ATP-1, Mira i K, Lvivelectrotrans…). Realtime is GTFS-RT protobuf at https://track.ua-gis.com/gtfs/lviv/vehicle_position and /trip_updates (MDB mdb-2376 / mdb-2375; transit.land f-u8c5-lvivavtodor~rt) — protobuf is not parseable by current recipe kinds; the JSON equivalents are lvivavtodor-api-stops / -routes / -vehicles-centre. The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Львів'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [
+        {
+          "key": "agency_phone",
+          "expr": "nullif(trim(agency_phone), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "ukrzaliznytsia-gtfs-community-build",
+    "name": "Ukrzaliznytsia passenger trains — GTFS (Transitous community build)",
+    "name_uk": "Укрзалізниця — розклад пасажирських поїздів",
+    "publisher": "Transitous community (feed built from Ukrzaliznytsia timetables; not an official UZ publication)",
+    "publisher_uk": "Спільнота Transitous (за розкладом Укрзалізниці)",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://transitous.org/sources/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Unstated (community build; attribute Transitous / Ukrzaliznytsia)",
+    "license_uk": "Умови не вказано",
+    "business_value": "Every scheduled Ukrzaliznytsia long-distance and cross-border passenger train with station stop times — plan tourism, hospitality and transfer services around real train arrivals.",
+    "business_value_uk": "Усі пасажирські поїзди Укрзалізниці, зокрема міжнародні, з часом на станціях — плануйте туризм, готелі й трансфери під реальні прибуття.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "rebuilt periodically by Transitous",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "rail",
+      "ukrzaliznytsia",
+      "trains",
+      "intercity"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://jbb.ghsq.de/gtfs/ua-ukrzaliznytsya.gtfs.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Unofficial GTFS assembled by the Transitous project (feeds/ua.json, maintainer jbruechert) from UZ timetable data; Ukrzaliznytsia itself publishes no GTFS. Zip ~6 MB (shapes.txt ~20 MB unzipped); feed_info validity 2026-07-10 → 2026-12-12 at the 2026-09-26 check. agency.txt = 4 rows: Укрзалізниця plus the partner carriers PKP Intercity, MAV and ZSSK on cross-border trains. Station ids are UIC-style (2200005 = Київ-Пасажирський, 2200025 = Львів-Головний). No licence is stated in the feed — attribute Transitous and UZ; check terms before commercial redistribution. The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "coalesce(MAP {'MAV':'MÁV — Угорська залізниця','ZSSK':'ZSSK — Словацька залізниця','PKP Intercity':'PKP Intercity — Польська залізниця'}[trim(agency_name)], trim(agency_name))"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "CASE WHEN trim(agency_name) = 'Укрзалізниця' THEN 'Основний перевізник у розкладі' ELSE 'Іноземний партнер: міжнародні поїзди' END",
+        "label": {
+          "uk": "Роль",
+          "en": "Role"
+        }
+      },
+      "meta": [],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' AND (agency_url NOT LIKE '%uz.gov.ua%' OR trim(agency_name) = 'Укрзалізниця') THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(trim(agency_name) = 'Укрзалізниця') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-gtfs-static",
+    "name": "Kyiv municipal transport timetable — GTFS static (KMDA / Kyivpastrans, Mobility Database mirror)",
+    "name_uk": "Київ — розклад громадського транспорту",
+    "publisher": "Kyiv City State Administration (KMDA) / KP Kyivpastrans; mirrored by MobilityData",
+    "publisher_uk": "КМДА, КП «Київпастранс»",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official timetable of Kyiv's municipal buses, trams and trolleybuses — service frequency and catchment for any address in the capital, the base for routing and location analytics.",
+    "business_value_uk": "Розклад міських автобусів, трамваїв і тролейбусів столиці — частота руху й охоплення будь-якої адреси для маршрутизації та геоаналітики.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "kyiv",
+      "bus",
+      "tram",
+      "trolleybus",
+      "kyivpastrans"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://files.mobilitydatabase.org/mdb-3230/latest.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "The official endpoint http://193.23.225.211:8002/export-gtfs-static (listed on data.kyivcity.gov.ua and data.gov.ua dataset e7b02c31) times out from outside Ukraine, so the recipe uses the Mobility Database's public mirror of the same feed (mdb-3230, keyless; the dataset was dated 2026-09-16 at the 2026-09-26 check). Swap the URL back to the official one when running from a Ukrainian IP. Zip ~1.2 MB: agency, routes (~70 KB), stop_times (~4.2 MB), stops, trips, shapes, calendar, calendar_dates, feed_info. agency.txt = 1 row, Kyivpastrans (agency_id = EDRPOU 31725604). Kyiv GTFS-RT (vehicle positions / trip updates / alerts) is protobuf at http://193.23.225.214:732/api/realtime (403 from the US). Marshrutka routes and metro/City Express schedules are separate entries (kmda-kyiv-routes-register, kmda-kyiv-metro-*, kmda-kyiv-city-express-timetable). The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Київ'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [
+        {
+          "key": "agency_phone",
+          "expr": "nullif(trim(agency_phone), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "odesa-gtfs-static",
+    "name": "Odesa city transport timetable — GTFS static (Mobility Database mirror of the city feed)",
+    "name_uk": "Одеса — розклад громадського транспорту",
+    "publisher": "Odesa City Council (Department of Transport) via x24.digital; mirrored by MobilityData",
+    "publisher_uk": "Одеська міська рада, департамент транспорту",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://omr.gov.ua/ua/city/departments/dtks/open-data/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "CC BY 4.0 (Odesa City Council)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Timetable of Odesa's trams, trolleybuses and private bus/marshrutka carriers in one feed — who serves which corridor and how often, for site selection and commuter services in Odesa.",
+    "business_value_uk": "Трамваї, тролейбуси й приватні маршрутки Одеси в одному фіді — хто обслуговує який коридор і як часто; для вибору локації й сервісів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "odesa",
+      "bus",
+      "tram",
+      "trolleybus",
+      "marshrutka"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://files.mobilitydatabase.org/mdb-2946/latest.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "The city's own gateway (gw.x24.digital, needs an ApiKey header) is catalogued as odesa-x24-gtfs-static-official; this entry uses the Mobility Database's keyless mirror (mdb-2946), refreshed daily (dataset dated 2026-09-26 at the check). Zip ~8.4 MB: agency, routes, trips, stops (~380 KB), stop_times (~34 MB unzipped), shapes, calendar, calendar_dates. agency.txt = 11 carriers (municipal depot plus private operators such as МПП «НІКА», «Швидкі автобусні маршрути», «Авторух Сервіс» with their websites). GTFS-RT vehicle positions (protobuf, keyed) at gw.x24.digital/api/od-all/gtfs/v1/download/gtfs-rt-vehicles.pb. The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Одеса'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "odesa-x24-gtfs-static-official",
+    "name": "Odesa city transport timetable — GTFS static (official x24.digital gateway, API key required)",
+    "name_uk": "Одеса — розклад транспорту, офіційне джерело",
+    "publisher": "Odesa City Council (Department of Transport, Communications and Transport Systems) / x24.digital",
+    "publisher_uk": "Одеська міська рада, департамент транспорту",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://omr.gov.ua/ua/city/departments/dtks/open-data/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "CC BY 4.0 (Odesa City Council)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The authoritative, always-current Odesa timetable straight from the city's dispatch gateway — for products that need same-day route changes rather than a daily mirror.",
+    "business_value_uk": "Завжди актуальний розклад Одеси напряму з міської диспетчерської — для сервісів, яким зміни маршрутів потрібні того ж дня, а не наступного.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "continuous (generated on request)",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "odesa",
+      "official"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://gw.x24.digital/api/od-all/gtfs/v1/download/static",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Returns 401 without the ApiKey header. The city publishes the key alongside its open-data page (it is also embedded in the Transitous feed config); set ODESA_X24_API_KEY and the recipe sends it as the ApiKey header. Same content as odesa-gtfs-static (the keyless Mobility Database mirror). The gateway also serves GTFS-RT vehicle positions at /gtfs/v1/download/gtfs-rt-vehicles.pb and hosts Bucha's feed under /api/bu/. The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "needs-key",
+    "auth": {
+      "type": "free-key",
+      "env": "ODESA_X24_API_KEY",
+      "header": "ApiKey",
+      "signup_url": "https://omr.gov.ua/ua/city/departments/dtks/open-data/"
+    }
+  },
+  {
+    "id": "bucha-gtfs-static",
+    "name": "Bucha city bus timetable — GTFS static (Mobility Database mirror)",
+    "name_uk": "Буча — розклад автобусів",
+    "publisher": "Bucha City Council / KP Buchatransservis via x24.digital; mirrored by MobilityData",
+    "publisher_uk": "Бучанська міська рада, КП «Бучатранссервіс»",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://bucha-rada.gov.ua/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "",
+    "license_uk": "Умови не вказано",
+    "business_value": "Municipal bus timetable for Bucha, one of Kyiv's fastest-growing commuter suburbs — commuter demand and last-mile planning on the Kyiv–Irpin–Bucha corridor.",
+    "business_value_uk": "Автобуси Бучі, одного з найшвидше зростаючих передмість Києва, — попит на поїздки й «остання миля» на лінії Київ–Ірпінь–Буча.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "bucha",
+      "kyiv-oblast",
+      "bus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://files.mobilitydatabase.org/mdb-2945/latest.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "The original endpoint gw.x24.digital/api/bu/gtfs/v1/download/static needs the same ApiKey as Odesa; this is the keyless Mobility Database mirror (mdb-2945). MDB flags the feed 'inactive' but the mirror was regenerated 2026-09-26; the weekend service calendar ran 2026-04-11 → 2026-09-27, so watch calendar coverage. Zip ~80 KB. agency.txt = 1 row (КП Бучатранссервіс). The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Буча'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "stryi-gtfs-static",
+    "name": "Stryi city bus timetable — GTFS static",
+    "name_uk": "Стрий — розклад міських автобусів",
+    "publisher": "Stryi City Council (feed hosted by ua-gis / Lvivavtodor platform)",
+    "publisher_uk": "Стрийська міська рада",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://stryi-rada.gov.ua/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Open data (Stryi City Council)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official bus timetable for Stryi (Lviv region) — route coverage and frequency for retail, logistics and HR planning in the town.",
+    "business_value_uk": "Офіційний розклад автобусів Стрия на Львівщині — охоплення й частота маршрутів для планування торгівлі, логістики та найму персоналу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "stryi",
+      "lviv-oblast",
+      "bus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://track.ua-gis.com/gtfs/stryi/static.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Mobility Database mdb-2932 (official, active). Zip ~450 KB with agency, calendar, calendar_dates, feed_info, routes, trips, stop_times, stops, shapes, attributions; regenerated on the same ua-gis platform as Lviv. agency.txt = 1 row (Стрийське АТП). The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Стрий'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [
+        {
+          "key": "agency_phone",
+          "expr": "nullif(trim(agency_phone), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "uzhhorod-gtfs-static",
+    "name": "Uzhhorod city transport timetable — GTFS static",
+    "name_uk": "Ужгород — розклад громадського транспорту",
+    "publisher": "Uzhhorod City Council (feed hosted on the ua-gis platform)",
+    "publisher_uk": "Ужгородська міська рада",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://rada-uzhgorod.gov.ua/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Open data (Uzhhorod City Council)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Official timetable of Uzhhorod's municipal and private bus routes — commuter flows in the EU-border city for retail, logistics and cross-border services.",
+    "business_value_uk": "Муніципальні й приватні автобуси прикордонного міста на кордоні з ЄС — пасажиропотоки для рітейлу, логістики й транскордонних сервісів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "uzhhorod",
+      "zakarpattia",
+      "bus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://track.ua-gis.com/gtfs/uzhhorod/static.zip",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Mobility Database mdb-2931 (official, active). Transitous skips it for a calendar whose end date precedes its start date — check calendar.txt before using it in a router. Zip ~450 KB. agency.txt = 4 carriers incl. КП «Ужгородський муніципальний транспорт». A second Uzhhorod feed exists on city.dozor.tech/uzhgorod/gtfs/static.zip (agency.txt defective). The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Перевізник, Ужгород'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [
+        {
+          "key": "agency_phone",
+          "expr": "nullif(trim(agency_phone), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "ivano-frankivsk-gtfs-static",
+    "name": "Ivano-Frankivsk city transport timetable — GTFS static (DozoR)",
+    "name_uk": "Івано-Франківськ — розклад громадського транспорту",
+    "publisher": "Ivano-Frankivsk City Council (dispatch platform DozoR / city.dozor.tech)",
+    "publisher_uk": "Івано-Франківська міська рада",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://smartcity.mvk.if.ua/project/297",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Open data (Ivano-Frankivsk City Council)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Timetable of all Ivano-Frankivsk trolleybus and bus routes with stop times — commuter-flow and coverage analysis for businesses in the city.",
+    "business_value_uk": "Усі тролейбусні й автобусні маршрути Франківська з часом на зупинках — аналіз пасажиропотоків і охоплення для місцевого бізнесу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "ivano-frankivsk",
+      "trolleybus",
+      "bus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://city.dozor.tech/iv-frankivsk/gtfs/static.zip",
+      "delimiter": ",",
+      "key": [
+        "service_id",
+        "start_date"
+      ]
+    },
+    "sample_fields": [
+      "service_id",
+      "monday",
+      "sunday",
+      "start_date",
+      "end_date"
+    ],
+    "notes": "Published by the city's DozoR dispatch system and used by Transitous. The feed is regenerated daily with a single one-day service window (calendar.txt start_date = end_date = today), so the typed table is effectively a daily freshness heartbeat. Zip ~210 KB: calendar, agency (carriers incl. КП «Електроавтотранс» and private FOPs), routes, stops (~36 KB), trips, stop_times (~1.2 MB). GTFS-RT trip updates (protobuf) at https://city.dozor.tech/iv-frankivsk/gtfs/trip_updates. The generic csv connector opens only the first tabular member of a zip, so the typed table holds calendar.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "'Розклад громадського транспорту Івано-Франківська: ' || CASE WHEN monday = '1' AND tuesday = '1' AND wednesday = '1' AND thursday = '1' AND friday = '1' AND saturday = '1' AND sunday = '1' THEN 'щодня' ELSE array_to_string(list_filter(['пн','вт','ср','чт','пт','сб','нд'], lambda d, i: [monday, tuesday, wednesday, thursday, friday, saturday, sunday][i] = '1'), ', ') END"
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%Y%m%d')",
+        "label": {
+          "uk": "Розклад на",
+          "en": "Timetable for"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "end_date",
+          "expr": "CASE WHEN end_date <> start_date THEN try_strptime(end_date, '%Y%m%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "start_date IS NOT NULL"
+    }
+  },
+  {
+    "id": "bila-tserkva-gtfs-static",
+    "name": "Bila Tserkva city transport timetable — GTFS static (DozoR)",
+    "name_uk": "Біла Церква — розклад громадського транспорту",
+    "publisher": "Bila Tserkva City Council (dispatch platform DozoR / city.dozor.tech)",
+    "publisher_uk": "Білоцерківська міська рада",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://bc-rada.gov.ua/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "Open data (Bila Tserkva City Council)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Bus and trolleybus timetable of Bila Tserkva, the largest city of Kyiv region — coverage and frequency for local retail, staffing and delivery planning.",
+    "business_value_uk": "Автобуси й тролейбуси найбільшого міста Київщини — охоплення й частота руху для планування магазинів, персоналу й доставки.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "bila-tserkva",
+      "kyiv-oblast",
+      "bus",
+      "trolleybus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://city.dozor.tech/bila-cerkva/gtfs/static.zip",
+      "delimiter": ",",
+      "key": [
+        "service_id",
+        "start_date"
+      ]
+    },
+    "sample_fields": [
+      "service_id",
+      "monday",
+      "sunday",
+      "start_date",
+      "end_date"
+    ],
+    "notes": "DozoR-generated feed used by Transitous; regenerated daily with a one-day service window (calendar.txt start_date = end_date = today), so the typed table is a daily freshness heartbeat. Zip ~35 KB: calendar, agency (Білоцерківський автобусний парк, МПП «Діліжанс»…), routes, stops, trips, stop_times. GTFS-RT trip updates (protobuf) at https://city.dozor.tech/bila-cerkva/gtfs/trip_updates. The same platform publishes feeds for Rivne, Khmelnytskyi, Kamianets-Podilskyi, Oleksandriia and Uzhhorod, but those currently ship a defective agency.txt. The generic csv connector opens only the first tabular member of a zip, so the typed table holds calendar.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "'Розклад громадського транспорту Білої Церкви: ' || CASE WHEN monday = '1' AND tuesday = '1' AND wednesday = '1' AND thursday = '1' AND friday = '1' AND saturday = '1' AND sunday = '1' THEN 'щодня' ELSE array_to_string(list_filter(['пн','вт','ср','чт','пт','сб','нд'], lambda d, i: [monday, tuesday, wednesday, thursday, friday, saturday, sunday][i] = '1'), ', ') END"
+      },
+      "date": {
+        "key": "start_date",
+        "expr": "try_strptime(start_date, '%Y%m%d')",
+        "label": {
+          "uk": "Розклад на",
+          "en": "Timetable for"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "end_date",
+          "expr": "CASE WHEN end_date <> start_date THEN try_strptime(end_date, '%Y%m%d') END",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "start_date IS NOT NULL"
+    }
+  },
+  {
+    "id": "vd-express-intercity-bus-gtfs",
+    "name": "VD-Express intercity coach timetable — GTFS",
+    "name_uk": "VD-Express — розклад міжміських автобусів",
+    "publisher": "VD-Express (private coach carrier)",
+    "publisher_uk": "VD-Express (приватний перевізник)",
+    "category": "mobility",
+    "subcategory": "gtfs-schedule",
+    "website": "https://vdexpress.net/",
+    "docs_url": "https://gtfs.org/documentation/schedule/reference/",
+    "license": "",
+    "license_uk": "Умови не вказано",
+    "business_value": "A Ukrainian private coach operator's full timetable as open GTFS — a rare machine-readable intercity bus schedule for travel, ticketing and competitor analysis.",
+    "business_value_uk": "Повний розклад приватного перевізника у відкритому форматі — рідкісні машиночитні міжміські рейси для туризму, квитків і аналізу ринку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "as the carrier changes its schedule",
+    "tags": [
+      "gtfs",
+      "timetable",
+      "public-transport",
+      "intercity",
+      "coach",
+      "bus"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://vdexpress.net/api/gtfs/feed",
+      "delimiter": ",",
+      "key": [
+        "agency_id"
+      ]
+    },
+    "sample_fields": [
+      "agency_id",
+      "agency_name",
+      "agency_url",
+      "agency_timezone",
+      "agency_lang"
+    ],
+    "notes": "Carrier-published feed consumed by Transitous. Zip ~1 MB: agency, stops (~3 KB), routes, trips, stop_times, calendar, calendar_dates, shapes (~2.9 MB), feed_info, attributions, translations. agency.txt = 1 row (VD-EXPRESS with contact phone/email). National intercity/suburban route register: dsbt-intercity-bus-routes. The generic csv connector opens only the first tabular member of a zip, so the typed table holds agency.txt; the full feed (routes.txt, stops.txt, trips.txt, stop_times.txt, shapes.txt) is at the recipe URL. A GTFS-aware connector that picks a named member would unlock stops/routes/timetables in the lake.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "agency_name",
+        "expr": "trim(agency_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Міжміський автобусний перевізник'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "meta": [
+        {
+          "key": "agency_phone",
+          "expr": "nullif(trim(agency_phone), '')",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "agency_url",
+        "expr": "CASE WHEN agency_url LIKE 'http%' THEN agency_url END",
+        "label": {
+          "uk": "Сайт",
+          "en": "Website"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(agency_name), '') IS NOT NULL",
+      "order_by": "(agency_url LIKE 'http%') DESC, agency_name ASC"
+    }
+  },
+  {
+    "id": "mobilitydata-gtfs-feed-registry",
+    "name": "Mobility Database — registry of GTFS and GTFS-RT feeds (global; Ukrainian feeds by country code)",
+    "name_uk": "Mobility Database — відкриті розклади транспорту міст",
+    "publisher": "MobilityData",
+    "publisher_uk": "MobilityData",
+    "category": "mobility",
+    "subcategory": "gtfs-registry",
+    "website": "https://mobilitydatabase.org/",
+    "docs_url": "https://github.com/MobilityData/mobility-database-catalogs",
+    "license": "CC0 1.0 (catalog metadata)",
+    "license_uk": "Відкриті дані (CC0 1.0)",
+    "business_value": "The canonical list of every published transit timetable and realtime feed — spot new Ukrainian city feeds (WHERE \"location.country_code\" = 'UA') the day they are registered, with direct and mirrored download URLs.",
+    "business_value_uk": "Головний світовий перелік розкладів і фідів реального часу — помічайте нові українські міста в день реєстрації й одразу завантажуйте дані.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "gtfs",
+      "gtfs-rt",
+      "registry",
+      "mobilitydata"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://storage.googleapis.com/storage/v1/b/mdb-csv/o/sources.csv?alt=media",
+      "delimiter": ",",
+      "key": [
+        "mdb_source_id"
+      ]
+    },
+    "sample_fields": [
+      "mdb_source_id",
+      "data_type",
+      "entity_type",
+      "location.country_code",
+      "location.municipality",
+      "provider",
+      "is_official",
+      "urls.direct_download",
+      "urls.authentication_type",
+      "urls.latest",
+      "urls.license",
+      "status",
+      "static_reference"
+    ],
+    "notes": "Public CSV export (~3.5k rows, ~1.2 MB; bit.ly/catalogs-csv redirects here). Global — filter location.country_code = 'UA' for Ukraine (7 static feeds on 2026-09-26: Lviv 2374, Uzhhorod 2931, Stryi 2932, Bucha 2945, Odesa 2946, inbus.ua 3044, Kyiv 3230) and join static_reference for the GTFS-RT rows (2375 Lviv trip updates, 2376 Lviv vehicle positions, which carry no country code). urls.latest (storage.googleapis.com/…/mdb-latest/…) returned 404 for the Odesa and Bucha rows at the check; the working keyless mirror is https://files.mobilitydatabase.org/mdb-<id>/latest.zip. The richer REST API (api.mobilitydatabase.org) needs a refresh-token → access-token exchange and is not catalogued.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "provider",
+        "expr": "coalesce(MAP {'Lvivavtodor':'ЛКП «Львівавтодор»','Odesa':'Одеса — міський транспорт','Kyiv':'Київ — міський транспорт','inbus.ua':'inbus.ua — міжміські автобуси'}[trim(provider)], trim(provider))"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(MAP {'Lviv':'Львів','Kyiv':'Київ','Odesa':'Одеса','Bucha':'Буча'}[\"location.municipality\"], CASE WHEN provider LIKE 'Ужгород%' THEN 'Ужгород' WHEN provider LIKE 'Стрий%' THEN 'Стрий' END, 'Уся Україна')",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "badge": {
+        "key": "status",
+        "expr": "coalesce(nullif(status, ''), 'unknown')",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "map": {
+          "active": {
+            "uk": "Працює",
+            "en": "Active"
+          },
+          "inactive": {
+            "uk": "Не оновлюється",
+            "en": "Not updated"
+          },
+          "deprecated": {
+            "uk": "Застарів",
+            "en": "Outdated"
+          },
+          "development": {
+            "uk": "У розробці",
+            "en": "In development"
+          },
+          "unknown": {
+            "uk": "Стан невідомий",
+            "en": "Status unknown"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "data_type",
+          "expr": "CASE data_type WHEN 'gtfs' THEN 'Розклад (GTFS)' WHEN 'gtfs_rt' THEN 'Рух у реальному часі (GTFS-RT)' ELSE data_type END",
+          "label": {
+            "uk": "Дані",
+            "en": "Data"
+          }
+        },
+        {
+          "key": "official",
+          "expr": "CASE is_official WHEN 'True' THEN 'Так' WHEN 'False' THEN 'Ні' END",
+          "label": {
+            "uk": "Офіційне джерело",
+            "en": "Official"
+          }
+        }
+      ],
+      "link": {
+        "key": "download",
+        "expr": "coalesce(CASE WHEN \"urls.direct_download\" LIKE 'http%' THEN \"urls.direct_download\" END, CASE WHEN \"urls.latest\" LIKE 'http%' THEN \"urls.latest\" END)",
+        "label": {
+          "uk": "Завантажити",
+          "en": "Download"
+        },
+        "format": "link"
+      },
+      "where": "\"location.country_code\" = 'UA' AND nullif(trim(provider), '') IS NOT NULL",
+      "order_by": "status = 'active' DESC, provider ASC"
+    }
+  },
+  {
+    "id": "lvivavtodor-api-stops",
+    "name": "Lviv public transport stops with served routes (api.lad.lviv.ua)",
+    "name_uk": "Львів — зупинки та маршрути",
+    "publisher": "LKP Lvivavtodor (Lviv public transport data API)",
+    "publisher_uk": "ЛКП «Львівавтодор»",
+    "category": "mobility",
+    "subcategory": "stops",
+    "website": "https://lad.lviv.ua/",
+    "docs_url": "https://api.lad.lviv.ua/llms.txt",
+    "license": "Public API, no key (terms not stated)",
+    "license_uk": "Публічний API",
+    "business_value": "Every Lviv stop with coordinates, bilingual name, printable sign link and the routes that call there — stop-level footfall proxies for choosing a shop, café or pickup point.",
+    "business_value_uk": "Кожна зупинка Львова з координатами, назвою й маршрутами — наближена оцінка трафіку для вибору місця під кав'ярню, магазин чи пункт видачі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily (follows the GTFS static feed)",
+    "tags": [
+      "lviv",
+      "stops",
+      "public-transport",
+      "api"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.lad.lviv.ua/stops.json",
+      "key": [
+        "code"
+      ]
+    },
+    "sample_fields": [
+      "code",
+      "name",
+      "eng_name",
+      "location",
+      "routes",
+      "sign",
+      "sign_pdf"
+    ],
+    "notes": "~1,045 stops at the 2026-09-26 check. location is [lat, lon]; routes lists route short names (А = bus, Т = tram/trolleybus). code is the number printed on the physical stop sign and the key for /stops/{code}/timetable (live arrivals) and /stops/{code}/static. OpenAPI: https://api.lad.lviv.ua/openapi.yaml; an MCP server is at https://api.lad.lviv.ua/mcp.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "routes",
+        "expr": "'Маршрути: ' || array_to_string(routes, ', ')",
+        "label": {
+          "uk": "Маршрути",
+          "en": "Routes"
+        }
+      },
+      "value": {
+        "key": "n_routes",
+        "expr": "len(routes)",
+        "label": {
+          "uk": "Маршрутів",
+          "en": "Routes"
+        },
+        "format": "number",
+        "unit": "маршрутів",
+        "digits": 0
+      },
+      "link": {
+        "key": "sign",
+        "expr": "CASE WHEN sign LIKE 'http%' THEN sign END",
+        "label": {
+          "uk": "Розклад на зупинці",
+          "en": "Stop timetable"
+        },
+        "format": "link"
+      },
+      "where": "nullif(trim(name), '') IS NOT NULL AND len(routes) > 0",
+      "order_by": "len(routes) DESC, name ASC"
+    }
+  },
+  {
+    "id": "lvivavtodor-api-routes",
+    "name": "Lviv public transport routes with per-stop timetables (api.lad.lviv.ua)",
+    "name_uk": "Львів — маршрути з розкладом по зупинках",
+    "publisher": "LKP Lvivavtodor (Lviv public transport data API)",
+    "publisher_uk": "ЛКП «Львівавтодор»",
+    "category": "mobility",
+    "subcategory": "routes-timetables",
+    "website": "https://lad.lviv.ua/",
+    "docs_url": "https://api.lad.lviv.ua/openapi.yaml",
+    "license": "Public API, no key (terms not stated)",
+    "license_uk": "Публічний API",
+    "business_value": "All ~70 Lviv routes with their stop sequence and workday/weekend departure times at every stop — the timetable itself, ready for first/last-bus and frequency checks when planning opening hours or shifts.",
+    "business_value_uk": "Близько 70 маршрутів Львова з зупинками й часом відправлень у будні та вихідні — перший і останній рейс під рукою, коли плануєте зміни.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "lviv",
+      "routes",
+      "timetable",
+      "api"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.lad.lviv.ua/routes.json",
+      "key": [
+        "external_id"
+      ],
+      "transform": {
+        "keep": [
+          "external_id",
+          "short_name",
+          "long_name",
+          "stops_by_shape",
+          "shape_direction_map",
+          "stop_departure_time_map_workday",
+          "stop_departure_time_map_weekend"
+        ]
+      }
+    },
+    "sample_fields": [
+      "external_id",
+      "short_name",
+      "long_name",
+      "stops_by_shape",
+      "stop_departure_time_map_workday",
+      "stop_departure_time_map_weekend"
+    ],
+    "notes": "Upstream JSON is ~5.6 MB because each route also carries polylines (shapes) and trip maps; the transform keeps the scalar ids/names plus three JSON columns: stops_by_shape (shape → ordered stop codes), stop_departure_time_map_workday / _weekend (stop code → list of HH:MM departures). Query with DuckDB JSON functions, e.g. json_extract(stop_departure_time_map_workday, '$.\"4563\"'). short_name prefix А = bus, Т = tram/trolleybus.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "long_name",
+        "expr": "trim(replace(long_name, ' - ', ' — '))"
+      },
+      "subtitle": {
+        "key": "short_name",
+        "expr": "'Маршрут ' || trim(short_name)",
+        "label": {
+          "uk": "Номер",
+          "en": "Number"
+        }
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "CASE WHEN short_name LIKE 'А%' THEN 'bus' WHEN short_name LIKE 'Т%' AND TRY_CAST(substr(short_name, 2) AS INT) < 20 THEN 'tram' WHEN short_name LIKE 'Т%' THEN 'trolleybus' WHEN short_name LIKE 'Н%' THEN 'night' END",
+        "label": {
+          "uk": "Вид транспорту",
+          "en": "Mode"
+        },
+        "map": {
+          "bus": {
+            "uk": "Автобус",
+            "en": "Bus"
+          },
+          "tram": {
+            "uk": "Трамвай",
+            "en": "Tram"
+          },
+          "trolleybus": {
+            "uk": "Тролейбус",
+            "en": "Trolleybus"
+          },
+          "night": {
+            "uk": "Нічний",
+            "en": "Night"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "stops",
+          "expr": "len(stops_by_shape.\"0\")",
+          "label": {
+            "uk": "Зупинок в один бік",
+            "en": "Stops one way"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "nullif(trim(long_name), '') IS NOT NULL",
+      "order_by": "left(short_name, 1) ASC, TRY_CAST(regexp_extract(short_name, '[0-9]+') AS INT) ASC"
+    }
+  },
+  {
+    "id": "lvivavtodor-api-vehicles-centre",
+    "name": "Lviv live vehicles within 1 km of the city center (api.lad.lviv.ua)",
+    "name_uk": "Львів — транспорт у центрі зараз",
+    "publisher": "LKP Lvivavtodor (Lviv public transport data API)",
+    "publisher_uk": "ЛКП «Львівавтодор»",
+    "category": "mobility",
+    "subcategory": "realtime-vehicles",
+    "website": "https://lad.lviv.ua/",
+    "docs_url": "https://api.lad.lviv.ua/openapi.yaml",
+    "license": "Public API, no key (terms not stated)",
+    "license_uk": "Публічний API",
+    "business_value": "A live snapshot of every tram, trolleybus and bus in central Lviv with route, speed and heading — shows right now whether service around the busiest retail district is running or bunched.",
+    "business_value_uk": "Кожен трамвай, тролейбус і автобус у центрі з маршрутом, швидкістю й курсом — чи нормально ходить транспорт біля торгового серця міста.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (5–10 s)",
+    "tags": [
+      "lviv",
+      "realtime",
+      "vehicle-positions",
+      "gtfs-rt"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.lad.lviv.ua/transport",
+      "params": {
+        "latitude": "49.8419",
+        "longitude": "24.0315"
+      },
+      "key": [
+        "id"
+      ]
+    },
+    "sample_fields": [
+      "id",
+      "route",
+      "vehicle_type",
+      "routeId",
+      "direction",
+      "location",
+      "bearing",
+      "speed",
+      "lowfloor",
+      "color"
+    ],
+    "notes": "GET /transport returns all active vehicles within 1 km of the given point (here Rynok Square). JSON equivalent of the city's GTFS-RT vehicle_position protobuf. location is [lat, lon]; speed in m/s. For a whole route use /routes/dynamic/{short_name}; for arrivals at a stop use /stops/{code}/timetable. The lake keys rows by vehicle id, so the typed table and records hold only the latest position per vehicle; a movement history exists only in the snapshot archive (last 60 pulls ≈ 5 h at 300 s).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "coalesce(MAP {'bus':'Автобус','tram':'Трамвай','trolleybus':'Тролейбус'}[vehicle_type], 'Транспорт') || ' ' || trim(route)"
+      },
+      "subtitle": {
+        "key": "where",
+        "expr": "'У центрі Львова (до 1 км від пл. Ринок)'",
+        "label": {
+          "uk": "Де",
+          "en": "Where"
+        }
+      },
+      "value": {
+        "key": "speed",
+        "expr": "round(speed * 3.6)",
+        "label": {
+          "uk": "Швидкість",
+          "en": "Speed"
+        },
+        "format": "number",
+        "unit": "км/год",
+        "digits": 0
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Оновлено",
+          "en": "Updated"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "moving",
+        "expr": "CASE WHEN speed > 0.5 THEN 'moving' ELSE 'stopped' END",
+        "label": {
+          "uk": "Рух",
+          "en": "Motion"
+        },
+        "map": {
+          "moving": {
+            "uk": "Їде",
+            "en": "Moving"
+          },
+          "stopped": {
+            "uk": "Стоїть",
+            "en": "Stopped"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "lowfloor",
+          "expr": "CASE WHEN lowfloor THEN 'Так' ELSE 'Ні' END",
+          "label": {
+            "uk": "Низька підлога",
+            "en": "Low floor"
+          }
+        }
+      ],
+      "where": "nullif(trim(route), '') IS NOT NULL",
+      "order_by": "vehicle_type ASC, route ASC"
+    },
+    "volatile": true
+  },
+  {
+    "id": "kmda-kyiv-transit-stops",
+    "name": "Kyiv public transport stops (KMDA GIS)",
+    "name_uk": "Київ — зупинки громадського транспорту",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "stops",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/0",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "All ~3.2k surface-transport stops in Kyiv with coordinates and bilingual names — stop-level accessibility for choosing retail, office or pickup locations.",
+    "business_value_uk": "Близько 3,2 тис. зупинок наземного транспорту Києва з координатами й назвами — наскільки доступна точка під магазин, офіс чи пункт видачі.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "stops"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/0/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "true",
+        "f": "json",
+        "outSR": "4326",
+        "orderByFields": "objectid"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.globalid",
+          "attributes.code1",
+          "attributes.name",
+          "attributes.name_eng",
+          "geometry.x",
+          "geometry.y"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.globalid": "globalid",
+          "attributes.code1": "code1",
+          "attributes.name": "name",
+          "attributes.name_eng": "name_eng",
+          "geometry.x": "lon",
+          "geometry.y": "lat"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "resultOffset",
+        "limit_param": "resultRecordCount",
+        "limit": 2000,
+        "max_pages": 10
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "globalid",
+      "code1",
+      "name",
+      "name_eng",
+      "lon",
+      "lat"
+    ],
+    "notes": "ArcGIS MapServer layer 0 ('Зупинки громадського транспорту (точкові)'); 3,238 points at the 2026-09-26 check, fetched in 2,000-row pages (server maxRecordCount 2000). code1 (e.g. a658) is the stop code used by the marshrutka route layer (kmda-kyiv-marshrutka-route-stops from_code1/to_code1). Listed as open data in data.gov.ua dataset ffcfe39a / data.kyivcity.gov.ua. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 0, same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "subtitle": {
+        "key": "routes",
+        "expr": "(SELECT 'Маршрутки: ' || string_agg(DISTINCT r.num_route, ', ' ORDER BY r.num_route) FROM t_kmda_kyiv_marshrutka_route_stops r WHERE r.from_code1 = t_kmda_kyiv_transit_stops.code1)",
+        "label": {
+          "uk": "Маршрутки",
+          "en": "Route taxis"
+        }
+      },
+      "meta": [],
+      "where": "nullif(trim(name), '') IS NOT NULL AND t_kmda_kyiv_transit_stops.code1 = (SELECT min(s.code1) FROM t_kmda_kyiv_transit_stops s WHERE trim(s.name) = trim(t_kmda_kyiv_transit_stops.name))",
+      "order_by": "(SELECT count(DISTINCT r.num_route) FROM t_kmda_kyiv_marshrutka_route_stops r WHERE r.from_code1 = t_kmda_kyiv_transit_stops.code1) DESC, name ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-marshrutka-route-stops",
+    "name": "Kyiv marshrutka (route-taxi) routes — stop-to-stop sequence (KMDA GIS)",
+    "name_uk": "Київ — маршрутки та їхні зупинки",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "routes",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/1",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every Kyiv marshrutka route as an ordered chain of stops in both directions — which corridors and stops each private route serves, for competitor, foot-traffic and commuter analysis.",
+    "business_value_uk": "Кожен маршрут київських маршруток як ланцюжок зупинок в обидва боки — які коридори покриває перевізник; для аналізу конкурентів і трафіку.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "marshrutka",
+      "routes"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/1/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json",
+        "orderByFields": "objectid"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.num_route",
+          "attributes.num_r_eng",
+          "attributes.from_code1",
+          "attributes.from_stop_",
+          "attributes.to_code1",
+          "attributes.to_stop_",
+          "attributes.napryamok",
+          "attributes.order_",
+          "attributes.is_start",
+          "attributes.is_end"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.num_route": "num_route",
+          "attributes.num_r_eng": "num_r_eng",
+          "attributes.from_code1": "from_code1",
+          "attributes.from_stop_": "from_stop_",
+          "attributes.to_code1": "to_code1",
+          "attributes.to_stop_": "to_stop_",
+          "attributes.napryamok": "napryamok",
+          "attributes.order_": "order_",
+          "attributes.is_start": "is_start",
+          "attributes.is_end": "is_end"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "param": "resultOffset",
+        "limit_param": "resultRecordCount",
+        "limit": 2000,
+        "max_pages": 10
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "num_route",
+      "num_r_eng",
+      "from_code1",
+      "from_stop_",
+      "to_code1",
+      "to_stop_",
+      "napryamok",
+      "order_",
+      "is_start",
+      "is_end"
+    ],
+    "notes": "Layer 1 ('Маршрутне таксі') is a polyline per stop-to-stop segment (~4.7k rows); geometry is dropped and the table keeps route number, from/to stop code + name, direction (napryamok: Прямий/Зворотній), order_ within the route and start/end flags. Paged 2,000 rows at a time. Route metadata (duration, frequency, carrier) is in kmda-kyiv-routes-register. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 1, same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "'Маршрутка № ' || trim(num_route)"
+      },
+      "subtitle": {
+        "key": "ends",
+        "expr": "trim(from_stop_) || ' → ' || coalesce((SELECT max(e.to_stop_) FROM t_kmda_kyiv_marshrutka_route_stops e WHERE e.num_route = t_kmda_kyiv_marshrutka_route_stops.num_route AND e.napryamok = t_kmda_kyiv_marshrutka_route_stops.napryamok AND e.is_end = 1), '…')",
+        "label": {
+          "uk": "Кінцеві",
+          "en": "Terminals"
+        }
+      },
+      "badge": {
+        "key": "napryamok",
+        "label": {
+          "uk": "Напрямок",
+          "en": "Direction"
+        },
+        "map": {
+          "Прямий": {
+            "uk": "Прямий напрямок",
+            "en": "Outbound"
+          },
+          "Зворотній": {
+            "uk": "Зворотний напрямок",
+            "en": "Return"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "stops",
+          "expr": "(SELECT count(*) + 1 FROM t_kmda_kyiv_marshrutka_route_stops c WHERE c.num_route = t_kmda_kyiv_marshrutka_route_stops.num_route AND c.napryamok = t_kmda_kyiv_marshrutka_route_stops.napryamok)",
+          "label": {
+            "uk": "Зупинок",
+            "en": "Stops"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "is_start = 1 AND nullif(trim(num_route), '') IS NOT NULL",
+      "order_by": "TRY_CAST(regexp_extract(num_route, '[0-9]+') AS INT) ASC, napryamok DESC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-metro-stations",
+    "name": "Kyiv Metro stations (KMDA GIS)",
+    "name_uk": "Київське метро — станції",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "stations",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/4",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Coordinates and line of all 52 Kyiv Metro stations — the anchor points for foot-traffic and rent analysis around metro exits.",
+    "business_value_uk": "Координати й лінії всіх 52 станцій столичного метро — опорні точки для аналізу пішохідного трафіку й орендних ставок біля виходів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "metro",
+      "stations"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/4/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "true",
+        "f": "json",
+        "outSR": "4326"
+      },
+      "records_path": "features",
+      "key": [
+        "code1"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.code1",
+          "attributes.name",
+          "attributes.name_eng",
+          "attributes.line",
+          "attributes.line_eng",
+          "attributes.transf_st",
+          "geometry.x",
+          "geometry.y"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.code1": "code1",
+          "attributes.name": "name",
+          "attributes.name_eng": "name_eng",
+          "attributes.line": "line",
+          "attributes.line_eng": "line_eng",
+          "attributes.transf_st": "transf_st",
+          "geometry.x": "lon",
+          "geometry.y": "lat"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "code1",
+      "name",
+      "name_eng",
+      "line",
+      "line_eng",
+      "transf_st",
+      "lon",
+      "lat"
+    ],
+    "notes": "Layer 4 (point per station). code1 (e.g. mr03_112) joins kmda-kyiv-metro-first-last-trains and kmda-kyiv-metro-station-hours. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, layer 4, same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)"
+      },
+      "badge": {
+        "key": "line",
+        "label": {
+          "uk": "Лінія",
+          "en": "Line"
+        },
+        "map": {
+          "Святошинсько-Броварська": {
+            "uk": "Червона лінія",
+            "en": "Red line"
+          },
+          "Оболонсько-Теремківська": {
+            "uk": "Синя лінія",
+            "en": "Blue line"
+          },
+          "Сирецько-Печерська": {
+            "uk": "Зелена лінія",
+            "en": "Green line"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "transfer",
+          "expr": "(SELECT max(x.name) FROM t_kmda_kyiv_metro_stations x WHERE x.code1 = t_kmda_kyiv_metro_stations.transf_st)",
+          "label": {
+            "uk": "Пересадка на",
+            "en": "Transfer to"
+          }
+        }
+      ],
+      "where": "nullif(trim(name), '') IS NOT NULL",
+      "order_by": "code1 ASC",
+      "limit": 52
+    }
+  },
+  {
+    "id": "kmda-kyiv-metro-station-hours",
+    "name": "Kyiv Metro station opening hours and open halls (KMDA GIS)",
+    "name_uk": "Київське метро — години роботи станцій",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "schedules",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/21",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Opening and closing times of every Kyiv Metro station and how many of its vestibules are open — matters for late-hour foot traffic and for shops inside or next to stations.",
+    "business_value_uk": "Коли відкривається й закривається кожна станція і скільки вестибюлів працює — важливо для пізнього трафіку й магазинів у переходах чи поруч.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "metro",
+      "opening-hours"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/21/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json"
+      },
+      "records_path": "features",
+      "key": [
+        "code1"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.code1",
+          "attributes.name",
+          "attributes.line",
+          "attributes.halls_cnt",
+          "attributes.halls_open",
+          "attributes.open_max",
+          "attributes.close_min"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.code1": "code1",
+          "attributes.name": "name",
+          "attributes.line": "line",
+          "attributes.halls_cnt": "halls_cnt",
+          "attributes.halls_open": "halls_open",
+          "attributes.open_max": "open_max",
+          "attributes.close_min": "close_min"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "code1",
+      "name",
+      "line",
+      "halls_cnt",
+      "halls_open",
+      "open_max",
+      "close_min"
+    ],
+    "notes": "Table 12 ('Режим роботи станцій'), 52 rows. halls_open < halls_cnt flags a closed vestibule. open_max / close_min are HH:MM text. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, table 21 (was 12), same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)",
+        "label": {
+          "uk": "Станція",
+          "en": "Station"
+        }
+      },
+      "subtitle": {
+        "key": "line",
+        "expr": "MAP {'Святошинсько-Броварська':'Червона лінія','Оболонсько-Теремківська':'Синя лінія','Сирецько-Печерська':'Зелена лінія'}[line]",
+        "label": {
+          "uk": "Лінія",
+          "en": "Line"
+        }
+      },
+      "value": {
+        "key": "hours",
+        "expr": "left(CAST(open_max AS VARCHAR), 5) || '–' || left(CAST(close_min AS VARCHAR), 5)",
+        "label": {
+          "uk": "Вхід відкрито",
+          "en": "Open"
+        }
+      },
+      "meta": [
+        {
+          "key": "halls",
+          "expr": "CASE WHEN halls_open < halls_cnt THEN 'відкрито ' || halls_open || ' з ' || halls_cnt WHEN halls_cnt > 1 THEN 'усі ' || halls_cnt || ' відкриті' ELSE 'відкритий' END",
+          "label": {
+            "uk": "Вестибюлі",
+            "en": "Entrances"
+          }
+        }
+      ],
+      "where": "nullif(trim(name), '') IS NOT NULL",
+      "order_by": "halls_open < halls_cnt DESC, code1 ASC",
+      "limit": 52
+    }
+  },
+  {
+    "id": "kmda-kyiv-metro-first-last-trains",
+    "name": "Kyiv Metro first and last train times per station and direction (KMDA GIS)",
+    "name_uk": "Київське метро — перші й останні поїзди",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "schedules",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/20",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "First and last train at every Kyiv Metro station in each direction — sets the real commuting window for night-shift staffing, late opening hours and event logistics.",
+    "business_value_uk": "Перший і останній поїзд на кожній станції в обох напрямках — реальне вікно поїздок для нічних змін, пізніх годин роботи й логістики заходів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "metro",
+      "timetable"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/20/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json"
+      },
+      "records_path": "features",
+      "key": [
+        "code1",
+        "napryamok"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.code1",
+          "attributes.name",
+          "attributes.line",
+          "attributes.napryamok",
+          "attributes.first_trn1",
+          "attributes.first_trn2",
+          "attributes.last_trn1",
+          "attributes.last_trn2"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.code1": "code1",
+          "attributes.name": "name",
+          "attributes.line": "line",
+          "attributes.napryamok": "napryamok",
+          "attributes.first_trn1": "first_trn1",
+          "attributes.first_trn2": "first_trn2",
+          "attributes.last_trn1": "last_trn1",
+          "attributes.last_trn2": "last_trn2"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "code1",
+      "name",
+      "line",
+      "napryamok",
+      "first_trn1",
+      "first_trn2",
+      "last_trn1",
+      "last_trn2"
+    ],
+    "notes": "Table 13 ('Розклад руху поїздів'), 104 rows = 52 stations × 2 directions. first_trn2 / last_trn2 carry seconds (HH:MM:SS). Curfew-era changes are reflected here when KMDA updates the layer. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, table 20 (was 13), same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "name",
+        "expr": "trim(name)",
+        "label": {
+          "uk": "Станція",
+          "en": "Station"
+        }
+      },
+      "subtitle": {
+        "key": "dir",
+        "expr": "MAP {'Святошинсько-Броварська':'Червона лінія','Оболонсько-Теремківська':'Синя лінія','Сирецько-Печерська':'Зелена лінія'}[line] || ', ' || CASE napryamok WHEN 'Прямий' THEN 'прямий напрямок' ELSE 'зворотний напрямок' END",
+        "label": {
+          "uk": "Лінія, напрямок",
+          "en": "Line, direction"
+        }
+      },
+      "value": {
+        "key": "first",
+        "expr": "left(CAST(first_trn1 AS VARCHAR), 5)",
+        "label": {
+          "uk": "Перший поїзд",
+          "en": "First train"
+        }
+      },
+      "meta": [
+        {
+          "key": "last",
+          "expr": "left(CAST(last_trn1 AS VARCHAR), 5)",
+          "label": {
+            "uk": "Останній поїзд",
+            "en": "Last train"
+          }
+        }
+      ],
+      "where": "nullif(trim(name), '') IS NOT NULL AND first_trn1 IS NOT NULL AND (napryamok = 'Прямий' OR NOT EXISTS (SELECT 1 FROM t_kmda_kyiv_metro_first_last_trains p WHERE p.code1 = t_kmda_kyiv_metro_first_last_trains.code1 AND p.napryamok = 'Прямий' AND p.first_trn1 IS NOT NULL))",
+      "order_by": "code1 ASC",
+      "limit": 52
+    }
+  },
+  {
+    "id": "kmda-kyiv-metro-headways",
+    "name": "Kyiv Metro hourly train intervals, weekday and weekend (KMDA GIS)",
+    "name_uk": "Київське метро — інтервали руху",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "schedules",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/19",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Train intervals per line and hour on weekdays and weekends — a direct indicator of passenger volume by time of day around metro stations.",
+    "business_value_uk": "Інтервали руху поїздів за лініями й годинами в будні та вихідні — пряма ознака пасажиропотоку біля станцій у різний час доби.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "metro",
+      "headways"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/19/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.line",
+          "attributes.timeperiod",
+          "attributes.st_weekday",
+          "attributes.rv_weekday",
+          "attributes.st_holiday",
+          "attributes.rv_holiday"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.line": "line",
+          "attributes.timeperiod": "timeperiod",
+          "attributes.st_weekday": "st_weekday",
+          "attributes.rv_weekday": "rv_weekday",
+          "attributes.st_holiday": "st_holiday",
+          "attributes.rv_holiday": "rv_holiday"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "line",
+      "timeperiod",
+      "st_weekday",
+      "rv_weekday",
+      "st_holiday",
+      "rv_holiday"
+    ],
+    "notes": "Table 14, 54 rows (3 lines × 18 hourly periods). Values are min:sec ranges as text, e.g. '4:30-3:15'; st_* = the named line's outbound direction, rv_* = reverse; *_holiday = weekends/holidays. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, table 19 (was 14), same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "MAP {'Святошинсько-Броварська':'Червона лінія','Оболонсько-Теремківська':'Синя лінія','Сирецько-Печерська':'Зелена лінія'}[line] || ', ' || replace(timeperiod, '-', '–')",
+        "label": {
+          "uk": "Лінія і година",
+          "en": "Line and hour"
+        }
+      },
+      "value": {
+        "key": "st_weekday",
+        "expr": "replace(st_weekday, '-', ' / ') || ' хв'",
+        "label": {
+          "uk": "Інтервал у будні",
+          "en": "Weekday interval"
+        }
+      },
+      "meta": [
+        {
+          "key": "st_holiday",
+          "expr": "replace(st_holiday, '-', ' / ') || ' хв'",
+          "label": {
+            "uk": "У вихідні",
+            "en": "Weekends"
+          }
+        }
+      ],
+      "where": "timeperiod IN ('08:00-09:00', '13:00-14:00', '18:00-19:00', '22:00-23:00') AND nullif(st_weekday, '') IS NOT NULL",
+      "order_by": "list_position(['Святошинсько-Броварська','Оболонсько-Теремківська','Сирецько-Печерська'], line) ASC, timeperiod ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-city-express-timetable",
+    "name": "Kyiv City Express (ring commuter rail) timetable by station (KMDA GIS)",
+    "name_uk": "Київська міська електричка — розклад",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "schedules",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/13",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every departure of Kyiv's ring commuter train from every platform — commuter demand windows near City Express stations for retail and staffing.",
+    "business_value_uk": "Кожне відправлення електрички з кожної платформи — години пік біля станцій міської кільцевої для торгівлі й графіків персоналу.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "on change (checked daily)",
+    "tags": [
+      "kyiv",
+      "public-transport",
+      "rail",
+      "commuter",
+      "timetable"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://gis.kyivcity.gov.ua/server/rest/services/KYIV_API/transport_public/MapServer/13/query",
+      "params": {
+        "where": "1=1",
+        "outFields": "*",
+        "returnGeometry": "false",
+        "f": "json"
+      },
+      "records_path": "features",
+      "key": [
+        "objectid"
+      ],
+      "transform": {
+        "flatten": true,
+        "keep": [
+          "attributes.objectid",
+          "attributes.code1",
+          "attributes.name",
+          "attributes.num_route",
+          "attributes.num_r_eng",
+          "attributes.napryamok",
+          "attributes.type",
+          "attributes.train",
+          "attributes.arrival",
+          "attributes.departure",
+          "attributes.actual"
+        ],
+        "rename": {
+          "attributes.objectid": "objectid",
+          "attributes.code1": "code1",
+          "attributes.name": "name",
+          "attributes.num_route": "num_route",
+          "attributes.num_r_eng": "num_r_eng",
+          "attributes.napryamok": "napryamok",
+          "attributes.type": "type",
+          "attributes.train": "train",
+          "attributes.arrival": "arrival",
+          "attributes.departure": "departure",
+          "attributes.actual": "actual"
+        }
+      }
+    },
+    "sample_fields": [
+      "objectid",
+      "code1",
+      "name",
+      "num_route",
+      "num_r_eng",
+      "napryamok",
+      "type",
+      "train",
+      "arrival",
+      "departure",
+      "actual"
+    ],
+    "notes": "Table 20, ~1k rows (train × platform). type = щоденно / робочі дні etc.; actual = 1 marks the currently valid timetable. Platform coordinates: layer 10 of the same MapServer. Host moved in Dec 2026: gisserver.kyivcity.gov.ua no longer resolves; now gis.kyivcity.gov.ua/server, table 13 (was 20), same fields (checked 2026-12-26).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "route",
+        "expr": "replace(trim(regexp_replace(num_route, '\\s*\\(E\\d+\\)', '')), ' - ', ' → ')"
+      },
+      "subtitle": {
+        "key": "train",
+        "expr": "'Поїзд ' || trim(train) || ', ' || trim(napryamok)",
+        "label": {
+          "uk": "Поїзд",
+          "en": "Train"
+        }
+      },
+      "badge": {
+        "key": "type",
+        "label": {
+          "uk": "Курсує",
+          "en": "Runs"
+        },
+        "map": {
+          "щоденно": {
+            "uk": "Щодня",
+            "en": "Daily"
+          },
+          "крім сб., нд.": {
+            "uk": "Лише в будні",
+            "en": "Weekdays only"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "dep",
+          "expr": "left(CAST(departure AS VARCHAR), 5)",
+          "label": {
+            "uk": "Відправлення",
+            "en": "Departs"
+          }
+        },
+        {
+          "key": "arr",
+          "expr": "(SELECT left(CAST(max(a.arrival) AS VARCHAR), 5) FROM t_kmda_kyiv_city_express_timetable a WHERE a.train = t_kmda_kyiv_city_express_timetable.train AND a.actual = 1)",
+          "label": {
+            "uk": "Прибуття в кінцеву",
+            "en": "Arrives at final stop"
+          }
+        },
+        {
+          "key": "stops",
+          "expr": "(SELECT count(*) FROM t_kmda_kyiv_city_express_timetable a WHERE a.train = t_kmda_kyiv_city_express_timetable.train AND a.actual = 1)",
+          "label": {
+            "uk": "Зупинок",
+            "en": "Stops"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "actual = 1 AND departure = (SELECT min(p.departure) FROM t_kmda_kyiv_city_express_timetable p WHERE p.train = t_kmda_kyiv_city_express_timetable.train AND p.actual = 1)",
+      "order_by": "departure ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-routes-register",
+    "name": "Kyiv marshrutka (route-taxi) register — number, carrier, endpoints, trip duration and interval (KMDA)",
+    "name_uk": "Київ — маршрутки: перевізники та інтервали",
+    "publisher": "Kyiv City State Administration (KMDA), Department of Transport Infrastructure",
+    "publisher_uk": "КМДА, Департамент транспортної інфраструктури",
+    "category": "mobility",
+    "subcategory": "routes",
+    "website": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "docs_url": "https://data.kyivcity.gov.ua/dataset/rozklad-rukhu-miskoho-elektrychnoho-ta-avtomobilnoho-transportu-dep-transport",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Each of Kyiv's ~96 private marshrutka routes with its carrier (EDRPOU), endpoints, trip duration and interval — who runs which line and how often, for transport contractors, in-vehicle advertisers and site selection.",
+    "business_value_uk": "Майже сотня маршруток із перевізником, кінцевими, тривалістю й інтервалом — для транспортних підрядників, реклами в салоні й вибору локації.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "irregular (resource updated 2026-08-11)",
+    "tags": [
+      "kyiv",
+      "routes",
+      "carriers",
+      "marshrutka"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "7b958c05-43ba-4ae5-b541-01904d658030",
+        "resource": {
+          "id": "e9d7590e-55ff-4d5d-8b5a-251900ef1967"
+        }
+      },
+      "key": [
+        "uid"
+      ]
+    },
+    "sample_fields": [
+      "uid",
+      "agencyId",
+      "shortName",
+      "fullName",
+      "description",
+      "type",
+      "sortOrder"
+    ],
+    "notes": "routes.csv of the KMDA dataset 'Розклад руху міського електричного та автомобільного транспорту' (GTFS-like field names). At the 2026-09-26 check all 96 rows are route-taxi lines (type 3) run by 10 private carriers; municipal Kyivpastrans routes are in kmda-kyiv-gtfs-static. agencyId = carrier EDRPOU (join with the fleet table kyiv-transport-fleet-private-carriers). description holds 'endpoint – endpoint. Тривалість маршруту N хв. Частота відправлення A-B хв.' — parse with regexp_extract. type follows GTFS route_type (3 = bus).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "fullName",
+        "expr": "trim(fullName)"
+      },
+      "subtitle": {
+        "key": "ends",
+        "expr": "trim(split_part(description, '. Тривалість', 1))",
+        "label": {
+          "uk": "Кінцеві",
+          "en": "Terminals"
+        }
+      },
+      "meta": [
+        {
+          "key": "duration",
+          "expr": "TRY_CAST(regexp_extract(description, 'Тривалість маршруту (\\d+)', 1) AS INT)",
+          "label": {
+            "uk": "Тривалість рейсу",
+            "en": "Trip time"
+          },
+          "format": "number",
+          "unit": "хв",
+          "digits": 0
+        },
+        {
+          "key": "freq",
+          "expr": "replace(nullif(trim(regexp_extract(description, 'Частота відправлення ([0-9 –-]+)', 1)), ''), '-', '–') || ' хв'",
+          "label": {
+            "uk": "Інтервал",
+            "en": "Interval"
+          }
+        },
+        {
+          "key": "carrier",
+          "expr": "(SELECT any_value(c.agencyName) FROM t_kyiv_transport_fleet_private_carriers c WHERE c.agencyId = t_kmda_kyiv_routes_register.agencyId)",
+          "label": {
+            "uk": "Перевізник",
+            "en": "Carrier"
+          }
+        }
+      ],
+      "where": "nullif(trim(fullName), '') IS NOT NULL",
+      "order_by": "TRY_CAST(sortOrder AS INT) ASC"
+    }
+  },
+  {
+    "id": "kmda-kyiv-e-ticket-daily-rides",
+    "name": "Kyiv public transport — daily validated rides, paid vs discounted (e-ticket system)",
+    "name_uk": "Київ — поїздки в громадському транспорті щодня",
+    "publisher": "Kyiv City State Administration (KMDA) / KP Kyiv Digital (e-ticket)",
+    "publisher_uk": "КМДА, КП «Київ Цифровий»",
+    "category": "mobility",
+    "subcategory": "ridership",
+    "website": "https://data.kyivcity.gov.ua/dataset/40bfc9ec-9aee-4a19-b72b-f9d56029a48b",
+    "docs_url": "https://data.kyivcity.gov.ua/dataset/40bfc9ec-9aee-4a19-b72b-f9d56029a48b",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Daily count of validated rides on Kyiv's municipal transport — a high-frequency read on how many people move around the city, useful as a demand index for retail, HoReCa and services.",
+    "business_value_uk": "Щоденна кількість валідованих поїздок міським транспортом Києва — оперативний індекс руху людей і попиту для рітейлу, HoReCa та сервісів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily rows, published with a ~1–2 week lag",
+    "tags": [
+      "kyiv",
+      "ridership",
+      "e-ticket",
+      "daily"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.kyivcity.gov.ua",
+        "package_id": "40bfc9ec-9aee-4a19-b72b-f9d56029a48b",
+        "resource": {
+          "id": "66f929ed-3cb3-4e99-aef6-1ffa3cb68ae7"
+        }
+      },
+      "key": [
+        "date"
+      ]
+    },
+    "sample_fields": [
+      "date",
+      "allTravel",
+      "allPaid",
+      "allBenefits"
+    ],
+    "notes": "ridesTotal.json from the e-ticket (Kyiv Smart Card) system: one row per day since 2024-08-01 (778 rows, latest 2026-09-17 at the 2026-09-26 check — published with a ~1–2 week lag; ~1.0M rides on a weekday). allTravel = allPaid + allBenefits (concession rides). Rows are not sorted by date. Monthly concession-ride detail by benefit category is another resource of the same dataset (da878df1, ~4.4 MB).",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "day",
+        "expr": "day(date) || ' ' || ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][month(date)] || ' ' || year(date) || ', ' || ['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'][dayofweek(date) + 1]",
+        "label": {
+          "uk": "День",
+          "en": "Day"
+        }
+      },
+      "value": {
+        "key": "allTravel",
+        "label": {
+          "uk": "Усього поїздок",
+          "en": "Total rides"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "allPaid",
+          "label": {
+            "uk": "Оплачені",
+            "en": "Paid"
+          },
+          "format": "number",
+          "digits": 0
+        },
+        {
+          "key": "allBenefits",
+          "label": {
+            "uk": "Пільгові",
+            "en": "Discounted"
+          },
+          "format": "number",
+          "digits": 0
+        }
+      ],
+      "where": "date IS NOT NULL AND allTravel > 0",
+      "order_by": "date DESC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "uz-passenger-train-delays-live",
+    "name": "Ukrzaliznytsia — live passenger train delays with forecast arrival and reason",
+    "name_uk": "Укрзалізниця — затримки поїздів зараз",
+    "publisher": "Ukrzaliznytsia (JSC Ukrainian Railways)",
+    "publisher_uk": "АТ «Укрзалізниця»",
+    "category": "mobility",
+    "subcategory": "rail-realtime",
+    "website": "https://uz-vezemo.uz.gov.ua/delayform",
+    "docs_url": "https://uz-vezemo.uz.gov.ua/delayform",
+    "license": "Public web page (UZ terms)",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Which long-distance trains are late right now, by how much and why — lets taxi, transfer, hotel and courier businesses at stations re-plan pickups.",
+    "business_value_uk": "Які поїзди запізнюються зараз, на скільки й чому — таксі, трансфери, готелі й кур'єри біля вокзалів встигнуть переналаштувати зустрічі.",
+    "refresh_seconds": 600,
+    "volatile": true,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "rail",
+      "ukrzaliznytsia",
+      "delays",
+      "realtime"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://uz-vezemo.uz.gov.ua/delayform",
+      "selectors": {
+        "rows": "table.supply-table tr.delay-row",
+        "fields": {
+          "train": ".js-delay-train-number",
+          "from_station": ".supply-table-connections__from",
+          "to_station": ".supply-table-connections__to",
+          "delay": "td:nth-child(3)",
+          "forecast_arrival": "td:nth-child(4)",
+          "planned_arrival": "td:nth-child(5)",
+          "status": "td:nth-child(6)",
+          "forecast_reliability": "td:nth-child(7)",
+          "reason": "td:nth-child(8)"
+        }
+      },
+      "key": [
+        "train",
+        "from_station",
+        "planned_arrival"
+      ]
+    },
+    "sample_fields": [
+      "train",
+      "from_station",
+      "to_station",
+      "delay",
+      "forecast_arrival",
+      "planned_arrival",
+      "status",
+      "forecast_reliability",
+      "reason"
+    ],
+    "notes": "HTML page (~0.8 MB) listing only currently delayed trains (~45–50 rows at the 2026-09-26 check). One record per train head row (tr.delay-row); the hidden per-station detail rows (tr.delay-row__detail) are skipped. delay is +H:MM, times are Kyiv local HH:MM without a date; from_station ends with ' → '. Each pull is a snapshot of trains late right now. The key (train, origin, planned arrival) carries no date, so the next day's run of the same train overwrites its row; a longer punctuality history exists only in the snapshot archive (last 60 pulls ≈ 10 h at 600 s). Train numbers like 17/18 are the pair of directions.",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "trip",
+        "expr": "trim(replace(from_station, '→', '')) || ' → ' || trim(to_station)"
+      },
+      "subtitle": {
+        "key": "train",
+        "expr": "'Поїзд № ' || trim(train)",
+        "label": {
+          "uk": "Поїзд",
+          "en": "Train"
+        }
+      },
+      "value": {
+        "key": "delay",
+        "expr": "'+' || CASE WHEN (TRY_CAST(split_part(replace(delay, '+', ''), ':', 1) AS INT) * 60 + TRY_CAST(split_part(delay, ':', 2) AS INT)) >= 60 THEN ((TRY_CAST(split_part(replace(delay, '+', ''), ':', 1) AS INT) * 60 + TRY_CAST(split_part(delay, ':', 2) AS INT)) // 60) || ' год ' ELSE '' END || ((TRY_CAST(split_part(replace(delay, '+', ''), ':', 1) AS INT) * 60 + TRY_CAST(split_part(delay, ':', 2) AS INT)) % 60) || ' хв'",
+        "label": {
+          "uk": "Затримка",
+          "en": "Delay"
+        }
+      },
+      "date": {
+        "key": "_fetched_at",
+        "label": {
+          "uk": "Дані",
+          "en": "As of"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Стан",
+          "en": "Status"
+        },
+        "map": {
+          "В дорозі": {
+            "uk": "В дорозі",
+            "en": "En route"
+          },
+          "Готується": {
+            "uk": "Готується до відправлення",
+            "en": "Preparing for departure"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "planned",
+          "expr": "left(nullif(nullif(trim(CAST(planned_arrival AS VARCHAR)), '—'), ''), 5)",
+          "label": {
+            "uk": "Прибуття за розкладом",
+            "en": "Scheduled arrival"
+          }
+        },
+        {
+          "key": "forecast",
+          "expr": "left(nullif(nullif(trim(CAST(forecast_arrival AS VARCHAR)), '—'), ''), 5)",
+          "label": {
+            "uk": "Очікуване прибуття",
+            "en": "Expected arrival"
+          }
+        },
+        {
+          "key": "reason",
+          "expr": "nullif(nullif(trim(CAST(reason AS VARCHAR)), '—'), '')",
+          "label": {
+            "uk": "Причина",
+            "en": "Reason"
+          }
+        }
+      ],
+      "where": "nullif(trim(train), '') IS NOT NULL",
+      "order_by": "(TRY_CAST(split_part(replace(delay, '+', ''), ':', 1) AS INT) * 60 + TRY_CAST(split_part(delay, ':', 2) AS INT)) DESC NULLS LAST"
+    }
+  },
+  {
+    "id": "easyway-chernivtsi-vehicle-positions",
+    "name": "Chernivtsi public transport — live vehicle positions (EasyWay public GPS feed)",
+    "name_uk": "Чернівці — де зараз громадський транспорт",
+    "publisher": "Chernivtsi City Council via EasyWay (public GPS export)",
+    "publisher_uk": "Чернівецька міська рада (EasyWay)",
+    "category": "mobility",
+    "subcategory": "realtime-vehicles",
+    "website": "https://public.easyway.info/gps/",
+    "docs_url": "https://data.gov.ua/pages/835-recm-transport-realtime",
+    "license": "Open data (city publication under CMU resolution 835)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Live position, route and speed of every Chernivtsi trolleybus and bus — service reliability and route-level activity for the city's retail and delivery planners.",
+    "business_value_uk": "Де зараз кожен тролейбус і автобус Чернівців, яким маршрутом і як швидко — надійність сервісу й активність ліній для рітейлу та доставки.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (file rewritten every few minutes)",
+    "tags": [
+      "realtime",
+      "vehicle-positions",
+      "easyway",
+      "chernivtsi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.easyway.info/gps/chernivtsi.json",
+      "key": [
+        "vehicle_id"
+      ]
+    },
+    "sample_fields": [
+      "transport_type",
+      "route_name",
+      "vehicle_id",
+      "latitude",
+      "longitude",
+      "timestamp",
+      "license_plate",
+      "speed",
+      "bearing",
+      "handicapped",
+      "wifi",
+      "aircond"
+    ],
+    "notes": "~70 vehicles (bus, trol) at the 2026-09-26 check. timestamp is Unix seconds of the vehicle's last fix — filter stale fixes (hours-old vehicles stay in the file). The same directory also carries a GTFS-RT protobuf per city ({slug}-gtfs-vehicle-position.proto) and JSON files for Sheptytskyi (chervonograd), Korosten, Kramatorsk and Poltava; Ternopil and Konotop were empty. Rows are keyed by vehicle_id, so the lake keeps only each vehicle's latest fix; movement history lives only in the snapshot archive (last 60 pulls).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "coalesce(MAP {'bus':'Автобус','trol':'Тролейбус','tram':'Трамвай','marshrutka':'Маршрутка'}[transport_type], 'Транспорт') || ' № ' || trim(route_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Чернівці'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "speed",
+        "label": {
+          "uk": "Швидкість",
+          "en": "Speed"
+        },
+        "format": "number",
+        "unit": "км/год",
+        "digits": 0
+      },
+      "date": {
+        "key": "seen",
+        "expr": "epoch_ms(\"timestamp\" * 1000)",
+        "label": {
+          "uk": "Остання позиція",
+          "en": "Last seen"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "moving",
+        "expr": "CASE WHEN speed > 0 THEN 'moving' ELSE 'stopped' END",
+        "label": {
+          "uk": "Рух",
+          "en": "Motion"
+        },
+        "map": {
+          "moving": {
+            "uk": "Їде",
+            "en": "Moving"
+          },
+          "stopped": {
+            "uk": "Стоїть",
+            "en": "Stopped"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "handicapped",
+          "expr": "CASE WHEN handicapped THEN 'Так' ELSE 'Ні' END",
+          "label": {
+            "uk": "Для людей на візках",
+            "en": "Wheelchair access"
+          }
+        }
+      ],
+      "where": "nullif(trim(route_name), '') IS NOT NULL",
+      "order_by": "\"timestamp\" DESC"
+    },
+    "volatile": true
+  },
+  {
+    "id": "easyway-rivne-vehicle-positions",
+    "name": "Rivne public transport — live vehicle positions (EasyWay public GPS feed)",
+    "name_uk": "Рівне — де зараз громадський транспорт",
+    "publisher": "Rivne City Council via EasyWay (public GPS export)",
+    "publisher_uk": "Рівненська міська рада (EasyWay)",
+    "category": "mobility",
+    "subcategory": "realtime-vehicles",
+    "website": "https://public.easyway.info/gps/",
+    "docs_url": "https://data.gov.ua/pages/835-recm-transport-realtime",
+    "license": "Open data (city publication under CMU resolution 835)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Live position, route and speed of Rivne's trolleybuses, buses and marshrutkas — the working real-time view of route activity in a city whose GTFS feed is currently broken.",
+    "business_value_uk": "Живі координати тролейбусів, автобусів і маршруток Рівного — робоча заміна, поки міський розклад у форматі GTFS зіпсований.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (file rewritten every few minutes)",
+    "tags": [
+      "realtime",
+      "vehicle-positions",
+      "easyway",
+      "rivne"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.easyway.info/gps/rivne.json",
+      "key": [
+        "vehicle_id"
+      ]
+    },
+    "sample_fields": [
+      "transport_type",
+      "route_name",
+      "vehicle_id",
+      "latitude",
+      "longitude",
+      "timestamp",
+      "license_plate",
+      "speed",
+      "bearing",
+      "handicapped",
+      "wifi",
+      "aircond"
+    ],
+    "notes": "The city's DozoR GTFS static feed ships a defective agency.txt (skipped by Transitous), so this is the working machine-readable Rivne transit source. timestamp is Unix seconds of the vehicle's last fix — filter stale fixes (hours-old vehicles stay in the file). The same directory also carries a GTFS-RT protobuf per city ({slug}-gtfs-vehicle-position.proto) and JSON files for Sheptytskyi (chervonograd), Korosten, Kramatorsk and Poltava; Ternopil and Konotop were empty. Rows are keyed by vehicle_id, so the lake keeps only each vehicle's latest fix; movement history lives only in the snapshot archive (last 60 pulls).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "coalesce(MAP {'bus':'Автобус','trol':'Тролейбус','tram':'Трамвай','marshrutka':'Маршрутка'}[transport_type], 'Транспорт') || ' № ' || trim(route_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Рівне'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "speed",
+        "label": {
+          "uk": "Швидкість",
+          "en": "Speed"
+        },
+        "format": "number",
+        "unit": "км/год",
+        "digits": 0
+      },
+      "date": {
+        "key": "seen",
+        "expr": "epoch_ms(\"timestamp\" * 1000)",
+        "label": {
+          "uk": "Остання позиція",
+          "en": "Last seen"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "moving",
+        "expr": "CASE WHEN speed > 0 THEN 'moving' ELSE 'stopped' END",
+        "label": {
+          "uk": "Рух",
+          "en": "Motion"
+        },
+        "map": {
+          "moving": {
+            "uk": "Їде",
+            "en": "Moving"
+          },
+          "stopped": {
+            "uk": "Стоїть",
+            "en": "Stopped"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "handicapped",
+          "expr": "CASE WHEN handicapped THEN 'Так' ELSE 'Ні' END",
+          "label": {
+            "uk": "Для людей на візках",
+            "en": "Wheelchair access"
+          }
+        }
+      ],
+      "where": "nullif(trim(route_name), '') IS NOT NULL",
+      "order_by": "\"timestamp\" DESC"
+    },
+    "volatile": true
+  },
+  {
+    "id": "easyway-kamianske-vehicle-positions",
+    "name": "Kamianske public transport — live vehicle positions (EasyWay public GPS feed)",
+    "name_uk": "Кам'янське — де зараз громадський транспорт",
+    "publisher": "Kamianske City Council via EasyWay (public GPS export)",
+    "publisher_uk": "Кам'янська міська рада (EasyWay)",
+    "category": "mobility",
+    "subcategory": "realtime-vehicles",
+    "website": "https://public.easyway.info/gps/",
+    "docs_url": "https://data.gov.ua/pages/835-recm-transport-realtime",
+    "license": "Open data (city publication under CMU resolution 835)",
+    "license_uk": "Відкриті дані",
+    "business_value": "Live position, route and speed of Kamianske's municipal transport — the only machine-readable transit feed for this industrial city in Dnipropetrovsk region.",
+    "business_value_uk": "Де зараз комунальний транспорт Кам'янського, яким маршрутом і як швидко — єдине машиночитне джерело для цього промислового міста.",
+    "refresh_seconds": 300,
+    "upstream_refresh": "realtime (file rewritten every few minutes)",
+    "tags": [
+      "realtime",
+      "vehicle-positions",
+      "easyway",
+      "kamianske"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://public.easyway.info/gps/dniprodzerzhynsk.json",
+      "key": [
+        "vehicle_id"
+      ]
+    },
+    "sample_fields": [
+      "transport_type",
+      "route_name",
+      "vehicle_id",
+      "latitude",
+      "longitude",
+      "timestamp",
+      "license_plate",
+      "speed",
+      "bearing",
+      "handicapped",
+      "wifi",
+      "aircond"
+    ],
+    "notes": "EasyWay still uses the pre-2016 city name as the file slug (dniprodzerzhynsk.json). timestamp is Unix seconds of the vehicle's last fix — filter stale fixes (hours-old vehicles stay in the file). The same directory also carries a GTFS-RT protobuf per city ({slug}-gtfs-vehicle-position.proto) and JSON files for Sheptytskyi (chervonograd), Korosten, Kramatorsk and Poltava; Ternopil and Konotop were empty. Rows are keyed by vehicle_id, so the lake keeps only each vehicle's latest fix; movement history lives only in the snapshot archive (last 60 pulls).",
+    "status": "live",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "coalesce(MAP {'bus':'Автобус','trol':'Тролейбус','tram':'Трамвай','marshrutka':'Маршрутка'}[transport_type], 'Транспорт') || ' № ' || trim(route_name)"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "'Кам''янське'",
+        "label": {
+          "uk": "Місто",
+          "en": "City"
+        }
+      },
+      "value": {
+        "key": "speed",
+        "label": {
+          "uk": "Швидкість",
+          "en": "Speed"
+        },
+        "format": "number",
+        "unit": "км/год",
+        "digits": 0
+      },
+      "date": {
+        "key": "seen",
+        "expr": "epoch_ms(\"timestamp\" * 1000)",
+        "label": {
+          "uk": "Остання позиція",
+          "en": "Last seen"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "moving",
+        "expr": "CASE WHEN speed > 0 THEN 'moving' ELSE 'stopped' END",
+        "label": {
+          "uk": "Рух",
+          "en": "Motion"
+        },
+        "map": {
+          "moving": {
+            "uk": "Їде",
+            "en": "Moving"
+          },
+          "stopped": {
+            "uk": "Стоїть",
+            "en": "Stopped"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "handicapped",
+          "expr": "CASE WHEN handicapped THEN 'Так' ELSE 'Ні' END",
+          "label": {
+            "uk": "Для людей на візках",
+            "en": "Wheelchair access"
+          }
+        }
+      ],
+      "where": "nullif(trim(route_name), '') IS NOT NULL",
+      "order_by": "\"timestamp\" DESC"
+    },
+    "volatile": true
+  },
+  {
+    "id": "ukrstat-sdmx-ground-transport-activity-monthly",
+    "name": "Ukrstat — ground transport activity, monthly (freight tons, ton-km, passengers, passenger-km by mode)",
+    "name_uk": "Держстат — наземні перевезення щомісяця",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly freight volume and turnover by rail, road and urban electric transport plus passengers carried — the official pulse of Ukraine's logistics market for carriers, forwarders and fleet sellers.",
+    "business_value_uk": "Щомісячні вантажі, вантажообіг і пасажири залізниці, авто- й електротранспорту — офіційний пульс логістики для перевізників і експедиторів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "freight",
+      "passengers",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_GROUND_TRANSPORT_M/+/*",
+      "params": {
+        "lastNObservations": "12",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "CARGO_TYPE",
+        "LENGTH_ROADS",
+        "CONN_TYPE",
+        "STATE_BORDER",
+        "UKR_FOR",
+        "TRANSP_CAT",
+        "PERSON_CAT",
+        "DIRECTION",
+        "TERM_OF_OPERAT",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "CARGO_TYPE",
+      "LENGTH_ROADS",
+      "CONN_TYPE",
+      "STATE_BORDER",
+      "UKR_FOR",
+      "TRANSP_CAT",
+      "PERSON_CAT",
+      "DIRECTION",
+      "TERM_OF_OPERAT",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_GROUND_TRANSPORT_M. ~300 series: VOL_FRGT_TRF_TONS (freight, t), CARG_TRNVR_TON_KM (freight turnover), PASS_TRANSP (passengers carried), PASS_TRAFF (passenger-km) by TRANSPORT_TYPE (RAIL, ROAD, TRAM, TROLLEYBUS, SUBWAY…). Values are cumulative Jan..month. National series are current (2026-M07 at the check, next update 2026-09-29); the oblast breakdown stops at 2021-M12 (martial-law confidentiality). lastNObservations=12 keeps a year per series; the lake accumulates history. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "MAP {'VOL_FRGT_TRF_TONS|RAIL|_T':'Залізниця: перевезено вантажів','VOL_FRGT_TRF_TONS|ROAD|_Z':'Автотранспорт: перевезено вантажів','VOL_FRGT_TRF_TONS|RAIL|GRAIN_MILLED_PROD':'Залізниця: зерно й борошно','CARG_TRNVR_TON_KM|RAIL|_Z':'Залізниця: вантажообіг','CARG_TRNVR_TON_KM|ROAD|_Z':'Автотранспорт: вантажообіг','PASS_TRANSP|RAIL|_Z':'Залізниця: пасажирів','PASS_TRANSP|ROAD|_Z':'Автобуси: пасажирів','PASS_TRANSP|SUBWAY|_Z':'Метро: пасажирів','PASS_TRANSP|TRAM|_Z':'Трамваї: пасажирів','PASS_TRANSP|TROLLEYBUS|_Z':'Тролейбуси: пасажирів'}[INDICATOR || '|' || TRANSPORT_TYPE || '|' || CARGO_TYPE]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN right(TIME_PERIOD, 2) = '01' THEN 'січень ' || left(TIME_PERIOD, 4) WHEN right(TIME_PERIOD, 2) = '12' THEN left(TIME_PERIOD, 4) || ' рік' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4) END || ', ' || MAP {'VOL_FRGT_TRF_TONS|RAIL|_T':'млн т','VOL_FRGT_TRF_TONS|ROAD|_Z':'млн т','VOL_FRGT_TRF_TONS|RAIL|GRAIN_MILLED_PROD':'млн т','CARG_TRNVR_TON_KM|RAIL|_Z':'млрд т·км','CARG_TRNVR_TON_KM|ROAD|_Z':'млрд т·км','PASS_TRANSP|RAIL|_Z':'млн','PASS_TRANSP|ROAD|_Z':'млн','PASS_TRANSP|SUBWAY|_Z':'млн','PASS_TRANSP|TRAM|_Z':'млн','PASS_TRANSP|TROLLEYBUS|_Z':'млн'}[INDICATOR || '|' || TRANSPORT_TYPE || '|' || CARGO_TYPE]",
+        "label": {
+          "uk": "Період, одиниці",
+          "en": "Period, units"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) / CASE WHEN INDICATOR = 'CARG_TRNVR_TON_KM' THEN 1000 ELSE 1 END, 1)",
+        "label": {
+          "uk": "З початку року",
+          "en": "Year to date"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "month",
+          "expr": "round((TRY_CAST(OBS_VALUE AS DOUBLE) - coalesce((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_ground_transport_activity_monthly p WHERE p.INDICATOR = t_ukrstat_sdmx_ground_transport_activity_monthly.INDICATOR AND p.TRANSPORT_TYPE = t_ukrstat_sdmx_ground_transport_activity_monthly.TRANSPORT_TYPE AND p.CARGO_TYPE = t_ukrstat_sdmx_ground_transport_activity_monthly.CARGO_TYPE AND p.REGION = t_ukrstat_sdmx_ground_transport_activity_monthly.REGION AND p.TIME_PERIOD = CASE WHEN right(t_ukrstat_sdmx_ground_transport_activity_monthly.TIME_PERIOD, 2) = '01' THEN NULL ELSE left(t_ukrstat_sdmx_ground_transport_activity_monthly.TIME_PERIOD, 6) || lpad(CAST(TRY_CAST(right(t_ukrstat_sdmx_ground_transport_activity_monthly.TIME_PERIOD, 2) AS INT) - 1 AS VARCHAR), 2, '0') END), 0)) / CASE WHEN INDICATOR = 'CARG_TRNVR_TON_KM' THEN 1000 ELSE 1 END, 1)",
+          "label": {
+            "uk": "За останній місяць",
+            "en": "Latest month"
+          },
+          "format": "number",
+          "digits": 1
+        }
+      ],
+      "where": "REGION LIKE 'UA00%' AND (INDICATOR || '|' || TRANSPORT_TYPE || '|' || CARGO_TYPE) IN ('VOL_FRGT_TRF_TONS|RAIL|_T', 'VOL_FRGT_TRF_TONS|ROAD|_Z', 'VOL_FRGT_TRF_TONS|RAIL|GRAIN_MILLED_PROD', 'CARG_TRNVR_TON_KM|RAIL|_Z', 'CARG_TRNVR_TON_KM|ROAD|_Z', 'PASS_TRANSP|RAIL|_Z', 'PASS_TRANSP|ROAD|_Z', 'PASS_TRANSP|SUBWAY|_Z', 'PASS_TRANSP|TRAM|_Z', 'PASS_TRANSP|TROLLEYBUS|_Z') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_ground_transport_activity_monthly p WHERE TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL)",
+      "order_by": "CASE INDICATOR WHEN 'VOL_FRGT_TRF_TONS' THEN 1 WHEN 'CARG_TRNVR_TON_KM' THEN 2 ELSE 3 END ASC, TRANSPORT_TYPE ASC, CARGO_TYPE = 'GRAIN_MILLED_PROD' ASC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-road-freight-by-cargo-quarterly",
+    "name": "Ukrstat — road freight by cargo type, quarterly (total and international)",
+    "name_uk": "Держстат — автоперевезення за видами вантажів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Quarterly tons moved by road broken down by cargo type (cereals, ores, building materials, foodstuffs…) and the international share — shows which commodity flows are growing for trucking, forwarding and warehousing businesses.",
+    "business_value_uk": "Квартальні тонни автоперевезень за видами вантажів — зерно, руда, будматеріали, продукти — і частка міжнародних: які потоки ростуть.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "freight",
+      "cargo-type",
+      "quarterly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_GROUND_TRANSPORT_Q/+/*",
+      "params": {
+        "lastNObservations": "8",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "CARGO_TYPE",
+        "LENGTH_ROADS",
+        "CONN_TYPE",
+        "STATE_BORDER",
+        "UKR_FOR",
+        "TRANSP_CAT",
+        "PERSON_CAT",
+        "DIRECTION",
+        "TERM_OF_OPERAT",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "CARGO_TYPE",
+      "LENGTH_ROADS",
+      "CONN_TYPE",
+      "STATE_BORDER",
+      "UKR_FOR",
+      "TRANSP_CAT",
+      "PERSON_CAT",
+      "DIRECTION",
+      "TERM_OF_OPERAT",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_GROUND_TRANSPORT_Q. ~200 series, all TRANSPORT_TYPE = ROAD: VOL_FRGT_TRF_TONS and VOL_FRGT_TRF_TONS_INTERN (international) by CARGO_TYPE (NST 2007-style codes: 01 = agricultural products, 01_1 = cereals …, 02 = coal, 03 = ores, 04 = food…); latest 2026-Q2 at the check (next update 2026-10-23); ~25% of cells confidential. lastNObservations=8 = two years. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "cargo",
+        "expr": "MAP {'_T':'Усі вантажі','01':'Агропродукція, ліс, риба','02':'Вугілля, нафта, газ','03':'Руди, пісок, щебінь','04':'Харчові продукти й напої','05':'Текстиль, одяг, взуття','06':'Деревина, папір','07':'Нафтопродукти, кокс','08':'Хімія, добрива, пластмаси','09':'Будматеріали: цемент, скло','10':'Метали й металовироби','11':'Машини та обладнання','12':'Транспортні засоби','13':'Меблі та інші вироби','14':'Вторсировина, відходи','15':'Пошта, посилки','16':'Порожня тара, контейнери','17':'Переїзди','18':'Збірні вантажі','19':'Невідомі вантажі','20':'Інші вантажі'}[CARGO_TYPE]",
+        "label": {
+          "uk": "Вантаж",
+          "en": "Cargo"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE right(TIME_PERIOD, 1) WHEN '1' THEN 'I квартал ' || left(TIME_PERIOD, 4) WHEN '2' THEN 'I півріччя ' || left(TIME_PERIOD, 4) WHEN '3' THEN 'січень–вересень ' || left(TIME_PERIOD, 4) ELSE left(TIME_PERIOD, 4) || ' рік' END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Перевезено автотранспортом",
+          "en": "Carried by road"
+        },
+        "format": "number",
+        "unit": "тис. т",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "round(100 * TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(t.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_road_freight_by_cargo_quarterly t WHERE t.INDICATOR = t_ukrstat_sdmx_road_freight_by_cargo_quarterly.INDICATOR AND t.TIME_PERIOD = t_ukrstat_sdmx_road_freight_by_cargo_quarterly.TIME_PERIOD AND t.CARGO_TYPE = '_T'), 0), 1)",
+          "label": {
+            "uk": "Частка",
+            "en": "Share"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_road_freight_by_cargo_quarterly p WHERE p.INDICATOR = t_ukrstat_sdmx_road_freight_by_cargo_quarterly.INDICATOR AND p.CARGO_TYPE = t_ukrstat_sdmx_road_freight_by_cargo_quarterly.CARGO_TYPE AND p.TIME_PERIOD = CAST(TRY_CAST(left(t_ukrstat_sdmx_road_freight_by_cargo_quarterly.TIME_PERIOD, 4) AS INT) - 1 AS VARCHAR) || right(t_ukrstat_sdmx_road_freight_by_cargo_quarterly.TIME_PERIOD, 3)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'VOL_FRGT_TRF_TONS' AND length(CARGO_TYPE) <= 2 AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_road_freight_by_cargo_quarterly p WHERE p.INDICATOR = 'VOL_FRGT_TRF_TONS' AND TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL)",
+      "order_by": "CARGO_TYPE = '_T' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 21
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-ground-transport-annual",
+    "name": "Ukrstat — ground transport annual: border crossings, road and rail network, fleet, mileage, passengers",
+    "name_uk": "Держстат — вантажообіг автотранспорту за регіонами",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Annual structural transport facts — persons and vehicles crossing the state border, public-road and rail network length, city electric fleet, bus/truck mileage by fuel — the market-sizing baseline for transport, fuel and border-logistics businesses.",
+    "business_value_uk": "Річні базові цифри: перетин кордону, довжина доріг і колій, парк електротранспорту, пробіг за пальним — для оцінки ринку транспорту.",
+    "refresh_seconds": 2592000,
+    "upstream_refresh": "annual",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "border-crossings",
+      "roads",
+      "annual"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_GROUND_TRANSPORT_A/+/*",
+      "params": {
+        "lastNObservations": "5",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "CARGO_TYPE",
+        "LENGTH_ROADS",
+        "CONN_TYPE",
+        "STATE_BORDER",
+        "UKR_FOR",
+        "TRANSP_CAT",
+        "PERSON_CAT",
+        "DIRECTION",
+        "TERM_OF_OPERAT",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "CARGO_TYPE",
+      "LENGTH_ROADS",
+      "CONN_TYPE",
+      "STATE_BORDER",
+      "UKR_FOR",
+      "TRANSP_CAT",
+      "PERSON_CAT",
+      "DIRECTION",
+      "TERM_OF_OPERAT",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_GROUND_TRANSPORT_A. ~1.2k series incl. ADM_PERS_ACR_ST_BRDR_UKR (persons crossing the border by mode, citizens/foreigners, arrival/departure), PASSAGE_OV_VEHICLES (vehicles crossing), PUBL_ROADS_LEN, RAILW_LENGTH, STOCK_CITY_ELECTR_TRANSP, MILG_*_DIESEL/GAS, DEP_PASS_RAIL, PASS_TRANSP by region. Latest year differs by indicator at the 2026-09-26 check: 2025 for national freight/passenger totals, 2023 for border crossings, network lengths and city electric fleet, 2021 for regional passenger series and rail departures, 2020 for vehicle mileage. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "region",
+        "expr": "MAP {'UA00':'Україна','UA01':'АР Крим','UA05':'Вінницька обл.','UA07':'Волинська обл.','UA12':'Дніпропетровська обл.','UA14':'Донецька обл.','UA18':'Житомирська обл.','UA21':'Закарпатська обл.','UA23':'Запорізька обл.','UA26':'Івано-Франківська обл.','UA32':'Київська обл.','UA35':'Кіровоградська обл.','UA44':'Луганська обл.','UA46':'Львівська обл.','UA48':'Миколаївська обл.','UA51':'Одеська обл.','UA53':'Полтавська обл.','UA56':'Рівненська обл.','UA59':'Сумська обл.','UA61':'Тернопільська обл.','UA63':'Харківська обл.','UA65':'Херсонська обл.','UA68':'Хмельницька обл.','UA71':'Черкаська обл.','UA73':'Чернівецька обл.','UA74':'Чернігівська обл.','UA80':'Київ','UA85':'Севастополь'}[left(REGION, 4)]",
+        "label": {
+          "uk": "Регіон",
+          "en": "Region"
+        }
+      },
+      "subtitle": {
+        "key": "year",
+        "expr": "'Вантажообіг автотранспорту, ' || TIME_PERIOD || ' рік'",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(OBS_VALUE AS DOUBLE)",
+        "label": {
+          "uk": "Вантажообіг",
+          "en": "Freight turnover"
+        },
+        "format": "number",
+        "unit": "млн т·км",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_ground_transport_annual p WHERE p.INDICATOR = t_ukrstat_sdmx_ground_transport_annual.INDICATOR AND p.TRANSPORT_TYPE = t_ukrstat_sdmx_ground_transport_annual.TRANSPORT_TYPE AND p.REGION = t_ukrstat_sdmx_ground_transport_annual.REGION AND p.TIME_PERIOD = CAST(TRY_CAST(t_ukrstat_sdmx_ground_transport_annual.TIME_PERIOD AS INT) - 1 AS VARCHAR)), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'CARG_TRNVR_TON_KM' AND TRANSPORT_TYPE = 'ROAD' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_ground_transport_annual p WHERE p.INDICATOR = 'CARG_TRNVR_TON_KM' AND p.TRANSPORT_TYPE = 'ROAD' AND TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL)",
+      "order_by": "left(REGION, 4) = 'UA00' DESC, TRY_CAST(OBS_VALUE AS DOUBLE) DESC",
+      "limit": 27
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-water-transport-monthly",
+    "name": "Ukrstat — maritime and inland-waterway transport activity, monthly (freight, passengers, turnover)",
+    "name_uk": "Держстат — морські та річкові перевезення",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly cargo and passenger volumes of Ukraine's sea and river carriers — the official series behind the Danube and Black Sea corridor recovery, for shippers, forwarders and port-service businesses.",
+    "business_value_uk": "Щомісячні вантажі й пасажири морського та річкового транспорту — офіційний ряд відновлення Дунаю й Чорного моря для експедиторів і портів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "maritime",
+      "river",
+      "ports",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_WATER_TRANSPORT_ENTRP_ACTIVITY_M/+/*",
+      "params": {
+        "lastNObservations": "36",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "CARGO_TYPE",
+        "CONN_TYPE",
+        "STATE_BORDER",
+        "UKR_FOR",
+        "TRANSP_CAT",
+        "DIRECTION",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "CARGO_TYPE",
+      "CONN_TYPE",
+      "STATE_BORDER",
+      "UKR_FOR",
+      "TRANSP_CAT",
+      "DIRECTION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_WATER_TRANSPORT_ENTRP_ACTIVITY_M. 4 national series: VOLUME_TRANSPORTED_GOODS, FREIGHT_TRAFFIC (tonne-km), NUMBER_TRANSPORTED_PASSENGERS, PASS_TRAFF. Values run 2018-M01 → 2025-M12; the 2026 months are published as confidential ('c'). lastNObservations=36 keeps three years so the last non-confidential values stay in the pull. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "left(TIME_PERIOD, 4) || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) * 1, 1)",
+        "label": {
+          "uk": "Перевезено вантажів водою",
+          "en": "Goods carried by water"
+        },
+        "format": "number",
+        "unit": "млн т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "turnover",
+          "expr": "(SELECT round(max(TRY_CAST(p.OBS_VALUE AS DOUBLE))) FROM t_ukrstat_sdmx_water_transport_monthly p WHERE p.INDICATOR = 'FREIGHT_TRAFFIC' AND p.TIME_PERIOD = t_ukrstat_sdmx_water_transport_monthly.TIME_PERIOD)",
+          "label": {
+            "uk": "Вантажообіг",
+            "en": "Freight turnover"
+          },
+          "format": "number",
+          "unit": "млн т·км",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_water_transport_monthly p WHERE p.INDICATOR = t_ukrstat_sdmx_water_transport_monthly.INDICATOR AND p.TIME_PERIOD = CAST(TRY_CAST(left(t_ukrstat_sdmx_water_transport_monthly.TIME_PERIOD, 4) AS INT) - 1 AS VARCHAR) || '-M12'), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'VOLUME_TRANSPORTED_GOODS' AND TIME_PERIOD LIKE '%-M12' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL",
+      "order_by": "TIME_PERIOD DESC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-air-transport-monthly-activity",
+    "name": "Ukrstat — air transport activity, monthly (cargo, passengers, turnover)",
+    "name_uk": "Держстат — авіаперевезення вантажів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly air cargo carried and cargo ton-km by Ukrainian airlines (passenger data confidential since the airspace closure) — sizing for air-freight forwarders and the baseline for when civil aviation reopens.",
+    "business_value_uk": "Щомісячні вантажі й тонно-кілометри українських авіакомпаній (пасажири засекречені) — для авіаекспедиторів і як база до відкриття неба.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "aviation",
+      "air-cargo",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_AVIA_TRANSPORT_ENTRP_ACTIVITY_M/+/*",
+      "params": {
+        "lastNObservations": "24",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "CONN_TYPE",
+        "UKR_FOR",
+        "TRANSP_CAT",
+        "DIRECTION",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "CONN_TYPE",
+      "UKR_FOR",
+      "TRANSP_CAT",
+      "DIRECTION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_AVIA_TRANSPORT_ENTRP_ACTIVITY_M. 4 national series: VOLUME_FREIGHT_AIR_TRAFFIC, CARG_TRNVR_AIR_TRAN (cargo, current to 2026-M07 at the check), PSNG_AIR_TRAN and PASS_TRAFF (confidential 'c' in recent months). History from 2018-M01. Values are cumulative Jan..month. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "month",
+        "expr": "['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'][TRY_CAST(right(TIME_PERIOD, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4)",
+        "label": {
+          "uk": "Місяць",
+          "en": "Month"
+        }
+      },
+      "value": {
+        "key": "month_value",
+        "expr": "round((TRY_CAST(OBS_VALUE AS DOUBLE) - coalesce((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_air_transport_monthly_activity p WHERE p.INDICATOR = t_ukrstat_sdmx_air_transport_monthly_activity.INDICATOR AND p.TIME_PERIOD = CASE WHEN right(t_ukrstat_sdmx_air_transport_monthly_activity.TIME_PERIOD, 2) = '01' THEN NULL ELSE left(t_ukrstat_sdmx_air_transport_monthly_activity.TIME_PERIOD, 6) || lpad(CAST(TRY_CAST(right(t_ukrstat_sdmx_air_transport_monthly_activity.TIME_PERIOD, 2) AS INT) - 1 AS VARCHAR), 2, '0') END), 0)) * 1000, 1)",
+        "label": {
+          "uk": "Авіавантажі за місяць",
+          "en": "Air cargo in the month"
+        },
+        "format": "number",
+        "unit": "тис. т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "ytd",
+          "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) * 1000, 1)",
+          "label": {
+            "uk": "З початку року",
+            "en": "Year to date"
+          },
+          "format": "number",
+          "unit": "тис. т",
+          "digits": 1
+        },
+        {
+          "key": "turnover",
+          "expr": "(SELECT round(max(TRY_CAST(p.OBS_VALUE AS DOUBLE)), 1) FROM t_ukrstat_sdmx_air_transport_monthly_activity p WHERE p.INDICATOR = 'CARG_TRNVR_AIR_TRAN' AND p.TIME_PERIOD = t_ukrstat_sdmx_air_transport_monthly_activity.TIME_PERIOD)",
+          "label": {
+            "uk": "Вантажообіг з початку року",
+            "en": "Turnover year to date"
+          },
+          "format": "number",
+          "unit": "млн т·км",
+          "digits": 1
+        }
+      ],
+      "where": "INDICATOR = 'VOLUME_FREIGHT_AIR_TRAFFIC' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL",
+      "order_by": "TIME_PERIOD DESC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-pipeline-transport",
+    "name": "Ukrstat — mainline pipeline transport activity, monthly (volume and turnover)",
+    "name_uk": "Держстат — трубопровідний транспорт",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official monthly volume and ton-km of oil, gas and product pipelines — the historical series for energy-transit analysis (withheld since 2022; values will be added if publication resumes).",
+    "business_value_uk": "Обсяги й вантажообіг нафто-, газо- та продуктопроводів — історичний ряд для аналізу енерготранзиту; публікацію призупинено з 2022 року.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "pipeline",
+      "gas-transit",
+      "energy"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_PIPELINE_ENTRP_ACTIVITY/+/*",
+      "params": {
+        "lastNObservations": "120",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_PIPELINE_ENTRP_ACTIVITY. 2 national series: VOLUME_TRANSPORTED_GOODS_PIPELINE and FREIGHT_TRAFFIC. Values exist for 2018-M01 → 2021-M12 only; every month since 2022 is published as confidential ('c'). lastNObservations=120 pulls the full 2018+ history in one ~30 KB request. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "year",
+        "expr": "left(TIME_PERIOD, 4) || ' рік'",
+        "label": {
+          "uk": "Рік",
+          "en": "Year"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) * 1, 1)",
+        "label": {
+          "uk": "Транспортовано трубопроводами",
+          "en": "Pumped by pipeline"
+        },
+        "format": "number",
+        "unit": "млн т",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "turnover",
+          "expr": "(SELECT round(max(TRY_CAST(p.OBS_VALUE AS DOUBLE))) FROM t_ukrstat_sdmx_pipeline_transport p WHERE p.INDICATOR = 'FREIGHT_TRAFFIC' AND p.TIME_PERIOD = t_ukrstat_sdmx_pipeline_transport.TIME_PERIOD)",
+          "label": {
+            "uk": "Вантажообіг",
+            "en": "Freight turnover"
+          },
+          "format": "number",
+          "unit": "млн т·км",
+          "digits": 0
+        },
+        {
+          "key": "yoy",
+          "expr": "round(100 * (TRY_CAST(OBS_VALUE AS DOUBLE) / nullif((SELECT max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) FROM t_ukrstat_sdmx_pipeline_transport p WHERE p.INDICATOR = t_ukrstat_sdmx_pipeline_transport.INDICATOR AND p.TIME_PERIOD = CAST(TRY_CAST(left(t_ukrstat_sdmx_pipeline_transport.TIME_PERIOD, 4) AS INT) - 1 AS VARCHAR) || '-M12'), 0) - 1), 1)",
+          "label": {
+            "uk": "За рік",
+            "en": "Year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR = 'VOLUME_TRANSPORTED_GOODS_PIPELINE' AND TIME_PERIOD LIKE '%-M12' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL",
+      "order_by": "TIME_PERIOD DESC"
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-transport-integrated-indicators",
+    "name": "Ukrstat — integrated transport indicators, monthly (all-mode totals and year-on-year indices)",
+    "name_uk": "Держстат — обсяги перевезень вантажів і пасажирів",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "mobility",
+    "subcategory": "transport-statistics",
+    "website": "https://stat.gov.ua/uk/topics/transport",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "One-glance monthly totals and year-on-year indices of freight and passenger transport across all modes — the headline transport barometer for logistics and mobility businesses.",
+    "business_value_uk": "Місячні підсумки й річні індекси вантажних і пасажирських перевезень усіма видами транспорту — головний барометр логістики та мобільності.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "transport",
+      "freight",
+      "passengers",
+      "indices",
+      "monthly"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_INTEGRATED_INDICATORS_OF_TRANSPORT_STATISTICS/+/*",
+      "params": {
+        "lastNObservations": "12",
+        "attributes": "UNITS_OF_MEASURE,SCALE,OBS_FLAG,UPDATED,NEXT_UPDATE"
+      },
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "TRANSPORT_TYPE",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "STRUCTURE[;]",
+          "ACTION"
+        ]
+      }
+    },
+    "sample_fields": [
+      "INDICATOR",
+      "REGION",
+      "TRANSPORT_TYPE",
+      "FREQ",
+      "TIME_PERIOD",
+      "OBS_VALUE",
+      "UNITS_OF_MEASURE",
+      "SCALE",
+      "OBS_FLAG",
+      "UPDATED",
+      "NEXT_UPDATE"
+    ],
+    "notes": "Dataflow DF_INTEGRATED_INDICATORS_OF_TRANSPORT_STATISTICS. ~32 series: totals VOL_FRGT_TRF_TONS, CARG_TRNVR_TON_KM, PASS_TRANSP, PASS_TRAFF for TRANSPORT_TYPE = TRANSP (all modes) and INDEX_* (% of the same period of the previous year) by mode (RAIL, ROAD, AIR, WATER, PIPELINE, SUBWAY, TRAM, TROLLEYBUS); some mode cells are confidential ('c'). Latest 2026-M07 at the check. SDMX-CSV from the Ukrstat SDMX 3.0 API ('+' = latest dataflow version); attributes= trims the bulky methodological notes. Dimension cells are codes (REGION UA00000000000000000 = Ukraine, _Z = not applicable, _T = total) — decode via .../sdmx/3.0/structure/datastructure/SSSU/. OBS_VALUE is text in the lake: TRY_CAST(OBS_VALUE AS DOUBLE) × 10^SCALE; OBS_FLAG 'c' = confidential under martial law (value blank). Series with no observation in the window come back with blank TIME_PERIOD.",
+    "status": "live",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "title",
+        "expr": "CASE INDICATOR WHEN 'INDEX_VOL_FRGT' THEN 'Вантажі' ELSE 'Пасажири' END || ': ' || MAP {'TRANSP':'усі види транспорту','RAIL':'залізниця','ROAD':'автотранспорт','WATER':'водний транспорт','AIR':'авіація','PIPELINE':'трубопроводи','SUBWAY':'метро','TRAM':'трамвай','TROLLEYBUS':'тролейбус'}[TRANSPORT_TYPE]",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "subtitle": {
+        "key": "period",
+        "expr": "CASE WHEN right(TIME_PERIOD, 2) = '01' THEN 'січень ' || left(TIME_PERIOD, 4) WHEN right(TIME_PERIOD, 2) = '12' THEN left(TIME_PERIOD, 4) || ' рік' ELSE 'січень–' || ['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(right(TIME_PERIOD, 2) AS INT)] || ' ' || left(TIME_PERIOD, 4) END",
+        "label": {
+          "uk": "Період",
+          "en": "Period"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1)",
+        "label": {
+          "uk": "Обсяг перевезень, за рік",
+          "en": "Volume, year on year"
+        },
+        "format": "change",
+        "unit": "%",
+        "digits": 1,
+        "better": "up"
+      },
+      "meta": [
+        {
+          "key": "turnover",
+          "expr": "(SELECT round(max(TRY_CAST(p.OBS_VALUE AS DOUBLE)) - 100, 1) FROM t_ukrstat_sdmx_transport_integrated_indicators p WHERE p.TRANSPORT_TYPE = t_ukrstat_sdmx_transport_integrated_indicators.TRANSPORT_TYPE AND p.TIME_PERIOD = t_ukrstat_sdmx_transport_integrated_indicators.TIME_PERIOD AND p.INDICATOR = CASE t_ukrstat_sdmx_transport_integrated_indicators.INDICATOR WHEN 'INDEX_VOL_FRGT' THEN 'INDEX_CARG_TRNVR' ELSE 'INDEX_PASS_TRAFF' END)",
+          "label": {
+            "uk": "Вантажо- / пасажирообіг, за рік",
+            "en": "Turnover, year on year"
+          },
+          "format": "change",
+          "unit": "%",
+          "digits": 1,
+          "better": "up"
+        }
+      ],
+      "where": "INDICATOR IN ('INDEX_VOL_FRGT', 'INDEX_PASS_TRANSP') AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL AND TIME_PERIOD = (SELECT max(p.TIME_PERIOD) FROM t_ukrstat_sdmx_transport_integrated_indicators p WHERE p.INDICATOR = 'INDEX_VOL_FRGT' AND TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL)",
+      "order_by": "INDICATOR DESC, list_position(['TRANSP','RAIL','ROAD','SUBWAY','TROLLEYBUS','TRAM','WATER','AIR','PIPELINE'], TRANSPORT_TYPE) ASC",
+      "limit": 16
+    }
+  }
+]

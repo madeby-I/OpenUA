@@ -1,0 +1,772 @@
+{
+  "id": "news",
+  "title": {
+    "uk": "Новини",
+    "en": "News"
+  },
+  "summary": {
+    "uk": "Головні заголовки, ділові й офіційні новини",
+    "en": "Top headlines, business and official news"
+  },
+  "icon": "news",
+  "also": ["government-bills", "business-new-rules"],
+  "order": 110,
+  "categories": [
+    "media"
+  ],
+  "ask": [
+    {
+      "uk": "Що сьогодні сталося важливого для бізнесу?",
+      "en": "What happened today that matters for business?"
+    },
+    {
+      "uk": "Які нові правила чи податки анонсували цього тижня?",
+      "en": "What new rules or taxes were announced this week?"
+    }
+  ],
+  "views": [
+    {
+      "id": "news-latest",
+      "title": {
+        "uk": "Головне зараз",
+        "en": "Top news now"
+      },
+      "summary": {
+        "uk": "Останні заголовки провідних видань",
+        "en": "Latest headlines from major outlets"
+      },
+      "size": "l",
+      "sources": [
+        "rss-ukrainska-pravda",
+        "rss-ukrinform-latest",
+        "hromadske-news-sitemap",
+        "nv-ua-news-rss",
+        "lb-ua-news-rss",
+        "rbc-ukraine-news-rss",
+        "unian-news-rss",
+        "babel-ua-news-rss",
+        "censor-net-news-rss",
+        "zn-ua-news-rss",
+        "kyiv-independent-news-rss"
+      ],
+      "headline": {
+        "sql": "WITH n AS (SELECT title, link AS url, published_at AS ts FROM t_rss_ukrainska_pravda UNION ALL SELECT title, link, published_at FROM t_rss_ukrinform_latest UNION ALL SELECT title, loc, published_at FROM t_hromadske_news_sitemap UNION ALL SELECT title, link, published_at FROM t_nv_ua_news_rss UNION ALL SELECT title, link, published_at FROM t_lb_ua_news_rss UNION ALL SELECT title, link, published_at FROM t_rbc_ukraine_news_rss UNION ALL SELECT title, link, published_at FROM t_unian_news_rss UNION ALL SELECT title, link, published_at FROM t_babel_ua_news_rss UNION ALL SELECT title, link, published_at FROM t_censor_net_news_rss UNION ALL SELECT title, link, published_at FROM t_zn_ua_news_rss), d AS (SELECT lower(trim(title)) AS h, max(ts) AS published FROM n WHERE title IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 1 DAY AND NOT regexp_matches(lower(url), '://(sport|life|techno|style|food|travel|showbiz|wave)\\.|/(sport|sports|rubric-sports|rubric-culture|lifestyle|lite|culture|science|techno|curiosities|recipes|pogoda|tourism|health|astrology|horoscope|showbiz|stars|kino|football|boxing|tennis|znamenitosti|popscience|nauka-i-tekhnolohiyi|kultura|food)(/|$)') GROUP BY 1), s AS (SELECT *, row_number() OVER (ORDER BY published DESC, h) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE NOT regexp_matches(h, '(генштаб|боєзіткнен|втрат[а-яіїєґ]* (ворога|окупант|рф)|окупанти за добу втратили|(^|[^а-яіїєґa-z])isw|гороскоп|погода на)')), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT count(*) AS last_hour FROM u WHERE published > (now() AT TIME ZONE 'UTC') - INTERVAL 1 HOUR", "as_of": "live",
+        "value": {
+          "key": "last_hour",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Новин за останню годину",
+          "en": "Stories in the last hour"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Щойно опубліковано",
+            "en": "Just published"
+          },
+          "sql": "WITH n AS (SELECT 'Українська правда' AS outlet, title, link AS url, published_at AS ts FROM t_rss_ukrainska_pravda UNION ALL SELECT 'Укрінформ', title, link, published_at FROM t_rss_ukrinform_latest UNION ALL SELECT 'Громадське', title, loc, published_at FROM t_hromadske_news_sitemap UNION ALL SELECT 'NV', title, link, published_at FROM t_nv_ua_news_rss UNION ALL SELECT 'LB.ua', title, link, published_at FROM t_lb_ua_news_rss UNION ALL SELECT 'РБК-Україна', title, link, published_at FROM t_rbc_ukraine_news_rss UNION ALL SELECT 'УНІАН', title, link, published_at FROM t_unian_news_rss UNION ALL SELECT 'Бабель', title, link, published_at FROM t_babel_ua_news_rss UNION ALL SELECT 'Цензор.НЕТ', title, link, published_at FROM t_censor_net_news_rss UNION ALL SELECT 'Дзеркало тижня', title, link, published_at FROM t_zn_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 1 DAY AND NOT regexp_matches(lower(url), '://(sport|life|techno|style|food|travel|showbiz|wave)\\.|/(sport|sports|rubric-sports|rubric-culture|lifestyle|lite|culture|science|techno|curiosities|recipes|pogoda|tourism|health|astrology|horoscope|showbiz|stars|kino|football|boxing|tennis|znamenitosti|popscience|nauka-i-tekhnolohiyi|kultura|food)(/|$)')), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE NOT regexp_matches(h, '(генштаб|боєзіткнен|втрат[а-яіїєґ]* (ворога|окупант|рф)|окупанти за добу втратили|(^|[^а-яіїєґa-z])isw|гороскоп|погода на)')), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT headline, outlet, published, url FROM u ORDER BY published DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "subtitle": "outlet",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Англійською — для партнерів",
+            "en": "In English — for partners"
+          },
+          "sql": "WITH n AS (SELECT 'The Kyiv Independent' AS outlet, title, link AS url, published_at AS ts FROM t_kyiv_independent_news_rss) SELECT trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline, outlet, ts AS published, url FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND len(string_split(trim(title), ' ')) >= 6 AND (outlet = 'Interfax-Ukraine' OR (regexp_matches(lower(title), '(econom|business|invest|export|import|grain|harvest|energy|power|electric|gas|oil|fuel|bank|budget|imf|tax|compan|market|hryvnia|trade|tariff|price|inflation|gdp|loan|fund|factory|plant|production|industr|debt|bond|financ|retail|logistic|port|rail|sanction|reconstruction)') AND NOT regexp_matches(lower(title), '(killed|kill |injur|wounded|casualt|russia''s|in russia|russian (defense|oil|refinery|plant|military)|strikes russian)'))) ORDER BY ts DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "subtitle": "outlet",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Що зараз пишуть про енергетику і відключення світла?",
+          "en": "What is the news saying about energy and power cuts?"
+        },
+        {
+          "uk": "Які новини сьогодні можуть вплинути на курс гривні?",
+          "en": "Which news today could move the hryvnia rate?"
+        }
+      ]
+    },
+    {
+      "id": "news-economy",
+      "title": {
+        "uk": "Економіка і бізнес",
+        "en": "Economy and business"
+      },
+      "summary": {
+        "uk": "Свіжі новини ділових видань",
+        "en": "Fresh stories from business media"
+      },
+      "size": "m",
+      "sources": [
+        "epravda-news",
+        "liga-business-news-rss",
+        "liga-finance-news-rss",
+        "mind-ua-news-rss",
+        "finance-ua-news-rss"
+      ],
+      "headline": {
+        "sql": "WITH n AS (SELECT 'Економічна правда' AS outlet, title, published_at AS ts FROM t_epravda_news UNION ALL SELECT 'ЛІГА.Бізнес', title, published_at FROM t_liga_business_news_rss UNION ALL SELECT 'ЛІГА.Фінанси', title, published_at FROM t_liga_finance_news_rss UNION ALL SELECT 'Mind.ua', title, published_at FROM t_mind_ua_news_rss UNION ALL SELECT 'Finance.ua', title, published_at FROM t_finance_ua_news_rss), d AS (SELECT lower(trim(title)) AS h, arg_max(outlet, ts) AS outlet, max(ts) AS published FROM n WHERE title IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 1 DAY GROUP BY 1), s AS (SELECT *, row_number() OVER (ORDER BY published DESC, h) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE NOT regexp_matches(h, '(фото\\)|відео\\)|інфографіка\\)|топ-[0-9]|найкращ|найпопулярн|найнадійн|найдешевш|гайд|поради|лайфхак|звичк|що врахувати|водіїв|автоексперт|мандрів|подорож|туристичн|незвичн|iphone|смартфон|ноутбук|окуляр|кросовер|позашляховик|гороскоп|рецепт|(представил|презентува|показал)[а-яіїєґ]* (перш|нов|легк)|цинічн|прокоментува|заявою)') AND NOT (outlet = 'Finance.ua' AND (regexp_matches(h, '^(як|коли|чи|що|скільки|які|який|яка|де|куди|чому|у яких|в яких|[0-9]+) ') OR NOT regexp_matches(h, '(україн|укр|гривн|грн|нбу|нацбанк|фоп|пдв|єсв|дпс|податк|київ|уряд|кабмін|мінфін|верховн|єоселя|зсу)')))), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT count(*) AS stories FROM u", "as_of": "live",
+        "value": {
+          "key": "stories",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Новин ділових видань за добу",
+          "en": "Business media stories, 24 h"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Останні ділові новини",
+            "en": "Latest business news"
+          },
+          "sql": "WITH n AS (SELECT 'Економічна правда' AS outlet, title, link AS url, published_at AS ts FROM t_epravda_news UNION ALL SELECT 'ЛІГА.Бізнес', title, link, published_at FROM t_liga_business_news_rss UNION ALL SELECT 'ЛІГА.Фінанси', title, link, published_at FROM t_liga_finance_news_rss UNION ALL SELECT 'Mind.ua', title, link, published_at FROM t_mind_ua_news_rss UNION ALL SELECT 'Finance.ua', title, link, published_at FROM t_finance_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 3 DAY), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE NOT regexp_matches(h, '(фото\\)|відео\\)|інфографіка\\)|топ-[0-9]|найкращ|найпопулярн|найнадійн|найдешевш|гайд|поради|лайфхак|звичк|що врахувати|водіїв|автоексперт|мандрів|подорож|туристичн|незвичн|iphone|смартфон|ноутбук|окуляр|кросовер|позашляховик|гороскоп|рецепт|(представил|презентува|показал)[а-яіїєґ]* (перш|нов|легк)|цинічн|прокоментува|заявою)') AND NOT (outlet = 'Finance.ua' AND (regexp_matches(h, '^(як|коли|чи|що|скільки|які|який|яка|де|куди|чому|у яких|в яких|[0-9]+) ') OR NOT regexp_matches(h, '(україн|укр|гривн|грн|нбу|нацбанк|фоп|пдв|єсв|дпс|податк|київ|уряд|кабмін|мінфін|верховн|єоселя|зсу)')))), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))), k AS (SELECT *, CASE WHEN regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|поціли|влучи|влучан|урази|уразил)') AND regexp_matches(h, '(нпз|(^|[^а-яіїєґ])(в|у|на) (росії|рф)([^а-яіїєґ]|$)|нафтопереробн|по російськ|нептун|оборони|збили|рашист|особов|краснодар|бєлгород|брянськ|курськ|ростов|воронеж|новоросійськ|таганрог|туапсе|татарстан|башкортостан|москв|підмосков|саратов|самарськ|волгоград|рязан|смоленськ|ленінградськ|усть-луз|приморськ|дагестан|криму|азові([^а-яіїєґ]|$))') THEN NULL WHEN regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|поціли|влучи|влучан|урази|уразил)') AND regexp_matches(h, '(рф|росі|окупант|ворож)') THEN 'war' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(податк|пдв|пдфо|єсв|єдин(ий|ого) внес|фоп|митн|мито|мит([^а-яіїєґ]|$)|акциз|дпс|декларац|військов(ий|ого) збір)') THEN 'tax' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(бюджет|держбюджет|мвф|транш|грант|донор|репарац|фонд(у)? миру|світов(ий|ого) банк|ukraine facility|виділ|мінфін|профінансу|видатк|капвидатк|фінансуванн)') AND NOT regexp_matches(h, 'бюджетн[а-яіїєґ]* (модел|варіант|смартфон|ноутбук|авто|сегмент)') THEN 'budget' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(енерг|електроенерг|електропостач|відключен|знеструм|блекаут|укренерго|нафтогаз|нафт|вугілл|газ([^а-яіїєґ]|$|у|ов)|пальн|бензин|дизел|генерац|аес([^а-яіїєґ]|$)|тец([^а-яіїєґ]|$)|тариф[а-яіїєґ]* на (електр|газ|світл|тепл|опален|комунал|воду))') THEN 'energy' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(курс|валют|гривн|нбу|нацбанк|обліков|банк|кредит|іпотек|депозит|овдп|інфляц)') THEN 'money' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(експорт|імпорт|зерн|пшениц|урожа|агро|аграр|квот|порт(и|ів|у|ах)?([^а-яіїєґ]|$)|логіст|кордон)') THEN 'trade' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(зарплат|заробітн|ваканс|працівник|співробітник|персонал|кадр|безробітт|ринок праці|бронюван|робітник|робоч[а-яіїєґ]* місц|знайшли роботу)') THEN 'labor' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(нерухом|житл|квартир|оренд|забудов|будівництв|єоселя)') THEN 'realty' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(ритейл|супермаркет|магазин|продаж|ціни|цін[аиу]([^а-яіїєґ]|$)|подорожча|здешевш)') THEN 'retail' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(авторин|автомобіл|електромобіл|електрокар|вантажівк|електровантаж|автоконцерн|автовиробник|авто([^а-яіїєґ]|$))') THEN 'cars' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(стартап|штучн|ші([^а-яіїєґ]|$)|ai([^a-z]|$)|it([^a-z]|$)|айті|технолог|цифров|роботів|роботакс|гуманоїд|робототех|defense tech|дата-?центр)') AND NOT regexp_matches(h, '(бойов|десант|фронт|армі)') THEN 'tech' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(компані|інвест|капіталізац|виручк|прибут|збитк|банкрут|злитт|поглинан|акціонер|ipo([^a-z]|$)|завод|підприєм|бізнес|холдинг|корпорац)') THEN 'biz' END AS topic FROM u) SELECT headline, outlet, published, url, topic FROM k WHERE topic IS NOT NULL ORDER BY published DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "subtitle": "outlet",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "badge": {
+              "key": "topic",
+              "format": "badge",
+              "map": {
+                "war": {
+                  "uk": "Війна і бізнес",
+                  "en": "War and business"
+                },
+                "tax": {
+                  "uk": "Податки і мито",
+                  "en": "Taxes and customs"
+                },
+                "energy": {
+                  "uk": "Енергетика і пальне",
+                  "en": "Energy and fuel"
+                },
+                "budget": {
+                  "uk": "Бюджет і допомога",
+                  "en": "Budget and aid"
+                },
+                "money": {
+                  "uk": "Банки і курс",
+                  "en": "Banks and currency"
+                },
+                "trade": {
+                  "uk": "Експорт і агро",
+                  "en": "Export and agriculture"
+                },
+                "labor": {
+                  "uk": "Праця і кадри",
+                  "en": "Jobs and staff"
+                },
+                "realty": {
+                  "uk": "Нерухомість",
+                  "en": "Real estate"
+                },
+                "retail": {
+                  "uk": "Ритейл і ціни",
+                  "en": "Retail and prices"
+                },
+                "cars": {
+                  "uk": "Авторинок",
+                  "en": "Car market"
+                },
+                "tech": {
+                  "uk": "Технології",
+                  "en": "Technology"
+                },
+                "biz": {
+                  "uk": "Компанії й інвестиції",
+                  "en": "Companies and investment"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Про що пишуть",
+            "en": "What they write about"
+          },
+          "note": {
+            "uk": "За 2 дні",
+            "en": "Last 2 days"
+          },
+          "sql": "WITH n AS (SELECT 'Економічна правда' AS outlet, title, link AS url, published_at AS ts FROM t_epravda_news UNION ALL SELECT 'ЛІГА.Бізнес', title, link, published_at FROM t_liga_business_news_rss UNION ALL SELECT 'ЛІГА.Фінанси', title, link, published_at FROM t_liga_finance_news_rss UNION ALL SELECT 'Mind.ua', title, link, published_at FROM t_mind_ua_news_rss UNION ALL SELECT 'Finance.ua', title, link, published_at FROM t_finance_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 2 DAY), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE NOT regexp_matches(h, '(фото\\)|відео\\)|інфографіка\\)|топ-[0-9]|найкращ|найпопулярн|найнадійн|найдешевш|гайд|поради|лайфхак|звичк|що врахувати|водіїв|автоексперт|мандрів|подорож|туристичн|незвичн|iphone|смартфон|ноутбук|окуляр|кросовер|позашляховик|гороскоп|рецепт|(представил|презентува|показал)[а-яіїєґ]* (перш|нов|легк)|цинічн|прокоментува|заявою)') AND NOT (outlet = 'Finance.ua' AND (regexp_matches(h, '^(як|коли|чи|що|скільки|які|який|яка|де|куди|чому|у яких|в яких|[0-9]+) ') OR NOT regexp_matches(h, '(україн|укр|гривн|грн|нбу|нацбанк|фоп|пдв|єсв|дпс|податк|київ|уряд|кабмін|мінфін|верховн|єоселя|зсу)')))), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))), k AS (SELECT *, CASE WHEN regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|поціли|влучи|влучан|урази|уразил)') AND regexp_matches(h, '(нпз|(^|[^а-яіїєґ])(в|у|на) (росії|рф)([^а-яіїєґ]|$)|нафтопереробн|по російськ|нептун|оборони|збили|рашист|особов|краснодар|бєлгород|брянськ|курськ|ростов|воронеж|новоросійськ|таганрог|туапсе|татарстан|башкортостан|москв|підмосков|саратов|самарськ|волгоград|рязан|смоленськ|ленінградськ|усть-луз|приморськ|дагестан|криму|азові([^а-яіїєґ]|$))') THEN NULL WHEN regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|поціли|влучи|влучан|урази|уразил)') AND regexp_matches(h, '(рф|росі|окупант|ворож)') THEN 'war' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(податк|пдв|пдфо|єсв|єдин(ий|ого) внес|фоп|митн|мито|мит([^а-яіїєґ]|$)|акциз|дпс|декларац|військов(ий|ого) збір)') THEN 'tax' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(бюджет|держбюджет|мвф|транш|грант|донор|репарац|фонд(у)? миру|світов(ий|ого) банк|ukraine facility|виділ|мінфін|профінансу|видатк|капвидатк|фінансуванн)') AND NOT regexp_matches(h, 'бюджетн[а-яіїєґ]* (модел|варіант|смартфон|ноутбук|авто|сегмент)') THEN 'budget' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(енерг|електроенерг|електропостач|відключен|знеструм|блекаут|укренерго|нафтогаз|нафт|вугілл|газ([^а-яіїєґ]|$|у|ов)|пальн|бензин|дизел|генерац|аес([^а-яіїєґ]|$)|тец([^а-яіїєґ]|$)|тариф[а-яіїєґ]* на (електр|газ|світл|тепл|опален|комунал|воду))') THEN 'energy' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(курс|валют|гривн|нбу|нацбанк|обліков|банк|кредит|іпотек|депозит|овдп|інфляц)') THEN 'money' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(експорт|імпорт|зерн|пшениц|урожа|агро|аграр|квот|порт(и|ів|у|ах)?([^а-яіїєґ]|$)|логіст|кордон)') THEN 'trade' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(зарплат|заробітн|ваканс|працівник|співробітник|персонал|кадр|безробітт|ринок праці|бронюван|робітник|робоч[а-яіїєґ]* місц|знайшли роботу)') THEN 'labor' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(нерухом|житл|квартир|оренд|забудов|будівництв|єоселя)') THEN 'realty' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(ритейл|супермаркет|магазин|продаж|ціни|цін[аиу]([^а-яіїєґ]|$)|подорожча|здешевш)') THEN 'retail' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(авторин|автомобіл|електромобіл|електрокар|вантажівк|електровантаж|автоконцерн|автовиробник|авто([^а-яіїєґ]|$))') THEN 'cars' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(стартап|штучн|ші([^а-яіїєґ]|$)|ai([^a-z]|$)|it([^a-z]|$)|айті|технолог|цифров|роботів|роботакс|гуманоїд|робототех|defense tech|дата-?центр)') AND NOT regexp_matches(h, '(бойов|десант|фронт|армі)') THEN 'tech' WHEN regexp_matches(h, '(^|[^а-яіїєґa-z])(компані|інвест|капіталізац|виручк|прибут|збитк|банкрут|злитт|поглинан|акціонер|ipo([^a-z]|$)|завод|підприєм|бізнес|холдинг|корпорац)') THEN 'biz' END AS topic FROM u) SELECT topic, count(*) AS stories FROM k WHERE topic IS NOT NULL GROUP BY topic ORDER BY stories DESC, topic", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "topic",
+              "label": {
+                "uk": "Тема",
+                "en": "Topic"
+              },
+              "map": {
+                "war": {
+                  "uk": "Війна і бізнес",
+                  "en": "War and business"
+                },
+                "tax": {
+                  "uk": "Податки і мито",
+                  "en": "Taxes and customs"
+                },
+                "energy": {
+                  "uk": "Енергетика і пальне",
+                  "en": "Energy and fuel"
+                },
+                "budget": {
+                  "uk": "Бюджет і допомога",
+                  "en": "Budget and aid"
+                },
+                "money": {
+                  "uk": "Банки і курс",
+                  "en": "Banks and currency"
+                },
+                "trade": {
+                  "uk": "Експорт і агро",
+                  "en": "Export and agriculture"
+                },
+                "labor": {
+                  "uk": "Праця і кадри",
+                  "en": "Jobs and staff"
+                },
+                "realty": {
+                  "uk": "Нерухомість",
+                  "en": "Real estate"
+                },
+                "retail": {
+                  "uk": "Ритейл і ціни",
+                  "en": "Retail and prices"
+                },
+                "cars": {
+                  "uk": "Авторинок",
+                  "en": "Car market"
+                },
+                "tech": {
+                  "uk": "Технології",
+                  "en": "Technology"
+                },
+                "biz": {
+                  "uk": "Компанії й інвестиції",
+                  "en": "Companies and investment"
+                }
+              }
+            },
+            {
+              "key": "stories",
+              "label": {
+                "uk": "Новин",
+                "en": "Stories"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Що нового про податки для ФОП цього тижня?",
+          "en": "What's new on taxes for sole proprietors this week?"
+        },
+        {
+          "uk": "Які компанії скорочують персонал або закривають точки?",
+          "en": "Which companies are cutting staff or closing locations?"
+        }
+      ]
+    },
+    {
+      "id": "news-official",
+      "title": {
+        "uk": "Офіційні новини",
+        "en": "Official news"
+      },
+      "summary": {
+        "uk": "Гранти, уряд, НБУ і податкова",
+        "en": "Grants, government, NBU and tax service"
+      },
+      "size": "m",
+      "sources": [
+        "mintsyfra-business-news",
+        "diia-business-news",
+        "dps-tax-telegram-posts",
+        "nbu-news-releases"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS grants FROM t_diia_business_news WHERE categories[1].slug IN ('grants', 'initiatives') AND publishedAt > (now() AT TIME ZONE 'UTC') - INTERVAL 7 DAY AND publishedAt <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND NOT regexp_matches(lower(list_filter(translations, lambda x: x.locale = 'ua')[1].data.title), '(дайджест|новини зед для|вебінар|воркшоп|семінар|онлайн-захід|конференці)')", "as_of": "live",
+        "value": {
+          "key": "grants",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Нових грантів і програм за тиждень",
+          "en": "New grants and programs this week"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Гранти і програми",
+            "en": "Grants and programs"
+          },
+          "sql": "WITH p AS (SELECT list_filter(translations, lambda x: x.locale = 'ua')[1].data.title AS title, slug, publishedAt AS ts, categories[1].slug AS category FROM t_diia_business_news WHERE categories[1].slug IN ('grants', 'initiatives')) SELECT trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline, category, ts AS published, 'https://business.diia.gov.ua/news/' || slug AS url FROM p WHERE title IS NOT NULL AND slug IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND NOT regexp_matches(lower(title), '(дайджест|новини зед для|вебінар|воркшоп|семінар|онлайн-захід|конференці)') ORDER BY ts DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "badge": {
+              "key": "category",
+              "format": "badge",
+              "map": {
+                "grants": {
+                  "uk": "Грант",
+                  "en": "Grant"
+                },
+                "initiatives": {
+                  "uk": "Програма",
+                  "en": "Program"
+                }
+              }
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Уряд і міністерства",
+            "en": "Government and ministries"
+          },
+          "sql": "WITH g AS (SELECT 'Мінцифри' AS who, title, 'https://thedigital.gov.ua' || link AS url, published_at AS ts FROM t_mintsyfra_business_news UNION ALL SELECT 'Дія.Бізнес', list_filter(translations, lambda x: x.locale = 'ua')[1].data.title, 'https://business.diia.gov.ua/news/' || slug, publishedAt FROM t_diia_business_news WHERE slug IS NOT NULL AND categories[1].slug NOT IN ('grants', 'initiatives')), n AS (SELECT who AS outlet, title, url, ts FROM g WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND title NOT LIKE 'Оперативна інформація%' AND NOT regexp_matches(lower(title), '(дайджест|новини зед для|вебінар|воркшоп|семінар|онлайн-захід|конференці)|признач|звільн|кадров') AND regexp_matches(lower(title), '(бізнес|підприєм|фоп|податк|мит[оаи]|митн|експорт|імпорт|грант|кредит|фінансуванн|бюджет|енерг|тариф|зарплат|ринок|ринку|інвест|виробни|компенсац|страхув|ліценз|дерегуляц|реєстр|закупів|оренд|земл|аграр|відновлен|відбудов|cbam|єс|млн|млрд|фінанс|ціни|цін[аи]|торгів|економ|робочих місць|працевлаштуван|пенсій|виплат)')), c AS (SELECT outlet, url, ts, regexp_replace(trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')), '^(Мін[А-Яа-яІіЇїЄєҐґ''’]+|МОЗ|МОН|МЗС|МВС|ДПС|НБУ|Кабмін|Уряд)\\s*:\\s*', '') AS headline FROM n), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE TRUE), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT headline, outlet AS who, published, url FROM u ORDER BY published DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "subtitle": "who",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Податкова служба",
+            "en": "Tax service"
+          },
+          "sql": "WITH p AS (SELECT published_at AS ts, link AS url, regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(text, 'https?://[^\\s]+', ' ', 'g'), '[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{200B}-\\x{200D}\\x{FE0F}\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{25FF}]+', '. ', 'g'), '([.!?])([А-ЯІЇЄҐA-Z])', '\\1 \\2', 'g'), '([а-яіїєґ])([А-ЯІЇЄҐ])', '\\1 \\2', 'g'), '\\s+', ' ', 'g'), '^[\\s.!:]+', ''), '^(Державна податкова служба( України)?|ДПС) (нагадує|інформує|повідомляє|роз.яснює)[!:.\\s]*', ''), '([.!?:])\\s*\\.', '\\1', 'g') AS body FROM t_dps_tax_telegram_posts WHERE text IS NOT NULL), q AS (SELECT ts, url, COALESCE(NULLIF(regexp_extract(body, '^(.{25,220}?[.!?])(\\s|$)', 1), ''), left(body, 200) || '…') AS headline FROM p) SELECT regexp_replace(headline, '\\.$', '') AS headline, ts AS published, url FROM q WHERE NOT regexp_matches(lower(headline), '(дайджест|вебінар|захисник|представники дпс)') AND regexp_matches(regexp_replace(lower(headline), '(державн[а-яіїєґ]* )?податков[а-яіїєґ]* (служб|адміністрац)[а-яіїєґ]*', '', 'g'), '(податк|внес|звіт|декларац|сплат|платник|фоп|єсв|пдв|прро|рро|saf-t|штраф|перевір|ліценз|акциз|кабінет платника|рахун)') AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE ORDER BY ts DESC", "as_of": "published",
+          "limit": 4,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Національний банк",
+            "en": "National Bank"
+          },
+          "sql": "WITH p AS (SELECT title, tag, ((make_timestamp(TRY_CAST(split_part(published, ' ', 3) AS BIGINT), CASE split_part(published, ' ', 2) WHEN 'січ.' THEN 1 WHEN 'лют.' THEN 2 WHEN 'бер.' THEN 3 WHEN 'квіт.' THEN 4 WHEN 'трав.' THEN 5 WHEN 'черв.' THEN 6 WHEN 'лип.' THEN 7 WHEN 'серп.' THEN 8 WHEN 'вер.' THEN 9 WHEN 'жовт.' THEN 10 WHEN 'лист.' THEN 11 WHEN 'груд.' THEN 12 END, TRY_CAST(split_part(published, ' ', 1) AS BIGINT), TRY_CAST(split_part(split_part(published, ' ', 4), ':', 1) AS BIGINT), TRY_CAST(split_part(split_part(published, ' ', 4), ':', 2) AS BIGINT), 0) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC') AS ts, 'https://bank.gov.ua' || link AS url FROM t_nbu_news_releases WHERE link IS NOT NULL) SELECT trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')) AS headline, tag, ts AS published, url FROM p WHERE title IS NOT NULL AND ts IS NOT NULL AND NOT regexp_matches(lower(title), '(промова|звернення|виступ|конференці|інтерв|дайджест)') ORDER BY ts DESC", "as_of": "published",
+          "limit": 4,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "badge": {
+              "key": "tag",
+              "format": "badge",
+              "map": {
+                "небанківські установи": {
+                  "uk": "Небанківські установи",
+                  "en": "Non-bank institutions"
+                },
+                "монетарна політика": {
+                  "uk": "Монетарна політика",
+                  "en": "Monetary policy"
+                },
+                "рішення з монетарної політики": {
+                  "uk": "Облікова ставка",
+                  "en": "Key rate decision"
+                },
+                "банки": {
+                  "uk": "Банки",
+                  "en": "Banks"
+                },
+                "фінансові ринки": {
+                  "uk": "Фінансові ринки",
+                  "en": "Financial markets"
+                },
+                "статистика": {
+                  "uk": "Статистика",
+                  "en": "Statistics"
+                },
+                "фінансова стабільність": {
+                  "uk": "Фінансова стабільність",
+                  "en": "Financial stability"
+                },
+                "суди": {
+                  "uk": "Суди",
+                  "en": "Courts"
+                },
+                "BankID НБУ": {
+                  "uk": "BankID",
+                  "en": "BankID"
+                },
+                "обговорення": {
+                  "uk": "Обговорення",
+                  "en": "Consultation"
+                },
+                "гривня": {
+                  "uk": "Гривня",
+                  "en": "Hryvnia"
+                },
+                "валютний ринок": {
+                  "uk": "Валютний ринок",
+                  "en": "Currency market"
+                },
+                "платіжні системи": {
+                  "uk": "Платежі",
+                  "en": "Payments"
+                }
+              }
+            },
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які нові гранти для бізнесу оголосили цього тижня?",
+          "en": "Which new business grants were announced this week?"
+        },
+        {
+          "uk": "Що змінюється у звітності роботодавців з нового року?",
+          "en": "What changes in employer reporting from January?"
+        }
+      ]
+    },
+    {
+      "id": "news-industries",
+      "title": {
+        "uk": "Новини галузей",
+        "en": "Industry news"
+      },
+      "summary": {
+        "uk": "IT, ритейл, енергетика, авто і фарма",
+        "en": "IT, retail, energy, cars and pharma"
+      },
+      "size": "m",
+      "sources": [
+        "dev-ua-news-rss",
+        "rau-retail-news",
+        "mev-ministry-of-energy-news",
+        "eauto-ida-market-research-rss"
+      ],
+      "headline": {
+        "sql": "SELECT count(DISTINCT lower(trim(title))) AS stories FROM (SELECT title, published_at AS ts FROM t_dev_ua_news_rss WHERE title IS NOT NULL AND NOT regexp_matches(lower(title), '(поясни|флеш)') UNION ALL SELECT title, published_at AS ts FROM t_rau_retail_news WHERE title IS NOT NULL UNION ALL SELECT title, published_at AS ts FROM t_mev_ministry_of_energy_news WHERE title IS NOT NULL AND title NOT LIKE 'Новини від Міністерства%' AND NOT regexp_matches(lower(title), '(обговори|провів|провела|зустріч|сесії|взяв участь|взяла участь|форум|може стати)') UNION ALL SELECT title, published_at AS ts FROM t_eauto_ida_market_research_rss WHERE title IS NOT NULL AND NOT regexp_matches(lower(title), '(відеогайд|в ефірі|ефіру|telegram-аналітик|вебінар)')) WHERE ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 1 DAY", "as_of": "live",
+        "value": {
+          "key": "stories",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Новин галузей за добу",
+          "en": "Industry stories, 24 h"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "IT і стартапи",
+            "en": "IT and startups"
+          },
+          "sql": "WITH n AS (SELECT 'dev.ua' AS outlet, title, link AS url, published_at AS ts FROM t_dev_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND NOT regexp_matches(lower(title), '(поясни|флеш)')) SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url FROM c WHERE headline <> '' GROUP BY headline ORDER BY published DESC", "as_of": "published",
+          "limit": 3,
+          "card": {
+            "title": "headline",
+            "subtitle": "outlet",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Ритейл і ресторани",
+            "en": "Retail and restaurants"
+          },
+          "sql": "WITH n AS (SELECT 'Асоціація ритейлерів України' AS outlet, title, link AS url, published_at AS ts FROM t_rau_retail_news), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE) SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url FROM c WHERE headline <> '' GROUP BY headline ORDER BY published DESC", "as_of": "published",
+          "limit": 3,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Енергетика",
+            "en": "Energy"
+          },
+          "sql": "WITH n AS (SELECT 'Міненерго' AS outlet, title, link AS url, published_at AS ts FROM t_mev_ministry_of_energy_news), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND title NOT LIKE 'Новини від Міністерства%' AND NOT regexp_matches(lower(title), '(обговори|провів|провела|зустріч|сесії|взяв участь|взяла участь|форум|може стати)')) SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url FROM c WHERE headline <> '' GROUP BY headline ORDER BY published DESC", "as_of": "published",
+          "limit": 3,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Авторинок",
+            "en": "Car market"
+          },
+          "sql": "WITH n AS (SELECT 'Інститут досліджень авторинку' AS outlet, title, link AS url, published_at AS ts FROM t_eauto_ida_market_research_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND NOT regexp_matches(lower(title), '(відеогайд|в ефірі|ефіру|telegram-аналітик|вебінар)')) SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url FROM c WHERE headline <> '' GROUP BY headline ORDER BY published DESC", "as_of": "published",
+          "limit": 3,
+          "card": {
+            "title": "headline",
+            "date": {
+              "key": "published",
+              "format": "date"
+            },
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Що нового в ритейлі та ресторанному бізнесі цього тижня?",
+          "en": "What's new in retail and restaurants this week?"
+        },
+        {
+          "uk": "Чи очікуються відключення світла найближчими днями?",
+          "en": "Are power cuts expected in the coming days?"
+        }
+      ]
+    },
+    {
+      "id": "news-strikes",
+      "title": {
+        "uk": "Удари по бізнесу",
+        "en": "Strikes on business"
+      },
+      "summary": {
+        "uk": "Підприємства, склади і зв'язок під атаками",
+        "en": "Plants, warehouses and telecoms under attack"
+      },
+      "size": "m",
+      "sources": [
+        "rss-ukrainska-pravda",
+        "rss-ukrinform-latest",
+        "hromadske-news-sitemap",
+        "nv-ua-news-rss",
+        "lb-ua-news-rss",
+        "rbc-ukraine-news-rss",
+        "unian-news-rss",
+        "babel-ua-news-rss",
+        "censor-net-news-rss",
+        "zn-ua-news-rss",
+        "epravda-news",
+        "liga-business-news-rss",
+        "liga-finance-news-rss",
+        "mind-ua-news-rss",
+        "finance-ua-news-rss"
+      ],
+      "headline": {
+        "sql": "WITH n AS (SELECT title, published_at AS ts FROM t_rss_ukrainska_pravda UNION ALL SELECT title, published_at FROM t_rss_ukrinform_latest UNION ALL SELECT title, published_at FROM t_hromadske_news_sitemap UNION ALL SELECT title, published_at FROM t_nv_ua_news_rss UNION ALL SELECT title, published_at FROM t_lb_ua_news_rss UNION ALL SELECT title, published_at FROM t_rbc_ukraine_news_rss UNION ALL SELECT title, published_at FROM t_unian_news_rss UNION ALL SELECT title, published_at FROM t_babel_ua_news_rss UNION ALL SELECT title, published_at FROM t_censor_net_news_rss UNION ALL SELECT title, published_at FROM t_zn_ua_news_rss UNION ALL SELECT title, published_at FROM t_epravda_news UNION ALL SELECT title, published_at FROM t_liga_business_news_rss UNION ALL SELECT title, published_at FROM t_liga_finance_news_rss UNION ALL SELECT title, published_at FROM t_mind_ua_news_rss UNION ALL SELECT title, published_at FROM t_finance_ua_news_rss), d AS (SELECT lower(trim(title)) AS h, max(ts) AS published FROM n WHERE title IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 1 DAY GROUP BY 1), s AS (SELECT *, row_number() OVER (ORDER BY published DESC, h) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|влучан|поціли|пожеж|горів|згорів)') AND regexp_matches(h, '(рф|росі|окупант|ворож|шахед)') AND regexp_matches(h, '(завод|підприєм|(^|[^а-яіїєґ])склад(у|і|ом|ах|ів)?([^а-яіїєґ]|$)|складськ|компані|магазин|супермаркет|торгов|бізнес|дата-?центр|провайдер|офіс|виробни|елеватор|нафтобаз|депо|ферм|автосалон|ресторан|кафе|азс|заправ|логістичн|термінал|нова пошта|укрзалізниц|залізнич|шахт|цех|фабрик|комбінат|телеканал|оператор(а|ів)? зв|енергооб|енергетичн|підстанц|тец([^а-яіїєґ]|$)|(^|[^а-яіїєґ])порт(у|и|ів|ах)?([^а-яіїєґ]|$))') AND NOT regexp_matches(h, '(нпз|(^|[^а-яіїєґ])(в|у|на) (росії|рф)([^а-яіїєґ]|$)|(в|у) [а-яіїєґ]+ (краї|області) рф|нафтопереробн|по російськ|бійц|підрозділ|росії завод|нептун|оборони|збили|рашист|особов|оператор(и|ів|ка|кою)? дрон|сбу|зсу|краснодар|бєлгород|брянськ|курськ|ростов|воронеж|новоросійськ|таганрог|туапсе|татарстан|башкортостан|москв|підмосков|саратов|самарськ|волгоград|рязан|смоленськ|ленінградськ|усть-луз|приморськ|дагестан|криму|азові([^а-яіїєґ]|$)|серб|польщ|румуні|молдов|литв|латві|німеччин)') AND NOT regexp_matches(h, '(поясни|цинічн|(^|[^а-яіїєґ])про (атак|удар)|(^|[^а-яіїєґa-z])isw|прокоментува|^зеленськ[а-яіїєґ]* про|головне за|головне\\.|головн[еі]$|дайджест|заявою)')), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT count(*) AS reports FROM u", "as_of": "live",
+        "value": {
+          "key": "reports",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Повідомлень про удари по бізнесу за добу",
+          "en": "Reports of strikes on businesses, 24 h"
+        }
+      },
+      "blocks": [
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Останні повідомлення",
+            "en": "Latest reports"
+          },
+          "note": {
+            "uk": "За 3 дні",
+            "en": "Last 3 days"
+          },
+          "sql": "WITH n AS (SELECT 'Українська правда' AS outlet, title, link AS url, published_at AS ts FROM t_rss_ukrainska_pravda UNION ALL SELECT 'Укрінформ', title, link, published_at FROM t_rss_ukrinform_latest UNION ALL SELECT 'Громадське', title, loc, published_at FROM t_hromadske_news_sitemap UNION ALL SELECT 'NV', title, link, published_at FROM t_nv_ua_news_rss UNION ALL SELECT 'LB.ua', title, link, published_at FROM t_lb_ua_news_rss UNION ALL SELECT 'РБК-Україна', title, link, published_at FROM t_rbc_ukraine_news_rss UNION ALL SELECT 'УНІАН', title, link, published_at FROM t_unian_news_rss UNION ALL SELECT 'Бабель', title, link, published_at FROM t_babel_ua_news_rss UNION ALL SELECT 'Цензор.НЕТ', title, link, published_at FROM t_censor_net_news_rss UNION ALL SELECT 'Дзеркало тижня', title, link, published_at FROM t_zn_ua_news_rss UNION ALL SELECT 'Економічна правда', title, link, published_at FROM t_epravda_news UNION ALL SELECT 'ЛІГА.Бізнес', title, link, published_at FROM t_liga_business_news_rss UNION ALL SELECT 'ЛІГА.Фінанси', title, link, published_at FROM t_liga_finance_news_rss UNION ALL SELECT 'Mind.ua', title, link, published_at FROM t_mind_ua_news_rss UNION ALL SELECT 'Finance.ua', title, link, published_at FROM t_finance_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 3 DAY), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|влучан|поціли|пожеж|горів|згорів)') AND regexp_matches(h, '(рф|росі|окупант|ворож|шахед)') AND regexp_matches(h, '(завод|підприєм|(^|[^а-яіїєґ])склад(у|і|ом|ах|ів)?([^а-яіїєґ]|$)|складськ|компані|магазин|супермаркет|торгов|бізнес|дата-?центр|провайдер|офіс|виробни|елеватор|нафтобаз|депо|ферм|автосалон|ресторан|кафе|азс|заправ|логістичн|термінал|нова пошта|укрзалізниц|залізнич|шахт|цех|фабрик|комбінат|телеканал|оператор(а|ів)? зв|енергооб|енергетичн|підстанц|тец([^а-яіїєґ]|$)|(^|[^а-яіїєґ])порт(у|и|ів|ах)?([^а-яіїєґ]|$))') AND NOT regexp_matches(h, '(нпз|(^|[^а-яіїєґ])(в|у|на) (росії|рф)([^а-яіїєґ]|$)|(в|у) [а-яіїєґ]+ (краї|області) рф|нафтопереробн|по російськ|бійц|підрозділ|росії завод|нептун|оборони|збили|рашист|особов|оператор(и|ів|ка|кою)? дрон|сбу|зсу|краснодар|бєлгород|брянськ|курськ|ростов|воронеж|новоросійськ|таганрог|туапсе|татарстан|башкортостан|москв|підмосков|саратов|самарськ|волгоград|рязан|смоленськ|ленінградськ|усть-луз|приморськ|дагестан|криму|азові([^а-яіїєґ]|$)|серб|польщ|румуні|молдов|литв|латві|німеччин)') AND NOT regexp_matches(h, '(поясни|цинічн|(^|[^а-яіїєґ])про (атак|удар)|(^|[^а-яіїєґa-z])isw|прокоментува|^зеленськ[а-яіїєґ]* про|головне за|головне\\.|головн[еі]$|дайджест|заявою)')), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))) SELECT headline, outlet, published, url FROM u ORDER BY published DESC", "as_of": "published",
+          "limit": 6,
+          "card": {
+            "title": "headline",
+            "subtitle": "outlet",
+            "date": {
+              "key": "published",
+              "format": "ago"
+            },
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де били найчастіше",
+            "en": "Where strikes hit most"
+          },
+          "note": {
+            "uk": "За 3 дні",
+            "en": "Last 3 days"
+          },
+          "sql": "WITH n AS (SELECT 'Українська правда' AS outlet, title, link AS url, published_at AS ts FROM t_rss_ukrainska_pravda UNION ALL SELECT 'Укрінформ', title, link, published_at FROM t_rss_ukrinform_latest UNION ALL SELECT 'Громадське', title, loc, published_at FROM t_hromadske_news_sitemap UNION ALL SELECT 'NV', title, link, published_at FROM t_nv_ua_news_rss UNION ALL SELECT 'LB.ua', title, link, published_at FROM t_lb_ua_news_rss UNION ALL SELECT 'РБК-Україна', title, link, published_at FROM t_rbc_ukraine_news_rss UNION ALL SELECT 'УНІАН', title, link, published_at FROM t_unian_news_rss UNION ALL SELECT 'Бабель', title, link, published_at FROM t_babel_ua_news_rss UNION ALL SELECT 'Цензор.НЕТ', title, link, published_at FROM t_censor_net_news_rss UNION ALL SELECT 'Дзеркало тижня', title, link, published_at FROM t_zn_ua_news_rss UNION ALL SELECT 'Економічна правда', title, link, published_at FROM t_epravda_news UNION ALL SELECT 'ЛІГА.Бізнес', title, link, published_at FROM t_liga_business_news_rss UNION ALL SELECT 'ЛІГА.Фінанси', title, link, published_at FROM t_liga_finance_news_rss UNION ALL SELECT 'Mind.ua', title, link, published_at FROM t_mind_ua_news_rss UNION ALL SELECT 'Finance.ua', title, link, published_at FROM t_finance_ua_news_rss), c AS (SELECT outlet, url, ts, trim(regexp_replace(regexp_replace(trim(regexp_replace(regexp_replace(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&amp;', '&'), '&quot;', '\"'), '&#39;', ''''), '&#039;', ''''), '&#233;', 'é'), '&nbsp;', ' '), '&laquo;', '«'), '&raquo;', '»'), '<[^>]+>', '', 'g'), '[\\x{200B}-\\x{200D}\\x{FEFF}]', '', 'g'), '\\s+', ' ', 'g')), '(\\s*[(\\[](фото|відео|оновлено|доповнено|інфографіка|фото, відео|відео, фото|фото і відео)[)\\]]|\\s+[-–—]\\s+(фото|відео)|[.:]?\\s*фоторепортаж)+\\s*$', '', 'i'), '^(відео|фото|онлайн)\\s*:\\s*', '', 'i')) AS headline FROM n WHERE title IS NOT NULL AND url IS NOT NULL AND ts IS NOT NULL AND ts <= (now() AT TIME ZONE 'UTC') + INTERVAL 10 MINUTE AND ts > (now() AT TIME ZONE 'UTC') - INTERVAL 3 DAY), d AS (SELECT headline, arg_max(outlet, ts) AS outlet, max(ts) AS published, arg_max(url, ts) AS url, lower(headline) AS h FROM c WHERE headline <> '' GROUP BY headline), s AS (SELECT headline, outlet, published, url, h, row_number() OVER (ORDER BY published DESC, headline) AS rn, list_filter(list_distinct(list_transform(list_filter(regexp_split_to_array(h, '[^а-яіїєґa-z0-9]+'), lambda w: length(w) >= 5 OR regexp_matches(w, '^[a-z]{3,4}$') OR list_contains(['київ', 'азс', 'нпз', 'аес', 'тец', 'сша', 'нбу', 'мвф', 'пдв', 'фоп', 'єсв', 'дпс', 'кафе', 'офіс'], w)), lambda w: CASE WHEN regexp_matches(w, '^(києв|київ($|[^с])|харк|одес|одещ|львів|львов|дніпр|запорі|офіс)') THEN left(replace(replace(replace(w, 'києв', 'київ'), 'львов', 'львів'), 'одещ', 'одес'), 4) ELSE left(w, 5) END)), lambda w: NOT list_contains(['росій', 'росія', 'росії', 'через', 'після', 'атаки', 'атаку', 'атако', 'удари', 'удару', 'ударі', 'ударо', 'удара', 'заяви', 'заявл', 'украї', 'внасл', 'унасл', 'понад', 'облас', 'район', 'ворож', 'окупа', 'дрони', 'дроні', 'дроно', 'безпі', 'знищи', 'пошко', 'поціл', 'влучи', 'урази'], w)) AS stems FROM d WHERE regexp_matches(h, '(атак|удар|вдар|обстріл|знищ|пошкодж|вивели з ладу|приліт|влучан|поціли|пожеж|горів|згорів)') AND regexp_matches(h, '(рф|росі|окупант|ворож|шахед)') AND regexp_matches(h, '(завод|підприєм|(^|[^а-яіїєґ])склад(у|і|ом|ах|ів)?([^а-яіїєґ]|$)|складськ|компані|магазин|супермаркет|торгов|бізнес|дата-?центр|провайдер|офіс|виробни|елеватор|нафтобаз|депо|ферм|автосалон|ресторан|кафе|азс|заправ|логістичн|термінал|нова пошта|укрзалізниц|залізнич|шахт|цех|фабрик|комбінат|телеканал|оператор(а|ів)? зв|енергооб|енергетичн|підстанц|тец([^а-яіїєґ]|$)|(^|[^а-яіїєґ])порт(у|и|ів|ах)?([^а-яіїєґ]|$))') AND NOT regexp_matches(h, '(нпз|(^|[^а-яіїєґ])(в|у|на) (росії|рф)([^а-яіїєґ]|$)|(в|у) [а-яіїєґ]+ (краї|області) рф|нафтопереробн|по російськ|бійц|підрозділ|росії завод|нептун|оборони|збили|рашист|особов|оператор(и|ів|ка|кою)? дрон|сбу|зсу|краснодар|бєлгород|брянськ|курськ|ростов|воронеж|новоросійськ|таганрог|туапсе|татарстан|башкортостан|москв|підмосков|саратов|самарськ|волгоград|рязан|смоленськ|ленінградськ|усть-луз|приморськ|дагестан|криму|азові([^а-яіїєґ]|$)|серб|польщ|румуні|молдов|литв|латві|німеччин)') AND NOT regexp_matches(h, '(поясни|цинічн|(^|[^а-яіїєґ])про (атак|удар)|(^|[^а-яіїєґa-z])isw|прокоментува|^зеленськ[а-яіїєґ]* про|головне за|головне\\.|головн[еі]$|дайджест|заявою)')), u AS (SELECT * FROM s a WHERE NOT EXISTS (SELECT 1 FROM s b WHERE b.rn < a.rn AND b.published - a.published < INTERVAL 12 HOUR AND (len(list_intersect(a.stems, b.stems)) + len(list_filter(list_intersect(a.stems, b.stems), lambda w: regexp_matches(w, '^[a-z]'))) >= 3 OR (len(list_intersect(a.stems, b.stems)) >= 2 AND len(list_intersect(a.stems, b.stems)) >= least(len(a.stems), len(b.stems), 4) - 1)))), r AS (SELECT DISTINCT headline, unnest(list_transform(list_filter([{'c': 'kyiv', 'p': '(київ|києв|киев|броварськ|бучанськ|обухівськ|вишгородськ|фастівськ|білоцерківськ)'}, {'c': 'kharkiv', 'p': '(харків|харков)'}, {'c': 'odesa', 'p': '(одес|одещ|ізмаїл)'}, {'c': 'dnipro', 'p': '(дніпр|кривий ріг|кривому розі|кривого рогу|нікопол|павлоград)'}, {'c': 'zaporizhzhia', 'p': '(запоріж)'}, {'c': 'sumy', 'p': '(^|[^а-яіїєґ])(сум(и|ах|ам|щин|ськ)|шостк|охтирк|конотоп)'}, {'c': 'poltava', 'p': '(полтав|кременчу)'}, {'c': 'chernihiv', 'p': '(чернігів|чернігов|ніжин)'}, {'c': 'mykolaiv', 'p': '(миколаїв|миколаєв)'}, {'c': 'kherson', 'p': '(херсон)'}, {'c': 'lviv', 'p': '(львів|львов)'}, {'c': 'kirovohrad', 'p': '(кіровоград|кропивниц)'}, {'c': 'zhytomyr', 'p': '(житомир)'}, {'c': 'donetsk', 'p': '(донеч|донецьк|краматорськ|слов.янськ|дружківк|костянтинівк)'}, {'c': 'west_center', 'p': '(черкас|вінниц|хмельниц|рівн|волин|луцьк|тернопіл|франків|прикарпат|закарпат|ужгород|чернів|буковин)'}], lambda x: regexp_matches(h, x.p)), lambda x: x.c)) AS region FROM u) SELECT region, count(*) AS reports FROM r GROUP BY region ORDER BY reports DESC, region", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Регіон",
+                "en": "Region"
+              },
+              "map": {
+                "kyiv": {
+                  "uk": "Київ і область",
+                  "en": "Kyiv and region"
+                },
+                "kharkiv": {
+                  "uk": "Харківщина",
+                  "en": "Kharkiv region"
+                },
+                "odesa": {
+                  "uk": "Одещина",
+                  "en": "Odesa region"
+                },
+                "dnipro": {
+                  "uk": "Дніпропетровщина",
+                  "en": "Dnipro region"
+                },
+                "zaporizhzhia": {
+                  "uk": "Запоріжжя",
+                  "en": "Zaporizhzhia region"
+                },
+                "sumy": {
+                  "uk": "Сумщина",
+                  "en": "Sumy region"
+                },
+                "poltava": {
+                  "uk": "Полтавщина",
+                  "en": "Poltava region"
+                },
+                "chernihiv": {
+                  "uk": "Чернігівщина",
+                  "en": "Chernihiv region"
+                },
+                "mykolaiv": {
+                  "uk": "Миколаївщина",
+                  "en": "Mykolaiv region"
+                },
+                "kherson": {
+                  "uk": "Херсонщина",
+                  "en": "Kherson region"
+                },
+                "lviv": {
+                  "uk": "Львівщина",
+                  "en": "Lviv region"
+                },
+                "kirovohrad": {
+                  "uk": "Кіровоградщина",
+                  "en": "Kirovohrad region"
+                },
+                "zhytomyr": {
+                  "uk": "Житомирщина",
+                  "en": "Zhytomyr region"
+                },
+                "donetsk": {
+                  "uk": "Донеччина",
+                  "en": "Donetsk region"
+                },
+                "west_center": {
+                  "uk": "Інші області",
+                  "en": "Other regions"
+                }
+              }
+            },
+            {
+              "key": "reports",
+              "label": {
+                "uk": "Повідомлень",
+                "en": "Reports"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які підприємства постраждали від атак цього тижня?",
+          "en": "Which companies were hit by attacks this week?"
+        },
+        {
+          "uk": "Чи були удари по складах і логістиці на Київщині?",
+          "en": "Were warehouses or logistics hit in the Kyiv region?"
+        }
+      ]
+    }
+  ]
+}

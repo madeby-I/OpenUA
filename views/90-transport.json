@@ -1,0 +1,1224 @@
+{
+  "id": "transport",
+  "title": {
+    "uk": "Транспорт і логістика",
+    "en": "Transport & logistics"
+  },
+  "summary": {
+    "uk": "Кордон, доставка, пальне, поїзди, авто і вантажі",
+    "en": "Border, shipping, fuel, trains, cars and freight"
+  },
+  "icon": "truck",
+  "also": ["prices-fuel", "security-alerts-now", "economy-trade"],
+  "order": 90,
+  "categories": [
+    "logistics",
+    "mobility",
+    "vehicles"
+  ],
+  "ask": [
+    {
+      "uk": "Скільки зараз чекають вантажівки на кордоні з Польщею?",
+      "en": "How long do trucks wait at the Polish border now?"
+    },
+    {
+      "uk": "Скільки коштує доставка і пальне для перевезень сьогодні?",
+      "en": "What do shipping and fuel cost today?"
+    }
+  ],
+  "views": [
+    {
+      "id": "transport-border",
+      "title": {"uk": "Черги на кордоні", "en": "Border queues"},
+      "summary": {"uk": "Скільки годин чекати на в'їзд з Польщі, за пунктами", "en": "Hours to wait when entering from Poland, by crossing"},
+      "size": "l",
+      "sources": ["granica-pl-ua-waits"],
+      "headline": {
+        "sql": "SELECT max(truck_hours) AS hours FROM t_granica_pl_ua_waits",
+        "as_of": "live",
+        "value": {"key": "hours", "format": "number", "unit": "год", "digits": 0, "better": "down"},
+        "caption": {"uk": "Найдовше чекає вантажівка на в'їзд з Польщі", "en": "Longest truck wait to enter from Poland"}
+      },
+      "blocks": [
+        {
+          "type": "bars",
+          "title": {"uk": "Скільки чекати вантажівці", "en": "How long a truck waits"},
+          "note": {"uk": "Години, від Польщі до України", "en": "Hours, from Poland to Ukraine"},
+          "sql": "SELECT crossing, crossing_en AS crossing__en, truck_hours FROM t_granica_pl_ua_waits WHERE truck_hours > 0 ORDER BY truck_hours DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "crossing", "label": {"uk": "Пункт пропуску", "en": "Crossing"}},
+            {"key": "truck_hours", "label": {"uk": "Чекати", "en": "Wait"}, "format": "number", "unit": "год", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Усі пункти", "en": "All crossings"},
+          "note": {"uk": "Години. 0 означає, що черги немає. Відкритих даних про виїзд з України немає", "en": "Hours. 0 means no queue. There is no open data on leaving Ukraine"},
+          "sql": "SELECT crossing, crossing_en AS crossing__en, truck_hours, car_hours, bus_hours FROM t_granica_pl_ua_waits ORDER BY coalesce(car_hours, 0), coalesce(truck_hours, 0), crossing",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "crossing", "label": {"uk": "Пункт пропуску", "en": "Crossing"}},
+            {"key": "truck_hours", "label": {"uk": "Вантажівки", "en": "Trucks"}, "format": "number", "digits": 0},
+            {"key": "car_hours", "label": {"uk": "Авто", "en": "Cars"}, "format": "number", "digits": 0},
+            {"key": "bus_hours", "label": {"uk": "Автобуси", "en": "Buses"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Де зараз найменша черга для вантажівок на в'їзд з Польщі?", "en": "Where is the shortest truck queue from Poland now?"},
+        {"uk": "Чи є зараз черга для авто в Шегинях?", "en": "Is there a car queue at Shehyni now?"}
+      ]
+    },
+    {
+      "id": "transport-shipping-costs",
+      "title": {
+        "uk": "Доставка і пальне",
+        "en": "Shipping and fuel"
+      },
+      "summary": {
+        "uk": "Тариф Нової пошти і ціни на пальне сьогодні",
+        "en": "Nova Poshta rate and fuel prices today"
+      },
+      "size": "m",
+      "sources": [
+        "novaposhta-delivery-price-kyiv-lviv",
+        "autoria-fuel-prices-national",
+        "autoria-fuel-prices-by-region",
+        "novaposhta-cargo-branches"
+      ],
+      "headline": {
+        "sql": "SELECT TRY_CAST(price_uah_l AS DOUBLE) AS diesel FROM t_autoria_fuel_prices_national WHERE fuel = 'ДП'", "as_of": "live",
+        "value": {
+          "key": "diesel",
+          "format": "money",
+          "unit": "₴/л",
+          "digits": 2
+        },
+        "caption": {
+          "uk": "Дизель, середня ціна по Україні",
+          "en": "Diesel, national average price"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Скільки коштує сьогодні",
+            "en": "What it costs today"
+          },
+          "note": {
+            "uk": "Посилка 1 кг Київ → Львів, з відділення до відділення",
+            "en": "1 kg parcel Kyiv → Lviv, branch to branch"
+          },
+          "sql": "SELECT (SELECT max(Cost) FROM t_novaposhta_delivery_price_kyiv_lviv) AS parcel, max(TRY_CAST(price_uah_l AS DOUBLE)) FILTER (WHERE fuel = 'A-95') AS a95, max(TRY_CAST(price_uah_l AS DOUBLE)) FILTER (WHERE fuel = 'Газ') AS lpg, max(CASE WHEN (to_json(t_autoria_fuel_prices_national) ->> 'trend') LIKE '%green%' THEN -abs(TRY_CAST(change AS DOUBLE)) WHEN (to_json(t_autoria_fuel_prices_national) ->> 'trend') LIKE '%red%' THEN abs(TRY_CAST(change AS DOUBLE)) WHEN TRY_CAST(change AS DOUBLE) = 0 THEN 0 END) FILTER (WHERE fuel = 'ДП') AS diesel_change FROM t_autoria_fuel_prices_national", "as_of": "live",
+          "fields": [
+            {
+              "key": "parcel",
+              "label": {
+                "uk": "Посилка 1 кг",
+                "en": "1 kg parcel"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            {
+              "key": "a95",
+              "label": {
+                "uk": "Бензин А-95",
+                "en": "Gasoline A-95"
+              },
+              "format": "money",
+              "unit": "₴/л",
+              "digits": 2
+            },
+            {
+              "key": "lpg",
+              "label": {
+                "uk": "Автогаз",
+                "en": "Autogas"
+              },
+              "format": "money",
+              "unit": "₴/л",
+              "digits": 2
+            },
+            {
+              "key": "diesel_change",
+              "label": {
+                "uk": "Дизель за добу",
+                "en": "Diesel, day change"
+              },
+              "format": "change",
+              "unit": "₴",
+              "digits": 2,
+              "better": "down"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Ціни на пальне за областями",
+            "en": "Fuel prices by region"
+          },
+          "sql": "SELECT trim(region) AS region, TRY_CAST(diesel AS DOUBLE) AS diesel, TRY_CAST(a95 AS DOUBLE) AS a95, TRY_CAST(lpg AS DOUBLE) AS lpg FROM t_autoria_fuel_prices_by_region WHERE coalesce(trim(region), '') <> '' AND TRY_CAST(diesel AS DOUBLE) IS NOT NULL ORDER BY diesel, region", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "region",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                }
+              }
+            },
+            {
+              "key": "diesel",
+              "label": {
+                "uk": "Дизель",
+                "en": "Diesel"
+              },
+              "format": "money",
+              "unit": "₴/л",
+              "digits": 2
+            },
+            {
+              "key": "a95",
+              "label": {
+                "uk": "А-95",
+                "en": "A-95"
+              },
+              "format": "money",
+              "unit": "₴/л",
+              "digits": 2
+            },
+            {
+              "key": "lpg",
+              "label": {
+                "uk": "Автогаз",
+                "en": "Autogas"
+              },
+              "format": "money",
+              "unit": "₴/л",
+              "digits": 2
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де більше вантажних відділень Нової пошти",
+            "en": "Where Nova Poshta has most cargo branches"
+          },
+          "note": {
+            "uk": "Відділення, що приймають до 1 000 кг",
+            "en": "Branches that take up to 1,000 kg"
+          },
+          "sql": "SELECT SettlementAreaDescription AS area, count(*) AS branches FROM t_novaposhta_cargo_branches WHERE WarehouseStatus = 'Working' AND coalesce(SettlementAreaDescription, '') <> '' GROUP BY 1 ORDER BY 2 DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "area",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              },
+              "map": {
+                "Вінницька": {
+                  "uk": "Вінницька",
+                  "en": "Vinnytsia"
+                },
+                "Волинська": {
+                  "uk": "Волинська",
+                  "en": "Volyn"
+                },
+                "Дніпропетровська": {
+                  "uk": "Дніпропетровська",
+                  "en": "Dnipropetrovsk"
+                },
+                "Донецька": {
+                  "uk": "Донецька",
+                  "en": "Donetsk"
+                },
+                "Житомирська": {
+                  "uk": "Житомирська",
+                  "en": "Zhytomyr"
+                },
+                "Закарпатська": {
+                  "uk": "Закарпатська",
+                  "en": "Zakarpattia"
+                },
+                "Запорізька": {
+                  "uk": "Запорізька",
+                  "en": "Zaporizhzhia"
+                },
+                "Івано-Франківська": {
+                  "uk": "Івано-Франківська",
+                  "en": "Ivano-Frankivsk"
+                },
+                "Київська": {
+                  "uk": "Київська",
+                  "en": "Kyiv"
+                },
+                "Кіровоградська": {
+                  "uk": "Кіровоградська",
+                  "en": "Kirovohrad"
+                },
+                "Луганська": {
+                  "uk": "Луганська",
+                  "en": "Luhansk"
+                },
+                "Львівська": {
+                  "uk": "Львівська",
+                  "en": "Lviv"
+                },
+                "Миколаївська": {
+                  "uk": "Миколаївська",
+                  "en": "Mykolaiv"
+                },
+                "Одеська": {
+                  "uk": "Одеська",
+                  "en": "Odesa"
+                },
+                "Полтавська": {
+                  "uk": "Полтавська",
+                  "en": "Poltava"
+                },
+                "Рівненська": {
+                  "uk": "Рівненська",
+                  "en": "Rivne"
+                },
+                "Сумська": {
+                  "uk": "Сумська",
+                  "en": "Sumy"
+                },
+                "Тернопільська": {
+                  "uk": "Тернопільська",
+                  "en": "Ternopil"
+                },
+                "Харківська": {
+                  "uk": "Харківська",
+                  "en": "Kharkiv"
+                },
+                "Херсонська": {
+                  "uk": "Херсонська",
+                  "en": "Kherson"
+                },
+                "Хмельницька": {
+                  "uk": "Хмельницька",
+                  "en": "Khmelnytskyi"
+                },
+                "Черкаська": {
+                  "uk": "Черкаська",
+                  "en": "Cherkasy"
+                },
+                "Чернівецька": {
+                  "uk": "Чернівецька",
+                  "en": "Chernivtsi"
+                },
+                "Чернігівська": {
+                  "uk": "Чернігівська",
+                  "en": "Chernihiv"
+                }
+              }
+            },
+            {
+              "key": "branches",
+              "label": {
+                "uk": "Відділень",
+                "en": "Branches"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Де в Україні зараз найдешевший дизель?",
+          "en": "Where is diesel cheapest in Ukraine right now?"
+        },
+        {
+          "uk": "Скільки коштує відправити посилку 1 кг Новою поштою?",
+          "en": "How much does it cost to send a 1 kg parcel with Nova Poshta?"
+        }
+      ]
+    },
+    {
+      "id": "transport-train-delays",
+      "title": {
+        "uk": "Затримки поїздів",
+        "en": "Train delays"
+      },
+      "summary": {
+        "uk": "Які поїзди Укрзалізниці запізнюються зараз",
+        "en": "Which Ukrzaliznytsia trains run late now"
+      },
+      "size": "s",
+      "sources": [
+        "uz-passenger-train-delays-live"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) FILTER (WHERE (TRY_CAST(split_part(replace(delay, '+', ''), ':', 1) AS INTEGER) * 60 + TRY_CAST(split_part(replace(delay, '+', ''), ':', 2) AS INTEGER)) > 0) AS late FROM t_uz_passenger_train_delays_live", "as_of": "live",
+        "value": {
+          "key": "late",
+          "format": "number",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Поїздів запізнюється зараз",
+          "en": "Trains running late now"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зараз у дорозі",
+            "en": "On the move now"
+          },
+          "sql": "WITH d AS (SELECT (TRY_CAST(split_part(replace(CAST(delay AS VARCHAR), '+', ''), ':', 1) AS INTEGER) * 60 + TRY_CAST(split_part(replace(CAST(delay AS VARCHAR), '+', ''), ':', 2) AS INTEGER)) AS m FROM t_uz_passenger_train_delays_live) SELECT count(*) FILTER (WHERE m >= 180) AS three_plus, round(avg(m) FILTER (WHERE m > 0) / 60.0, 1) AS avg_delay, round(max(m) / 60.0, 1) AS max_delay FROM d", "as_of": "live",
+          "fields": [
+            {
+              "key": "three_plus",
+              "label": {
+                "uk": "Понад 3 години",
+                "en": "Over 3 hours"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "avg_delay",
+              "label": {
+                "uk": "Середня затримка",
+                "en": "Average delay"
+              },
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            },
+            {
+              "key": "max_delay",
+              "label": {
+                "uk": "Найбільша затримка",
+                "en": "Longest delay"
+              },
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Хто запізнюється",
+            "en": "Who is running late"
+          },
+          "note": {
+            "uk": "Прогноз прибуття на кінцеву станцію",
+            "en": "Forecast arrival at the final station"
+          },
+          "sql": "WITH d AS (SELECT *, (TRY_CAST(split_part(replace(CAST(delay AS VARCHAR), '+', ''), ':', 1) AS INTEGER) * 60 + TRY_CAST(split_part(replace(CAST(delay AS VARCHAR), '+', ''), ':', 2) AS INTEGER)) AS m FROM t_uz_passenger_train_delays_live) SELECT regexp_replace(trim(replace(from_station, '→', '')), '[- ]Пас\\.$', '') || ' → ' || regexp_replace(trim(to_station), '[- ]Пас\\.$', '') AS route, round(m / 60.0, 1) AS delay_hours, CASE WHEN regexp_matches(CAST(planned_arrival AS VARCHAR), '^\\d{1,2}:\\d{2}(:\\d{2})?$') THEN left(CAST(planned_arrival AS VARCHAR), 5) WHEN regexp_matches(CAST(forecast_arrival AS VARCHAR), '^\\d{1,2}:\\d{2}(:\\d{2})?$') THEN strftime(TRY_STRPTIME(left(CAST(forecast_arrival AS VARCHAR), 5), '%H:%M') - to_minutes(m), '%H:%M') END AS planned, left(CAST(forecast_arrival AS VARCHAR), 5) AS forecast FROM d WHERE m > 0 ORDER BY m DESC, route", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "route",
+              "label": {
+                "uk": "Маршрут",
+                "en": "Route"
+              }
+            },
+            {
+              "key": "delay_hours",
+              "label": {
+                "uk": "Затримка",
+                "en": "Delay"
+              },
+              "format": "number",
+              "unit": "год",
+              "digits": 1
+            },
+            {
+              "key": "planned",
+              "label": {
+                "uk": "За розкладом",
+                "en": "Scheduled"
+              }
+            },
+            {
+              "key": "forecast",
+              "label": {
+                "uk": "Прогноз",
+                "en": "Forecast"
+              }
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи запізнюються сьогодні поїзди до Києва?",
+          "en": "Are trains to Kyiv running late today?"
+        },
+        {
+          "uk": "Який поїзд зараз має найбільшу затримку?",
+          "en": "Which train has the longest delay right now?"
+        }
+      ]
+    },
+    {
+      "id": "transport-car-registrations",
+      "title": {
+        "uk": "Реєстрації авто",
+        "en": "Car registrations"
+      },
+      "summary": {
+        "uk": "Які авто купують: нові, з-за кордону, вживані",
+        "en": "What cars people buy: new, imported, used"
+      },
+      "size": "m",
+      "sources": [
+        "mvs-vehicle-registrations",
+        "eauto-ida-market-research-rss"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT CAST(max(TRY_STRPTIME(D_REG, '%d.%m.%y')) AS DATE) FROM t_mvs_vehicle_registrations) AS period FROM (SELECT round(100.0 * count(*) FILTER (WHERE FUEL = 'ЕЛЕКТРО') / nullif(count(*), 0), 1) AS ev_share FROM (SELECT *, TRY_CAST(regexp_extract(OPERATION, '^(\\d+)', 1) AS INTEGER) AS op FROM t_mvs_vehicle_registrations WHERE KIND = 'ЛЕГКОВИЙ') WHERE op IN (69, 72, 99, 105, 180))", "as_of": "period",
+        "value": {
+          "key": "ev_share",
+          "format": "percent",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Електромобілі серед нових легковиків на початку року",
+          "en": "Electric share of new passenger cars, early this year"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Легковики у реєстрі МВС",
+            "en": "Passenger cars in the Interior Ministry register"
+          },
+          "note": {
+            "uk": "Вибірка: лише реєстрації від 1 січня до дати вгорі",
+            "en": "A sample: only registrations from 1 January to the date above"
+          },
+          "sql": "SELECT CAST(max(d) AS DATE) AS period, count(*) FILTER (WHERE op IN (69, 72, 99, 105, 180)) AS new_cars, count(*) FILTER (WHERE op IN (70, 71, 76, 100)) AS imported, count(*) FILTER (WHERE op IN (50, 186, 301, 307, 308, 310, 313, 314, 315, 317, 319, 320, 321, 322, 329, 330, 331, 363)) AS resold FROM (SELECT *, TRY_STRPTIME(D_REG, '%d.%m.%y') AS d FROM (SELECT *, TRY_CAST(regexp_extract(OPERATION, '^(\\d+)', 1) AS INTEGER) AS op FROM t_mvs_vehicle_registrations WHERE KIND = 'ЛЕГКОВИЙ'))", "as_of": "period",
+          "fields": [
+            {
+              "key": "new_cars",
+              "label": {
+                "uk": "Нові авто",
+                "en": "New cars"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "imported",
+              "label": {
+                "uk": "Вживані з-за кордону",
+                "en": "Used imports"
+              },
+              "format": "number",
+              "digits": 0
+            },
+            {
+              "key": "resold",
+              "label": {
+                "uk": "Перепродаж в Україні",
+                "en": "Resold in Ukraine"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Найпопулярніші нові авто",
+            "en": "Most popular new cars"
+          },
+          "note": {
+            "uk": "Вибірка: лише реєстрації від 1 січня до дати вгорі",
+            "en": "A sample: only registrations from 1 January to the date above"
+          },
+          "sql": "SELECT *, (SELECT CAST(max(TRY_STRPTIME(D_REG, '%d.%m.%y')) AS DATE) FROM t_mvs_vehicle_registrations) AS period FROM (SELECT array_to_string(list_transform(string_split(trim(BRAND), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: CASE WHEN length(p) <= 3 OR regexp_matches(w, '[0-9]') THEN p ELSE upper(p[1]) || lower(p[2:]) END), '-')), ' ') || ' ' || array_to_string(list_transform(string_split(trim(MODEL), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: CASE WHEN length(p) <= 3 OR regexp_matches(w, '[0-9]') THEN p ELSE upper(p[1]) || lower(p[2:]) END), '-')), ' ') AS model, count(*) AS cars FROM (SELECT *, TRY_CAST(regexp_extract(OPERATION, '^(\\d+)', 1) AS INTEGER) AS op FROM t_mvs_vehicle_registrations WHERE KIND = 'ЛЕГКОВИЙ') WHERE op IN (69, 72, 99, 105, 180) AND BRAND IS NOT NULL AND MODEL IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "model",
+              "label": {
+                "uk": "Модель",
+                "en": "Model"
+              }
+            },
+            {
+              "key": "cars",
+              "label": {
+                "uk": "Авто",
+                "en": "Cars"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Що везуть з-за кордону",
+            "en": "Top used imports"
+          },
+          "note": {
+            "uk": "Вибірка: лише реєстрації від 1 січня до дати вгорі",
+            "en": "A sample: only registrations from 1 January to the date above"
+          },
+          "sql": "SELECT *, (SELECT CAST(max(TRY_STRPTIME(D_REG, '%d.%m.%y')) AS DATE) FROM t_mvs_vehicle_registrations) AS period FROM (SELECT array_to_string(list_transform(string_split(trim(BRAND), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: CASE WHEN length(p) <= 3 OR regexp_matches(w, '[0-9]') THEN p ELSE upper(p[1]) || lower(p[2:]) END), '-')), ' ') || ' ' || array_to_string(list_transform(string_split(trim(MODEL), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: CASE WHEN length(p) <= 3 OR regexp_matches(w, '[0-9]') THEN p ELSE upper(p[1]) || lower(p[2:]) END), '-')), ' ') AS model, count(*) AS cars FROM (SELECT *, TRY_CAST(regexp_extract(OPERATION, '^(\\d+)', 1) AS INTEGER) AS op FROM t_mvs_vehicle_registrations WHERE KIND = 'ЛЕГКОВИЙ') WHERE op IN (70, 71, 76, 100) AND BRAND IS NOT NULL AND MODEL IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "model",
+              "label": {
+                "uk": "Модель",
+                "en": "Model"
+              }
+            },
+            {
+              "key": "cars",
+              "label": {
+                "uk": "Авто",
+                "en": "Cars"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "На чому їздять: частка за пальним",
+            "en": "What they run on: share by fuel"
+          },
+          "note": {
+            "uk": "Вибірка: лише реєстрації від 1 січня до дати вгорі",
+            "en": "A sample: only registrations from 1 January to the date above"
+          },
+          "sql": "SELECT *, (SELECT CAST(max(TRY_STRPTIME(D_REG, '%d.%m.%y')) AS DATE) FROM t_mvs_vehicle_registrations) AS period FROM (WITH r AS (SELECT CASE WHEN FUEL = 'БЕНЗИН' THEN 'Бензин' WHEN FUEL = 'ДИЗЕЛЬНЕ ПАЛИВО' THEN 'Дизель' WHEN FUEL = 'ЕЛЕКТРО' THEN 'Електро' WHEN FUEL LIKE '%ЕЛЕКТРО%' THEN 'Гібрид' WHEN FUEL LIKE '%ГАЗ%' THEN 'Газ / бензин' ELSE 'Інше' END AS fuel, op FROM (SELECT *, TRY_CAST(regexp_extract(OPERATION, '^(\\d+)', 1) AS INTEGER) AS op FROM t_mvs_vehicle_registrations WHERE KIND = 'ЛЕГКОВИЙ')), t AS (SELECT count(*) FILTER (WHERE op IN (69, 72, 99, 105, 180)) AS n, count(*) FILTER (WHERE op IN (70, 71, 76, 100)) AS i, count(*) FILTER (WHERE op IN (50, 186, 301, 307, 308, 310, 313, 314, 315, 317, 319, 320, 321, 322, 329, 330, 331, 363)) AS s FROM r) SELECT fuel, 100.0 * count(*) FILTER (WHERE op IN (69, 72, 99, 105, 180)) / nullif(any_value(t.n), 0) AS new_share, 100.0 * count(*) FILTER (WHERE op IN (70, 71, 76, 100)) / nullif(any_value(t.i), 0) AS import_share, 100.0 * count(*) FILTER (WHERE op IN (50, 186, 301, 307, 308, 310, 313, 314, 315, 317, 319, 320, 321, 322, 329, 330, 331, 363)) / nullif(any_value(t.s), 0) AS resale_share FROM r, t WHERE fuel <> 'Інше' GROUP BY fuel ORDER BY new_share DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "fuel",
+              "label": {
+                "uk": "Пальне",
+                "en": "Fuel"
+              },
+              "map": {
+                "Бензин": {
+                  "uk": "Бензин",
+                  "en": "Gasoline"
+                },
+                "Дизель": {
+                  "uk": "Дизель",
+                  "en": "Diesel"
+                },
+                "Електро": {
+                  "uk": "Електро",
+                  "en": "Electric"
+                },
+                "Гібрид": {
+                  "uk": "Гібрид",
+                  "en": "Hybrid"
+                },
+                "Газ / бензин": {
+                  "uk": "Газ / бензин",
+                  "en": "LPG / gasoline"
+                }
+              }
+            },
+            {
+              "key": "new_share",
+              "label": {
+                "uk": "Нові",
+                "en": "New"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "import_share",
+              "label": {
+                "uk": "З-за кордону",
+                "en": "Imported"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "resale_share",
+              "label": {
+                "uk": "Перепродаж",
+                "en": "Resold"
+              },
+              "format": "percent",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Аналітика авторинку",
+            "en": "Car market analytics"
+          },
+          "sql": "SELECT title, summary, published_at, link FROM t_eauto_ida_market_research_rss WHERE title IS NOT NULL ORDER BY published_at DESC NULLS LAST", "as_of": "published_at",
+          "limit": 4,
+          "card": {
+            "title": "title",
+            "subtitle": "summary",
+            "date": {
+              "key": "published_at",
+              "format": "date"
+            },
+            "link": "link"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Які нові авто найчастіше реєструють в Україні?",
+          "en": "Which new cars are registered most in Ukraine?"
+        },
+        {
+          "uk": "Яка частка електромобілів серед вживаних авто з-за кордону?",
+          "en": "What share of used imports are electric?"
+        }
+      ]
+    },
+    {
+      "id": "transport-freight",
+      "title": {
+        "uk": "Вантажі і перевізники",
+        "en": "Freight and carriers"
+      },
+      "summary": {
+        "uk": "Скільки везуть, хто заїжджає, нові ліцензії",
+        "en": "Freight volumes, foreign trucks, new licenses"
+      },
+      "size": "m",
+      "sources": [
+        "ukrstat-freight-volume-monthly",
+        "customs-foreign-commercial-vehicles",
+        "dsbt-carrier-licences",
+        "uspa-news"
+      ],
+      "headline": {
+        "sql": "WITH r AS (SELECT rowid AS rn, mode, measure, year, TRY_CAST(jan_dec AS DOUBLE) AS jan_dec, TRY_CAST(jan_nov AS DOUBLE) AS jan_nov, TRY_CAST(jan_oct AS DOUBLE) AS jan_oct, TRY_CAST(jan_sep AS DOUBLE) AS jan_sep, TRY_CAST(jan_aug AS DOUBLE) AS jan_aug, TRY_CAST(jan_jul AS DOUBLE) AS jan_jul, TRY_CAST(jan_jun AS DOUBLE) AS jan_jun, TRY_CAST(jan_may AS DOUBLE) AS jan_may, TRY_CAST(jan_apr AS DOUBLE) AS jan_apr, TRY_CAST(jan_mar AS DOUBLE) AS jan_mar, TRY_CAST(jan_feb AS DOUBLE) AS jan_feb, TRY_CAST(jan AS DOUBLE) AS jan FROM t_ukrstat_freight_volume_monthly), p AS (SELECT CASE WHEN jan_dec IS NOT NULL THEN 'jan_dec' WHEN jan_nov IS NOT NULL THEN 'jan_nov' WHEN jan_oct IS NOT NULL THEN 'jan_oct' WHEN jan_sep IS NOT NULL THEN 'jan_sep' WHEN jan_aug IS NOT NULL THEN 'jan_aug' WHEN jan_jul IS NOT NULL THEN 'jan_jul' WHEN jan_jun IS NOT NULL THEN 'jan_jun' WHEN jan_may IS NOT NULL THEN 'jan_may' WHEN jan_apr IS NOT NULL THEN 'jan_apr' WHEN jan_mar IS NOT NULL THEN 'jan_mar' WHEN jan_feb IS NOT NULL THEN 'jan_feb' WHEN jan IS NOT NULL THEN 'jan' END AS col FROM r WHERE mode = 'Транспорт' AND measure LIKE 'млн%' LIMIT 1), v AS (SELECT r.rn, r.mode, r.measure, r.year, CASE p.col WHEN 'jan_dec' THEN r.jan_dec WHEN 'jan_nov' THEN r.jan_nov WHEN 'jan_oct' THEN r.jan_oct WHEN 'jan_sep' THEN r.jan_sep WHEN 'jan_aug' THEN r.jan_aug WHEN 'jan_jul' THEN r.jan_jul WHEN 'jan_jun' THEN r.jan_jun WHEN 'jan_may' THEN r.jan_may WHEN 'jan_apr' THEN r.jan_apr WHEN 'jan_mar' THEN r.jan_mar WHEN 'jan_feb' THEN r.jan_feb WHEN 'jan' THEN r.jan END AS val, p.col FROM r, p), m AS (SELECT a.mode, a.year, a.col, a.val AS tonnes, b.val AS pct FROM v a LEFT JOIN v b ON b.rn = a.rn + 1 WHERE a.measure LIKE 'млн%' AND a.mode IS NOT NULL) SELECT tonnes, strftime(make_date(TRY_CAST(year AS INTEGER), CASE col WHEN 'jan_dec' THEN 12 WHEN 'jan_nov' THEN 11 WHEN 'jan_oct' THEN 10 WHEN 'jan_sep' THEN 9 WHEN 'jan_aug' THEN 8 WHEN 'jan_jul' THEN 7 WHEN 'jan_jun' THEN 6 WHEN 'jan_may' THEN 5 WHEN 'jan_apr' THEN 4 WHEN 'jan_mar' THEN 3 WHEN 'jan_feb' THEN 2 WHEN 'jan' THEN 1 END, 1), '%Y-%m') AS period FROM m WHERE mode = 'Транспорт'", "as_of": "period",
+        "value": {
+          "key": "tonnes",
+          "format": "number",
+          "unit": "млн т",
+          "digits": 1
+        },
+        "caption": {
+          "uk": "Вантажів перевезено з початку року",
+          "en": "Freight carried since January"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Перевезення вантажів",
+            "en": "Freight carried"
+          },
+          "note": {
+            "uk": "Від січня",
+            "en": "Since January"
+          },
+          "sql": "WITH r AS (SELECT rowid AS rn, mode, measure, year, TRY_CAST(jan_dec AS DOUBLE) AS jan_dec, TRY_CAST(jan_nov AS DOUBLE) AS jan_nov, TRY_CAST(jan_oct AS DOUBLE) AS jan_oct, TRY_CAST(jan_sep AS DOUBLE) AS jan_sep, TRY_CAST(jan_aug AS DOUBLE) AS jan_aug, TRY_CAST(jan_jul AS DOUBLE) AS jan_jul, TRY_CAST(jan_jun AS DOUBLE) AS jan_jun, TRY_CAST(jan_may AS DOUBLE) AS jan_may, TRY_CAST(jan_apr AS DOUBLE) AS jan_apr, TRY_CAST(jan_mar AS DOUBLE) AS jan_mar, TRY_CAST(jan_feb AS DOUBLE) AS jan_feb, TRY_CAST(jan AS DOUBLE) AS jan FROM t_ukrstat_freight_volume_monthly), p AS (SELECT CASE WHEN jan_dec IS NOT NULL THEN 'jan_dec' WHEN jan_nov IS NOT NULL THEN 'jan_nov' WHEN jan_oct IS NOT NULL THEN 'jan_oct' WHEN jan_sep IS NOT NULL THEN 'jan_sep' WHEN jan_aug IS NOT NULL THEN 'jan_aug' WHEN jan_jul IS NOT NULL THEN 'jan_jul' WHEN jan_jun IS NOT NULL THEN 'jan_jun' WHEN jan_may IS NOT NULL THEN 'jan_may' WHEN jan_apr IS NOT NULL THEN 'jan_apr' WHEN jan_mar IS NOT NULL THEN 'jan_mar' WHEN jan_feb IS NOT NULL THEN 'jan_feb' WHEN jan IS NOT NULL THEN 'jan' END AS col FROM r WHERE mode = 'Транспорт' AND measure LIKE 'млн%' LIMIT 1), v AS (SELECT r.rn, r.mode, r.measure, r.year, CASE p.col WHEN 'jan_dec' THEN r.jan_dec WHEN 'jan_nov' THEN r.jan_nov WHEN 'jan_oct' THEN r.jan_oct WHEN 'jan_sep' THEN r.jan_sep WHEN 'jan_aug' THEN r.jan_aug WHEN 'jan_jul' THEN r.jan_jul WHEN 'jan_jun' THEN r.jan_jun WHEN 'jan_may' THEN r.jan_may WHEN 'jan_apr' THEN r.jan_apr WHEN 'jan_mar' THEN r.jan_mar WHEN 'jan_feb' THEN r.jan_feb WHEN 'jan' THEN r.jan END AS val, p.col FROM r, p), m AS (SELECT a.mode, a.year, a.col, a.val AS tonnes, b.val AS pct FROM v a LEFT JOIN v b ON b.rn = a.rn + 1 WHERE a.measure LIKE 'млн%' AND a.mode IS NOT NULL) SELECT last_day(make_date(TRY_CAST(any_value(year) AS INTEGER), CASE any_value(col) WHEN 'jan_dec' THEN 12 WHEN 'jan_nov' THEN 11 WHEN 'jan_oct' THEN 10 WHEN 'jan_sep' THEN 9 WHEN 'jan_aug' THEN 8 WHEN 'jan_jul' THEN 7 WHEN 'jan_jun' THEN 6 WHEN 'jan_may' THEN 5 WHEN 'jan_apr' THEN 4 WHEN 'jan_mar' THEN 3 WHEN 'jan_feb' THEN 2 WHEN 'jan' THEN 1 END, 1)) AS period, strftime(make_date(TRY_CAST(any_value(year) AS INTEGER), CASE any_value(col) WHEN 'jan_dec' THEN 12 WHEN 'jan_nov' THEN 11 WHEN 'jan_oct' THEN 10 WHEN 'jan_sep' THEN 9 WHEN 'jan_aug' THEN 8 WHEN 'jan_jul' THEN 7 WHEN 'jan_jun' THEN 6 WHEN 'jan_may' THEN 5 WHEN 'jan_apr' THEN 4 WHEN 'jan_mar' THEN 3 WHEN 'jan_feb' THEN 2 WHEN 'jan' THEN 1 END, 1), '%Y-%m') AS month, max(pct) FILTER (WHERE mode = 'Транспорт') - 100 AS total_change FROM m", "as_of": "month",
+          "fields": [
+            {
+              "key": "total_change",
+              "label": {
+                "uk": "Зміна за рік",
+                "en": "Year over year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "За видами транспорту",
+            "en": "By mode of transport"
+          },
+          "note": {
+            "uk": "Водний і трубопровідний Держстат не оприлюднює",
+            "en": "Water and pipeline figures are not published"
+          },
+          "sql": "WITH r AS (SELECT rowid AS rn, mode, measure, year, TRY_CAST(jan_dec AS DOUBLE) AS jan_dec, TRY_CAST(jan_nov AS DOUBLE) AS jan_nov, TRY_CAST(jan_oct AS DOUBLE) AS jan_oct, TRY_CAST(jan_sep AS DOUBLE) AS jan_sep, TRY_CAST(jan_aug AS DOUBLE) AS jan_aug, TRY_CAST(jan_jul AS DOUBLE) AS jan_jul, TRY_CAST(jan_jun AS DOUBLE) AS jan_jun, TRY_CAST(jan_may AS DOUBLE) AS jan_may, TRY_CAST(jan_apr AS DOUBLE) AS jan_apr, TRY_CAST(jan_mar AS DOUBLE) AS jan_mar, TRY_CAST(jan_feb AS DOUBLE) AS jan_feb, TRY_CAST(jan AS DOUBLE) AS jan FROM t_ukrstat_freight_volume_monthly), p AS (SELECT CASE WHEN jan_dec IS NOT NULL THEN 'jan_dec' WHEN jan_nov IS NOT NULL THEN 'jan_nov' WHEN jan_oct IS NOT NULL THEN 'jan_oct' WHEN jan_sep IS NOT NULL THEN 'jan_sep' WHEN jan_aug IS NOT NULL THEN 'jan_aug' WHEN jan_jul IS NOT NULL THEN 'jan_jul' WHEN jan_jun IS NOT NULL THEN 'jan_jun' WHEN jan_may IS NOT NULL THEN 'jan_may' WHEN jan_apr IS NOT NULL THEN 'jan_apr' WHEN jan_mar IS NOT NULL THEN 'jan_mar' WHEN jan_feb IS NOT NULL THEN 'jan_feb' WHEN jan IS NOT NULL THEN 'jan' END AS col FROM r WHERE mode = 'Транспорт' AND measure LIKE 'млн%' LIMIT 1), v AS (SELECT r.rn, r.mode, r.measure, r.year, CASE p.col WHEN 'jan_dec' THEN r.jan_dec WHEN 'jan_nov' THEN r.jan_nov WHEN 'jan_oct' THEN r.jan_oct WHEN 'jan_sep' THEN r.jan_sep WHEN 'jan_aug' THEN r.jan_aug WHEN 'jan_jul' THEN r.jan_jul WHEN 'jan_jun' THEN r.jan_jun WHEN 'jan_may' THEN r.jan_may WHEN 'jan_apr' THEN r.jan_apr WHEN 'jan_mar' THEN r.jan_mar WHEN 'jan_feb' THEN r.jan_feb WHEN 'jan' THEN r.jan END AS val, p.col FROM r, p), m AS (SELECT a.mode, a.year, a.col, a.val AS tonnes, b.val AS pct FROM v a LEFT JOIN v b ON b.rn = a.rn + 1 WHERE a.measure LIKE 'млн%' AND a.mode IS NOT NULL) SELECT mode, tonnes, pct - 100 AS change, strftime(make_date(TRY_CAST(year AS INTEGER), CASE col WHEN 'jan_dec' THEN 12 WHEN 'jan_nov' THEN 11 WHEN 'jan_oct' THEN 10 WHEN 'jan_sep' THEN 9 WHEN 'jan_aug' THEN 8 WHEN 'jan_jul' THEN 7 WHEN 'jan_jun' THEN 6 WHEN 'jan_may' THEN 5 WHEN 'jan_apr' THEN 4 WHEN 'jan_mar' THEN 3 WHEN 'jan_feb' THEN 2 WHEN 'jan' THEN 1 END, 1), '%Y-%m') AS period FROM m WHERE tonnes IS NOT NULL AND mode <> 'Транспорт' ORDER BY tonnes DESC", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "mode",
+              "label": {
+                "uk": "Вид транспорту",
+                "en": "Mode"
+              },
+              "map": {
+                "Транспорт": {
+                  "uk": "Усі види транспорту",
+                  "en": "All transport"
+                },
+                "залізничний": {
+                  "uk": "Залізниця",
+                  "en": "Rail"
+                },
+                "автомобільний": {
+                  "uk": "Автотранспорт",
+                  "en": "Road"
+                },
+                "водний": {
+                  "uk": "Водний",
+                  "en": "Water"
+                },
+                "трубопровідний": {
+                  "uk": "Трубопроводи",
+                  "en": "Pipelines"
+                },
+                "авіаційний": {
+                  "uk": "Авіація",
+                  "en": "Air"
+                }
+              }
+            },
+            {
+              "key": "tonnes",
+              "label": {
+                "uk": "Перевезено",
+                "en": "Carried"
+              },
+              "format": "number",
+              "unit": "млн т"
+            },
+            {
+              "key": "change",
+              "label": {
+                "uk": "Зміна за рік",
+                "en": "Year over year"
+              },
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Іноземні вантажівки: звідки заїжджають",
+            "en": "Foreign trucks entering: by country"
+          },
+          "note": {
+            "uk": "За місяць",
+            "en": "In a month"
+          },
+          "sql": "SELECT *, (SELECT strftime(max(make_date(TRY_CAST(year AS INTEGER), TRY_CAST(month AS INTEGER), 1)), '%Y-%m') FROM t_customs_foreign_commercial_vehicles) AS period FROM (WITH c AS (SELECT countryCode, TRY_CAST(vehicleCount AS INTEGER) AS n, TRY_CAST(year AS INTEGER) * 100 + TRY_CAST(month AS INTEGER) AS ym FROM t_customs_foreign_commercial_vehicles) SELECT countryCode AS country, sum(n) AS vehicles FROM c WHERE ym = (SELECT max(ym) FROM c) AND n > 0 GROUP BY 1 ORDER BY 2 DESC)", "as_of": "period",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "country",
+              "label": {
+                "uk": "Країна реєстрації",
+                "en": "Country of registration"
+              },
+              "map": {
+                "AL": {
+                  "uk": "Албанія",
+                  "en": "Albania"
+                },
+                "AT": {
+                  "uk": "Австрія",
+                  "en": "Austria"
+                },
+                "AZ": {
+                  "uk": "Азербайджан",
+                  "en": "Azerbaijan"
+                },
+                "BA": {
+                  "uk": "Боснія і Герцеговина",
+                  "en": "Bosnia and Herzegovina"
+                },
+                "BE": {
+                  "uk": "Бельгія",
+                  "en": "Belgium"
+                },
+                "BG": {
+                  "uk": "Болгарія",
+                  "en": "Bulgaria"
+                },
+                "CH": {
+                  "uk": "Швейцарія",
+                  "en": "Switzerland"
+                },
+                "CZ": {
+                  "uk": "Чехія",
+                  "en": "Czechia"
+                },
+                "DE": {
+                  "uk": "Німеччина",
+                  "en": "Germany"
+                },
+                "DK": {
+                  "uk": "Данія",
+                  "en": "Denmark"
+                },
+                "EE": {
+                  "uk": "Естонія",
+                  "en": "Estonia"
+                },
+                "ES": {
+                  "uk": "Іспанія",
+                  "en": "Spain"
+                },
+                "FI": {
+                  "uk": "Фінляндія",
+                  "en": "Finland"
+                },
+                "FR": {
+                  "uk": "Франція",
+                  "en": "France"
+                },
+                "GB": {
+                  "uk": "Велика Британія",
+                  "en": "United Kingdom"
+                },
+                "GE": {
+                  "uk": "Грузія",
+                  "en": "Georgia"
+                },
+                "GR": {
+                  "uk": "Греція",
+                  "en": "Greece"
+                },
+                "HR": {
+                  "uk": "Хорватія",
+                  "en": "Croatia"
+                },
+                "HU": {
+                  "uk": "Угорщина",
+                  "en": "Hungary"
+                },
+                "IE": {
+                  "uk": "Ірландія",
+                  "en": "Ireland"
+                },
+                "IT": {
+                  "uk": "Італія",
+                  "en": "Italy"
+                },
+                "KG": {
+                  "uk": "Киргизстан",
+                  "en": "Kyrgyzstan"
+                },
+                "LT": {
+                  "uk": "Литва",
+                  "en": "Lithuania"
+                },
+                "LU": {
+                  "uk": "Люксембург",
+                  "en": "Luxembourg"
+                },
+                "LV": {
+                  "uk": "Латвія",
+                  "en": "Latvia"
+                },
+                "MD": {
+                  "uk": "Молдова",
+                  "en": "Moldova"
+                },
+                "MK": {
+                  "uk": "Північна Македонія",
+                  "en": "North Macedonia"
+                },
+                "NL": {
+                  "uk": "Нідерланди",
+                  "en": "Netherlands"
+                },
+                "NO": {
+                  "uk": "Норвегія",
+                  "en": "Norway"
+                },
+                "PL": {
+                  "uk": "Польща",
+                  "en": "Poland"
+                },
+                "RO": {
+                  "uk": "Румунія",
+                  "en": "Romania"
+                },
+                "RS": {
+                  "uk": "Сербія",
+                  "en": "Serbia"
+                },
+                "SE": {
+                  "uk": "Швеція",
+                  "en": "Sweden"
+                },
+                "SI": {
+                  "uk": "Словенія",
+                  "en": "Slovenia"
+                },
+                "SK": {
+                  "uk": "Словаччина",
+                  "en": "Slovakia"
+                },
+                "TM": {
+                  "uk": "Туркменістан",
+                  "en": "Turkmenistan"
+                },
+                "TR": {
+                  "uk": "Туреччина",
+                  "en": "Türkiye"
+                },
+                "US": {
+                  "uk": "США",
+                  "en": "USA"
+                },
+                "UZ": {
+                  "uk": "Узбекистан",
+                  "en": "Uzbekistan"
+                }
+              }
+            },
+            {
+              "key": "vehicles",
+              "label": {
+                "uk": "Машин",
+                "en": "Vehicles"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Нові ліцензії перевізників за 30 днів",
+            "en": "New carrier licenses in 30 days"
+          },
+          "sql": "WITH a AS (SELECT lower(unnest(entityActivities).name) AS n FROM t_dsbt_carrier_licences WHERE status = 'Чинна' AND TRY_STRPTIME(decisionDate, '%d.%m.%Y') >= current_date - INTERVAL 30 DAY) SELECT CASE WHEN n LIKE '%крім перевезення небезпечних%' THEN 'Вантажі' WHEN n LIKE '%небезпечн%' THEN 'Небезпечні вантажі' WHEN n LIKE '%перевезення вантажів%' THEN 'Вантажі' WHEN n LIKE '%таксі%' THEN 'Таксі' WHEN n LIKE '%легковими автомобілями на замовлення%' THEN 'Легковики на замовлення' WHEN n LIKE '%автобусами%' THEN 'Автобуси' ELSE 'Інші перевезення' END || CASE WHEN n LIKE 'міжнародні%' THEN ' (міжнародні)' ELSE '' END AS kind, count(*) AS licences FROM a WHERE n IS NOT NULL GROUP BY 1 ORDER BY 2 DESC", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "kind",
+              "label": {
+                "uk": "Вид перевезень",
+                "en": "Service"
+              },
+              "map": {
+                "Вантажі": {
+                  "uk": "Вантажі",
+                  "en": "Freight"
+                },
+                "Вантажі (міжнародні)": {
+                  "uk": "Вантажі (міжнародні)",
+                  "en": "Freight (international)"
+                },
+                "Небезпечні вантажі": {
+                  "uk": "Небезпечні вантажі",
+                  "en": "Dangerous goods"
+                },
+                "Небезпечні вантажі (міжнародні)": {
+                  "uk": "Небезпечні вантажі (міжнародні)",
+                  "en": "Dangerous goods (international)"
+                },
+                "Таксі": {
+                  "uk": "Таксі",
+                  "en": "Taxi"
+                },
+                "Таксі (міжнародні)": {
+                  "uk": "Таксі (міжнародні)",
+                  "en": "Taxi (international)"
+                },
+                "Легковики на замовлення": {
+                  "uk": "Легковики на замовлення",
+                  "en": "Cars on hire"
+                },
+                "Легковики на замовлення (міжнародні)": {
+                  "uk": "Легковики на замовлення (міжнародні)",
+                  "en": "Cars on hire (international)"
+                },
+                "Автобуси": {
+                  "uk": "Автобуси",
+                  "en": "Buses"
+                },
+                "Автобуси (міжнародні)": {
+                  "uk": "Автобуси (міжнародні)",
+                  "en": "Buses (international)"
+                },
+                "Інші перевезення": {
+                  "uk": "Інші перевезення",
+                  "en": "Other services"
+                },
+                "Інші перевезення (міжнародні)": {
+                  "uk": "Інші перевезення (міжнародні)",
+                  "en": "Other services (international)"
+                }
+              }
+            },
+            {
+              "key": "licences",
+              "label": {
+                "uk": "Ліцензій",
+                "en": "Licenses"
+              },
+              "format": "number",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Новини морських портів",
+            "en": "Seaport news"
+          },
+          "sql": "SELECT trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(title, '&#8217;', '’'), '&#8216;', '‘'), '&#8220;', '“'), '&#8221;', '”'), '&#8211;', '–'), '&#8230;', '…'), '&hellip;', '…'), '&nbsp;', ' '), '&amp;', '&'), '&[a-z#0-9]+;', ' ', 'g')) AS title, date, link FROM t_uspa_news WHERE title IS NOT NULL ORDER BY date DESC NULLS LAST", "as_of": "date",
+          "limit": 3,
+          "card": {
+            "title": "title",
+            "date": {
+              "key": "date",
+              "format": "date"
+            },
+            "link": "link"
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Чи зростають автомобільні вантажні перевезення цього року?",
+          "en": "Is road freight growing this year?"
+        },
+        {
+          "uk": "З яких країн найбільше іноземних вантажівок заїжджає в Україну?",
+          "en": "Which countries send the most foreign trucks into Ukraine?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1163 @@
+{
+  "id": "regions",
+  "title": {
+    "uk": "Регіони і люди",
+    "en": "Regions & people"
+  },
+  "summary": {
+    "uk": "Населення, переселенці, Київ і зв'язок по областях",
+    "en": "Population, displacement, Kyiv and connectivity"
+  },
+  "icon": "city",
+  "also": [
+    "jobs-regions",
+    "tenders-by-region-kind",
+    "security-alerts-now",
+    "realestate-housing-prices"
+  ],
+  "order": 150,
+  "categories": [
+    "cities",
+    "demographics",
+    "telecom"
+  ],
+  "ask": [
+    {
+      "uk": "У якій області найбільше переселенців?",
+      "en": "Which region hosts the most displaced people?"
+    },
+    {
+      "uk": "Де в Києві можна поставити кіоск?",
+      "en": "Where in Kyiv can I put a kiosk?"
+    }
+  ],
+  "views": [
+    {
+      "id": "regions-compared",
+      "title": {
+        "uk": "Області поруч",
+        "en": "Regions compared"
+      },
+      "summary": {
+        "uk": "Зарплата, безробіття, житло і тендери в кожній області в одній таблиці, і сторінка кожної області",
+        "en": "Pay, unemployment, housing and tenders in every region in one table, and a page for each region"
+      },
+      "size": "l",
+      "sources": [
+        "minfin-index-average-wage-by-region",
+        "dcz-unemployed-by-category-and-oblast",
+        "lun-stat-flat-prices-by-city",
+        "prozorro-portal-open-tenders-by-region",
+        "openbudget-hromada-budgets-by-oblast-incomes"
+      ],
+      "headline": {
+        "sql": "SELECT TRY_CAST(avg_wage_uah AS DOUBLE) AS n, period AS as_of FROM t_minfin_index_average_wage_by_region WHERE region = 'Україна'",
+        "as_of": "as_of",
+        "value": {
+          "key": "n",
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Середня зарплата в Україні, до податків",
+          "en": "Average pay across Ukraine, per month before tax"
+        }
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "title": {
+            "uk": "Усі області",
+            "en": "Every region"
+          },
+          "note": {
+            "uk": "Оренда — для головного міста області. У Донецькій і Луганській областях числа лише для підконтрольної частини. Крим і Севастополь окуповані з 2014 року, чинних офіційних даних немає",
+            "en": "Rent is for the region's main city. In Donetsk and Luhansk regions the numbers cover only the part Ukraine controls. Crimea and Sevastopol have been occupied since 2014 and have no current official data"
+          },
+          "sql": "SELECT *, (SELECT max(period) FROM t_minfin_index_average_wage_by_region) AS as_of FROM (WITH r(id, name, name_en, short, lun) AS (VALUES ('vinnytsia', 'Вінницька область', 'Vinnytsia region', 'Вінницька', 103), ('volyn', 'Волинська область', 'Volyn region', 'Волинська', 104), ('dnipropetrovsk', 'Дніпропетровська область', 'Dnipropetrovsk region', 'Дніпропетровська', 105), ('donetsk', 'Донецька область', 'Donetsk region', 'Донецька', NULL), ('zhytomyr', 'Житомирська область', 'Zhytomyr region', 'Житомирська', 107), ('zakarpattia', 'Закарпатська область', 'Zakarpattia region', 'Закарпатська', 108), ('zaporizhzhia', 'Запорізька область', 'Zaporizhzhia region', 'Запорізька', 109), ('ivano-frankivsk', 'Івано-Франківська область', 'Ivano-Frankivsk region', 'Івано-Франківська', 110), ('kyiv-region', 'Київська область', 'Kyiv region', 'Київська', NULL), ('kirovohrad', 'Кіровоградська область', 'Kirovohrad region', 'Кіровоградська', 111), ('luhansk', 'Луганська область', 'Luhansk region', 'Луганська', NULL), ('lviv', 'Львівська область', 'Lviv region', 'Львівська', 113), ('mykolaiv', 'Миколаївська область', 'Mykolaiv region', 'Миколаївська', 114), ('odesa', 'Одеська область', 'Odesa region', 'Одеська', 115), ('poltava', 'Полтавська область', 'Poltava region', 'Полтавська', 116), ('rivne', 'Рівненська область', 'Rivne region', 'Рівненська', 117), ('sumy', 'Сумська область', 'Sumy region', 'Сумська', 118), ('ternopil', 'Тернопільська область', 'Ternopil region', 'Тернопільська', 119), ('kharkiv', 'Харківська область', 'Kharkiv region', 'Харківська', 120), ('kherson', 'Херсонська область', 'Kherson region', 'Херсонська', 121), ('khmelnytskyi', 'Хмельницька область', 'Khmelnytskyi region', 'Хмельницька', 122), ('cherkasy', 'Черкаська область', 'Cherkasy region', 'Черкаська', 123), ('chernivtsi', 'Чернівецька область', 'Chernivtsi region', 'Чернівецька', 124), ('chernihiv', 'Чернігівська область', 'Chernihiv region', 'Чернігівська', 125), ('kyiv', 'Київ', 'Kyiv city', 'м. Київ', 1)), w AS (SELECT replace(region, ' ', '') AS k, TRY_CAST(avg_wage_uah AS DOUBLE) AS pay FROM t_minfin_index_average_wage_by_region), u AS (SELECT replace(\"регіон\", ' ', '') AS k, max(\"Чисельність безробітних на кінець періоду\") AS unemployed FROM t_dcz_unemployed_by_category_and_oblast GROUP BY 1), l AS (SELECT cityId, max(median) AS rent1 FROM t_lun_stat_flat_prices_by_city WHERE contractTypeId = 2 AND roomCount = 1 AND median > 0 AND date = (SELECT max(date) FROM t_lun_stat_flat_prices_by_city) GROUP BY 1), t AS (SELECT region, total FROM t_prozorro_portal_open_tenders_by_region) SELECT r.name, r.name_en AS name__en, w.pay, u.unemployed, l.rent1, CASE WHEN t.total >= 1000 THEN 'many' ELSE t.total::VARCHAR END AS tenders, '#/v/region-' || r.id AS page FROM r LEFT JOIN w ON w.k = replace(r.short, ' ', '') LEFT JOIN u ON u.k = replace(r.short, ' ', '') LEFT JOIN l ON l.cityId = r.lun LEFT JOIN t ON t.region = r.id ORDER BY w.pay DESC NULLS LAST)",
+          "as_of": "as_of",
+          "limit": 30,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "pay",
+              "label": {
+                "uk": "Середня зарплата",
+                "en": "Average pay"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "unemployed",
+              "label": {
+                "uk": "Безробітних на обліку",
+                "en": "Registered unemployed"
+              },
+              "format": "number"
+            },
+            {
+              "key": "rent1",
+              "label": {
+                "uk": "Оренда 1-кімнатної",
+                "en": "Rent, 1-room flat"
+              },
+              "format": "money",
+              "unit": "₴"
+            },
+            {
+              "key": "tenders",
+              "label": {
+                "uk": "Відкритих тендерів",
+                "en": "Open tenders"
+              },
+              "map": {
+                "many": {
+                  "uk": "понад 1 000",
+                  "en": "over 1,000"
+                }
+              }
+            },
+            {
+              "key": "page",
+              "label": {
+                "uk": "Сторінка",
+                "en": "Page"
+              },
+              "format": "link"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Доходи громад з початку року",
+            "en": "Community budget revenue since January"
+          },
+          "note": {
+            "uk": "Разом із трансфертами з держбюджету",
+            "en": "Transfers from the state budget included"
+          },
+          "sql": "SELECT *, (SELECT max(right(REP_PERIOD, 4) || '-' || left(REP_PERIOD, 2)) FROM t_openbudget_hromada_budgets_by_oblast_incomes) AS as_of FROM (WITH r(id, name, name_en, short, lun) AS (VALUES ('vinnytsia', 'Вінницька область', 'Vinnytsia region', 'Вінницька', 103), ('volyn', 'Волинська область', 'Volyn region', 'Волинська', 104), ('dnipropetrovsk', 'Дніпропетровська область', 'Dnipropetrovsk region', 'Дніпропетровська', 105), ('donetsk', 'Донецька область', 'Donetsk region', 'Донецька', NULL), ('zhytomyr', 'Житомирська область', 'Zhytomyr region', 'Житомирська', 107), ('zakarpattia', 'Закарпатська область', 'Zakarpattia region', 'Закарпатська', 108), ('zaporizhzhia', 'Запорізька область', 'Zaporizhzhia region', 'Запорізька', 109), ('ivano-frankivsk', 'Івано-Франківська область', 'Ivano-Frankivsk region', 'Івано-Франківська', 110), ('kyiv-region', 'Київська область', 'Kyiv region', 'Київська', NULL), ('kirovohrad', 'Кіровоградська область', 'Kirovohrad region', 'Кіровоградська', 111), ('luhansk', 'Луганська область', 'Luhansk region', 'Луганська', NULL), ('lviv', 'Львівська область', 'Lviv region', 'Львівська', 113), ('mykolaiv', 'Миколаївська область', 'Mykolaiv region', 'Миколаївська', 114), ('odesa', 'Одеська область', 'Odesa region', 'Одеська', 115), ('poltava', 'Полтавська область', 'Poltava region', 'Полтавська', 116), ('rivne', 'Рівненська область', 'Rivne region', 'Рівненська', 117), ('sumy', 'Сумська область', 'Sumy region', 'Сумська', 118), ('ternopil', 'Тернопільська область', 'Ternopil region', 'Тернопільська', 119), ('kharkiv', 'Харківська область', 'Kharkiv region', 'Харківська', 120), ('kherson', 'Херсонська область', 'Kherson region', 'Херсонська', 121), ('khmelnytskyi', 'Хмельницька область', 'Khmelnytskyi region', 'Хмельницька', 122), ('cherkasy', 'Черкаська область', 'Cherkasy region', 'Черкаська', 123), ('chernivtsi', 'Чернівецька область', 'Chernivtsi region', 'Чернівецька', 124), ('chernihiv', 'Чернігівська область', 'Chernihiv region', 'Чернігівська', 125), ('kyiv', 'Київ', 'Kyiv city', 'м. Київ', 1)), b AS (SELECT region, REP_PERIOD, TRY_CAST(FAKT_AMT AS DOUBLE) AS fact FROM t_openbudget_hromada_budgets_by_oblast_incomes WHERE FUND_TYP = 'T'), last AS (SELECT region, max_by(REP_PERIOD, right(REP_PERIOD, 4) || left(REP_PERIOD, 2)) AS p FROM b GROUP BY 1) SELECT r.name, r.name_en AS name__en, sum(b.fact) AS revenue FROM b JOIN last ON b.region = last.region AND b.REP_PERIOD = last.p JOIN r ON r.id = b.region GROUP BY r.name, r.name_en ORDER BY revenue DESC)",
+          "as_of": "as_of",
+          "limit": 25,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "revenue",
+              "label": {
+                "uk": "Доходи",
+                "en": "Revenue"
+              },
+              "format": "money",
+              "unit": "₴"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Де найвища зарплата?",
+          "en": "Where is pay highest?"
+        },
+        {
+          "uk": "Де найдешевша оренда?",
+          "en": "Where is rent cheapest?"
+        }
+      ]
+    },
+    {
+      "id": "regions-population",
+      "title": {
+        "uk": "Населення областей",
+        "en": "Population by region"
+      },
+      "summary": {
+        "uk": "Скільки людей у кожній області за останнім обліком",
+        "en": "How many people each region has, per the latest count"
+      },
+      "size": "l",
+      "sources": [
+        "ukrstat-sdmx-population-by-region",
+        "cec-drv-registered-voters-by-region",
+        "iom-dtm-ukraine-idp-estimates-by-oblast"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_population_by_region) AS as_of FROM (SELECT (SELECT TRY_CAST(OBS_VALUE AS DOUBLE) FROM t_ukrstat_sdmx_population_by_region WHERE INDICATOR = 'PNMI_01' AND REGION = 'UA00000000000000000' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL ORDER BY TIME_PERIOD DESC LIMIT 1) AS pop)",
+        "as_of": "as_of",
+        "value": {
+          "key": "pop",
+          "label": {
+            "uk": "Населення",
+            "en": "Population"
+          },
+          "format": "number",
+          "unit": "осіб"
+        },
+        "caption": {
+          "uk": "Жителів на 1 січня 2022",
+          "en": "Residents on 1 January 2022"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Зараз",
+            "en": "Now"
+          },
+          "note": {
+            "uk": "Виборців рахують за адресою реєстрації, тож переїзди під час війни тут не видно",
+            "en": "Voters are counted at their registered address, so wartime moves don't show"
+          },
+          "sql": "SELECT *, (SELECT max(\"survey date\")::DATE FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS as_of FROM (SELECT (SELECT TRY_CAST(voters_total AS DOUBLE) FROM t_cec_drv_registered_voters_by_region WHERE region = 'Всього') AS voters, (SELECT sum(idp_stock_rounded) FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS idp)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "voters",
+              "label": {
+                "uk": "Дорослих у реєстрі виборців",
+                "en": "Adults on the voter register"
+              },
+              "format": "number",
+              "unit": "осіб"
+            },
+            {
+              "key": "idp",
+              "label": {
+                "uk": "Переселенців усередині країни",
+                "en": "Internally displaced"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Жителі на 1 січня 2022",
+            "en": "Residents on 1 Jan 2022"
+          },
+          "note": {
+            "uk": "До повномасштабної війни",
+            "en": "Before the full-scale war"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_population_by_region) AS as_of FROM (WITH m(code, name) AS (VALUES ('UA05', 'Вінницька'), ('UA07', 'Волинська'), ('UA12', 'Дніпропетровська'), ('UA14', 'Донецька'), ('UA18', 'Житомирська'), ('UA21', 'Закарпатська'), ('UA23', 'Запорізька'), ('UA26', 'Івано-Франківська'), ('UA32', 'Київська'), ('UA35', 'Кіровоградська'), ('UA44', 'Луганська'), ('UA46', 'Львівська'), ('UA48', 'Миколаївська'), ('UA51', 'Одеська'), ('UA53', 'Полтавська'), ('UA56', 'Рівненська'), ('UA59', 'Сумська'), ('UA61', 'Тернопільська'), ('UA63', 'Харківська'), ('UA65', 'Херсонська'), ('UA68', 'Хмельницька'), ('UA71', 'Черкаська'), ('UA73', 'Чернівецька'), ('UA74', 'Чернігівська'), ('UA80', 'м. Київ')) SELECT m.name, arg_max(TRY_CAST(p.OBS_VALUE AS DOUBLE), p.TIME_PERIOD) AS pop FROM t_ukrstat_sdmx_population_by_region p JOIN m ON left(p.REGION, 4) = m.code WHERE p.INDICATOR = 'PNMI_01' AND TRY_CAST(p.OBS_VALUE AS DOUBLE) IS NOT NULL GROUP BY m.name ORDER BY pop DESC)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "pop",
+              "label": {
+                "uk": "Жителів",
+                "en": "Residents"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Яка область найбільша за населенням?",
+          "en": "Which region has the largest population?"
+        },
+        {
+          "uk": "Скільки людей живе у Львівській області?",
+          "en": "How many people live in Lviv region?"
+        }
+      ]
+    },
+    {
+      "id": "regions-displaced",
+      "title": {
+        "uk": "Внутрішні переселенці",
+        "en": "Displaced people"
+      },
+      "summary": {
+        "uk": "Де живуть переселенці і куди люди повертаються",
+        "en": "Where displaced people live and where people return"
+      },
+      "size": "m",
+      "sources": [
+        "iom-dtm-ukraine-idp-estimates-by-oblast",
+        "iom-dtm-ukraine-returnees-by-oblast"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(\"survey date\")::DATE FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS as_of FROM (SELECT (SELECT sum(idp_stock_rounded) FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS idp)",
+        "as_of": "as_of",
+        "value": {
+          "key": "idp",
+          "label": {
+            "uk": "Переселенців",
+            "en": "Displaced"
+          },
+          "format": "number",
+          "unit": "осіб"
+        },
+        "caption": {
+          "uk": "Живуть не вдома через війну",
+          "en": "Living away from home because of the war"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "sql": "SELECT (SELECT sum(ret_stock_rounded) FROM t_iom_dtm_ukraine_returnees_by_oblast) AS ret, (SELECT max(\"survey date\") FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS surveyed",
+          "as_of": "surveyed",
+          "fields": [
+            {
+              "key": "ret",
+              "label": {
+                "uk": "Повернулися додому",
+                "en": "Returned home"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де живуть переселенці",
+            "en": "Where displaced people live"
+          },
+          "note": {
+            "uk": "Без Донецької, Запорізької, Луганської та Херсонської областей",
+            "en": "Donetsk, Zaporizhzhia, Luhansk and Kherson regions are not covered"
+          },
+          "sql": "SELECT *, (SELECT max(\"survey date\")::DATE FROM t_iom_dtm_ukraine_idp_estimates_by_oblast) AS as_of FROM (WITH m(code, name) AS (VALUES ('UA05', 'Вінницька'), ('UA07', 'Волинська'), ('UA12', 'Дніпропетровська'), ('UA14', 'Донецька'), ('UA18', 'Житомирська'), ('UA21', 'Закарпатська'), ('UA23', 'Запорізька'), ('UA26', 'Івано-Франківська'), ('UA32', 'Київська'), ('UA35', 'Кіровоградська'), ('UA44', 'Луганська'), ('UA46', 'Львівська'), ('UA48', 'Миколаївська'), ('UA51', 'Одеська'), ('UA53', 'Полтавська'), ('UA56', 'Рівненська'), ('UA59', 'Сумська'), ('UA61', 'Тернопільська'), ('UA63', 'Харківська'), ('UA65', 'Херсонська'), ('UA68', 'Хмельницька'), ('UA71', 'Черкаська'), ('UA73', 'Чернівецька'), ('UA74', 'Чернігівська'), ('UA80', 'м. Київ')) SELECT m.name, i.idp_stock_rounded AS idp FROM t_iom_dtm_ukraine_idp_estimates_by_oblast i JOIN m ON i.admin1Pcode = m.code WHERE i.idp_stock_rounded > 0 ORDER BY idp DESC)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "idp",
+              "label": {
+                "uk": "Переселенців",
+                "en": "Displaced"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Куди люди повертаються",
+            "en": "Where people return"
+          },
+          "sql": "SELECT *, (SELECT max(\"survey date\")::DATE FROM t_iom_dtm_ukraine_returnees_by_oblast) AS as_of FROM (WITH m(code, name) AS (VALUES ('UA05', 'Вінницька'), ('UA07', 'Волинська'), ('UA12', 'Дніпропетровська'), ('UA14', 'Донецька'), ('UA18', 'Житомирська'), ('UA21', 'Закарпатська'), ('UA23', 'Запорізька'), ('UA26', 'Івано-Франківська'), ('UA32', 'Київська'), ('UA35', 'Кіровоградська'), ('UA44', 'Луганська'), ('UA46', 'Львівська'), ('UA48', 'Миколаївська'), ('UA51', 'Одеська'), ('UA53', 'Полтавська'), ('UA56', 'Рівненська'), ('UA59', 'Сумська'), ('UA61', 'Тернопільська'), ('UA63', 'Харківська'), ('UA65', 'Херсонська'), ('UA68', 'Хмельницька'), ('UA71', 'Черкаська'), ('UA73', 'Чернівецька'), ('UA74', 'Чернігівська'), ('UA80', 'м. Київ')) SELECT m.name, r.ret_stock_rounded AS ret FROM t_iom_dtm_ukraine_returnees_by_oblast r JOIN m ON r.admin1Pcode = m.code WHERE r.ret_stock_rounded > 0 ORDER BY ret DESC)",
+          "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "ret",
+              "label": {
+                "uk": "Повернулися",
+                "en": "Returned"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "У якій області найбільше переселенців?",
+          "en": "Which region hosts the most displaced people?"
+        },
+        {
+          "uk": "Куди люди найчастіше повертаються додому?",
+          "en": "Where are people returning home most?"
+        }
+      ]
+    },
+    {
+      "id": "regions-families",
+      "title": {
+        "uk": "Народження і шлюби",
+        "en": "Births and marriages"
+      },
+      "summary": {
+        "uk": "Скільки дітей народжується і пар одружується",
+        "en": "How many babies are born and couples marry"
+      },
+      "size": "s",
+      "sources": [
+        "minjust-civil-registration-by-oblast-latest"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(left(period, 4) || CASE WHEN period LIKE '%-H1' THEN '-06' ELSE '-12' END) FROM t_minjust_civil_registration_by_oblast_latest WHERE period IS NOT NULL) AS through FROM (SELECT births FROM t_minjust_civil_registration_by_oblast_latest WHERE trim(region) = 'Всього')",
+        "value": {
+          "key": "births",
+          "label": {
+            "uk": "Народилося",
+            "en": "Born"
+          },
+          "format": "number",
+          "unit": "дітей"
+        },
+        "caption": {
+          "uk": "Народилося, за останнім звітом",
+          "en": "Born, per the latest report"
+        },
+        "as_of": "through"
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "note": {
+            "uk": "З січня. Лише підконтрольна територія",
+            "en": "Since January. Government-controlled areas only"
+          },
+          "sql": "SELECT deaths, marriages, divorces, left(period, 4) || CASE WHEN period LIKE '%-H1' THEN '-06' ELSE '-12' END AS through FROM t_minjust_civil_registration_by_oblast_latest WHERE trim(region) = 'Всього'",
+          "as_of": "through",
+          "fields": [
+            {
+              "key": "deaths",
+              "label": {
+                "uk": "Померло",
+                "en": "Deaths"
+              },
+              "format": "number",
+              "unit": "осіб"
+            },
+            {
+              "key": "marriages",
+              "label": {
+                "uk": "Шлюбів",
+                "en": "Marriages"
+              },
+              "format": "number"
+            },
+            {
+              "key": "divorces",
+              "label": {
+                "uk": "Розлучень",
+                "en": "Divorces"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше народжується",
+            "en": "Most births"
+          },
+          "sql": "SELECT *, (SELECT max(left(period, 4) || CASE WHEN period LIKE '%-H1' THEN '-06' ELSE '-12' END) FROM t_minjust_civil_registration_by_oblast_latest WHERE period IS NOT NULL) AS through FROM (SELECT CASE WHEN trim(replace(region, '*', '')) LIKE '%Київ' THEN 'м. Київ' ELSE trim(replace(region, '*', '')) END AS name, births FROM t_minjust_civil_registration_by_oblast_latest WHERE region IS NOT NULL AND trim(region) <> 'Всього' AND region NOT LIKE '%Севастополь%' AND region NOT LIKE 'АРК%' AND births > 0 ORDER BY births DESC)",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "births",
+              "label": {
+                "uk": "Народилося",
+                "en": "Births"
+              },
+              "format": "number",
+              "unit": "дітей"
+            }
+          ],
+          "as_of": "through"
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де найбільше весіль",
+            "en": "Most weddings"
+          },
+          "note": {
+            "uk": "За місцем реєстрації шлюбу, а не проживання пари",
+            "en": "Counted where the marriage was registered, not where the couple lives"
+          },
+          "sql": "SELECT *, (SELECT max(left(period, 4) || CASE WHEN period LIKE '%-H1' THEN '-06' ELSE '-12' END) FROM t_minjust_civil_registration_by_oblast_latest WHERE period IS NOT NULL) AS through FROM (SELECT CASE WHEN trim(replace(region, '*', '')) LIKE '%Київ' THEN 'м. Київ' ELSE trim(replace(region, '*', '')) END AS name, marriages FROM t_minjust_civil_registration_by_oblast_latest WHERE region IS NOT NULL AND trim(region) <> 'Всього' AND region NOT LIKE '%Севастополь%' AND region NOT LIKE 'АРК%' AND marriages > 0 ORDER BY marriages DESC)",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "marriages",
+              "label": {
+                "uk": "Шлюбів",
+                "en": "Marriages"
+              },
+              "format": "number"
+            }
+          ],
+          "as_of": "through"
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Де найбільше народжується дітей?",
+          "en": "Where are the most babies born?"
+        },
+        {
+          "uk": "У якій області найбільше весіль?",
+          "en": "Which region has the most weddings?"
+        }
+      ]
+    },
+    {
+      "id": "regions-outages",
+      "title": {
+        "uk": "Збої інтернету",
+        "en": "Internet outages"
+      },
+      "summary": {
+        "uk": "Де найчастіше пропадає зв'язок",
+        "en": "Where connectivity drops most"
+      },
+      "size": "s",
+      "sources": [
+        "ioda-ukraine-oblast-outage-summary"
+      ],
+      "headline": {
+        "sql": "WITH m(code, name) AS (VALUES ('Dnipropetrovs''k', 'Дніпропетровська'), ('Kherson', 'Херсонська'), ('Mykolayiv', 'Миколаївська'), ('Cherkasy', 'Черкаська'), ('Luhans''k', 'Луганська'), ('Sumy', 'Сумська'), ('Donets''k', 'Донецька'), ('Ternopil''', 'Тернопільська'), ('Zhytomyr', 'Житомирська'), ('Ivano-Frankivs''k', 'Івано-Франківська'), ('Khmel''nyts''kyy', 'Хмельницька'), ('Kharkiv', 'Харківська'), ('Zaporizhzhya', 'Запорізька'), ('Rivne', 'Рівненська'), ('Vinnytsya', 'Вінницька'), ('Chernivtsi', 'Чернівецька'), ('Volyn', 'Волинська'), ('Chernihiv', 'Чернігівська'), ('Kiev City', 'м. Київ'), ('Transcarpathia', 'Закарпатська'), ('Kirovohrad', 'Кіровоградська'), ('Odessa', 'Одеська'), ('Poltava', 'Полтавська'), ('Kiev', 'Київська'), ('L''viv', 'Львівська')) SELECT sum(s.event_cnt) AS n FROM t_ioda_ukraine_oblast_outage_summary s JOIN m ON s.region_name = m.code",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "label": {
+            "uk": "Збоїв",
+            "en": "Outages"
+          },
+          "format": "number",
+          "unit": "збоїв"
+        },
+        "caption": {
+          "uk": "Збоїв інтернету в областях з 1 січня 2026",
+          "en": "Internet outages by region since 1 January 2026"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "note": {
+            "uk": "Автоматичні вимірювання, без Криму",
+            "en": "Automated measurements, without Crimea"
+          },
+          "sql": "WITH m(code, name) AS (VALUES ('Dnipropetrovs''k', 'Дніпропетровська'), ('Kherson', 'Херсонська'), ('Mykolayiv', 'Миколаївська'), ('Cherkasy', 'Черкаська'), ('Luhans''k', 'Луганська'), ('Sumy', 'Сумська'), ('Donets''k', 'Донецька'), ('Ternopil''', 'Тернопільська'), ('Zhytomyr', 'Житомирська'), ('Ivano-Frankivs''k', 'Івано-Франківська'), ('Khmel''nyts''kyy', 'Хмельницька'), ('Kharkiv', 'Харківська'), ('Zaporizhzhya', 'Запорізька'), ('Rivne', 'Рівненська'), ('Vinnytsya', 'Вінницька'), ('Chernivtsi', 'Чернівецька'), ('Volyn', 'Волинська'), ('Chernihiv', 'Чернігівська'), ('Kiev City', 'м. Київ'), ('Transcarpathia', 'Закарпатська'), ('Kirovohrad', 'Кіровоградська'), ('Odessa', 'Одеська'), ('Poltava', 'Полтавська'), ('Kiev', 'Київська'), ('L''viv', 'Львівська')) SELECT sum(s.event_cnt) AS total, round(avg(s.event_cnt)) AS per_oblast, max(s.event_cnt) FILTER (WHERE m.name = 'м. Київ') AS kyiv FROM t_ioda_ukraine_oblast_outage_summary s JOIN m ON s.region_name = m.code",
+          "as_of": "live",
+          "fields": [
+            {
+              "key": "total",
+              "label": {
+                "uk": "З 1 січня 2026",
+                "en": "Since 1 January 2026"
+              },
+              "format": "number",
+              "unit": "збоїв"
+            },
+            {
+              "key": "per_oblast",
+              "label": {
+                "uk": "У середньому на область",
+                "en": "Average per region"
+              },
+              "format": "number",
+              "unit": "збоїв"
+            },
+            {
+              "key": "kyiv",
+              "label": {
+                "uk": "У Києві",
+                "en": "In Kyiv city"
+              },
+              "format": "number",
+              "unit": "збоїв"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Де збоїть найчастіше",
+            "en": "Most frequent outages"
+          },
+          "note": {
+            "uk": "З 1 січня 2026",
+            "en": "Since 1 January 2026"
+          },
+          "sql": "WITH m(code, name) AS (VALUES ('Dnipropetrovs''k', 'Дніпропетровська'), ('Kherson', 'Херсонська'), ('Mykolayiv', 'Миколаївська'), ('Cherkasy', 'Черкаська'), ('Luhans''k', 'Луганська'), ('Sumy', 'Сумська'), ('Donets''k', 'Донецька'), ('Ternopil''', 'Тернопільська'), ('Zhytomyr', 'Житомирська'), ('Ivano-Frankivs''k', 'Івано-Франківська'), ('Khmel''nyts''kyy', 'Хмельницька'), ('Kharkiv', 'Харківська'), ('Zaporizhzhya', 'Запорізька'), ('Rivne', 'Рівненська'), ('Vinnytsya', 'Вінницька'), ('Chernivtsi', 'Чернівецька'), ('Volyn', 'Волинська'), ('Chernihiv', 'Чернігівська'), ('Kiev City', 'м. Київ'), ('Transcarpathia', 'Закарпатська'), ('Kirovohrad', 'Кіровоградська'), ('Odessa', 'Одеська'), ('Poltava', 'Полтавська'), ('Kiev', 'Київська'), ('L''viv', 'Львівська')) SELECT m.name, s.event_cnt FROM t_ioda_ukraine_oblast_outage_summary s JOIN m ON s.region_name = m.code WHERE s.event_cnt > 0 ORDER BY s.event_cnt DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "event_cnt",
+              "label": {
+                "uk": "Збоїв",
+                "en": "Outages"
+              },
+              "format": "number",
+              "unit": "збоїв"
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "У якій області інтернет падає найчастіше?",
+          "en": "Which region loses internet most often?"
+        },
+        {
+          "uk": "Чи були збої інтернету в Києві цього тижня?",
+          "en": "Were there internet outages in Kyiv this week?"
+        }
+      ]
+    },
+    {
+      "id": "regions-kyiv-spots",
+      "title": {
+        "uk": "Київ: місця під кіоск",
+        "en": "Kyiv: kiosk spots"
+      },
+      "summary": {
+        "uk": "Вільні місця під кіоск, вендинг і поштомат",
+        "en": "Free spots for kiosks, vending and lockers"
+      },
+      "size": "m",
+      "sources": [
+        "kyiv-trade-spots-vacant",
+        "kyiv-trade-spots-leased"
+      ],
+      "headline": {
+        "sql": "SELECT count(*) AS n FROM t_kyiv_trade_spots_vacant WHERE type_object IS NOT NULL",
+        "as_of": "live",
+        "value": {
+          "key": "n",
+          "label": {
+            "uk": "Вільних місць",
+            "en": "Free spots"
+          },
+          "format": "number",
+          "unit": "місць"
+        },
+        "caption": {
+          "uk": "Вільних міських місць під торгівлю",
+          "en": "Free city-owned trade spots"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "З них",
+            "en": "Of which"
+          },
+          "note": {
+            "uk": "Місто здає їх на аукціонах Prozorro.Продажі",
+            "en": "The city leases them at Prozorro.Sale auctions"
+          },
+          "sql": "SELECT count(*) FILTER (WHERE type_object = 'ТС (МАФ)') AS kiosks, count(*) FILTER (WHERE type_object = 'Поштомат') AS lockers, count(*) FILTER (WHERE type_object IN ('Вендинг', 'Водомат')) AS vending, max(_fetched_at)::DATE AS asof FROM t_kyiv_trade_spots_vacant WHERE type_object IS NOT NULL",
+          "as_of": "asof",
+          "fields": [
+            {
+              "key": "kiosks",
+              "label": {
+                "uk": "Під кіоск (МАФ)",
+                "en": "For a kiosk"
+              },
+              "format": "number",
+              "unit": "місць"
+            },
+            {
+              "key": "lockers",
+              "label": {
+                "uk": "Під поштомат",
+                "en": "For a parcel locker"
+              },
+              "format": "number",
+              "unit": "місць"
+            },
+            {
+              "key": "vending",
+              "label": {
+                "uk": "Під вендинг і водомат",
+                "en": "For vending"
+              },
+              "format": "number",
+              "unit": "місць"
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Вільні місця за районами",
+            "en": "Free spots by district"
+          },
+          "sql": "SELECT district || ' район' AS district, count(*) AS n FROM t_kyiv_trade_spots_vacant WHERE type_object IS NOT NULL AND district IS NOT NULL GROUP BY district ORDER BY n DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "district",
+              "label": {
+                "uk": "Район",
+                "en": "District"
+              }
+            },
+            {
+              "key": "n",
+              "label": {
+                "uk": "Вільних місць",
+                "en": "Free spots"
+              },
+              "format": "number",
+              "unit": "місць"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Скільки коштує оренда",
+            "en": "What rent costs"
+          },
+          "note": {
+            "uk": "Типова ціна переможця",
+            "en": "Typical winning price"
+          },
+          "sql": "SELECT type_object AS kind, median(sum_contract) AS rent, median(square) AS area, count(*) AS deals FROM t_kyiv_trade_spots_leased WHERE type_object IS NOT NULL AND sum_contract > 0 GROUP BY type_object ORDER BY deals DESC",
+          "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "kind",
+              "label": {
+                "uk": "Тип місця",
+                "en": "Spot type"
+              },
+              "map": {
+                "ТС (МАФ)": {
+                  "uk": "Кіоск (МАФ)",
+                  "en": "Kiosk"
+                },
+                "Поштомат": {
+                  "uk": "Поштомат",
+                  "en": "Parcel locker"
+                },
+                "Вендинг": {
+                  "uk": "Вендинговий автомат",
+                  "en": "Vending machine"
+                },
+                "Водомат": {
+                  "uk": "Водомат",
+                  "en": "Water vending"
+                },
+                "Купава": {
+                  "uk": "Купава",
+                  "en": "Kupava stall"
+                },
+                "Термінал": {
+                  "uk": "Термінал",
+                  "en": "Terminal"
+                },
+                "Візок": {
+                  "uk": "Візок",
+                  "en": "Cart"
+                },
+                "Електрозарядна станція": {
+                  "uk": "Зарядна станція для авто",
+                  "en": "EV charger"
+                }
+              }
+            },
+            {
+              "key": "rent",
+              "label": {
+                "uk": "Оренда на місяць",
+                "en": "Rent per month"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            {
+              "key": "area",
+              "label": {
+                "uk": "Площа",
+                "en": "Area"
+              },
+              "format": "number",
+              "unit": "м²",
+              "digits": 0
+            },
+            {
+              "key": "deals",
+              "label": {
+                "uk": "Договорів",
+                "en": "Leases"
+              },
+              "format": "number"
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Останні договори оренди",
+            "en": "Latest leases"
+          },
+          "sql": "SELECT type_object AS kind, regexp_replace(regexp_replace(trim(address), '\\s+', ' ', 'g'), ',(\\S)', ', \\1', 'g') AS address, district || ' район' AS district, sum_contract AS rent, square AS area, make_timestamp(date_contract * 1000)::DATE AS signed, CASE WHEN note LIKE 'https://%' THEN note END AS url FROM t_kyiv_trade_spots_leased WHERE type_object IS NOT NULL AND sum_contract > 0 AND address IS NOT NULL AND date_contract IS NOT NULL ORDER BY date_contract DESC",
+          "as_of": "signed",
+          "limit": 6,
+          "card": {
+            "title": "address",
+            "subtitle": "district",
+            "value": {
+              "key": "rent",
+              "label": {
+                "uk": "Оренда на місяць",
+                "en": "Rent per month"
+              },
+              "format": "money",
+              "unit": "₴",
+              "digits": 0
+            },
+            "date": {
+              "key": "signed",
+              "label": {
+                "uk": "Договір",
+                "en": "Signed"
+              },
+              "format": "date"
+            },
+            "badge": {
+              "key": "kind",
+              "label": {
+                "uk": "Тип місця",
+                "en": "Spot type"
+              },
+              "map": {
+                "ТС (МАФ)": {
+                  "uk": "Кіоск (МАФ)",
+                  "en": "Kiosk"
+                },
+                "Поштомат": {
+                  "uk": "Поштомат",
+                  "en": "Parcel locker"
+                },
+                "Вендинг": {
+                  "uk": "Вендинговий автомат",
+                  "en": "Vending machine"
+                },
+                "Водомат": {
+                  "uk": "Водомат",
+                  "en": "Water vending"
+                },
+                "Купава": {
+                  "uk": "Купава",
+                  "en": "Kupava stall"
+                },
+                "Термінал": {
+                  "uk": "Термінал",
+                  "en": "Terminal"
+                },
+                "Візок": {
+                  "uk": "Візок",
+                  "en": "Cart"
+                },
+                "Електрозарядна станція": {
+                  "uk": "Зарядна станція для авто",
+                  "en": "EV charger"
+                }
+              }
+            },
+            "meta": [
+              {
+                "key": "area",
+                "label": {
+                  "uk": "Площа",
+                  "en": "Area"
+                },
+                "format": "number",
+                "unit": "м²",
+                "digits": 0
+              }
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {
+            "uk": "Вільні місця під кіоск",
+            "en": "Free kiosk spots"
+          },
+          "sql": "SELECT regexp_replace(regexp_replace(trim(address), '\\s+', ' ', 'g'), ',(\\S)', ', \\1', 'g') AS address, district || ' район' AS district, max(square) AS area, count(*) AS spots FROM t_kyiv_trade_spots_vacant WHERE type_object = 'ТС (МАФ)' AND address IS NOT NULL GROUP BY 1, 2 ORDER BY area DESC NULLS LAST, spots DESC, district, address",
+          "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "address",
+            "subtitle": "district",
+            "value": {
+              "key": "area",
+              "label": {
+                "uk": "Площа",
+                "en": "Area"
+              },
+              "format": "number",
+              "unit": "м²",
+              "digits": 0
+            },
+            "meta": [
+              {
+                "key": "spots",
+                "label": {
+                  "uk": "Місць за адресою",
+                  "en": "Spots here"
+                },
+                "format": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "ask": [
+        {
+          "uk": "У якому районі Києва найбільше вільних місць під кіоск?",
+          "en": "Which Kyiv district has the most free kiosk spots?"
+        },
+        {
+          "uk": "Скільки коштує оренда місця під поштомат?",
+          "en": "How much does a parcel locker spot cost to rent?"
+        }
+      ]
+    },
+    {
+      "id": "regions-internet",
+      "title": {
+        "uk": "Інтернет і оператори",
+        "en": "Internet and providers"
+      },
+      "summary": {
+        "uk": "Хто дає зв'язок і де є швидкий інтернет",
+        "en": "Who provides service and where it is fast"
+      },
+      "size": "m",
+      "sources": [
+        "brdo-fixed-internet-coverage-settlements",
+        "apnic-ukraine-isp-user-share",
+        "worldbank-ukraine-ict-indicators",
+        "nkek-electronic-communications-providers-register"
+      ],
+      "headline": {
+        "sql": "SELECT avg(CASE WHEN is_fixed = 1 THEN 100.0 ELSE 0 END) AS pct FROM t_brdo_fixed_internet_coverage_settlements WHERE hidden = 0", "as_of": "live", "stale_by": "never",
+        "value": {
+          "key": "pct",
+          "label": {
+            "uk": "З дротовим інтернетом",
+            "en": "With wired internet"
+          },
+          "format": "percent",
+          "digits": 0
+        },
+        "caption": {
+          "uk": "Сіл і міст з дротовим інтернетом",
+          "en": "Towns and villages with wired internet"
+        }
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {
+            "uk": "Ринок зв'язку",
+            "en": "Telecom market"
+          },
+          "note": {
+            "uk": "SIM-карти й абоненти — річні дані",
+            "en": "SIM cards and subscribers are yearly figures"
+          },
+          "sql": "SELECT *, (SELECT max(date) FROM t_worldbank_ukraine_ict_indicators) AS as_of FROM (SELECT (SELECT value FROM t_worldbank_ukraine_ict_indicators WHERE value IS NOT NULL AND indicator_id = 'IT.CEL.SETS' ORDER BY date DESC LIMIT 1) AS mobile, (SELECT value FROM t_worldbank_ukraine_ict_indicators WHERE value IS NOT NULL AND indicator_id = 'IT.NET.BBND' ORDER BY date DESC LIMIT 1) AS broadband, (SELECT count(DISTINCT applicantId) FROM t_nkek_electronic_communications_providers_register WHERE coalesce(nullif(trim(applicationStatus), ''), 'null') = 'null' AND typeofServices ILIKE '%доступу до мережі Інтернет%') AS isps, (SELECT median(d_mbps) FROM t_brdo_fixed_internet_coverage_settlements WHERE hidden = 0 AND is_fixed = 1 AND d_mbps > 0) AS speed)",
+          "as_of": "as_of",
+          "fields": [
+            {
+              "key": "mobile",
+              "label": {
+                "uk": "Мобільних SIM-карт",
+                "en": "Mobile SIM cards"
+              },
+              "format": "number"
+            },
+            {
+              "key": "broadband",
+              "label": {
+                "uk": "Абонентів домашнього інтернету",
+                "en": "Home broadband subscribers"
+              },
+              "format": "number"
+            },
+            {
+              "key": "isps",
+              "label": {
+                "uk": "Інтернет-провайдерів, без ФОП",
+                "en": "Internet providers, not counting sole traders"
+              },
+              "format": "number"
+            },
+            {
+              "key": "speed",
+              "label": {
+                "uk": "Типова швидкість",
+                "en": "Typical speed"
+              },
+              "format": "number",
+              "unit": "Мбіт/с",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {
+            "uk": "Найбільші мережі",
+            "en": "Biggest networks"
+          },
+          "note": {
+            "uk": "Оцінка кількості користувачів",
+            "en": "Estimated internet users"
+          },
+          "sql": "SELECT CASE \"AS\" WHEN 15895 THEN 'Київстар' WHEN 21497 THEN 'Vodafone Україна' WHEN 34058 THEN 'lifecell' WHEN 6849 THEN 'Укртелеком' WHEN 13188 THEN 'Тріолан' WHEN 25229 THEN 'Воля' WHEN 48266 THEN 'Catixs' WHEN 3255 THEN 'UARNet' WHEN 24812 THEN 'HomeNet' WHEN 6876 THEN 'Тенет' WHEN 15377 THEN 'Фрегат' WHEN 16223 THEN 'Maxnet' WHEN 50581 THEN 'Ukrainian Telecommunication Group' WHEN 25133 THEN 'McLaut' WHEN 39608 THEN 'Ланет' WHEN 14593 THEN 'Starlink' WHEN 35362 THEN 'Best' WHEN 31520 THEN 'Датагруп' WHEN 31272 THEN 'WildPark' WHEN 35297 THEN 'Dataline' ELSE trim(split_part(split_part(Description, ' - ', 2), ',', 1)) END AS operator, Users AS users FROM t_apnic_ukraine_isp_user_share WHERE Users > 0 ORDER BY Users DESC", "as_of": "live", "stale_by": "never",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "operator",
+              "label": {
+                "uk": "Оператор",
+                "en": "Operator"
+              }
+            },
+            {
+              "key": "users",
+              "label": {
+                "uk": "Користувачів",
+                "en": "Users"
+              },
+              "format": "number",
+              "unit": "осіб"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": {
+            "uk": "Де найгірше з дротовим інтернетом",
+            "en": "Where wired internet is weakest"
+          },
+          "note": {
+            "uk": "Частка населених пунктів із дротовим інтернетом",
+            "en": "Share of towns and villages with wired internet"
+          },
+          "sql": "SELECT oblast AS name, avg(CASE WHEN is_fixed = 1 THEN 100.0 ELSE 0 END) AS pct, count(*) FILTER (WHERE is_fixed = 0) AS without, median(d_mbps) FILTER (WHERE is_fixed = 1 AND d_mbps > 0) AS speed FROM t_brdo_fixed_internet_coverage_settlements WHERE hidden = 0 AND oblast IS NOT NULL GROUP BY oblast HAVING count(*) >= 50 ORDER BY pct", "as_of": "live", "stale_by": "never",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "name",
+              "label": {
+                "uk": "Область",
+                "en": "Region"
+              }
+            },
+            {
+              "key": "pct",
+              "label": {
+                "uk": "З дротовим",
+                "en": "With wired"
+              },
+              "format": "percent",
+              "digits": 0
+            },
+            {
+              "key": "without",
+              "label": {
+                "uk": "Сіл і міст без нього",
+                "en": "Places without it"
+              },
+              "format": "number"
+            },
+            {
+              "key": "speed",
+              "label": {
+                "uk": "Швидкість",
+                "en": "Speed"
+              },
+              "format": "number",
+              "unit": "Мбіт/с",
+              "digits": 0
+            }
+          ]
+        }
+      ],
+      "ask": [
+        {
+          "uk": "Який оператор має найбільше користувачів?",
+          "en": "Which operator has the most users?"
+        },
+        {
+          "uk": "У якій області найгірше покриття дротовим інтернетом?",
+          "en": "Which region has the weakest wired internet coverage?"
+        }
+      ]
+    }
+  ]
+}

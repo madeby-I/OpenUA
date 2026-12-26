@@ -1,0 +1,553 @@
+{
+  "id": "realestate",
+  "title": {"uk": "Нерухомість і відбудова", "en": "Real estate & recovery"},
+  "summary": {"uk": "Земля, оренда, ціни на житло, будівництво і відбудова", "en": "Land, leases, housing prices, construction and recovery"},
+  "icon": "home",
+  "also": ["agro-land-rent", "regions-compared", "tenders-asset-sales"],
+  "order": 70,
+  "categories": ["real-estate", "recovery"],
+  "ask": [
+    {"uk": "Де зараз продають землю найдешевше?", "en": "Where is land cheapest at auction right now?"},
+    {"uk": "Скільки коштує оренда квартири у Львові?", "en": "How much does it cost to rent an apartment in Lviv?"}
+  ],
+  "views": [
+    {
+      "id": "realestate-land-auctions",
+      "title": {"uk": "Земля на аукціонах", "en": "Land auctions"},
+      "summary": {"uk": "Державна, комунальна й арештована земля на продаж", "en": "State, municipal and seized land for sale"},
+      "size": "l",
+      "sources": ["prozorro-sale-land-sale-active", "prozorro-sale-arrested-land-active", "dzk-ngo-agricultural-land-by-oblast"],
+      "headline": {
+        "sql": "SELECT round(median(\"value.amount\" / items[1].quantity)) AS per_ha FROM t_prozorro_sale_land_sale_active WHERE status = 'active_tendering' AND items[1].classification.description.uk_UA LIKE 'Землі сільськогосподарського%' AND items[1].quantity > 0 AND \"value.amount\" > 0", "as_of": "live",
+        "value": {"key": "per_ha", "format": "money", "unit": "₴/га", "digits": 0},
+        "caption": {"uk": "Гектар сільгоспземлі на торгах, медіана", "en": "Farmland per hectare at auction, median"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Зараз на торгах", "en": "Up for auction now"},
+          "note": {
+            "uk": "Стартові ціни",
+            "en": "Starting prices"
+          },
+          "sql": "SELECT median(\"value.amount\" / items[1].quantity) FILTER (WHERE items[1].classification.description.uk_UA NOT LIKE 'Землі сільськогосподарського%') AS build_ha, median(\"value.amount\") AS price, median(items[1].quantity) AS ha, min(\"auctionPeriod.startDate\") FILTER (WHERE \"auctionPeriod.startDate\" >= timezone('UTC', now())) AS next_at FROM t_prozorro_sale_land_sale_active WHERE status = 'active_tendering' AND items[1].quantity > 0 AND \"value.amount\" > 0", "as_of": "live", "stale_by": "next_at",
+          "fields": [
+            {"key": "build_ha", "label": {"uk": "Під забудову, за 1 га", "en": "Building land, per ha"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "price", "label": {"uk": "Типова стартова ціна", "en": "Typical starting price"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "ha", "label": {"uk": "Типова ділянка", "en": "Typical plot"}, "format": "number", "unit": "га", "digits": 1},
+            {"key": "next_at", "label": {"uk": "Найближчий аукціон", "en": "Next auction"}, "format": "date"}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Найближчі аукціони", "en": "Upcoming auctions"},
+          "sql": "WITH l AS (SELECT items[1].classification.description.uk_UA AS cls, items[1].quantity AS ha, items[1].address.region.uk_UA AS region, regexp_replace(trim(regexp_extract(items[1].address.locality.uk_UA, '[^/,]+$')), '(?i)^(село|селище|місто|смт|с-ще|сел|с|c|м)(\\.\\s*|\\s+)', '') AS l0, \"value.amount\" AS price, \"auctionPeriod.startDate\" AS auction, sellingMethod, auctionId FROM t_prozorro_sale_land_sale_active WHERE status = 'active_tendering' AND \"auctionPeriod.startDate\" >= timezone('UTC', now()) AND \"value.amount\" > 0 AND items[1].quantity > 0), p AS (SELECT *, CASE WHEN cls LIKE 'Землі сільськогосподарського%' THEN 'Сільгоспземля' WHEN cls LIKE 'Землі промисловості%' THEN 'Під промисловість' WHEN cls LIKE 'Землі громадської забудови%' THEN 'Під громадську забудову' WHEN cls LIKE 'Землі житлової забудови%' THEN 'Під житло' WHEN cls LIKE 'Землі рекреаційного%' THEN 'Рекреаційна земля' WHEN cls LIKE 'Землі лісогосподарського%' THEN 'Лісова земля' WHEN cls LIKE 'Землі водного фонду%' THEN 'Землі водного фонду' ELSE coalesce(split_part(cls, ' (', 1), 'Земельна ділянка') END || ', ' || replace(regexp_replace(printf('%.2f', ha), '\\.?0+$', ''), '.', ',') || ' га' AS title, CASE WHEN l0 IS NULL OR l0 = '' THEN NULL WHEN regexp_matches(lower(l0), 'межами|поза ') THEN 'За межами села' WHEN l0 = upper(l0) OR left(l0, 1) = lower(left(l0, 1)) THEN array_to_string(list_transform(string_split(lower(l0), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda x: upper(left(x, 1)) || substr(x, 2)), '-')), ' ') ELSE l0 END AS town FROM l), c AS (SELECT title, CASE WHEN town IS NULL OR town = region THEN replace(region, ' область', ' обл.') ELSE town || ', ' || replace(region, ' область', ' обл.') END AS place, price, round(price / ha) AS per_ha, auction, CASE WHEN sellingMethod LIKE '%priority%' THEN 'priority' ELSE 'open' END AS method, 'https://prozorro.sale/auction/' || auctionId AS url FROM p) SELECT title, place, price, per_ha, auction, method, url, CASE WHEN count(*) OVER (PARTITION BY title, place, price) > 1 THEN count(*) OVER (PARTITION BY title, place, price) END AS same FROM c QUALIFY row_number() OVER (PARTITION BY title, place, price ORDER BY auction) = 1 ORDER BY auction, price DESC", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {"key": "price", "format": "money", "unit": "₴"},
+            "badge": {
+              "key": "method",
+              "map": {
+                "open": {"uk": "Відкриті торги", "en": "Open auction"},
+                "priority": {"uk": "Орендар має переважне право", "en": "Tenant has right of first refusal"}
+              }
+            },
+            "meta": [
+              {"key": "auction", "label": {"uk": "Аукціон", "en": "Auction"}, "format": "date"},
+              {"key": "per_ha", "label": {"uk": "За 1 га", "en": "Per ha"}, "format": "money", "unit": "₴", "digits": 0},
+              {"key": "same", "label": {"uk": "Таких лотів", "en": "Identical lots"}, "format": "number", "digits": 0}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Гектар сільгоспземлі: торги і норматив", "en": "Farmland per hectare: auction vs official value"},
+          "note": {
+            "uk": "Медіана всіх відкритих лотів. Нормативна оцінка — для ріллі",
+            "en": "Median of all open lots. The official value is for arable land"
+          },
+          "sql": "SELECT *, (SELECT max(extractionDate) FROM t_dzk_ngo_agricultural_land_by_oblast) AS as_of FROM (WITH a AS (SELECT items[1].address.region.uk_UA AS region, count(*) AS lots, median(\"value.amount\" / items[1].quantity) AS per_ha FROM t_prozorro_sale_land_sale_active WHERE status = 'active_tendering' AND items[1].classification.description.uk_UA LIKE 'Землі сільськогосподарського%' AND items[1].quantity > 0 AND \"value.amount\" > 0 GROUP BY 1) SELECT replace(a.region, ' область', '') AS region, a.lots, round(a.per_ha) AS per_ha, round(TRY_CAST(n.arableFallow AS DOUBLE)) AS norm FROM a LEFT JOIN t_dzk_ngo_agricultural_land_by_oblast n ON n.region = a.region WHERE a.region IS NOT NULL ORDER BY a.lots DESC, a.region)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Область", "en": "Region"}},
+            {"key": "lots", "label": {"uk": "Ділянок", "en": "Plots"}, "format": "number", "digits": 0},
+            {"key": "per_ha", "label": {"uk": "На торгах, за 1 га", "en": "At auction, per ha"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "norm", "label": {"uk": "Норматив ріллі, за 1 га", "en": "Official value, per ha"}, "format": "money", "unit": "₴", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Арештована земля", "en": "Seized land"},
+          "note": {
+            "uk": "Продають виконавці",
+            "en": "Sold by enforcement officers"
+          },
+          "sql": "WITH l AS (SELECT items[1].classification.description.uk_UA AS cls, items[1].quantity AS ha, items[1].address.region.uk_UA AS region, regexp_replace(trim(regexp_extract(items[1].address.locality.uk_UA, '[^/,]+$')), '(?i)^(село|селище|місто|смт|с-ще|сел|с|c|м)(\\.\\s*|\\s+)', '') AS l0, \"value.amount\" AS price, \"auctionPeriod.startDate\" AS auction, \"title.uk_UA\" AS raw, auctionId FROM t_prozorro_sale_arrested_land_active WHERE status = 'active_tendering' AND \"auctionPeriod.startDate\" >= timezone('UTC', now()) AND \"value.amount\" > 0 AND items[1].quantity > 0), p AS (SELECT *, CASE WHEN cls LIKE 'Землі сільськогосподарського%' THEN 'Сільгоспземля' WHEN cls LIKE 'Землі промисловості%' THEN 'Під промисловість' WHEN cls LIKE 'Землі громадської забудови%' THEN 'Під громадську забудову' WHEN cls LIKE 'Землі житлової забудови%' THEN 'Під житло' WHEN cls LIKE 'Землі рекреаційного%' THEN 'Рекреаційна земля' WHEN cls LIKE 'Землі лісогосподарського%' THEN 'Лісова земля' WHEN cls LIKE 'Землі водного фонду%' THEN 'Землі водного фонду' ELSE coalesce(split_part(cls, ' (', 1), 'Земельна ділянка') END || ', ' || replace(regexp_replace(printf('%.2f', ha), '\\.?0+$', ''), '.', ',') || ' га' AS title, CASE WHEN l0 IS NULL OR l0 = '' THEN NULL WHEN regexp_matches(lower(l0), 'межами|поза ') THEN 'За межами села' WHEN l0 = upper(l0) OR left(l0, 1) = lower(left(l0, 1)) THEN array_to_string(list_transform(string_split(lower(l0), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda x: upper(left(x, 1)) || substr(x, 2)), '-')), ' ') ELSE l0 END AS town FROM l), c AS (SELECT title, CASE WHEN town IS NULL OR town = region THEN replace(region, ' область', ' обл.') ELSE town || ', ' || replace(region, ' область', ' обл.') END AS place, price, round(price / ha) AS per_ha, auction, CASE WHEN raw ILIKE '%право оренди%' THEN 'lease' ELSE 'plot' END AS kind, 'https://prozorro.sale/auction/' || auctionId AS url FROM p) SELECT title, place, price, per_ha, auction, kind, url, CASE WHEN count(*) OVER (PARTITION BY place, kind) > 1 THEN count(*) OVER (PARTITION BY place, kind) END AS lots FROM c QUALIFY row_number() OVER (PARTITION BY place, kind ORDER BY auction, price DESC) = 1 ORDER BY auction, price DESC", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {"key": "price", "format": "money", "unit": "₴"},
+            "badge": {"key": "kind", "map": {"plot": {"uk": "Продаж ділянки", "en": "Plot sale"}, "lease": {"uk": "Право оренди", "en": "Lease right"}}},
+            "meta": [
+              {"key": "auction", "label": {"uk": "Аукціон", "en": "Auction"}, "format": "date"},
+              {"key": "per_ha", "label": {"uk": "За 1 га", "en": "Per ha"}, "format": "money", "unit": "₴", "digits": 0},
+              {"key": "lots", "label": {"uk": "Лотів тут", "en": "Lots here"}, "format": "number", "digits": 0}
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {"uk": "Де зараз найдешевша сільгоспземля на аукціонах?", "en": "Where is farmland cheapest at auction right now?"},
+        {"uk": "Які ділянки під забудову продаються цього місяця?", "en": "Which building plots are for sale this month?"}
+      ]
+    },
+    {
+      "id": "realestate-premises-lease",
+      "title": {"uk": "Оренда приміщень", "en": "Premises to lease"},
+      "summary": {"uk": "Державні й комерційні приміщення на аукціонах", "en": "State and commercial premises at lease auctions"},
+      "size": "m",
+      "sources": ["prozorro-sale-state-property-lease-active", "prozorro-sale-commercial-property-lease-active"],
+      "headline": {
+        "sql": "WITH lots AS (SELECT 'state' AS kind, \"title.uk_UA\" AS raw, \"value.amount\" AS rent, valuePeriod AS period, items[1].quantity AS area, items[1].unit.name.uk_UA AS unit, items[1].address.locality.uk_UA AS loc, items[1].address.region.uk_UA AS region, \"auctionPeriod.startDate\" AS auction, auctionId, status, sellingMethod AS method FROM t_prozorro_sale_state_property_lease_active UNION ALL SELECT 'commercial', \"title.uk_UA\", \"value.amount\", valuePeriod, items[1].quantity, items[1].unit.name.uk_UA, items[1].address.locality.uk_UA, items[1].address.region.uk_UA, \"auctionPeriod.startDate\", auctionId, status, sellingMethod FROM t_prozorro_sale_commercial_property_lease_active), ok AS (SELECT * FROM lots WHERE status = 'active_tendering' AND period = 'month' AND rent > 0 AND area > 0 AND unit LIKE 'метр%' AND auction >= timezone('UTC', now())) SELECT round(median(rent / area)) AS per_m2 FROM ok", "as_of": "live",
+        "value": {"key": "per_m2", "format": "money", "unit": "₴", "digits": 0},
+        "caption": {"uk": "Оренда 1 м² на місяць, медіана", "en": "Rent per m² a month, median"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Зараз на аукціонах", "en": "Up for auction now"},
+          "note": {
+            "uk": "Усі оголошення, відкриті для заявок",
+            "en": "Every listing open for bids"
+          },
+          "sql": "WITH lots AS (SELECT 'state' AS kind, \"title.uk_UA\" AS raw, \"value.amount\" AS rent, valuePeriod AS period, items[1].quantity AS area, items[1].unit.name.uk_UA AS unit, items[1].address.locality.uk_UA AS loc, items[1].address.region.uk_UA AS region, \"auctionPeriod.startDate\" AS auction, auctionId, status, sellingMethod AS method FROM t_prozorro_sale_state_property_lease_active UNION ALL SELECT 'commercial', \"title.uk_UA\", \"value.amount\", valuePeriod, items[1].quantity, items[1].unit.name.uk_UA, items[1].address.locality.uk_UA, items[1].address.region.uk_UA, \"auctionPeriod.startDate\", auctionId, status, sellingMethod FROM t_prozorro_sale_commercial_property_lease_active), ok AS (SELECT * FROM lots WHERE status = 'active_tendering' AND period = 'month' AND rent > 0 AND area > 0 AND unit LIKE 'метр%' AND auction >= timezone('UTC', now())) SELECT count(*) AS n, round(median(rent / area) FILTER (WHERE region = 'Київ')) AS kyiv_m2, round(median(area)) AS area, min(auction) AS next_at FROM ok", "as_of": "live", "stale_by": "next_at",
+          "fields": [
+            {"key": "kyiv_m2", "label": {"uk": "У Києві, 1 м²", "en": "In Kyiv, per m²"}, "format": "money", "unit": "₴/міс", "digits": 0},
+            {"key": "area", "label": {"uk": "Типова площа", "en": "Typical area"}, "format": "number", "unit": "м²", "digits": 0},
+            {"key": "next_at", "label": {"uk": "Найближчий аукціон", "en": "Next auction"}, "format": "date"}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Найближчі аукціони", "en": "Upcoming auctions"},
+          "note": {
+            "uk": "Від 10 м², оренда за місяць",
+            "en": "10 m² or more, rent per month"
+          },
+          "sql": "WITH lots AS (SELECT 'state' AS kind, \"title.uk_UA\" AS raw, items[1].description.uk_UA AS descr, \"value.amount\" AS rent, valuePeriod AS period, items[1].quantity AS area, items[1].unit.name.uk_UA AS unit, items[1].address.locality.uk_UA AS loc, items[1].address.region.uk_UA AS region, \"auctionPeriod.startDate\" AS auction, auctionId, status, sellingMethod AS method FROM t_prozorro_sale_state_property_lease_active UNION ALL SELECT 'commercial', \"title.uk_UA\", items[1].description.uk_UA, \"value.amount\", valuePeriod, items[1].quantity, items[1].unit.name.uk_UA, items[1].address.locality.uk_UA, items[1].address.region.uk_UA, \"auctionPeriod.startDate\", auctionId, status, sellingMethod FROM t_prozorro_sale_commercial_property_lease_active), ok AS (SELECT *, lower(coalesce(raw, '') || ' ' || coalesce(left(descr, 90), '')) AS txt, regexp_replace(trim(regexp_extract(loc, '[^/,]+$')), '(?i)^(село|селище|місто|смт|с-ще|сел|с|c|м)(\\.\\s*|\\s+)', '') AS l0 FROM lots WHERE status = 'active_tendering' AND period = 'month' AND rent > 0 AND area > 0 AND unit LIKE 'метр%' AND auction >= timezone('UTC', now())), q AS (SELECT *, CASE WHEN l0 IS NULL OR l0 = '' THEN NULL WHEN regexp_matches(lower(l0), 'межами|поза ') THEN 'За межами села' WHEN l0 = upper(l0) OR left(l0, 1) = lower(left(l0, 1)) THEN array_to_string(list_transform(string_split(lower(l0), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda x: upper(left(x, 1)) || substr(x, 2)), '-')), ' ') ELSE l0 END AS town, CASE WHEN regexp_matches(txt, 'майнов\\S* комплекс') AND area >= 200 THEN 'Майновий комплекс' WHEN regexp_matches(txt, 'дах|покрівл|труб|щогл|вежі|антен|майданчик|покриття|частин\\S* стін') THEN 'Місце під обладнання' WHEN regexp_matches(txt, 'гараж|бокс') THEN 'Гараж' WHEN regexp_matches(txt, 'їдальн|харчоблок|кафе([^д]|$)|буфет|ресторан') THEN 'Їдальня чи кафе' WHEN regexp_matches(txt, 'аптек') THEN 'Під аптеку' WHEN regexp_matches(txt, 'перукарн') THEN 'Перукарня' WHEN regexp_matches(txt, 'спортивн\\S* комплекс|стадіон') THEN 'Спорткомплекс' WHEN regexp_matches(txt, 'спортивн\\S* зал|спортзал') THEN 'Спортзал' WHEN regexp_matches(txt, 'склад(ськ|і |и |ів|у |,|\\.| |$)|сховищ|ангар') THEN 'Склад' WHEN regexp_matches(txt, 'майстерн|цех|виробнич') THEN 'Виробниче приміщення' WHEN regexp_matches(txt, 'магазин|кіоск|павільйон|торгов\\S* (приміщ|площ|зал)') THEN 'Торгове приміщення' WHEN regexp_matches(txt, 'офіс|кабінет') THEN 'Офіс' WHEN regexp_matches(txt, 'будівл|будинок') AND NOT regexp_matches(txt, 'приміщен|частин') AND area >= 20 THEN 'Будівля' ELSE 'Приміщення' END AS what FROM ok), r AS (SELECT *, what || ', ' || replace(regexp_replace(printf('%.1f', area), '\\.0$', ''), '.', ',') || ' м²' AS title, CASE WHEN town IS NULL OR town = region THEN replace(region, ' область', ' обл.') ELSE town || ', ' || replace(region, ' область', ' обл.') END AS place, 'https://prozorro.sale/auction/' || auctionId AS url FROM q) SELECT title, place, rent, area, auction, kind, url FROM r WHERE area >= 10 AND rent / area >= 1 ORDER BY auction, rent DESC", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {"key": "rent", "format": "money", "unit": "₴/міс", "digits": 0},
+            "badge": {
+              "key": "kind",
+              "map": {"state": {"uk": "Державне чи комунальне", "en": "State or municipal"}, "commercial": {"uk": "Від компанії", "en": "From a company"}}
+            },
+            "meta": [
+              {"key": "area", "label": {"uk": "Площа", "en": "Area"}, "format": "number", "unit": "м²", "digits": 0},
+              {"key": "auction", "label": {"uk": "Аукціон", "en": "Auction"}, "format": "date"}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Оренда по областях", "en": "Rent by region"},
+          "note": {
+            "uk": "Медіанна стартова оренда за м² на місяць",
+            "en": "Median starting rent per m² a month"
+          },
+          "sql": "WITH lots AS (SELECT 'state' AS kind, \"title.uk_UA\" AS raw, \"value.amount\" AS rent, valuePeriod AS period, items[1].quantity AS area, items[1].unit.name.uk_UA AS unit, items[1].address.locality.uk_UA AS loc, items[1].address.region.uk_UA AS region, \"auctionPeriod.startDate\" AS auction, auctionId, status, sellingMethod AS method FROM t_prozorro_sale_state_property_lease_active UNION ALL SELECT 'commercial', \"title.uk_UA\", \"value.amount\", valuePeriod, items[1].quantity, items[1].unit.name.uk_UA, items[1].address.locality.uk_UA, items[1].address.region.uk_UA, \"auctionPeriod.startDate\", auctionId, status, sellingMethod FROM t_prozorro_sale_commercial_property_lease_active), ok AS (SELECT * FROM lots WHERE status = 'active_tendering' AND period = 'month' AND rent > 0 AND area > 0 AND unit LIKE 'метр%' AND auction >= timezone('UTC', now())) SELECT replace(region, ' область', '') AS region, count(*) AS lots, round(median(rent / area)) AS per_m2, round(median(area)) AS area FROM ok WHERE region IS NOT NULL GROUP BY region ORDER BY lots DESC, per_m2", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {"key": "region", "label": {"uk": "Регіон", "en": "Region"}},
+            {"key": "lots", "label": {"uk": "Приміщень", "en": "Premises"}, "format": "number", "digits": 0},
+            {"key": "per_m2", "label": {"uk": "За 1 м²", "en": "Per m²"}, "format": "money", "unit": "₴/міс", "digits": 0},
+            {"key": "area", "label": {"uk": "Типова площа", "en": "Typical area"}, "format": "number", "unit": "м²", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Найдешевші великі приміщення", "en": "Cheapest large premises"},
+          "note": {
+            "uk": "Від 150 м²",
+            "en": "150 m² or more"
+          },
+          "sql": "WITH lots AS (SELECT 'state' AS kind, \"title.uk_UA\" AS raw, items[1].description.uk_UA AS descr, \"value.amount\" AS rent, valuePeriod AS period, items[1].quantity AS area, items[1].unit.name.uk_UA AS unit, items[1].address.locality.uk_UA AS loc, items[1].address.region.uk_UA AS region, \"auctionPeriod.startDate\" AS auction, auctionId, status, sellingMethod AS method FROM t_prozorro_sale_state_property_lease_active UNION ALL SELECT 'commercial', \"title.uk_UA\", items[1].description.uk_UA, \"value.amount\", valuePeriod, items[1].quantity, items[1].unit.name.uk_UA, items[1].address.locality.uk_UA, items[1].address.region.uk_UA, \"auctionPeriod.startDate\", auctionId, status, sellingMethod FROM t_prozorro_sale_commercial_property_lease_active), ok AS (SELECT *, lower(coalesce(raw, '') || ' ' || coalesce(left(descr, 90), '')) AS txt, regexp_replace(trim(regexp_extract(loc, '[^/,]+$')), '(?i)^(село|селище|місто|смт|с-ще|сел|с|c|м)(\\.\\s*|\\s+)', '') AS l0 FROM lots WHERE status = 'active_tendering' AND period = 'month' AND rent > 0 AND area > 0 AND unit LIKE 'метр%' AND auction >= timezone('UTC', now())), q AS (SELECT *, CASE WHEN l0 IS NULL OR l0 = '' THEN NULL WHEN regexp_matches(lower(l0), 'межами|поза ') THEN 'За межами села' WHEN l0 = upper(l0) OR left(l0, 1) = lower(left(l0, 1)) THEN array_to_string(list_transform(string_split(lower(l0), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda x: upper(left(x, 1)) || substr(x, 2)), '-')), ' ') ELSE l0 END AS town, CASE WHEN regexp_matches(txt, 'майнов\\S* комплекс') AND area >= 200 THEN 'Майновий комплекс' WHEN regexp_matches(txt, 'дах|покрівл|труб|щогл|вежі|антен|майданчик|покриття|частин\\S* стін') THEN 'Місце під обладнання' WHEN regexp_matches(txt, 'гараж|бокс') THEN 'Гараж' WHEN regexp_matches(txt, 'їдальн|харчоблок|кафе([^д]|$)|буфет|ресторан') THEN 'Їдальня чи кафе' WHEN regexp_matches(txt, 'аптек') THEN 'Під аптеку' WHEN regexp_matches(txt, 'перукарн') THEN 'Перукарня' WHEN regexp_matches(txt, 'спортивн\\S* комплекс|стадіон') THEN 'Спорткомплекс' WHEN regexp_matches(txt, 'спортивн\\S* зал|спортзал') THEN 'Спортзал' WHEN regexp_matches(txt, 'склад(ськ|і |и |ів|у |,|\\.| |$)|сховищ|ангар') THEN 'Склад' WHEN regexp_matches(txt, 'майстерн|цех|виробнич') THEN 'Виробниче приміщення' WHEN regexp_matches(txt, 'магазин|кіоск|павільйон|торгов\\S* (приміщ|площ|зал)') THEN 'Торгове приміщення' WHEN regexp_matches(txt, 'офіс|кабінет') THEN 'Офіс' WHEN regexp_matches(txt, 'будівл|будинок') AND NOT regexp_matches(txt, 'приміщен|частин') AND area >= 20 THEN 'Будівля' ELSE 'Приміщення' END AS what FROM ok), r AS (SELECT *, what || ', ' || replace(regexp_replace(printf('%.1f', area), '\\.0$', ''), '.', ',') || ' м²' AS title, CASE WHEN town IS NULL OR town = region THEN replace(region, ' область', ' обл.') ELSE town || ', ' || replace(region, ' область', ' обл.') END AS place, 'https://prozorro.sale/auction/' || auctionId AS url FROM q) SELECT title, place, rent, round(rent / area, 1) AS per_m2, area, auction, url FROM r WHERE area >= 150 AND method NOT LIKE '%dutch%' AND rent / area >= 5 ORDER BY rent / area, auction", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "place",
+            "value": {"key": "rent", "label": {"uk": "Стартова оренда на місяць", "en": "Starting rent per month"}, "format": "money", "unit": "₴/міс", "digits": 0},
+            "meta": [
+              {"key": "area", "label": {"uk": "Площа", "en": "Area"}, "format": "number", "unit": "м²", "digits": 0},
+              {"key": "per_m2", "label": {"uk": "За 1 м²", "en": "Per m²"}, "format": "money", "unit": "₴/міс", "digits": 1}
+            ],
+            "link": "url"
+          }
+        }
+      ],
+      "ask": [
+        {"uk": "Де орендувати склад від 200 м² найдешевше?", "en": "Where can I lease a 200 m² warehouse cheapest?"},
+        {"uk": "Які державні приміщення в Києві здають в оренду цього тижня?", "en": "Which state premises in Kyiv are up for lease this week?"}
+      ]
+    },
+    {
+      "id": "realestate-housing-prices",
+      "title": {"uk": "Ціни на житло", "en": "Housing prices"},
+      "summary": {"uk": "Оренда і купівля квартир в обласних центрах", "en": "Apartment rents and prices in regional capitals"},
+      "size": "s",
+      "sources": [
+        "lun-stat-flat-prices-by-city",
+        "lun-stat-newbuild-price-by-city",
+        "lun-stat-kyiv-asking-vs-deal-prices",
+        "lun-stat-kyiv-days-on-market"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(date)::DATE FROM t_lun_stat_flat_prices_by_city) AS as_of FROM (SELECT median AS rent FROM t_lun_stat_flat_prices_by_city WHERE cityId = 1 AND contractTypeId = 2 AND roomCount = 1 AND median > 0 ORDER BY date DESC)", "as_of": "as_of",
+        "value": {"key": "rent", "format": "money", "unit": "₴/міс", "digits": 0},
+        "caption": {"uk": "Оренда 1-кімнатної в Києві, медіана", "en": "1-room apartment rent in Kyiv, median"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Київ сьогодні", "en": "Kyiv today"},
+          "note": {
+            "uk": "Середина цін в оголошеннях",
+            "en": "The middle asking price"
+          },
+          "sql": "SELECT *, (SELECT max(date)::DATE FROM t_lun_stat_flat_prices_by_city) AS as_of FROM (SELECT (SELECT median FROM t_lun_stat_flat_prices_by_city WHERE cityId = 1 AND contractTypeId = 2 AND roomCount = 2 ORDER BY date DESC LIMIT 1) AS rent2, (SELECT medianUsd FROM t_lun_stat_flat_prices_by_city WHERE cityId = 1 AND contractTypeId = 1 AND roomCount = 1 ORDER BY date DESC LIMIT 1) AS sale1, (SELECT exposure FROM t_lun_stat_kyiv_days_on_market WHERE contractType = 2 AND roomCount = 1 ORDER BY dateStr DESC LIMIT 1) AS rent_days, (SELECT exposure FROM t_lun_stat_kyiv_days_on_market WHERE contractType = 1 AND roomCount = 1 ORDER BY dateStr DESC LIMIT 1) AS sale_days)", "as_of": "as_of",
+          "fields": [
+            {"key": "rent2", "label": {"uk": "Оренда 2-кімнатної", "en": "2-room rent"}, "format": "money", "unit": "₴/міс", "digits": 0},
+            {"key": "sale1", "label": {"uk": "Ціна 1-кімнатної", "en": "1-room price"}, "format": "money", "unit": "$", "digits": 0},
+            {"key": "rent_days", "label": {"uk": "1-кімнатну здають за", "en": "A 1-room apartment rents for"}, "format": "number", "unit": "дн.", "digits": 0},
+            {"key": "sale_days", "label": {"uk": "1-кімнатну продають за", "en": "A 1-room apartment sells for"}, "format": "number", "unit": "дн.", "digits": 0}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Оренда квартир за містами", "en": "Apartment rent by city"},
+          "note": {
+            "uk": "Середина цін в оголошеннях, за місяць",
+            "en": "The middle asking rent per month"
+          },
+          "sql": "SELECT *, (SELECT max(date)::DATE FROM t_lun_stat_flat_prices_by_city) AS as_of FROM (SELECT CASE cityId WHEN 1 THEN 'Київ' WHEN 113 THEN 'Львів' WHEN 115 THEN 'Одеса' WHEN 105 THEN 'Дніпро' WHEN 120 THEN 'Харків' WHEN 103 THEN 'Вінниця' WHEN 104 THEN 'Луцьк' WHEN 107 THEN 'Житомир' WHEN 108 THEN 'Ужгород' WHEN 109 THEN 'Запоріжжя' WHEN 110 THEN 'Івано-Франківськ' WHEN 111 THEN 'Кропивницький' WHEN 114 THEN 'Миколаїв' WHEN 116 THEN 'Полтава' WHEN 117 THEN 'Рівне' WHEN 118 THEN 'Суми' WHEN 119 THEN 'Тернопіль' WHEN 121 THEN 'Херсон' WHEN 122 THEN 'Хмельницький' WHEN 123 THEN 'Черкаси' WHEN 124 THEN 'Чернівці' WHEN 125 THEN 'Чернігів' END AS city, max(median) FILTER (WHERE roomCount = 1) AS r1, max(median) FILTER (WHERE roomCount = 2) AS r2, round(max(diffYear) FILTER (WHERE roomCount = 1) * 100) AS y1 FROM t_lun_stat_flat_prices_by_city WHERE contractTypeId = 2 AND date = (SELECT max(date) FROM t_lun_stat_flat_prices_by_city) GROUP BY cityId HAVING r1 > 0 AND city IS NOT NULL ORDER BY r1 DESC)", "as_of": "as_of",
+          "limit": 25,
+          "fields": [
+            {"key": "city", "label": {"uk": "Місто", "en": "City"}},
+            {"key": "r1", "label": {"uk": "1-кімнатна", "en": "1 room"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "r2", "label": {"uk": "2-кімнатна", "en": "2 rooms"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "y1", "label": {"uk": "За рік", "en": "Year on year"}, "format": "change", "unit": "%", "digits": 0, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Купівля: ціна 1 м²", "en": "Buying: price per m²"},
+          "sql": "SELECT *, (SELECT max(date)::DATE FROM t_lun_stat_flat_prices_by_city) AS as_of FROM (WITH s AS (SELECT cityId, max(medianM2) AS m2, round(max(diffM2Year) * 100) AS y FROM t_lun_stat_flat_prices_by_city WHERE contractTypeId = 1 AND date = (SELECT max(date) FROM t_lun_stat_flat_prices_by_city) GROUP BY cityId), n AS (SELECT cityId, nullif(cityAvgUah, 0) AS nb FROM t_lun_stat_newbuild_price_by_city WHERE date = (SELECT max(date) FROM t_lun_stat_newbuild_price_by_city)) SELECT CASE s.cityId WHEN 1 THEN 'Київ' WHEN 113 THEN 'Львів' WHEN 115 THEN 'Одеса' WHEN 105 THEN 'Дніпро' WHEN 120 THEN 'Харків' WHEN 103 THEN 'Вінниця' WHEN 104 THEN 'Луцьк' WHEN 107 THEN 'Житомир' WHEN 108 THEN 'Ужгород' WHEN 109 THEN 'Запоріжжя' WHEN 110 THEN 'Івано-Франківськ' WHEN 111 THEN 'Кропивницький' WHEN 114 THEN 'Миколаїв' WHEN 116 THEN 'Полтава' WHEN 117 THEN 'Рівне' WHEN 118 THEN 'Суми' WHEN 119 THEN 'Тернопіль' WHEN 121 THEN 'Херсон' WHEN 122 THEN 'Хмельницький' WHEN 123 THEN 'Черкаси' WHEN 124 THEN 'Чернівці' WHEN 125 THEN 'Чернігів' END AS city, s.m2, n.nb, s.y FROM s LEFT JOIN n USING (cityId) WHERE s.m2 > 0 AND city IS NOT NULL ORDER BY s.m2 DESC)", "as_of": "as_of",
+          "limit": 25,
+          "fields": [
+            {"key": "city", "label": {"uk": "Місто", "en": "City"}},
+            {"key": "m2", "label": {"uk": "Вторинка, 1 м²", "en": "Resale, per m²"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "nb", "label": {"uk": "Новобудова, 1 м²", "en": "New build, per m²"}, "format": "money", "unit": "₴", "digits": 0},
+            {"key": "y", "label": {"uk": "Вторинка за рік", "en": "Resale, year on year"}, "format": "change", "unit": "%", "digits": 0, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Київ: скільки платять насправді", "en": "Kyiv: what people actually pay"},
+          "note": {
+            "uk": "За даними ріелторів. Торг — знижка від ціни в оголошенні",
+            "en": "According to realtors. Haggling is the discount off the asking price"
+          },
+          "sql": "SELECT *, (SELECT max(dateStr) FROM t_lun_stat_kyiv_asking_vs_deal_prices) AS as_of FROM (WITH d AS (SELECT * FROM t_lun_stat_kyiv_asking_vs_deal_prices WHERE dateStr = (SELECT max(dateStr) FROM t_lun_stat_kyiv_asking_vs_deal_prices) AND roomCount IS NOT NULL) SELECT CASE roomCount WHEN 1 THEN '1-кімнатна' WHEN 2 THEN '2-кімнатна' WHEN 3 THEN '3-кімнатна' ELSE '4 кімнати і більше' END AS flat, max(dealPrice) FILTER (WHERE contractType = 2) AS rent_deal, max(dealPriceUsd) FILTER (WHERE contractType = 1) AS sale_deal, round((1 - max(dealPriceUsd) FILTER (WHERE contractType = 1) / nullif(max(priceUsd) FILTER (WHERE contractType = 1), 0)) * 100) AS haggle FROM d GROUP BY roomCount ORDER BY roomCount)", "as_of": "as_of",
+          "limit": 6,
+          "fields": [
+            {"key": "flat", "label": {"uk": "Квартира", "en": "Apartment"}},
+            {"key": "rent_deal", "label": {"uk": "Оренда", "en": "Rent"}, "format": "money", "unit": "₴/міс", "digits": 0},
+            {"key": "sale_deal", "label": {"uk": "Купівля", "en": "Purchase"}, "format": "money", "unit": "$", "digits": 0},
+            {"key": "haggle", "label": {"uk": "Торг при купівлі", "en": "Haggling"}, "format": "percent", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Скільки коштує оренда 2-кімнатної у Львові?", "en": "How much does it cost to rent a 2-room apartment in Lviv?"},
+        {"uk": "Де квартири подорожчали найбільше за рік?", "en": "Where have apartment prices risen most in a year?"}
+      ]
+    },
+    {
+      "id": "realestate-construction",
+      "title": {"uk": "Будівництво і ціни", "en": "Construction and costs"},
+      "summary": {"uk": "Скільки коштує будувати і скільки будують", "en": "What building costs and how much gets built"},
+      "size": "s",
+      "sources": [
+        "ukrstat-sdmx-construction-price-index",
+        "ukrstat-sdmx-construction-output",
+        "ukrstat-sdmx-housing-starts-completions",
+        "lun-stat-kyiv-top-developers"
+      ],
+      "headline": {
+        "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_construction_price_index) AS as_of FROM (SELECT round(TRY_CAST(OBS_VALUE AS DOUBLE) - 100, 1) AS yoy FROM t_ukrstat_sdmx_construction_price_index WHERE FREQ = 'M' AND CONSTRUCTION_TYPE = '00000' AND BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL ORDER BY TIME_PERIOD DESC)", "as_of": "as_of",
+        "value": {"key": "yoy", "format": "change", "unit": "%", "digits": 1, "better": "down"},
+        "caption": {"uk": "Ціни в будівництві за рік", "en": "Construction prices, year on year"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Ціни в будівництві", "en": "Construction prices"},
+          "sql": "SELECT CASE substr(max(TIME_PERIOD), 7, 2) WHEN '01' THEN 'січень' WHEN '02' THEN 'лютий' WHEN '03' THEN 'березень' WHEN '04' THEN 'квітень' WHEN '05' THEN 'травень' WHEN '06' THEN 'червень' WHEN '07' THEN 'липень' WHEN '08' THEN 'серпень' WHEN '09' THEN 'вересень' WHEN '10' THEN 'жовтень' WHEN '11' THEN 'листопад' WHEN '12' THEN 'грудень' END || ' ' || left(max(TIME_PERIOD), 4) AS period, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND CONSTRUCTION_TYPE = '00000') - 100 AS yoy, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'PREV_MONTH' AND CONSTRUCTION_TYPE = '00000') - 100 AS mom, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'CORMONTH_PREV_YEAR' AND CONSTRUCTION_TYPE = '01011') - 100 AS housing FROM t_ukrstat_sdmx_construction_price_index WHERE FREQ = 'M' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_construction_price_index WHERE FREQ = 'M' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL)", "as_of": "period",
+          "fields": [
+            {"key": "mom", "label": {"uk": "За місяць", "en": "Month on month"}, "format": "change", "unit": "%", "digits": 1, "better": "down"},
+            {"key": "housing", "label": {"uk": "Житло, за рік", "en": "Housing, year on year"}, "format": "change", "unit": "%", "digits": 1, "better": "down"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "Що дорожчає найшвидше", "en": "What is getting pricier fastest"},
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_construction_price_index) AS as_of FROM (SELECT CASE CONSTRUCTION_TYPE WHEN '00000' THEN 'Усе будівництво' WHEN '01000' THEN 'Будівлі' WHEN '01011' THEN 'Житлові будинки' WHEN '01012' THEN 'Нежитлові будівлі' WHEN '02000' THEN 'Інженерні споруди' WHEN '02021' THEN 'Дороги, мости, залізниці' WHEN '02022' THEN 'Трубопроводи, мережі, лінії' WHEN '02023' THEN 'Промислові споруди' WHEN '02024' THEN 'Інші інженерні споруди' END AS kind, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'PREV_MONTH') - 100 AS mom, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE BASE_PERIOD = 'CORMONTH_PREV_YEAR') - 100 AS yoy FROM t_ukrstat_sdmx_construction_price_index WHERE FREQ = 'M' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_construction_price_index WHERE FREQ = 'M' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL) GROUP BY CONSTRUCTION_TYPE HAVING kind IS NOT NULL AND yoy IS NOT NULL AND CONSTRUCTION_TYPE <> '00000' ORDER BY yoy DESC)", "as_of": "as_of",
+          "limit": 10,
+          "fields": [
+            {"key": "kind", "label": {"uk": "Вид будівництва", "en": "Type of construction"}},
+            {"key": "mom", "label": {"uk": "За місяць", "en": "Monthly"}, "format": "change", "unit": "%", "digits": 1, "better": "down"},
+            {"key": "yoy", "label": {"uk": "За рік", "en": "Year"}, "format": "change", "unit": "%", "digits": 1, "better": "down"}
+          ]
+        },
+        {
+          "type": "stats",
+          "title": {"uk": "Скільки будують", "en": "How much gets built"},
+          "note": {
+            "uk": "Від січня, порівняно з тими ж місяцями торік",
+            "en": "Since January, against the same months last year"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_construction_output) AS as_of FROM (WITH o AS (SELECT * FROM t_ukrstat_sdmx_construction_output WHERE REGION = 'UA00000000000000000' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_construction_output WHERE BASE = 'UNADJ_CORR_PER_PREV_Y' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL)) SELECT max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'VOL_CONSTR_PRODUCTION' AND BREAKDOWN = '0') / 1000 AS volume, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'INDX_CONSTRUCTION_PRODUCTS' AND BASE = 'UNADJ_CORR_PER_PREV_Y' AND BREAKDOWN = '0') - 100 AS all_work, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'INDX_CONSTRUCTION_PRODUCTS' AND BASE = 'UNADJ_CORR_PER_PREV_Y' AND BREAKDOWN = '11') - 100 AS housing, CASE substr(max(TIME_PERIOD), 7, 2) WHEN '01' THEN 'Січень ' || left(max(TIME_PERIOD), 4) ELSE 'Січень–' || CASE substr(max(TIME_PERIOD), 7, 2) WHEN '01' THEN 'січень' WHEN '02' THEN 'лютий' WHEN '03' THEN 'березень' WHEN '04' THEN 'квітень' WHEN '05' THEN 'травень' WHEN '06' THEN 'червень' WHEN '07' THEN 'липень' WHEN '08' THEN 'серпень' WHEN '09' THEN 'вересень' WHEN '10' THEN 'жовтень' WHEN '11' THEN 'листопад' WHEN '12' THEN 'грудень' END || ' ' || left(max(TIME_PERIOD), 4) END AS period FROM o)", "as_of": "as_of",
+          "fields": [
+            {"key": "volume", "label": {"uk": "Виконано робіт", "en": "Work done"}, "format": "money", "unit": "млрд ₴", "digits": 1},
+            {"key": "all_work", "label": {"uk": "Проти торішнього", "en": "Vs last year"}, "format": "change", "unit": "%", "digits": 1, "better": "up"},
+            {
+              "key": "housing",
+              "label": {"uk": "Житлове будівництво", "en": "Housing construction"},
+              "format": "change",
+              "unit": "%",
+              "digits": 1,
+              "better": "up"
+            }
+          ]
+        },
+        {
+          "type": "stats",
+          "title": {"uk": "Здане житло", "en": "Homes completed"},
+          "note": {
+            "uk": "Від січня",
+            "en": "Since January"
+          },
+          "sql": "SELECT *, (SELECT max(replace(TIME_PERIOD, '-M', '-')) FROM t_ukrstat_sdmx_housing_starts_completions) AS as_of FROM (WITH h AS (SELECT * FROM t_ukrstat_sdmx_housing_starts_completions WHERE REGION = 'UA00000000000000000' AND TERRAIN_TYPE = '_T' AND TIME_PERIOD = (SELECT max(TIME_PERIOD) FROM t_ukrstat_sdmx_housing_starts_completions WHERE INDICATOR = 'INTO_SERVICE_RESIDENTIAL_BUILDINGS' AND TRY_CAST(OBS_VALUE AS DOUBLE) IS NOT NULL)) SELECT max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'INTO_SERVICE_RESIDENTIAL_BUILDINGS' AND BUILDING_TYPE = '11') / 1e6 AS area, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'NUMB_DWELL_PUT_SERV' AND BUILDING_TYPE = '11X113') AS flats, max(TRY_CAST(OBS_VALUE AS DOUBLE)) FILTER (WHERE INDICATOR = 'RATE_RESIDEN_BUILD' AND BUILDING_TYPE = '11') - 100 AS change, CASE right(max(TIME_PERIOD), 1) WHEN '1' THEN 'I квартал ' || left(max(TIME_PERIOD), 4) WHEN '2' THEN 'I півріччя ' || left(max(TIME_PERIOD), 4) WHEN '3' THEN 'Січень–вересень ' || left(max(TIME_PERIOD), 4) ELSE left(max(TIME_PERIOD), 4) || ' рік' END AS period FROM h)", "as_of": "as_of",
+          "fields": [
+            {"key": "area", "label": {"uk": "Здано житла", "en": "Housing completed"}, "format": "number", "unit": "млн м²", "digits": 2},
+            {"key": "flats", "label": {"uk": "Нових квартир і будинків", "en": "New homes"}, "format": "number", "digits": 0},
+            {"key": "change", "label": {"uk": "Проти торішнього", "en": "Vs last year"}, "format": "change", "unit": "%", "digits": 1, "better": "up"}
+          ]
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Хто здав найбільше квартир у Києві", "en": "Who delivered the most apartments in Kyiv"},
+          "note": {
+            "uk": "За останній повний рік",
+            "en": "Last full year"
+          },
+          "sql": "SELECT name, count FROM t_lun_stat_kyiv_top_developers WHERE year = (SELECT max(year) FROM t_lun_stat_kyiv_top_developers) AND count > 0 ORDER BY count DESC",
+          "limit": 10,
+          "fields": [
+            {"key": "name", "label": {"uk": "Забудовник", "en": "Developer"}},
+            {"key": "count", "label": {"uk": "Квартир", "en": "Apartments"}, "format": "number", "digits": 0}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Наскільки подорожчав ремонт житла за рік?", "en": "How much more do housing repairs cost than a year ago?"},
+        {"uk": "Які забудовники здають найбільше квартир у Києві?", "en": "Which developers deliver the most apartments in Kyiv?"}
+      ]
+    },
+    {
+      "id": "realestate-rebuild-tenders",
+      "title": {"uk": "Тендери на відбудову", "en": "Rebuilding tenders"},
+      "summary": {"uk": "Ремонт після обстрілів і дороги: подайте пропозицію", "en": "War-damage repairs and roads open for bids"},
+      "size": "m",
+      "sources": ["prozorro-war-damage-repair-tenders-active", "prozorro-restoration-services-tenders-active"],
+      "headline": {
+        "sql": "SELECT sum(\"value.amount\") AS total FROM t_prozorro_war_damage_repair_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|відбудов') AND NOT regexp_matches(lower(title), 'поховання|смартфон')", "as_of": "live",
+        "value": {"key": "total", "format": "money", "unit": "₴"},
+        "caption": {"uk": "Ремонт пошкоджених будівель: відкриті тендери", "en": "Repairs of damaged buildings, open tenders"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Відкриті тендери", "en": "Open tenders"},
+          "sql": "SELECT (SELECT count(*) FROM t_prozorro_war_damage_repair_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|відбудов') AND NOT regexp_matches(lower(title), 'поховання|смартфон')) AS repair_n, (SELECT count(*) FROM t_prozorro_restoration_services_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|утриман|проєкт|проект|дорог|міст|обстеження') AND NOT regexp_matches(lower(title), 'ремонту автомобілів|легков|паливо|бензин')) AS road_n, (SELECT sum(\"value.amount\") FROM t_prozorro_restoration_services_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|утриман|проєкт|проект|дорог|міст|обстеження') AND NOT regexp_matches(lower(title), 'ремонту автомобілів|легков|паливо|бензин')) AS road_total, (SELECT count(*) FROM t_prozorro_war_damage_repair_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|відбудов') AND NOT regexp_matches(lower(title), 'поховання|смартфон') AND \"tenderPeriod.endDate\" < timezone('UTC', now()) + INTERVAL 7 DAY) + (SELECT count(*) FROM t_prozorro_restoration_services_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|утриман|проєкт|проект|дорог|міст|обстеження') AND NOT regexp_matches(lower(title), 'ремонту автомобілів|легков|паливо|бензин') AND \"tenderPeriod.endDate\" < timezone('UTC', now()) + INTERVAL 7 DAY) AS soon_n", "as_of": "live",
+          "fields": [
+            {"key": "repair_n", "label": {"uk": "Ремонт пошкоджених будівель", "en": "Repairs of damaged buildings"}, "format": "number", "digits": 0},
+            {"key": "road_n", "label": {"uk": "Дороги і мости", "en": "Roads and bridges"}, "format": "number", "digits": 0},
+            {"key": "road_total", "label": {"uk": "Дороги і мости, сума", "en": "Roads and bridges, value"}, "format": "money", "unit": "₴"},
+            {"key": "soon_n", "label": {"uk": "Закриваються за 7 днів", "en": "Closing within 7 days"}, "format": "number", "digits": 0}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Відновлення пошкодженого майна", "en": "Repairing damaged property"},
+          "sql": "WITH z AS (WITH a AS (SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(CASE WHEN regexp_matches(title, '^\\s*\\d{8}-\\d[^(]*\\(.+\\)\\s*$') THEN regexp_extract(title, '^\\s*\\d{8}-\\d[^(]*\\((.+)\\)\\s*$', 1) ELSE title END, '\\s*\\([^()]*(ДК\\s*021|CPV)[^()]*\\)', '', 'g'), '(?i)(згідно\\s+)?(з\\s+)?(код(ом|у)?\\s*)?(CPV\\s*)?(за\\s*)?ДК\\s*021\\s*:\\s*2015\\s*[:–—-]?\\s*', '', 'g'), '\\d{8}-\\d\\s*[–—-]?\\s*', '', 'g'), '\\s+', ' ', 'g'), '^[\\s«»\"“”„.,:;–—-]+|[\\s«»\"“”„,:;–—(-]+$', '', 'g') AS t0, regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"procuringEntity.name\", '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)^комунальне підприємство', 'КП') AS buyer, \"value.amount\" AS amount, \"tenderPeriod.endDate\" AS deadline, 'https://prozorro.gov.ua/tender/' || tenderID AS url FROM t_prozorro_war_damage_repair_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|відбудов') AND NOT regexp_matches(lower(title), 'поховання|смартфон') AND title IS NOT NULL), b AS (SELECT *, regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(t0, '^(ГБН|ДСТУ)[^\"«]*[\"«][^\"»]*[\"»]\\.?\\s*', ''), '(?i)^запобігання виникненню надзвичайної ситуації техногенного характеру\\s*[–—-]\\s*', ''), '(?i)автомобільних доріг загального користування державного значення', 'державних автодоріг', 'g'), '(?i)автомобільної дороги загального користування державного значення', 'державної автодороги', 'g'), '(?i)відповідно до переліку державних автодоріг', 'за переліком', 'g'), '(?i)(військових дій,? спричинених )?збройн\\S* агресі\\S*( (Російської Федерації|російської федерації|рф|росії))?( проти України)?', 'агресії РФ', 'g') AS t1 FROM a), c AS (SELECT *, upper(left(t1, 1)) || substr(t1, 2) AS t2 FROM b) SELECT CASE WHEN length(t2) > 130 THEN regexp_replace(regexp_replace(regexp_replace(left(t2, 130), '\\s+\\S*$', ''), '\\s+(м|с|смт|вул|буд|р-н|обл)\\.?$', ''), '[\\s,;:(«\"–—-]+$', '') || '…' ELSE t2 END AS title, buyer, amount, deadline, url FROM c), y AS (SELECT regexp_replace(regexp_replace(title, '(?i),?\\s*(які |що )?(пошкоджен\\S*|постраждал\\S*|зазнал\\S* пошкоджен\\S*)\\s+(внаслідок|від)\\s+(проявів\\s+)?агресії РФ', '', 'g'), '\\s*\\(\\s*\\)', '', 'g') AS t, regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer, '(?i)комунальне некомерційне товариство', 'КНТ'), '(?i)комунальне некомерційне підприємство', 'КНП'), '(?i)житлово-будівельний кооператив', 'ЖБК'), '(?i)обслуговуючий кооператив', 'ОК'), '(?i)комунальне підприємство', 'КП') AS bu, amount, deadline, url FROM z) SELECT regexp_replace(CASE WHEN length(t) > 100 THEN regexp_replace(regexp_replace(left(t, 100), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE t END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS title, regexp_replace(CASE WHEN length(bu) > 70 THEN regexp_replace(regexp_replace(left(bu, 70), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE bu END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS buyer, amount, deadline, url FROM y ORDER BY amount DESC NULLS LAST", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {"key": "amount", "format": "money", "unit": "₴"},
+            "meta": [{"key": "deadline", "label": {"uk": "Пропозиції до", "en": "Bids until"}, "format": "datetime"}],
+            "link": "url"
+          }
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Обласні служби відновлення", "en": "Regional restoration services"},
+          "sql": "WITH z AS (WITH a AS (SELECT regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(CASE WHEN regexp_matches(title, '^\\s*\\d{8}-\\d[^(]*\\(.+\\)\\s*$') THEN regexp_extract(title, '^\\s*\\d{8}-\\d[^(]*\\((.+)\\)\\s*$', 1) ELSE title END, '\\s*\\([^()]*(ДК\\s*021|CPV)[^()]*\\)', '', 'g'), '(?i)(згідно\\s+)?(з\\s+)?(код(ом|у)?\\s*)?(CPV\\s*)?(за\\s*)?ДК\\s*021\\s*:\\s*2015\\s*[:–—-]?\\s*', '', 'g'), '\\d{8}-\\d\\s*[–—-]?\\s*', '', 'g'), '\\s+', ' ', 'g'), '^[\\s«»\"“”„.,:;–—-]+|[\\s«»\"“”„,:;–—(-]+$', '', 'g') AS t0, CASE WHEN upper(\"procuringEntity.name\") LIKE 'СЛУЖБА ВІДНОВЛЕННЯ%' AND regexp_matches(\"procuringEntity.name\", '(?i)\\s(у|в)\\s+\\S+\\s+област') THEN 'Служба відновлення ' || lower(regexp_extract(\"procuringEntity.name\", '(?i)\\s(у|в)\\s+(\\S+)\\s+област', 1)) || ' ' || upper(left(regexp_extract(\"procuringEntity.name\", '(?i)\\s(у|в)\\s+(\\S+)\\s+област', 2), 1)) || lower(substr(regexp_extract(\"procuringEntity.name\", '(?i)\\s(у|в)\\s+(\\S+)\\s+област', 2), 2)) || ' області' ELSE regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"procuringEntity.name\", '(?i)приватне акціонерне товариство', 'ПрАТ'), '(?i)акціонерне товариство', 'АТ'), '(?i)товариство з обмеженою відповідальністю', 'ТОВ'), '(?i)^комунальне підприємство', 'КП') END AS buyer, \"value.amount\" AS amount, \"tenderPeriod.endDate\" AS deadline, 'https://prozorro.gov.ua/tender/' || tenderID AS url FROM t_prozorro_restoration_services_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|утриман|проєкт|проект|дорог|міст|обстеження') AND NOT regexp_matches(lower(title), 'ремонту автомобілів|легков|паливо|бензин') AND title IS NOT NULL), b AS (SELECT *, regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(t0, '^(ГБН|ДСТУ)[^\"«]*[\"«][^\"»]*[\"»]\\.?\\s*', ''), '(?i)^запобігання виникненню надзвичайної ситуації техногенного характеру\\s*[–—-]\\s*', ''), '(?i)автомобільних доріг загального користування державного значення', 'державних автодоріг', 'g'), '(?i)автомобільної дороги загального користування державного значення', 'державної автодороги', 'g'), '(?i)відповідно до переліку державних автодоріг', 'за переліком', 'g'), '(?i)(військових дій,? спричинених )?збройн\\S* агресі\\S*( (Російської Федерації|російської федерації|рф|росії))?( проти України)?', 'агресії РФ', 'g') AS t1 FROM a), c AS (SELECT *, upper(left(t1, 1)) || substr(t1, 2) AS t2 FROM b) SELECT CASE WHEN length(t2) > 130 THEN regexp_replace(regexp_replace(regexp_replace(left(t2, 130), '\\s+\\S*$', ''), '\\s+(м|с|смт|вул|буд|р-н|обл)\\.?$', ''), '[\\s,;:(«\"–—-]+$', '') || '…' ELSE t2 END AS title, buyer, amount, deadline, url FROM c), y AS (SELECT regexp_replace(regexp_replace(title, '(?i),?\\s*(які |що )?(пошкоджен\\S*|постраждал\\S*|зазнал\\S* пошкоджен\\S*)\\s+(внаслідок|від)\\s+(проявів\\s+)?агресії РФ', '', 'g'), '\\s*\\(\\s*\\)', '', 'g') AS t, regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer, '(?i)комунальне некомерційне товариство', 'КНТ'), '(?i)комунальне некомерційне підприємство', 'КНП'), '(?i)житлово-будівельний кооператив', 'ЖБК'), '(?i)обслуговуючий кооператив', 'ОК'), '(?i)комунальне підприємство', 'КП') AS bu, amount, deadline, url, count(*) OVER (PARTITION BY buyer) AS n FROM z QUALIFY row_number() OVER (PARTITION BY buyer ORDER BY amount DESC NULLS LAST) = 1) SELECT regexp_replace(CASE WHEN length(t) > 100 THEN regexp_replace(regexp_replace(left(t, 100), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE t END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS title, regexp_replace(CASE WHEN length(bu) > 70 THEN regexp_replace(regexp_replace(left(bu, 70), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE bu END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS buyer, amount, deadline, url, CASE WHEN n > 1 THEN n END AS n FROM y ORDER BY amount DESC NULLS LAST", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "buyer",
+            "value": {"key": "amount", "format": "money", "unit": "₴"},
+            "meta": [
+              {"key": "deadline", "label": {"uk": "Пропозиції до", "en": "Bids until"}, "format": "datetime"},
+              {"key": "n", "label": {"uk": "Усього тендерів", "en": "Tenders in total"}, "format": "number", "digits": 0}
+            ],
+            "link": "url"
+          }
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Де замовляють відновлення", "en": "Where repairs are ordered"},
+          "sql": "SELECT CASE WHEN trim(coalesce(nullif(regexp_extract(\"procuringEntity.address.locality\", '(?i)(?:^|[\\s,])(?:м\\.|місто|с\\.|село|селище|смт)\\s*([^,]+)', 1), ''), split_part(\"procuringEntity.address.locality\", ',', 1))) = '' THEN NULL WHEN lower(trim(coalesce(nullif(regexp_extract(\"procuringEntity.address.locality\", '(?i)(?:^|[\\s,])(?:м\\.|місто|с\\.|село|селище|смт)\\s*([^,]+)', 1), ''), split_part(\"procuringEntity.address.locality\", ',', 1)))) = 'чернигов' THEN 'Чернігів' ELSE array_to_string(list_transform(string_split(lower(trim(coalesce(nullif(regexp_extract(\"procuringEntity.address.locality\", '(?i)(?:^|[\\s,])(?:м\\.|місто|с\\.|село|селище|смт)\\s*([^,]+)', 1), ''), split_part(\"procuringEntity.address.locality\", ',', 1)))), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') END AS city, sum(\"value.amount\") AS total FROM t_prozorro_war_damage_repair_tenders_active WHERE status = 'active.tendering' AND \"tenderPeriod.endDate\" >= timezone('UTC', now()) AND regexp_matches(lower(title), 'ремонт|відновлен|реконструкц|будівництв|відбудов') AND NOT regexp_matches(lower(title), 'поховання|смартфон') AND \"value.amount\" > 0 GROUP BY 1 HAVING city IS NOT NULL ORDER BY 2 DESC", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {"key": "city", "label": {"uk": "Місто", "en": "City"}},
+            {"key": "total", "label": {"uk": "Сума", "en": "Total"}, "format": "money", "unit": "₴"}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Які тендери на ремонт житла після обстрілів відкриті в Києві?", "en": "Which repair tenders for shelled homes are open in Kyiv?"},
+        {"uk": "Де служби відновлення шукають підрядників на ремонт доріг?", "en": "Where are restoration services looking for road contractors?"}
+      ]
+    },
+    {
+      "id": "realestate-recovery-projects",
+      "title": {"uk": "Державні інвестпроєкти", "en": "State investment projects"},
+      "summary": {"uk": "Що держава планує будувати і за скільки", "en": "What the state plans to build and for how much"},
+      "size": "m",
+      "sources": ["me-public-investment-portfolio"],
+      "headline": {
+        "sql": "SELECT sum(TRY_CAST(budgetTotalUah AS DOUBLE)) AS total FROM t_me_public_investment_portfolio WHERE TRY_CAST(budgetTotalUah AS DOUBLE) > 0 AND status IN ('Повне ТЕО', 'Інвестиційне ТЕО')", "as_of": "live",
+        "value": {"key": "total", "format": "money", "unit": "₴"},
+        "caption": {"uk": "Вартість проєктів з готовим ТЕО", "en": "Cost of projects with a full feasibility study"}
+      },
+      "blocks": [
+        {
+          "type": "stats",
+          "title": {"uk": "Портфель держінвестицій", "en": "Public investment pipeline"},
+          "note": {"uk": "Проєкти, які держава готує до фінансування", "en": "Projects the state is preparing to fund"},
+          "sql": "SELECT count(*) AS n, count(*) FILTER (WHERE status IN ('Повне ТЕО', 'Інвестиційне ТЕО')) AS ready_n, sum(TRY_CAST(budgetTotalUah AS DOUBLE)) FILTER (WHERE goal = 'Відбудова пошкодженого/зруйнованого') AS rebuild FROM t_me_public_investment_portfolio", "as_of": "live",
+          "fields": [
+            {"key": "n", "label": {"uk": "Проєктів у портфелі", "en": "Projects in the pipeline"}, "format": "number", "digits": 0},
+            {"key": "ready_n", "label": {"uk": "З готовим ТЕО", "en": "With a full feasibility study"}, "format": "number", "digits": 0},
+            {"key": "rebuild", "label": {"uk": "На відбудову зруйнованого", "en": "For rebuilding destroyed assets"}, "format": "money", "unit": "₴"}
+          ]
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Найбільші готові проєкти", "en": "Largest ready projects"},
+          "note": {
+            "uk": "З повним техніко-економічним обґрунтуванням",
+            "en": "With a full feasibility study"
+          },
+          "sql": "WITH z AS (SELECT CASE WHEN length(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2)) > 140 THEN regexp_replace(regexp_replace(left(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2), 140), '\\s+\\S*$', ''), '[\\s,;:(«\"–—-]+$', '') || '…' ELSE upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2) END AS title, CASE WHEN initiatorName ILIKE '%ЕНЕРГОАТОМ%' THEN 'Енергоатом' WHEN upper(initiatorName) LIKE 'МІНІСТЕРСТВО РОЗВИТКУ ГРОМАД%' THEN 'Мінрозвитку' WHEN upper(initiatorName) LIKE '%АГЕНТСТВО ВІДНОВЛЕННЯ ТА РОЗВИТКУ ІНФРАСТРУКТУРИ%' THEN 'Агентство відновлення' WHEN initiatorName ILIKE '%УКРАЇНСЬКА ЗАЛІЗНИЦЯ%' THEN 'Укрзалізниця' WHEN initiatorName ILIKE '%УКРГІДРОЕНЕРГО%' THEN 'Укргідроенерго' WHEN initiatorName ILIKE '%УКРЕНЕРГО%' THEN 'Укренерго' WHEN initiatorName ILIKE '%УКРНАФТА%' THEN 'Укрнафта' WHEN initiatorName ILIKE '%УКРГАЗВИДОБУВАННЯ%' THEN 'Укргазвидобування' WHEN initiatorName ILIKE '%УКРТРАНСГАЗ%' THEN 'Укртрансгаз' WHEN initiatorName ILIKE '%УКРАВТОГАЗ%' THEN 'Укравтогаз' WHEN initiatorName ILIKE '%НАФТОГАЗ БІОЕНЕРГІЯ%' THEN 'Нафтогаз Біоенергія' WHEN initiatorName ILIKE '%ОДЕСЬКА ТЕЦ%' THEN 'Одеська ТЕЦ' WHEN initiatorName ILIKE '%МИКОЛАЇВСЬКА ТЕПЛОЕЛЕКТРОЦЕНТРАЛЬ%' THEN 'Миколаївська ТЕЦ' WHEN initiatorName ILIKE '%ГРУПА УПРАВЛІННЯ ПРОЕКТАМИ ВІДНОВЛЕННЯ%' THEN 'Група управління проєктами відновлення' WHEN initiatorName ILIKE 'СЛУЖБА ВІДНОВЛЕННЯ%' AND regexp_matches(initiatorName, '(?i)\\s(у|в)\\s+\\S+\\s+ОБЛАСТІ') THEN 'Служба відновлення ' || lower(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 1)) || ' ' || upper(left(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 1)) || lower(substr(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 2)) || ' області' WHEN initiatorName = upper(initiatorName) THEN replace(upper(left(initiatorName, 1)) || lower(substr(initiatorName, 2)), ' україни', ' України') ELSE initiatorName END AS who, TRY_CAST(budgetTotalUah AS DOUBLE) AS budget, status, goal, CASE WHEN geography = 'Територія всієї України' THEN 'Уся Україна' WHEN regexp_matches(geography, '^[^,]+(ська|цька|зька)$') THEN geography || ' обл.' WHEN len(string_split(geography, ',')) BETWEEN 3 AND 4 THEN len(string_split(geography, ',')) || ' регіони' WHEN len(string_split(geography, ',')) >= 5 THEN len(string_split(geography, ',')) || ' регіонів' ELSE geography END AS geography FROM t_me_public_investment_portfolio WHERE projectName IS NOT NULL AND TRY_CAST(budgetTotalUah AS DOUBLE) > 0 AND status IN ('Повне ТЕО', 'Інвестиційне ТЕО')), y AS (SELECT regexp_replace(regexp_replace(title, '^Про[єе]кт\\s+', ''), '(^|[^а-яіїєґА-ЯІЇЄҐ])рф([^а-яіїєґА-ЯІЇЄҐ]|$)', '\\1РФ\\2', 'g') AS t0, who, budget, status, goal, geography FROM z), x AS (SELECT upper(left(t0, 1)) || substr(t0, 2) AS t, who, budget, status, goal, geography FROM y) SELECT regexp_replace(CASE WHEN length(t) > 100 THEN regexp_replace(regexp_replace(left(t, 100), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE t END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS title, who, budget, status, goal, geography FROM x ORDER BY budget DESC NULLS LAST", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "who",
+            "value": {"key": "budget", "format": "money", "unit": "₴"},
+            "badge": {
+              "key": "status",
+              "map": {
+                "Програма": {"uk": "Програма", "en": "Program"},
+                "Повне ТЕО": {"uk": "Повне ТЕО", "en": "Full feasibility study"},
+                "Попереднє ТЕО": {"uk": "Попереднє ТЕО", "en": "Pre-feasibility study"},
+                "Інвестиційне ТЕО": {"uk": "Інвестиційне ТЕО", "en": "Investment feasibility study"},
+                "Попереднє інвестиційне ТЕО": {"uk": "Попереднє інвест. ТЕО", "en": "Preliminary investment study"}
+              }
+            },
+            "meta": [{"key": "goal", "label": {"uk": "Мета", "en": "Goal"}}, {"key": "geography", "label": {"uk": "Де", "en": "Where"}}]
+          }
+        },
+        {
+          "type": "cards",
+          "title": {"uk": "Відбудова зруйнованого", "en": "Rebuilding what was destroyed"},
+          "sql": "WITH z AS (SELECT CASE WHEN length(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2)) > 140 THEN regexp_replace(regexp_replace(left(upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2), 140), '\\s+\\S*$', ''), '[\\s,;:(«\"–—-]+$', '') || '…' ELSE upper(left(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 1)) || substr(regexp_replace(regexp_replace(regexp_replace(regexp_replace(trim(projectName), '^Проект №\\s*\\d+\\s*[–—-]\\s*[0-9A-Z-]+\\s*', ''), '\\s+\\d{6}-[A-Z0-9]{6,}', '', 'g'), '[*.]+$', ''), '''{2,}', '\"', 'g'), 2) END AS title, CASE WHEN initiatorName ILIKE '%ЕНЕРГОАТОМ%' THEN 'Енергоатом' WHEN upper(initiatorName) LIKE 'МІНІСТЕРСТВО РОЗВИТКУ ГРОМАД%' THEN 'Мінрозвитку' WHEN upper(initiatorName) LIKE '%АГЕНТСТВО ВІДНОВЛЕННЯ ТА РОЗВИТКУ ІНФРАСТРУКТУРИ%' THEN 'Агентство відновлення' WHEN initiatorName ILIKE '%УКРАЇНСЬКА ЗАЛІЗНИЦЯ%' THEN 'Укрзалізниця' WHEN initiatorName ILIKE '%УКРГІДРОЕНЕРГО%' THEN 'Укргідроенерго' WHEN initiatorName ILIKE '%УКРЕНЕРГО%' THEN 'Укренерго' WHEN initiatorName ILIKE '%УКРНАФТА%' THEN 'Укрнафта' WHEN initiatorName ILIKE '%УКРГАЗВИДОБУВАННЯ%' THEN 'Укргазвидобування' WHEN initiatorName ILIKE '%УКРТРАНСГАЗ%' THEN 'Укртрансгаз' WHEN initiatorName ILIKE '%УКРАВТОГАЗ%' THEN 'Укравтогаз' WHEN initiatorName ILIKE '%НАФТОГАЗ БІОЕНЕРГІЯ%' THEN 'Нафтогаз Біоенергія' WHEN initiatorName ILIKE '%ОДЕСЬКА ТЕЦ%' THEN 'Одеська ТЕЦ' WHEN initiatorName ILIKE '%МИКОЛАЇВСЬКА ТЕПЛОЕЛЕКТРОЦЕНТРАЛЬ%' THEN 'Миколаївська ТЕЦ' WHEN initiatorName ILIKE '%ГРУПА УПРАВЛІННЯ ПРОЕКТАМИ ВІДНОВЛЕННЯ%' THEN 'Група управління проєктами відновлення' WHEN initiatorName ILIKE 'СЛУЖБА ВІДНОВЛЕННЯ%' AND regexp_matches(initiatorName, '(?i)\\s(у|в)\\s+\\S+\\s+ОБЛАСТІ') THEN 'Служба відновлення ' || lower(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 1)) || ' ' || upper(left(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 1)) || lower(substr(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 2)) || ' області' WHEN initiatorName = upper(initiatorName) THEN replace(upper(left(initiatorName, 1)) || lower(substr(initiatorName, 2)), ' україни', ' України') ELSE initiatorName END AS who, TRY_CAST(budgetTotalUah AS DOUBLE) AS budget, status, CASE WHEN geography = 'Територія всієї України' THEN 'Уся Україна' WHEN regexp_matches(geography, '^[^,]+(ська|цька|зька)$') THEN geography || ' обл.' WHEN len(string_split(geography, ',')) BETWEEN 3 AND 4 THEN len(string_split(geography, ',')) || ' регіони' WHEN len(string_split(geography, ',')) >= 5 THEN len(string_split(geography, ',')) || ' регіонів' ELSE geography END AS geography FROM t_me_public_investment_portfolio WHERE goal = 'Відбудова пошкодженого/зруйнованого' AND projectName IS NOT NULL), y AS (SELECT regexp_replace(regexp_replace(title, '^Про[єе]кт\\s+', ''), '(^|[^а-яіїєґА-ЯІЇЄҐ])рф([^а-яіїєґА-ЯІЇЄҐ]|$)', '\\1РФ\\2', 'g') AS t0, who, budget, status, geography FROM z), x AS (SELECT upper(left(t0, 1)) || substr(t0, 2) AS t, who, budget, status, geography FROM y) SELECT regexp_replace(CASE WHEN length(t) > 100 THEN regexp_replace(regexp_replace(left(t, 100), '\\s+\\S*$', ''), '[\\s,;:(«\"–—…-]+$', '') || '…' ELSE t END, '[\\s,;:(«\"–—-]*\\s(за|у|в|на|по|з|із|та|і|й|до|від|для|через|щодо|адресою|вул|м|с)\\.?…$', '…') AS title, who, budget, status, geography FROM x ORDER BY budget DESC NULLS LAST", "as_of": "live",
+          "limit": 6,
+          "card": {
+            "title": "title",
+            "subtitle": "who",
+            "value": {"key": "budget", "format": "money", "unit": "₴"},
+            "badge": {
+              "key": "status",
+              "map": {
+                "Програма": {"uk": "Програма", "en": "Program"},
+                "Повне ТЕО": {"uk": "Повне ТЕО", "en": "Full feasibility study"},
+                "Попереднє ТЕО": {"uk": "Попереднє ТЕО", "en": "Pre-feasibility study"},
+                "Інвестиційне ТЕО": {"uk": "Інвестиційне ТЕО", "en": "Investment feasibility study"},
+                "Попереднє інвестиційне ТЕО": {"uk": "Попереднє інвест. ТЕО", "en": "Preliminary investment study"}
+              }
+            },
+            "meta": [{"key": "geography", "label": {"uk": "Де", "en": "Where"}}]
+          }
+        },
+        {
+          "type": "bars",
+          "title": {"uk": "Хто замовник", "en": "Who is the client"},
+          "sql": "SELECT CASE WHEN initiatorName ILIKE '%ЕНЕРГОАТОМ%' THEN 'Енергоатом' WHEN upper(initiatorName) LIKE 'МІНІСТЕРСТВО РОЗВИТКУ ГРОМАД%' THEN 'Мінрозвитку' WHEN upper(initiatorName) LIKE '%АГЕНТСТВО ВІДНОВЛЕННЯ ТА РОЗВИТКУ ІНФРАСТРУКТУРИ%' THEN 'Агентство відновлення' WHEN initiatorName ILIKE '%УКРАЇНСЬКА ЗАЛІЗНИЦЯ%' THEN 'Укрзалізниця' WHEN initiatorName ILIKE '%УКРГІДРОЕНЕРГО%' THEN 'Укргідроенерго' WHEN initiatorName ILIKE '%УКРЕНЕРГО%' THEN 'Укренерго' WHEN initiatorName ILIKE '%УКРНАФТА%' THEN 'Укрнафта' WHEN initiatorName ILIKE '%УКРГАЗВИДОБУВАННЯ%' THEN 'Укргазвидобування' WHEN initiatorName ILIKE '%УКРТРАНСГАЗ%' THEN 'Укртрансгаз' WHEN initiatorName ILIKE '%УКРАВТОГАЗ%' THEN 'Укравтогаз' WHEN initiatorName ILIKE '%НАФТОГАЗ БІОЕНЕРГІЯ%' THEN 'Нафтогаз Біоенергія' WHEN initiatorName ILIKE '%ОДЕСЬКА ТЕЦ%' THEN 'Одеська ТЕЦ' WHEN initiatorName ILIKE '%МИКОЛАЇВСЬКА ТЕПЛОЕЛЕКТРОЦЕНТРАЛЬ%' THEN 'Миколаївська ТЕЦ' WHEN initiatorName ILIKE '%ГРУПА УПРАВЛІННЯ ПРОЕКТАМИ ВІДНОВЛЕННЯ%' THEN 'Група управління проєктами відновлення' WHEN initiatorName ILIKE 'СЛУЖБА ВІДНОВЛЕННЯ%' AND regexp_matches(initiatorName, '(?i)\\s(у|в)\\s+\\S+\\s+ОБЛАСТІ') THEN 'Служба відновлення ' || lower(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 1)) || ' ' || upper(left(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 1)) || lower(substr(regexp_extract(initiatorName, '(?i)\\s(у|в)\\s+(\\S+)\\s+ОБЛАСТІ', 2), 2)) || ' області' WHEN initiatorName = upper(initiatorName) THEN replace(upper(left(initiatorName, 1)) || lower(substr(initiatorName, 2)), ' україни', ' України') ELSE initiatorName END AS who, sum(TRY_CAST(budgetTotalUah AS DOUBLE)) AS total FROM t_me_public_investment_portfolio WHERE TRY_CAST(budgetTotalUah AS DOUBLE) > 0 AND status IN ('Повне ТЕО', 'Інвестиційне ТЕО') AND initiatorName IS NOT NULL GROUP BY initiatorName ORDER BY total DESC", "as_of": "live",
+          "limit": 8,
+          "fields": [
+            {"key": "who", "label": {"uk": "Ініціатор", "en": "Initiator"}},
+            {"key": "total", "label": {"uk": "Вартість", "en": "Cost"}, "format": "money", "unit": "₴"}
+          ]
+        },
+        {
+          "type": "table",
+          "title": {"uk": "На якій стадії", "en": "At what stage"},
+          "note": {"uk": "Чим ближче до повного ТЕО, тим ближче тендери", "en": "The closer to a full study, the closer the tenders"},
+          "sql": "SELECT status, count(*) AS n, median(TRY_CAST(budgetTotalUah AS DOUBLE)) / 1e9 AS typical FROM t_me_public_investment_portfolio WHERE status IS NOT NULL GROUP BY status ORDER BY CASE status WHEN 'Повне ТЕО' THEN 1 WHEN 'Інвестиційне ТЕО' THEN 2 WHEN 'Попереднє інвестиційне ТЕО' THEN 3 WHEN 'Попереднє ТЕО' THEN 4 ELSE 5 END", "as_of": "live",
+          "limit": 10,
+          "fields": [
+            {
+              "key": "status",
+              "label": {"uk": "Стадія", "en": "Stage"},
+              "map": {
+                "Програма": {"uk": "Програма", "en": "Program"},
+                "Повне ТЕО": {"uk": "Повне ТЕО", "en": "Full feasibility study"},
+                "Попереднє ТЕО": {"uk": "Попереднє ТЕО", "en": "Pre-feasibility study"},
+                "Інвестиційне ТЕО": {"uk": "Інвестиційне ТЕО", "en": "Investment feasibility study"},
+                "Попереднє інвестиційне ТЕО": {"uk": "Попереднє інвест. ТЕО", "en": "Preliminary investment study"}
+              }
+            },
+            {"key": "n", "label": {"uk": "Проєктів", "en": "Projects"}, "format": "number", "digits": 0},
+            {"key": "typical", "label": {"uk": "Типова вартість", "en": "Typical cost"}, "format": "money", "unit": "млрд ₴", "digits": 1}
+          ]
+        }
+      ],
+      "ask": [
+        {"uk": "Які проєкти відбудови готуються в Харківській області?", "en": "Which recovery projects are being prepared in Kharkiv region?"},
+        {"uk": "Які великі інфраструктурні проєкти вже мають повне ТЕО?", "en": "Which big infrastructure projects already have a full feasibility study?"}
+      ]
+    }
+  ]
+}

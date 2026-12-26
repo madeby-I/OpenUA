@@ -1,0 +1,33 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "objectid": 1,
+    "code1": "mb01_210",
+    "name": "Героїв Дніпра",
+    "globalid": "{4db72bbe-bf13-4692-be67-159457124c5c}",
+    "line": "Оболонсько-Теремківська",
+    "halls_cnt": 2,
+    "halls_open": 2,
+    "open_max": "05:25",
+    "close_min": "23:22",
+    "globalid_1": "{C35614AD-1A4F-4EFD-8CD5-C5B2CCFCEB76}"
+   }
+  },
+  {
+   "attributes": {
+    "objectid": 2,
+    "code1": "mb02_211",
+    "name": "Мінська",
+    "globalid": "{3dda7595-ff10-4eb9-a698-7b2b07c457ae}",
+    "line": "Оболонсько-Теремківська",
+    "halls_cnt": 2,
+    "halls_open": 2,
+    "open_max": "05:27",
+    "close_min": "23:24",
+    "globalid_1": "{FFA0C305-3326-4038-91D4-BCD405C75D09}"
+   }
+  }
+ ],
+ "exceededTransferLimit": false
+}

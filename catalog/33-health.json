@@ -1,0 +1,2813 @@
+[
+  {
+    "id": "nszu-pmg-contracted-providers",
+    "name": "NSZU — healthcare providers contracted under the medical guarantees program",
+    "name_uk": "НСЗУ — медзаклади з договором за програмою медичних гарантій",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "providers",
+    "website": "https://data.gov.ua/dataset/a1d554df-be4b-4d3f-8063-dd0db4d83ff5",
+    "docs_url": "https://data.gov.ua/dataset/a1d554df-be4b-4d3f-8063-dd0db4d83ff5/resource/c486c552-f377-49dc-bd94-13cf9f51ba0a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every clinic, hospital and private practice paid by the state (EDRPOU, ownership, region, head) — the master list of B2B customers for medical suppliers, medical software vendors and labs.",
+    "business_value_uk": "Усі клініки, лікарні й приватні практики, яким платить держава, — готовий список клієнтів для постачальників, МІС і лабораторій.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "providers",
+      "pmg",
+      "edrpou",
+      "hospitals",
+      "clinics"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a1d554df-be4b-4d3f-8063-dd0db4d83ff5",
+        "resource": {
+          "name_contains": "pmg_legal_entity_info"
+        }
+      },
+      "key": [
+        "legal_entity_id"
+      ]
+    },
+    "notes": "~3.4 MB CSV republished weekly; sibling resource pmg_legal_entity_divisions_info.csv is the per-address list (see nszu-pmg-provider-divisions).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "CASE WHEN property_type = 'ФОП' THEN 'ФОП ' || legal_entity_owner_name ELSE trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(legal_entity_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g')) END"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "CASE WHEN registration_area ILIKE 'М.%' THEN 'Київ' ELSE array_to_string(list_transform(string_split(lower(regexp_replace(registration_settlement, '\\s*\\(.*\\)$', '')), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ', ' || array_to_string(list_transform(string_split(lower(registration_area), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ' обл.' END"
+      },
+      "badge": {
+        "key": "care_type",
+        "label": {
+          "uk": "Вид допомоги",
+          "en": "Care type"
+        },
+        "format": "badge",
+        "map": {
+          "Первинна": {
+            "uk": "Первинна допомога",
+            "en": "Primary care"
+          },
+          "Спеціалізована": {
+            "uk": "Спеціалізована допомога",
+            "en": "Specialized care"
+          },
+          "Екстрена": {
+            "uk": "Екстрена допомога",
+            "en": "Emergency care"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "property_type",
+          "label": {
+            "uk": "Власність",
+            "en": "Ownership"
+          },
+          "map": {
+            "Комунальна": {
+              "uk": "Комунальна",
+              "en": "Municipal"
+            },
+            "Приватна (без ФОП)": {
+              "uk": "Приватна",
+              "en": "Private"
+            },
+            "ФОП": {
+              "uk": "ФОП",
+              "en": "Sole proprietor"
+            },
+            "Державна": {
+              "uk": "Державна",
+              "en": "State"
+            },
+            "Інші орг.-правові форми": {
+              "uk": "Інша",
+              "en": "Other"
+            }
+          }
+        },
+        {
+          "key": "head",
+          "expr": "CASE WHEN property_type <> 'ФОП' THEN legal_entity_owner_name END",
+          "label": {
+            "uk": "Керівник",
+            "en": "Head"
+          }
+        },
+        {
+          "key": "spromozhna_merezha_role",
+          "label": {
+            "uk": "Лікарня мережі",
+            "en": "Hospital network"
+          },
+          "map": {
+            "Надкластерний": {
+              "uk": "надкластерна",
+              "en": "supra-cluster"
+            },
+            "Кластерний": {
+              "uk": "кластерна",
+              "en": "cluster"
+            },
+            "Загальний": {
+              "uk": "загальна",
+              "en": "general"
+            },
+            "Не входить в спроможну мережу": {
+              "uk": "не входить",
+              "en": "not included"
+            }
+          }
+        }
+      ],
+      "link": {
+        "key": "site",
+        "expr": "CASE WHEN regexp_matches(trim(legal_entity_website), '^https?://') THEN trim(legal_entity_website) WHEN trim(legal_entity_website) NOT IN ('', 'null') THEN 'https://' || regexp_replace(trim(legal_entity_website), '^(?i)https?:?/*', '') END",
+        "format": "link"
+      },
+      "order_by": "CASE spromozhna_merezha_role WHEN 'Надкластерний' THEN 0 WHEN 'Кластерний' THEN 1 WHEN 'Загальний' THEN 2 ELSE 3 END ASC, legal_entity_name ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-pmg-provider-divisions",
+    "name": "NSZU — service locations (divisions) of contracted providers",
+    "name_uk": "НСЗУ — адреси підрозділів медзакладів",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "providers",
+    "website": "https://data.gov.ua/dataset/a1d554df-be4b-4d3f-8063-dd0db4d83ff5",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every physical site where state-funded care is delivered (address, type, coordinates) — map clinic density, find underserved communities, plan pharmacy or lab locations.",
+    "business_value_uk": "Кожна точка надання медпослуг з адресою й координатами — щільність клінік, недообслужені громади, місця для аптеки чи лабораторії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "providers",
+      "divisions",
+      "geo",
+      "addresses"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a1d554df-be4b-4d3f-8063-dd0db4d83ff5",
+        "resource": {
+          "name_contains": "pmg_legal_entity_divisions_info"
+        }
+      },
+      "key": [
+        "division_id"
+      ],
+      "transform": {
+        "drop": [
+          "location"
+        ]
+      }
+    },
+    "notes": "~8 MB CSV, one row per division (підрозділ).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "division_name",
+        "expr": "trim(regexp_replace(division_name, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "org",
+        "expr": "(SELECT max(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(p.legal_entity_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))) FROM t_nszu_pmg_contracted_providers p WHERE p.legal_entity_id = t_nszu_pmg_provider_divisions.legal_entity_id)",
+        "label": {
+          "uk": "Заклад",
+          "en": "Provider"
+        }
+      },
+      "badge": {
+        "key": "division_type",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "Амбулаторія": {
+            "uk": "Амбулаторія",
+            "en": "Outpatient clinic"
+          },
+          "ФАП": {
+            "uk": "Фельдшерсько-акушерський пункт",
+            "en": "Rural health post"
+          },
+          "Філія (інший відокремлений підрозділ)": {
+            "uk": "Філія",
+            "en": "Branch"
+          },
+          "Місце провадження діяльності": {
+            "uk": "Місце надання послуг",
+            "en": "Service location"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "replace(array_to_string(list_transform(string_split(regexp_replace(regexp_replace(residence_addresses, '^[^,]*область,\\s*([^,]*район,\\s*)?', ''), '^(?i)м\\.\\s*київ,\\s*', ''), ' '), lambda w: CASE WHEN regexp_matches(w, '^[А-ЯІЇЄҐ''’ʼ\\-]{4,},?$') THEN array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || lower(substr(p, 2))), '-') ELSE w END), ' '), ' ,', ',')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "area",
+          "expr": "CASE WHEN residence_area ILIKE 'М.%' OR residence_area ILIKE 'м.%' THEN 'Київ' ELSE array_to_string(list_transform(string_split(lower(residence_area), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ' обл.' END",
+          "label": {
+            "uk": "Область",
+            "en": "Region"
+          }
+        }
+      ],
+      "where": "division_name NOT ILIKE 'Місце надання послуг%' AND division_name NOT ILIKE 'Місце провадження%'",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-pmg-contracts",
+    "name": "NSZU — contracts signed under the medical guarantees program",
+    "name_uk": "НСЗУ — договори з медзакладами та суми за пакетами",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "public-contracts",
+    "website": "https://data.gov.ua/dataset/6da6e500-e3c0-4a6a-9cb1-764582b531ee",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which provider holds which NSZU service package (primary care, MRI, oncology, rehab…) with contract numbers and terms — see who is licensed and paid to deliver each service line.",
+    "business_value_uk": "Хто з надавачів має який пакет послуг НСЗУ, від первинки до МРТ і онкології, — видно, кому платять за кожен напрям.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "contracts",
+      "pmg",
+      "service-packages"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "6da6e500-e3c0-4a6a-9cb1-764582b531ee",
+        "resource": {
+          "name_contains": "pmg_contracts_info"
+        }
+      },
+      "key": [
+        "contract_number",
+        "package_id"
+      ]
+    },
+    "notes": "~11 MB CSV. Package-group reference: pmg_package_groups.csv; per-address package list: pmg_contracts_package_addresses.csv in the same dataset.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "package",
+        "expr": "(SELECT max(s.package_name) FROM t_nszu_pmg_service_packages s WHERE s.package_id = t_nszu_pmg_contracts.package_id)"
+      },
+      "subtitle": {
+        "key": "org",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(legal_entity_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Заклад",
+          "en": "Provider"
+        }
+      },
+      "value": {
+        "key": "package_contract_price",
+        "expr": "TRY_CAST(package_contract_price AS DOUBLE)",
+        "label": {
+          "uk": "Сума за пакетом",
+          "en": "Package amount"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "contract_date",
+        "label": {
+          "uk": "Укладено",
+          "en": "Signed"
+        },
+        "format": "date"
+      },
+      "meta": [
+        {
+          "key": "all_contract_price",
+          "expr": "nullif(TRY_CAST(all_contract_price AS DOUBLE), TRY_CAST(package_contract_price AS DOUBLE))",
+          "label": {
+            "uk": "Увесь договір",
+            "en": "Whole contract"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "contract_end_date",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "TRY_CAST(package_contract_price AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(package_contract_price AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-pmg-service-packages",
+    "name": "NSZU — service package groups of the medical guarantees program (reference)",
+    "name_uk": "НСЗУ — пакети медичних послуг і суми договорів",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "reference",
+    "website": "https://data.gov.ua/dataset/6da6e500-e3c0-4a6a-9cb1-764582b531ee",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Decodes package_id in NSZU contracts into service lines (primary care, oncology, MRI/CT, rehab, dentistry…) — needed to read who is paid for what.",
+    "business_value_uk": "Розшифровка пакетів у договорах НСЗУ на зрозумілі напрями: первинка, онкологія, МРТ, реабілітація, стоматологія.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (new PMG year) with weekly republish",
+    "tags": [
+      "nszu",
+      "pmg",
+      "service-packages",
+      "reference"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "6da6e500-e3c0-4a6a-9cb1-764582b531ee",
+        "resource": {
+          "name_contains": "pmg_package_groups"
+        }
+      }
+    },
+    "notes": "Tiny (~24 KB) lookup; join to nszu-pmg-contracts on package_id.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "package_name",
+        "expr": "trim(package_name)"
+      },
+      "subtitle": {
+        "key": "group_name",
+        "expr": "nullif(trim(group_name), trim(package_name))",
+        "label": {
+          "uk": "Група",
+          "en": "Group"
+        }
+      },
+      "value": {
+        "key": "providers",
+        "expr": "(SELECT count(*) FROM t_nszu_pmg_contracts k WHERE k.package_id = t_nszu_pmg_service_packages.package_id AND TRY_CAST(k.package_contract_price AS DOUBLE) > 0)",
+        "label": {
+          "uk": "закладів мають договір",
+          "en": "providers contracted"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "badge": {
+        "key": "group_type",
+        "label": {
+          "uk": "Вид",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "Первинна": {
+            "uk": "Первинна",
+            "en": "Primary"
+          },
+          "Екстрена": {
+            "uk": "Екстрена",
+            "en": "Emergency"
+          },
+          "Спеціалізована": {
+            "uk": "Спеціалізована",
+            "en": "Specialized"
+          },
+          "Реімбурсація": {
+            "uk": "Доступні ліки",
+            "en": "Affordable Medicines"
+          },
+          "COVID19": {
+            "uk": "COVID-19",
+            "en": "COVID-19"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "total",
+          "expr": "(SELECT sum(TRY_CAST(k.package_contract_price AS DOUBLE)) / 1e6 FROM t_nszu_pmg_contracts k WHERE k.package_id = t_nszu_pmg_service_packages.package_id)",
+          "label": {
+            "uk": "Сума договорів",
+            "en": "Contracts total"
+          },
+          "format": "number",
+          "unit": "млн ₴",
+          "digits": 0
+        }
+      ],
+      "order_by": "(SELECT count(*) FROM t_nszu_pmg_contracts k WHERE k.package_id = t_nszu_pmg_service_packages.package_id AND TRY_CAST(k.package_contract_price AS DOUBLE) > 0) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-primary-care-declarations-by-doctor",
+    "name": "NSZU — active primary-care declarations per doctor",
+    "name_uk": "НСЗУ — кількість декларацій у сімейних лікарів",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "primary-care",
+    "website": "https://data.gov.ua/dataset/a8228262-5576-4a14-beb8-789573573546",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many patients every family doctor, therapist and pediatrician has signed — the capitation revenue driver of every primary-care practice and a proxy for local patient demand.",
+    "business_value_uk": "Скільки пацієнтів підписали декларацію з кожним сімейним лікарем — головне джерело доходу первинки й показник місцевого попиту.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "declarations",
+      "primary-care",
+      "doctors",
+      "capitation"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a8228262-5576-4a14-beb8-789573573546",
+        "resource": {
+          "name_contains": "active_declarations_by_doctor"
+        }
+      },
+      "key": [
+        "legal_entity_id",
+        "party_temp_id",
+        "person_age_group"
+      ],
+      "max_records": 200000
+    },
+    "notes": "~6 MB CSV, one row per doctor x patient age group (more than 50k rows): the default OPENUA_MAX_RECORDS=50000 keeps only the first 50k; raise it to ingest the full file (recipe allows 200k). The age/gender breakdown (active_declarations_by_age_gender.csv, ~158 MB) is skipped for bandwidth.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "doctor",
+        "expr": "coalesce((SELECT max(d.party_name) FROM t_nszu_primary_care_doctors d WHERE d.party_temp_id = t_nszu_primary_care_declarations_by_doctor.party_temp_id), 'Лікар первинної допомоги')"
+      },
+      "subtitle": {
+        "key": "org",
+        "expr": "(SELECT max(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(p.legal_entity_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))) FROM t_nszu_pmg_contracted_providers p WHERE p.legal_entity_id = t_nszu_primary_care_declarations_by_doctor.legal_entity_id)",
+        "label": {
+          "uk": "Заклад",
+          "en": "Provider"
+        }
+      },
+      "value": {
+        "key": "count_declarations",
+        "expr": "TRY_CAST(count_declarations AS INT)",
+        "label": {
+          "uk": "декларацій",
+          "en": "declarations"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "badge": {
+        "key": "person_age_group",
+        "label": {
+          "uk": "Вік пацієнтів",
+          "en": "Patients' age"
+        },
+        "format": "badge",
+        "map": {
+          "y0-5": {
+            "uk": "діти до 6 років",
+            "en": "children under 6"
+          },
+          "y6-17": {
+            "uk": "діти 6–17 років",
+            "en": "children 6–17"
+          },
+          "y18-39": {
+            "uk": "18–39 років",
+            "en": "aged 18–39"
+          },
+          "y40-64": {
+            "uk": "40–64 роки",
+            "en": "aged 40–64"
+          },
+          "y65+": {
+            "uk": "65 років і старші",
+            "en": "aged 65+"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "speciality",
+          "expr": "(SELECT max(d.employee_speciality) FROM t_nszu_primary_care_doctors d WHERE d.party_temp_id = t_nszu_primary_care_declarations_by_doctor.party_temp_id)",
+          "label": {
+            "uk": "Спеціальність",
+            "en": "Specialty"
+          },
+          "map": {
+            "Педіатрія": {
+              "uk": "педіатр",
+              "en": "pediatrician"
+            },
+            "Загальна практика - сімейна медицина": {
+              "uk": "сімейний лікар",
+              "en": "family doctor"
+            },
+            "Терапія": {
+              "uk": "терапевт",
+              "en": "general practitioner"
+            },
+            "Внутрішні хвороби": {
+              "uk": "терапевт",
+              "en": "internist"
+            }
+          }
+        }
+      ],
+      "order_by": "TRY_CAST(count_declarations AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-primary-care-doctors",
+    "name": "NSZU — primary-care doctors registered with contracted providers",
+    "name_uk": "НСЗУ — лікарі первинної допомоги та місця прийому",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "primary-care",
+    "website": "https://data.gov.ua/dataset/a8228262-5576-4a14-beb8-789573573546",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The national roster of family doctors, therapists and pediatricians by provider and specialty — recruiting, workforce gaps by region and target lists for pharma sales reps.",
+    "business_value_uk": "Національний список сімейних лікарів, терапевтів і педіатрів — для рекрутингу, пошуку кадрових дефіцитів і роботи медпредставників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "doctors",
+      "primary-care",
+      "workforce"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "a8228262-5576-4a14-beb8-789573573546",
+        "resource": {
+          "name_contains": "pmg_all_pmd_doctor_info"
+        }
+      },
+      "key": [
+        "legal_entity_id",
+        "division_id",
+        "party_temp_id",
+        "employee_speciality"
+      ]
+    },
+    "notes": "~5 MB CSV.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "org",
+        "expr": "(SELECT max(trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(p.legal_entity_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))) FROM t_nszu_pmg_contracted_providers p WHERE p.legal_entity_id = t_nszu_primary_care_doctors.legal_entity_id)",
+        "label": {
+          "uk": "Заклад",
+          "en": "Provider"
+        }
+      },
+      "badge": {
+        "key": "employee_speciality",
+        "label": {
+          "uk": "Спеціальність",
+          "en": "Specialty"
+        },
+        "format": "badge",
+        "map": {
+          "Педіатрія": {
+            "uk": "Педіатр",
+            "en": "Pediatrician"
+          },
+          "Загальна практика - сімейна медицина": {
+            "uk": "Сімейний лікар",
+            "en": "Family doctor"
+          },
+          "Терапія": {
+            "uk": "Терапевт",
+            "en": "General practitioner"
+          },
+          "Внутрішні хвороби": {
+            "uk": "Терапевт",
+            "en": "Internist"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "division",
+          "expr": "(SELECT max(v.division_name) FROM t_nszu_pmg_provider_divisions v WHERE CAST(v.division_id AS VARCHAR) = t_nszu_primary_care_doctors.division_id)",
+          "label": {
+            "uk": "Місце прийому",
+            "en": "Practice"
+          }
+        },
+        {
+          "key": "place",
+          "expr": "(SELECT max(array_to_string(list_transform(string_split(lower(v.residence_settlement), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ')) FROM t_nszu_pmg_provider_divisions v WHERE CAST(v.division_id AS VARCHAR) = t_nszu_primary_care_doctors.division_id)",
+          "label": {
+            "uk": "Населений пункт",
+            "en": "Town"
+          }
+        }
+      ],
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-eprescriptions-redeemed-current-year",
+    "name": "NSZU — redeemed e-prescriptions under 'Affordable Medicines' (current year)",
+    "name_uk": "НСЗУ — погашені рецепти «Доступні ліки»",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "pharma-demand",
+    "website": "https://data.gov.ua/dataset/5334586c-5bd1-4e24-9c14-9ba826cc9fa1",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How many reimbursed Affordable Medicines prescriptions were filled each month, by disease group, care site and hromada — the sell-out pulse for generic drug makers and pharmacy chains.",
+    "business_value_uk": "Скільки рецептів «Доступних ліків» погашено щомісяця за групами хвороб і громадами — пульс продажів для виробників генериків і аптек.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "e-prescriptions",
+      "reimbursement",
+      "dispensing",
+      "sell-out"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "5334586c-5bd1-4e24-9c14-9ba826cc9fa1",
+        "resource": {
+          "format": "csv, zip",
+          "index": -1
+        }
+      },
+      "max_records": 200000,
+      "key": [
+        "legal_entity_id",
+        "division_id",
+        "date_period",
+        "innms_group"
+      ]
+    },
+    "notes": "Aggregated counts (count_prescription) by legal entity, division, month (date_period) and disease group (innms_group). One file per year appended chronologically (2019–2024 plain CSV up to 163 MB; 2025+ zipped); index -1 of format 'csv, zip' = current year (~5.7 MB zip). The default 50k-record cap may truncate the year; raise OPENUA_MAX_RECORDS for all rows.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "innms_group"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "array_to_string(list_transform(string_split(lower(division_settlement), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ', ' || CASE WHEN division_area ILIKE 'М.%' OR division_area ILIKE 'м.%' THEN 'Київ' ELSE array_to_string(list_transform(string_split(lower(division_area), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ' обл.' END"
+      },
+      "value": {
+        "key": "count_prescription",
+        "expr": "TRY_CAST(count_prescription AS INT)",
+        "label": {
+          "uk": "рецептів погашено",
+          "en": "prescriptions redeemed"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "month",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(date_period, '-', 2) AS INT)] || ' ' || split_part(date_period, '-', 1)",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "TRY_CAST(count_prescription AS INT) > 0",
+      "order_by": "date_period DESC, TRY_CAST(count_prescription AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-eprescriptions-issued-current-year",
+    "name": "NSZU — issued e-prescriptions under 'Affordable Medicines' (current year)",
+    "name_uk": "НСЗУ — виписані рецепти «Доступні ліки»",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "pharma-demand",
+    "website": "https://data.gov.ua/dataset/9980a894-67c5-4da6-a0fc-1bab6c764cbf",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Monthly counts of issued Affordable Medicines prescriptions by active ingredient (INN), diagnosis, prescribing facility, hromada, and patient age and sex — the prescribing demand that precedes pharmacy sales.",
+    "business_value_uk": "Виписані рецепти «Доступних ліків» за МНН, діагнозом, закладом, громадою, віком і статтю — попит, що передує продажам в аптеках.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "nszu",
+      "e-prescriptions",
+      "reimbursement",
+      "prescribing"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "9980a894-67c5-4da6-a0fc-1bab6c764cbf",
+        "resource": {
+          "format": "csv, zip",
+          "index": -1
+        }
+      },
+      "max_records": 50000,
+      "key": [
+        "legal_entity_id",
+        "division_settlement_koatuu",
+        "date_period",
+        "innms_groups",
+        "innms_name",
+        "patient_age_group",
+        "patient_gender"
+      ]
+    },
+    "notes": "Current-year zip is ~35 MB compressed (several hundred MB unzipped); fetch took ~22 s from a US host (2026-09-26). Rows are ordered by month, so the default 50k cap keeps only the first month (verified 2026-09-26: all 50k rows are date_period 2026-01) — treat as a January sample unless OPENUA_MAX_RECORDS is raised well above 50k.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "innms_name"
+      },
+      "subtitle": {
+        "key": "place",
+        "expr": "array_to_string(list_transform(string_split(lower(division_settlement), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ', ' || CASE WHEN division_area ILIKE 'М.%' OR division_area ILIKE 'м.%' THEN 'Київ' ELSE array_to_string(list_transform(string_split(lower(division_area), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ' обл.' END"
+      },
+      "value": {
+        "key": "count_prescription",
+        "expr": "TRY_CAST(count_prescription AS INT)",
+        "label": {
+          "uk": "рецептів виписано",
+          "en": "prescriptions issued"
+        },
+        "format": "number",
+        "digits": 0
+      },
+      "meta": [
+        {
+          "key": "innms_groups",
+          "label": {
+            "uk": "Група",
+            "en": "Group"
+          }
+        },
+        {
+          "key": "patients",
+          "expr": "CASE patient_gender WHEN 'Жіноча' THEN 'жінки' WHEN 'Чоловіча' THEN 'чоловіки' ELSE 'усі' END || ', ' || CASE patient_age_group WHEN 'y00-05' THEN 'до 6 років' WHEN 'y06-17' THEN '6–17 років' WHEN 'y18-39' THEN '18–39 років' WHEN 'y40-64' THEN '40–64 роки' WHEN 'y65+' THEN '65+ років' ELSE 'різного віку' END",
+          "label": {
+            "uk": "Пацієнти",
+            "en": "Patients"
+          }
+        },
+        {
+          "key": "month",
+          "expr": "['січень','лютий','березень','квітень','травень','червень','липень','серпень','вересень','жовтень','листопад','грудень'][TRY_CAST(split_part(date_period, '-', 2) AS INT)] || ' ' || split_part(date_period, '-', 1)",
+          "label": {
+            "uk": "Місяць",
+            "en": "Month"
+          }
+        }
+      ],
+      "where": "TRY_CAST(count_prescription AS INT) > 0",
+      "order_by": "date_period DESC, TRY_CAST(count_prescription AS INT) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "nszu-provider-financial-reports",
+    "name": "NSZU — hospital purchases of medicines, devices and supplies (provider financial reports, H1 2026)",
+    "name_uk": "НСЗУ — закупівлі лікарень: ліки, медвироби, обладнання",
+    "publisher": "National Health Service of Ukraine (NSZU) via data.gov.ua",
+    "publisher_uk": "Національна служба здоров'я України",
+    "category": "health",
+    "subcategory": "provider-finance",
+    "website": "https://data.gov.ua/dataset/036cf661-daeb-4434-8b4e-cd249dbc45d4",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "How much every public hospital spent on medicines, oxygen, blood, equipment, disinfectants and capital investment this half-year — assess a client before the first meeting.",
+    "business_value_uk": "Скільки кожна державна лікарня витратила на ліки, кисень, кров, обладнання й дезінфекцію — оцініть клієнта ще до зустрічі.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "quarterly",
+    "tags": [
+      "nszu",
+      "hospital-finance",
+      "revenue",
+      "expenses"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "036cf661-daeb-4434-8b4e-cd249dbc45d4",
+        "resource": {
+          "name_contains": "oprubutkuvannia_6m_2026"
+        }
+      },
+      "header_row": 2,
+      "key": [
+        "Код ЄДРПОУ"
+      ]
+    },
+    "notes": "Pinned to the acquisitions table (придбання/оприбуткування: medicines, oxygen, blood, devices, disinfectants, food, capex per hospital) for H1 2026 — the order of files inside each quarterly batch varies, so index -1 is not stable. Roll name_contains forward each quarter (9m_2026, 12m_2026 …). Other tables in the batch: nadkhodzhennia (revenue), vutratu_b_u (budget spend), fop (payroll), balans (~58 MB). Amounts are text with spaces and commas ('1 609,10', thousand UAH). '-' means zero; cast with TRY_CAST(replace(replace(x,' ',''),',','.') AS DOUBLE).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "org",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"Назва КНП\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "region",
+        "expr": "CASE WHEN \"Область\" ILIKE 'М.%' OR \"Область\" ILIKE 'м.%' THEN 'Київ' ELSE array_to_string(list_transform(string_split(lower(\"Область\"), ' '), lambda w: array_to_string(list_transform(string_split(w, '-'), lambda p: upper(left(p, 1)) || substr(p, 2)), '-')), ' ') || ' обл.' END"
+      },
+      "value": {
+        "key": "total",
+        "expr": "TRY_CAST(replace(regexp_replace(\"1. Всього придбання, оприбуткування*\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) * 1000",
+        "label": {
+          "uk": "закуплено за звітний період",
+          "en": "purchased in the period"
+        },
+        "format": "number",
+        "unit": "₴",
+        "digits": 0
+      },
+      "badge": {
+        "key": "Звіт валідовано?",
+        "expr": "\"Звіт валідовано?\"",
+        "label": {
+          "uk": "Звіт",
+          "en": "Report"
+        },
+        "format": "badge",
+        "map": {
+          "Валідовано": {
+            "uk": "Звіт перевірено",
+            "en": "Report validated"
+          },
+          "Не валідовано": {
+            "uk": "Не перевірено",
+            "en": "Not validated"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "drugs",
+          "expr": "TRY_CAST(replace(regexp_replace(\"1.1. Лікарські засоби (крім кисню)\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) * 1000",
+          "label": {
+            "uk": "Ліки",
+            "en": "Medicines"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "devices",
+          "expr": "TRY_CAST(replace(regexp_replace(\"1.4. Вироби медичного призначення та допоміжні засоби слуху, зору, руху, засоби протезування для кардіології, ендопротезів, інші протези тощо\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) * 1000",
+          "label": {
+            "uk": "Медвироби",
+            "en": "Medical devices"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        },
+        {
+          "key": "capex",
+          "expr": "TRY_CAST(replace(regexp_replace(\"6. Капітальні інвестиції\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) * 1000",
+          "label": {
+            "uk": "Капітальні інвестиції",
+            "en": "Capital investment"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 0
+        }
+      ],
+      "where": "TRY_CAST(replace(regexp_replace(\"1. Всього придбання, оприбуткування*\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) > 0",
+      "order_by": "TRY_CAST(replace(regexp_replace(\"1. Всього придбання, оприбуткування*\", '[^0-9,.\\-]', '', 'g'), ',', '.') AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "moz-disinfectants-registry",
+    "name": "MOZ — State register of disinfectants",
+    "name_uk": "МОЗ — реєстр дезінфекційних засобів",
+    "publisher": "Ministry of Health of Ukraine (MOZ) via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "regulatory",
+    "website": "https://data.gov.ua/dataset/reestr_dezzasobiv_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which disinfectants are legally registered (brand, maker, registration term) — a mandatory check for hotels and restaurants (HoReCa), clinics, cleaning companies and importers before buying or selling.",
+    "business_value_uk": "Які дезінфекційні засоби офіційно зареєстровані й до коли — обов'язкова перевірка для HoReCa, клінік, клінінгу та імпортерів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "several times a quarter",
+    "tags": [
+      "moz",
+      "disinfectants",
+      "registry",
+      "horeca",
+      "cleaning"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "reestr_dezzasobiv_moz",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 2,
+      "key": [
+        "reg_no_year"
+      ],
+      "transform": {
+        "drop": [
+          "col_9"
+        ],
+        "rename": {
+          "№/рік реєстрації": "reg_no_year",
+          "Назва засобу, вміст діючих речовин": "product_and_active_substances",
+          "Назва заявника продукції, країна, місцезнаходження": "applicant",
+          "Назва виробника продукції, країна, місцезнаходження": "manufacturer",
+          "Об'єкти застосування": "scope_of_use",
+          "Номер свідоцтва про державну реєстрацію дезінфекційного засобу і дата видачі *": "registration_order",
+          "Термін дії                         до": "valid_until",
+          "Установа, заклад державної санітарно-епідеміологічної служби (експерт-на комісія), яка видала висновок державної санітарно-епідеміологічної експертизи": "expert_opinion_issuer"
+        }
+      }
+    },
+    "notes": "Each update is a new dated XLSX appended to the dataset; index -1 = newest.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "product",
+        "expr": "trim(regexp_replace(regexp_replace(product_and_active_substances, '(?s)\\s*\\(\\s*(діюч|д\\.р\\.).*$', ''), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "manufacturer",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(manufacturer, '(?is)[\\s,.;]*код\\s*[–—:-]?\\s*\\d.*$', ''), '(?i)^виробник\\s*№?\\s*\\d*\\s*:\\s*', ''), '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Виробник",
+          "en": "Manufacturer"
+        }
+      },
+      "date": {
+        "key": "registered",
+        "expr": "CAST(TRY_STRPTIME(regexp_extract(registration_order, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') AS DATE)",
+        "label": {
+          "uk": "Зареєстровано",
+          "en": "Registered"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN coalesce(TRY_CAST(valid_until AS DATE), CAST(TRY_STRPTIME(regexp_extract(registration_order, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') + INTERVAL 5 YEAR AS DATE)) >= current_date THEN 'valid' ELSE 'expired' END",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "valid": {
+            "uk": "Реєстрація чинна",
+            "en": "Registration valid"
+          },
+          "expired": {
+            "uk": "Строк реєстрації минув",
+            "en": "Registration expired"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "valid_until",
+          "expr": "coalesce(TRY_CAST(valid_until AS DATE), CAST(TRY_STRPTIME(regexp_extract(registration_order, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') + INTERVAL 5 YEAR AS DATE))",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "substance",
+          "expr": "regexp_replace(CASE WHEN TRY_CAST(valid_until AS TIMESTAMP) IS NOT NULL THEN nullif(trim(regexp_extract(product_and_active_substances, '\\((?:діюч[^:]*:?|д\\.р\\.:?)\\s*([^)]*)', 1)), '') ELSE CASE WHEN length(trim(applicant)) > 90 THEN rtrim(left(trim(applicant), 89)) || '…' ELSE trim(applicant) END END, '\\s+', ' ', 'g')",
+          "label": {
+            "uk": "Діюча речовина",
+            "en": "Active substance"
+          }
+        },
+        {
+          "key": "scope",
+          "expr": "CASE WHEN TRY_CAST(valid_until AS TIMESTAMP) IS NOT NULL THEN CASE WHEN length(trim(scope_of_use)) > 110 THEN rtrim(left(trim(scope_of_use), 109)) || '…' ELSE trim(scope_of_use) END END",
+          "label": {
+            "uk": "Де застосовують",
+            "en": "Used in"
+          }
+        }
+      ],
+      "where": "valid_until IS NOT NULL AND valid_until NOT ILIKE 'Строк дії%' AND product_and_active_substances NOT ILIKE 'Торговельна назва%'",
+      "order_by": "TRY_STRPTIME(regexp_extract(registration_order, '(\\d{2}\\.\\d{2}\\.\\d{4})', 1), '%d.%m.%Y') DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "moz-essential-medicines-list",
+    "name": "MOZ — National list of essential medicines",
+    "name_uk": "МОЗ — Національний перелік основних лікарських засобів",
+    "publisher": "Ministry of Health of Ukraine (MOZ) via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "pharma",
+    "website": "https://data.gov.ua/dataset/nacperelic_likarskyh_zasobiv_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The medicines every public hospital must stock and may buy with budget money — the core demand list for hospital suppliers.",
+    "business_value_uk": "Ліки, які кожна державна лікарня мусить мати й може купувати за бюджетні кошти, — базовий список попиту для постачальників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "moz",
+      "essential-medicines",
+      "hospital",
+      "inn"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "nacperelic_likarskyh_zasobiv_moz",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 3,
+      "transform": {
+        "rename": {
+          "Клас, група, підгрупа, міжнародна непатентована назва (МНН) українською та англійською мовами": "class_or_inn",
+          "Форма випуску, доза лікарського засобу": "form_and_dose"
+        }
+      }
+    },
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "class_or_inn",
+        "expr": "trim(regexp_replace(class_or_inn, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Лікарський засіб",
+          "en": "Medicine"
+        }
+      },
+      "meta": [
+        {
+          "key": "form_and_dose",
+          "expr": "CASE WHEN length(trim(regexp_replace(form_and_dose, '\\s+', ' ', 'g'))) > 120 THEN rtrim(left(trim(regexp_replace(form_and_dose, '\\s+', ' ', 'g')), 119)) || '…' ELSE trim(regexp_replace(form_and_dose, '\\s+', ' ', 'g')) END",
+          "label": {
+            "uk": "Форма та дозування",
+            "en": "Form and dose"
+          }
+        }
+      ],
+      "where": "class_or_inn IS NOT NULL AND form_and_dose IS NOT NULL",
+      "limit": 12
+    }
+  },
+  {
+    "id": "moz-reimbursable-medical-devices-list",
+    "name": "MOZ — list of medical devices reimbursed under the state guarantees program",
+    "name_uk": "МОЗ — медвироби з державним відшкодуванням",
+    "publisher": "Ministry of Health of Ukraine (MOZ) via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "pharma",
+    "website": "https://data.gov.ua/dataset/perelikiv_",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which device types (test strips, needles, glucometers…) the state reimburses — the demand list for device importers and pharmacies.",
+    "business_value_uk": "Медвироби, які держава відшкодовує: тест-смужки, голки, глюкометри — список попиту для імпортерів та аптек.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "per MOZ order",
+    "tags": [
+      "moz",
+      "reimbursement",
+      "medical-devices"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "perelikiv_",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 5,
+      "transform": {
+        "drop": [
+          "col_1"
+        ],
+        "rename": {
+          "1": "row_no",
+          "2": "device_group",
+          "3": "form",
+          "4": "manufacturer",
+          "5": "description",
+          "6": "conformity_documents",
+          "7": "nk024_code",
+          "8": "wholesale_price_per_pack_uah",
+          "9": "retail_price_per_pack_uah",
+          "10": "reimbursement_per_pack_uah",
+          "11": "copay_per_pack_uah"
+        }
+      }
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "description",
+        "expr": "trim(regexp_replace(description, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "manufacturer",
+        "expr": "trim(regexp_replace(manufacturer, '\\s+,', ',', 'g'))",
+        "label": {
+          "uk": "Виробник",
+          "en": "Manufacturer"
+        }
+      },
+      "value": {
+        "key": "retail_price_per_pack_uah",
+        "label": {
+          "uk": "Роздрібна ціна",
+          "en": "Retail price"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 2
+      },
+      "meta": [
+        {
+          "key": "reimbursement_per_pack_uah",
+          "label": {
+            "uk": "Відшкодовує держава",
+            "en": "Reimbursed"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        },
+        {
+          "key": "copay_per_pack_uah",
+          "label": {
+            "uk": "Доплата пацієнта",
+            "en": "Patient pays"
+          },
+          "format": "money",
+          "unit": "₴",
+          "digits": 2
+        }
+      ],
+      "where": "description IS NOT NULL AND retail_price_per_pack_uah > 0",
+      "order_by": "reimbursement_per_pack_uah DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "moz-otc-advertising-ban-list",
+    "name": "MOZ — OTC medicines banned from advertising",
+    "name_uk": "МОЗ — безрецептурні ліки, які заборонено рекламувати",
+    "publisher": "Ministry of Health of Ukraine (MOZ) via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "regulatory",
+    "website": "https://data.gov.ua/dataset/perelic_likarskyh_zasobiv_reklama_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "OTC products that may not be advertised — media buyers, agencies and pharma marketers must screen campaigns against it.",
+    "business_value_uk": "Безрецептурні препарати, які не можна рекламувати, — медіабаєри, агенції та фармамаркетологи мають звіряти з ним кампанії.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (per MOZ order)",
+    "tags": [
+      "moz",
+      "advertising",
+      "otc",
+      "compliance",
+      "marketing"
+    ],
+    "notes": "Merged cells: a product with several pack forms spans several rows; continuation rows carry only the form column.",
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "perelic_likarskyh_zasobiv_reklama_moz",
+        "resource": {
+          "format": "xlsx",
+          "index": -1
+        }
+      },
+      "header_row": 1,
+      "transform": {
+        "rename": {
+          "№": "row_no",
+          "Торговельна назва": "trade_name",
+          "Міжнародна непатентована назва": "inn",
+          "Форма випуску": "form",
+          "Критерії, що застосовано при включенні лікарського засобу**": "inclusion_criterion"
+        }
+      }
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "trade_name",
+        "expr": "trim(trade_name)"
+      },
+      "subtitle": {
+        "key": "inn",
+        "label": {
+          "uk": "Діюча речовина",
+          "en": "Active substance"
+        },
+        "map": {
+          "Comb drug": {
+            "uk": "Комбінований препарат",
+            "en": "Combination drug"
+          }
+        }
+      },
+      "badge": {
+        "key": "ban",
+        "expr": "'ban'",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "ban": {
+            "uk": "Рекламу заборонено",
+            "en": "Advertising banned"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "form",
+          "expr": "CASE WHEN length(trim(split_part(form, ';', 1))) > 110 THEN rtrim(left(trim(split_part(form, ';', 1)), 109)) || '…' ELSE trim(split_part(form, ';', 1)) END",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        }
+      ],
+      "where": "trade_name IS NOT NULL AND trim(trade_name) <> ''",
+      "limit": 12
+    }
+  },
+  {
+    "id": "moz-medical-device-harmonised-standards",
+    "name": "MOZ — national standards giving presumption of conformity for medical devices",
+    "name_uk": "МОЗ — стандарти для медичних виробів",
+    "publisher": "Ministry of Health of Ukraine (MOZ) via data.gov.ua",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "regulatory",
+    "website": "https://data.gov.ua/dataset/nacstandarty_moz",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "The DSTU/EN standards a medical device must meet to be placed on the Ukrainian market — the checklist for importers and makers preparing conformity assessment.",
+    "business_value_uk": "Стандарти ДСТУ/EN, яким має відповідати медвиріб для виходу на ринок України, — чекліст для імпортерів і виробників.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "moz",
+      "medical-devices",
+      "standards",
+      "conformity"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "nacstandarty_moz",
+        "resource": {
+          "name_contains": "perelik-753"
+        }
+      },
+      "transform": {
+        "rename": {
+          "col_1": "row_no",
+          "col_2": "dstu_standard",
+          "col_3": "title",
+          "col_4": "en_harmonised_standard",
+          "col_5": "ojeu_first_publication_excel_date",
+          "col_6": "superseded_en_standard",
+          "col_7": "superseded_presumption_end_excel_date"
+        },
+        "drop": [
+          "col_8",
+          "col_9"
+        ]
+      }
+    },
+    "notes": "Three lists in the dataset: 753 (medical devices), 754 (in-vitro diagnostics), 755 (active implantables); swap name_contains for the others. The first three records are the order's title block and the header row (row_no is not numeric there); filter with TRY_CAST(row_no AS INT) IS NOT NULL. Dates are Excel serial numbers.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(regexp_replace(title, '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "dstu",
+        "expr": "trim(regexp_replace(regexp_replace(dstu_standard, '-\\s*\\n\\s*', '-', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Національний стандарт",
+          "en": "National standard"
+        }
+      },
+      "meta": [
+        {
+          "key": "en",
+          "expr": "trim(regexp_replace(regexp_replace(en_harmonised_standard, '-\\s*\\n\\s*', '-', 'g'), '\\s+', ' ', 'g'))",
+          "label": {
+            "uk": "Європейський відповідник",
+            "en": "European standard"
+          }
+        },
+        {
+          "key": "published",
+          "expr": "DATE '1899-12-30' + TRY_CAST(ojeu_first_publication_excel_date AS INT)",
+          "label": {
+            "uk": "Опубліковано в ЄС",
+            "en": "Published in the EU"
+          },
+          "format": "date"
+        }
+      ],
+      "where": "TRY_CAST(row_no AS INT) IS NOT NULL AND title IS NOT NULL",
+      "order_by": "TRY_CAST(ojeu_first_publication_excel_date AS INT) DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dls-drug-circulation-bans",
+    "name": "DLS — orders banning circulation of medicines (batches and products)",
+    "name_uk": "Держлікслужба — заборонені до продажу ліки та серії",
+    "publisher": "State Service of Ukraine on Medicines and Drugs Control (DLS) via data.gov.ua",
+    "publisher_uk": "Держлікслужба",
+    "category": "health",
+    "subcategory": "drug-safety",
+    "website": "https://data.gov.ua/dataset/ec6d7db1-39d9-406a-8729-04950c7eea74",
+    "docs_url": "https://www.dls.gov.ua/",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every banned or recalled drug batch (product, series, manufacturer, reason, date) — pharmacies and distributors must pull stock the same day or face fines.",
+    "business_value_uk": "Кожна заборонена чи відкликана серія ліків із причиною та датою — аптеки й дистриб'ютори мають зняти її з продажу того ж дня.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly dump (orders issued daily)",
+    "tags": [
+      "dls",
+      "recalls",
+      "bans",
+      "drug-safety",
+      "compliance"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "ec6d7db1-39d9-406a-8729-04950c7eea74",
+        "resource": {
+          "format": "csv",
+          "index": -1
+        }
+      }
+    },
+    "notes": "Single register.csv (~0.8 MB) replaced in place.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "medicineName",
+        "expr": "trim(regexp_replace(\"medicineName\", '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "maker",
+        "expr": "concat_ws(', ', nullif(trim(regexp_replace(regexp_replace(regexp_replace(\"manufacturerName\", '\\s*\\([^)]{30,}\\)', '', 'g'), '\\s*\\([^)]*$', ''), '\\s+', ' ', 'g')), 'null'), nullif(trim(country), 'null'))",
+        "label": {
+          "uk": "Виробник",
+          "en": "Manufacturer"
+        }
+      },
+      "date": {
+        "key": "documentDate",
+        "label": {
+          "uk": "Дата розпорядження",
+          "en": "Order date"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "documentType",
+        "expr": "regexp_replace(trim(\"documentType\"), '\\s+', ' ', 'g')",
+        "label": {
+          "uk": "Рішення",
+          "en": "Decision"
+        },
+        "format": "badge",
+        "map": {
+          "постійна заборона": {
+            "uk": "Заборона обігу",
+            "en": "Permanent ban"
+          },
+          "тимчасова заборона": {
+            "uk": "Тимчасова заборона",
+            "en": "Temporary ban"
+          },
+          "скасування тимчасової заборони": {
+            "uk": "Тимчасову заборону скасовано",
+            "en": "Temporary ban lifted"
+          },
+          "скасування постійної заборони": {
+            "uk": "Заборону скасовано",
+            "en": "Ban lifted"
+          },
+          "часткове скасування": {
+            "uk": "Заборону частково скасовано",
+            "en": "Ban partly lifted"
+          },
+          "доповнення до документу": {
+            "uk": "Доповнення до рішення",
+            "en": "Amendment"
+          },
+          "інформаційний лист": {
+            "uk": "Інформаційний лист",
+            "en": "Information letter"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "dosageForm",
+          "expr": "CASE WHEN length(trim(regexp_replace(\"dosageForm\", '\\s+', ' ', 'g'))) > 90 THEN rtrim(left(trim(regexp_replace(\"dosageForm\", '\\s+', ' ', 'g')), 89)) || '…' ELSE trim(regexp_replace(\"dosageForm\", '\\s+', ' ', 'g')) END",
+          "label": {
+            "uk": "Форма",
+            "en": "Form"
+          }
+        },
+        {
+          "key": "batchNumber",
+          "expr": "nullif(trim(\"batchNumber\"), 'null')",
+          "label": {
+            "uk": "Серія",
+            "en": "Batch"
+          }
+        }
+      ],
+      "where": "\"medicineName\" IS NOT NULL AND \"medicineName\" <> 'null'",
+      "order_by": "\"documentDate\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dls-controlled-substances-licensees",
+    "name": "DLS — license register for narcotic drugs, psychotropics and precursors",
+    "name_uk": "Держлікслужба — ліцензії на обіг наркотичних і психотропних засобів",
+    "publisher": "State Service of Ukraine on Medicines and Drugs Control (DLS) via data.gov.ua",
+    "publisher_uk": "Держлікслужба",
+    "category": "health",
+    "subcategory": "licences",
+    "website": "https://data.gov.ua/dataset/78786206-1186-4993-9d7e-ce7deedbdb6a",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Which companies, pharmacies, hospitals and labs hold a license to handle narcotics, psychotropics or precursors (activities, substance lists, license dates, EDRPOU) — counterparty check for distributors of analgesics, anesthetics and precursors.",
+    "business_value_uk": "Хто має ліцензію на обіг наркотичних, психотропних речовин і прекурсорів — перевірка контрагента для дистриб'юторів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "monthly",
+    "tags": [
+      "dls",
+      "licences",
+      "controlled-substances",
+      "pharmacy",
+      "hospitals"
+    ],
+    "recipe": {
+      "kind": "ckan",
+      "ckan": {
+        "base_url": "https://data.gov.ua",
+        "package_id": "78786206-1186-4993-9d7e-ce7deedbdb6a",
+        "resource": {
+          "format": "csv",
+          "index": -1
+        }
+      }
+    },
+    "notes": "Monthly snapshots appended (~2.7 MB CSV each); index -1 = newest. Columns: businessEntityName, codeUSREOU, activities, nomenclature/tableList, licenseIssueDate, licenseExpirationDate — no addresses. codeUSREOU comes without leading zeros (191000 = 00191000); left-pad to 8 digits before joining.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "businessEntityName",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"businessEntityName\", '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "what",
+        "expr": "array_to_string(list_filter([CASE WHEN \"nomenclature/tableList\" ILIKE '%наркотичних засобів (%' THEN 'наркотичні засоби' END, CASE WHEN \"nomenclature/tableList\" ILIKE '%психотропних речовин (%' THEN 'психотропні речовини' END, CASE WHEN \"nomenclature/tableList\" ILIKE '%прекурсорів (%' THEN 'прекурсори' END, CASE WHEN \"nomenclature/tableList\" ILIKE '%рослин (%' THEN 'нарковмісні рослини' END], lambda x: x IS NOT NULL), ', ')",
+        "label": {
+          "uk": "Що дозволено",
+          "en": "Covers"
+        }
+      },
+      "date": {
+        "key": "licenseIssueDate",
+        "label": {
+          "uk": "Видано",
+          "en": "Issued"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "state",
+        "expr": "CASE WHEN \"licenseExpirationDate\" >= current_date THEN 'active' ELSE 'expired' END",
+        "label": {
+          "uk": "Ліцензія",
+          "en": "License"
+        },
+        "format": "badge",
+        "map": {
+          "active": {
+            "uk": "Ліцензія чинна",
+            "en": "License valid"
+          },
+          "expired": {
+            "uk": "Строк ліцензії минув",
+            "en": "License expired"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "licenseExpirationDate",
+          "label": {
+            "uk": "Діє до",
+            "en": "Valid until"
+          },
+          "format": "date"
+        },
+        {
+          "key": "activities",
+          "expr": "CASE WHEN length(lower(trim(replace(activities, ';', ',')))) > 110 THEN rtrim(left(lower(trim(replace(activities, ';', ','))), 109)) || '…' ELSE lower(trim(replace(activities, ';', ','))) END",
+          "label": {
+            "uk": "Діяльність",
+            "en": "Activities"
+          }
+        }
+      ],
+      "order_by": "\"licenseIssueDate\" DESC NULLS LAST",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dls-online-pharmacies-register",
+    "name": "DLS — licensees allowed to sell medicines online (e-pharmacy register)",
+    "name_uk": "Держлікслужба — аптеки з правом продажу онлайн",
+    "publisher": "State Service of Ukraine on Medicines and Drugs Control (DLS)",
+    "publisher_uk": "Держлікслужба",
+    "category": "health",
+    "subcategory": "licences",
+    "website": "https://www.dls.gov.ua/%D1%80%D0%B5%D1%94%D1%81%D1%82%D1%80-%D1%81%D1%83%D0%B1%D1%94%D0%BA%D1%82%D1%96%D0%B2-%D0%B3%D0%BE%D1%81%D0%BF%D0%BE%D0%B4%D0%B0%D1%80%D1%8E%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F-%D1%8F%D0%BA%D1%96/",
+    "license": "Public information (Law on access to public information)",
+    "license_uk": "Публічна інформація",
+    "business_value": "The short list of companies legally allowed to sell medicines online, with EDRPOU and website — check an e-pharmacy partner or competitor before listing products with it.",
+    "business_value_uk": "Короткий список компаній, яким дозволено продавати ліки онлайн, із сайтами — перевірте партнера чи конкурента перед співпрацею.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "irregular (file re-uploaded on change)",
+    "tags": [
+      "dls",
+      "e-commerce",
+      "online-pharmacy",
+      "licences"
+    ],
+    "recipe": {
+      "kind": "xlsx",
+      "url": "https://www.dls.gov.ua/wp-content/uploads/2025/12/%D0%9F%D0%95%D0%A0%D0%95%D0%9B%D0%86%D0%9A-%D0%9D%D0%90-%D0%A1%D0%90%D0%99%D0%A2_1.xlsx",
+      "header_row": 2,
+      "key": [
+        "Ідентифікаційний код"
+      ],
+      "transform": {
+        "rename": {
+          "№ з/п": "row_no",
+          "Ідентифікаційний код": "edrpou",
+          "Найменування ліцензіата": "licensee_name",
+          "Місцезнаходження юридичної особи": "legal_address",
+          "Посилання на веб-сайт": "website"
+        }
+      }
+    },
+    "notes": "The register page links a dated XLSX under /wp-content/uploads/YYYY/MM/; when DLS uploads a new file the URL changes — re-read the page and update the url.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "licensee_name",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(licensee_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))"
+      },
+      "subtitle": {
+        "key": "legal_address",
+        "expr": "trim(regexp_replace(legal_address, '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Юридична адреса",
+          "en": "Registered address"
+        }
+      },
+      "meta": [
+        {
+          "key": "site",
+          "expr": "nullif(regexp_replace(regexp_replace(trim(website), '^(?i)https?:?/*(www\\.)?', ''), '/$', ''), 'null')",
+          "label": {
+            "uk": "Сайт",
+            "en": "Website"
+          }
+        }
+      ],
+      "link": {
+        "key": "website",
+        "expr": "CASE WHEN regexp_matches(trim(website), '^https?://') THEN trim(website) WHEN trim(website) NOT IN ('', 'null') THEN 'https://' || regexp_replace(trim(website), '^(?i)https?:?/*', '') END",
+        "format": "link"
+      },
+      "where": "licensee_name IS NOT NULL",
+      "order_by": "row_no DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "prozorro-portal-medical-tenders",
+    "name": "prozorro.gov.ua — open tenders for medicines and medical devices",
+    "name_uk": "Prozorro — тендери на ліки та медичні вироби",
+    "publisher": "Prozorro / Ministry of Economy",
+    "publisher_uk": "ДП «Прозорро»",
+    "category": "health",
+    "subcategory": "medical-procurement",
+    "website": "https://prozorro.gov.ua/",
+    "license": "Open data (CC BY 4.0)",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Every hospital, NSZU-funded clinic and MPU tender for drugs, consumables and medical equipment that is accepting bids now — a live sales pipeline for pharma and device suppliers.",
+    "business_value_uk": "Тендери лікарень і «Медичних закупівель України» на ліки та медвироби, що зараз приймають пропозиції, — живі продажі для постачальників.",
+    "refresh_seconds": 1800,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "prozorro",
+      "tenders",
+      "pharma",
+      "medical-devices",
+      "cpv-33"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://prozorro.gov.ua/api/search/tenders",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "status": [
+          "active.tendering",
+          "active.enquiries"
+        ],
+        "sort": "date",
+        "cpv": [
+          "33600000-6",
+          "33690000-3",
+          "33140000-3",
+          "33190000-8",
+          "33100000-1",
+          "33110000-4",
+          "33120000-7",
+          "33150000-6",
+          "33160000-9",
+          "33170000-2",
+          "33180000-5",
+          "33141000-0",
+          "33650000-1",
+          "33620000-2",
+          "33630000-5",
+          "33640000-8",
+          "33660000-4",
+          "33670000-7",
+          "33680000-0",
+          "33696000-5",
+          "33000000-0"
+        ]
+      },
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 10
+      },
+      "records_path": "data",
+      "key": [
+        "tender_id"
+      ],
+      "max_records": 200,
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "tenderID": "tender_id",
+          "value.amount": "value_amount",
+          "value.currency": "value_currency",
+          "value.valueAddedTaxIncluded": "value_vat_included",
+          "procuringEntity.name": "buyer_name",
+          "procuringEntity.identifier.legalName": "buyer_legal_name",
+          "procuringEntity.address.locality": "buyer_locality",
+          "tenderPeriod.endDate": "tender_period_end",
+          "enquiryPeriod.startDate": "enquiry_period_start",
+          "enquiryPeriod.endDate": "enquiry_period_end"
+        }
+      }
+    },
+    "notes": "Undocumented portal search endpoint (same as prozorro-portal-active-tenders) with a CPV filter. The filter is an exact match on the tender-level CPV, not a prefix, so the list names the common division-33 codes explicitly. 20 rows per page; 10 pages = newest 200 per fetch, accumulating by tenderID.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "list_transform([trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(title, '\\s+', ' ', 'g'), '\\s*\\([^()]*(ДК\\s*:?\\s*0?21|CPV|НК\\s*0\\d\\d)[^()]*\\)', ' ', 'g'), '(за\\s+кодом\\s+|згідно\\s+(з\\s+)?|за\\s+|код\\s+)?(ДК|CPV)\\s*:?\\s*0?21\\s*[:\\-–—]\\s*2015\\s*(\\(CPV\\))?\\s*[:\\-–—]*\\s*(\\d{8}\\s*-\\s*\\d)?\\s*[:\\-–—]*', ' ', 'gi'), ',?\\s*(код\\s+)?НК\\s*:?\\s*0\\d\\d\\s*:\\s*20\\d\\d[^;,)]*', ' ', 'gi'), '«?Єдиний закупівельний словник»?|,?\\s*код\\s+ДК\\s*:?|за\\s+кодом\\s*[—\\-–:]+|КЕКВ\\s*\\d+\\s*,?|\\d{8}\\s*-\\s*\\d', ' ', 'gi'), '\\s*[-–—]\\s*[-–—]\\s*', ' — ', 'g'), '\\s+([,.;:)])|\\(\\s*\\)', '\\1', 'g'), '^[\\s:;,.\\-–—]+|[\\s:;,\\-–—]+$', '', 'g'), '\\s{2,}', ' ', 'g'))], lambda t: CASE WHEN length(t) > 120 THEN upper(left(t, 1)) || substr(rtrim(left(t, 119)), 2) || '…' ELSE upper(left(t, 1)) || substr(t, 2) END)[1]"
+      },
+      "subtitle": {
+        "key": "buyer_name",
+        "expr": "trim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(buyer_name, '(?i)комунальне\\s+некомерційне\\s+підприємство', 'КНП', 'g'), '(?i)державне\\s+некомерційне\\s+підприємство', 'ДНП', 'g'), '(?i)некомерційне\\s+підприємство', 'НП', 'g'), '(?i)комунальне\\s+підприємство', 'КП', 'g'), '(?i)товариство\\s+з\\s+обмеженою\\s+відповідальністю', 'ТОВ', 'g'), '(?i)приватне\\s+підприємство', 'ПП', 'g'), '(?i)фізична\\s+особа\\s*-?\\s*підприємець', 'ФОП', 'g'), '\\s+', ' ', 'g'))",
+        "label": {
+          "uk": "Замовник",
+          "en": "Buyer"
+        }
+      },
+      "value": {
+        "key": "value_amount",
+        "label": {
+          "uk": "Очікувана вартість",
+          "en": "Expected value"
+        },
+        "format": "money",
+        "unit": "₴",
+        "digits": 0
+      },
+      "date": {
+        "key": "published",
+        "expr": "enquiry_period_start",
+        "label": {
+          "uk": "Оголошено",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "badge": {
+        "key": "status",
+        "label": {
+          "uk": "Статус",
+          "en": "Status"
+        },
+        "format": "badge",
+        "map": {
+          "active.tendering": {
+            "uk": "Приймає пропозиції",
+            "en": "Accepting bids"
+          },
+          "active.enquiries": {
+            "uk": "Період уточнень",
+            "en": "Clarification period"
+          },
+          "active.auction": {
+            "uk": "Аукціон",
+            "en": "Auction"
+          },
+          "active.qualification": {
+            "uk": "Кваліфікація",
+            "en": "Qualification"
+          },
+          "active.awarded": {
+            "uk": "Визначено переможця",
+            "en": "Awarded"
+          },
+          "complete": {
+            "uk": "Завершено",
+            "en": "Complete"
+          },
+          "cancelled": {
+            "uk": "Скасовано",
+            "en": "Canceled"
+          },
+          "unsuccessful": {
+            "uk": "Не відбувся",
+            "en": "Unsuccessful"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "tender_period_end",
+          "label": {
+            "uk": "Подати до",
+            "en": "Bids until"
+          },
+          "format": "datetime"
+        },
+        {
+          "key": "buyer_locality",
+          "expr": "replace(trim(regexp_replace(buyer_locality, '^(м\\.|місто)\\s*', '')), 'Одесса', 'Одеса')",
+          "label": {
+            "uk": "Місто",
+            "en": "City"
+          }
+        }
+      ],
+      "link": {
+        "key": "url",
+        "expr": "'https://prozorro.gov.ua/tender/' || tender_id",
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "enquiry_period_start DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "clinicaltrials-gov-ukraine-active-studies",
+    "name": "ClinicalTrials.gov — active clinical trials with sites in Ukraine",
+    "name_uk": "ClinicalTrials.gov — клінічні дослідження в Україні",
+    "publisher": "U.S. National Library of Medicine",
+    "publisher_uk": "Національна медична бібліотека США",
+    "category": "health",
+    "subcategory": "clinical-trials",
+    "website": "https://clinicaltrials.gov/search?locStr=Ukraine",
+    "docs_url": "https://clinicaltrials.gov/data-api/api",
+    "license": "Public domain (NLM terms)",
+    "license_uk": "Суспільне надбання",
+    "business_value": "Which sponsors are running or starting trials in Ukraine, by condition and phase — a lead list for contract research organizations, trial sites, central labs and logistics providers.",
+    "business_value_uk": "Які спонсори ведуть чи запускають клінічні дослідження в Україні, за напрямами й фазами — ліди для CRO, центрів і логістів.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "clinical-trials",
+      "pharma",
+      "cro",
+      "sponsors"
+    ],
+    "status": "disabled",
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://clinicaltrials.gov/api/v2/studies",
+      "params": {
+        "query.locn": "Ukraine",
+        "filter.overallStatus": "RECRUITING,NOT_YET_RECRUITING,ACTIVE_NOT_RECRUITING,ENROLLING_BY_INVITATION",
+        "pageSize": "1000",
+        "sort": "LastUpdatePostDate:desc",
+        "fields": "NCTId,BriefTitle,OverallStatus,Phase,LeadSponsorName,LeadSponsorClass,Condition,StudyType,StartDate,PrimaryCompletionDate,EnrollmentCount,LastUpdatePostDate,InterventionName"
+      },
+      "records_path": "studies",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "protocolSection.identificationModule.nctId": "nct_id",
+          "protocolSection.identificationModule.briefTitle": "brief_title",
+          "protocolSection.statusModule.overallStatus": "overall_status",
+          "protocolSection.statusModule.startDateStruct.date": "start_date",
+          "protocolSection.statusModule.primaryCompletionDateStruct.date": "primary_completion_date",
+          "protocolSection.statusModule.lastUpdatePostDateStruct.date": "last_update_posted",
+          "protocolSection.sponsorCollaboratorsModule.leadSponsor.name": "lead_sponsor",
+          "protocolSection.sponsorCollaboratorsModule.leadSponsor.class": "lead_sponsor_class",
+          "protocolSection.conditionsModule.conditions": "conditions",
+          "protocolSection.designModule.studyType": "study_type",
+          "protocolSection.designModule.phases": "phases",
+          "protocolSection.designModule.enrollmentInfo.count": "enrollment",
+          "protocolSection.armsInterventionsModule.interventions": "interventions"
+        }
+      },
+      "key": [
+        "nct_id"
+      ]
+    },
+    "notes": "Off: clinicaltrials.gov refuses OpenUA's HTTP client (403 from a bot filter, checked 2026-09-26). ~360 active studies list a Ukrainian site (Sep 2026), so one page of 1000 covers all; if it grows past 1000 the API returns nextPageToken (not a URL), which the next_url pagination cannot follow."
+  },
+  {
+    "id": "osm-ukraine-pharmacies",
+    "name": "OpenStreetMap — pharmacies in Ukraine (with chain brand)",
+    "name_uk": "OpenStreetMap — аптеки України та їхні мережі",
+    "publisher": "OpenStreetMap contributors (via Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "health",
+    "subcategory": "pharmacy-network",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "~14k mapped pharmacies with address, coordinates and brand where tagged (Podorozhnyk, ANC, Bazhaiemo Zdorovia… on ~18%) — chain footprint by city and white spots for a new pharmacy.",
+    "business_value_uk": "Близько 14 тис. аптек з адресами й мережами (Подорожник, АНЦ та інші) — присутність мереж по містах і вільні місця для нової аптеки.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (community edits)",
+    "tags": [
+      "osm",
+      "pharmacy",
+      "geo",
+      "chains",
+      "retail"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"amenity\"=\"pharmacy\"](area.a);out center tags;"
+      },
+      "headers": {
+        "User-Agent": "OpenUA/1.0 (open-data lake)",
+        "Accept": "application/json"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "notes": "One Overpass query (~4.5 MB, ~30 s). Overpass answers 406 to generic browser-like User-Agents, so the recipe sends an identifying UA. Ways carry center.lat/center.lon instead of lat/lon. OSM coverage includes temporarily occupied areas; completeness varies by city.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(\"tags.name:uk\", \"tags.name\", \"tags.brand\")"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(\"tags.addr:city\", (SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-coalesce(lat, \"center.lat\"))^2+((o-coalesce(lon, \"center.lon\"))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1))"
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(\"tags.addr:street\" || coalesce(' ' || \"tags.addr:housenumber\", '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"tags.opening_hours\", '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "brand",
+          "expr": "CASE WHEN \"tags.brand\" IS DISTINCT FROM coalesce(\"tags.name:uk\", \"tags.name\") THEN \"tags.brand\" END",
+          "label": {
+            "uk": "Мережа",
+            "en": "Chain"
+          }
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "coalesce(\"tags.name:uk\", \"tags.name\", \"tags.brand\") IS NOT NULL",
+      "order_by": "(\"tags.addr:street\" IS NULL) ASC, (\"tags.opening_hours\" IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "osm-ukraine-healthcare-facilities",
+    "name": "OpenStreetMap — hospitals, clinics, doctors and dentists in Ukraine",
+    "name_uk": "OpenStreetMap — лікарні, клініки, лікарі та стоматології України",
+    "publisher": "OpenStreetMap contributors (via Overpass API)",
+    "publisher_uk": "Спільнота OpenStreetMap",
+    "category": "health",
+    "subcategory": "providers",
+    "website": "https://www.openstreetmap.org/",
+    "docs_url": "https://wiki.openstreetmap.org/wiki/Overpass_API",
+    "license": "ODbL 1.0",
+    "license_uk": "Відкриті дані (ODbL 1.0)",
+    "business_value": "Private and public medical facilities (incl. dentists and private clinics missing from NSZU lists) with coordinates — site selection and competitor density for new clinics.",
+    "business_value_uk": "Приватні й державні медзаклади з координатами, зокрема стоматології поза списками НСЗУ, — вибір локації та оцінка конкурентів.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "continuous (community edits)",
+    "tags": [
+      "osm",
+      "hospitals",
+      "clinics",
+      "dentists",
+      "geo"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "params": {
+        "data": "[out:json][timeout:120];area[\"ISO3166-1\"=\"UA\"][admin_level=2]->.a;nwr[\"amenity\"~\"^(hospital|clinic|doctors|dentist)$\"](area.a);out center tags;"
+      },
+      "headers": {
+        "User-Agent": "OpenUA/1.0 (open-data lake)",
+        "Accept": "application/json"
+      },
+      "records_path": "elements",
+      "key": [
+        "type",
+        "id"
+      ],
+      "transform": {
+        "flatten": true
+      }
+    },
+    "notes": "Same Overpass pattern as osm-ukraine-pharmacies.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "name",
+        "expr": "coalesce(\"tags.name:uk\", \"tags.name\")"
+      },
+      "subtitle": {
+        "key": "city",
+        "expr": "coalesce(\"tags.addr:city\", (SELECT CASE WHEN d<20 THEN c ELSE CAST(round(d) AS INT)||' км від міста '||c END FROM (SELECT c,sqrt((a-coalesce(lat, \"center.lat\"))^2+((o-coalesce(lon, \"center.lon\"))*.66)^2)*111 d FROM (VALUES ('Київ',50.45,30.52),('Львів',49.84,24.03),('Одеса',46.48,30.72),('Дніпро',48.46,35.05),('Харків',49.99,36.23),('Запоріжжя',47.84,35.14),('Вінниця',49.23,28.47),('Івано-Франківськ',48.92,24.71),('Полтава',49.59,34.55),('Чернігів',51.50,31.29),('Суми',50.91,34.80),('Черкаси',49.44,32.06),('Житомир',50.25,28.66),('Рівне',50.62,26.25),('Луцьк',50.75,25.33),('Тернопіль',49.55,25.59),('Хмельницький',49.42,26.99),('Чернівці',48.29,25.94),('Ужгород',48.62,22.29),('Миколаїв',46.98,31.99),('Херсон',46.64,32.62),('Кропивницький',48.51,32.26),('Кривий Ріг',47.91,33.39))v(c,a,o)) ORDER BY d LIMIT 1))"
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "CASE WHEN \"tags.healthcare\" IN ('laboratory', 'sample_collection') THEN 'laboratory' ELSE \"tags.amenity\" END",
+        "label": {
+          "uk": "Тип",
+          "en": "Type"
+        },
+        "format": "badge",
+        "map": {
+          "hospital": {
+            "uk": "Лікарня",
+            "en": "Hospital"
+          },
+          "clinic": {
+            "uk": "Клініка",
+            "en": "Clinic"
+          },
+          "dentist": {
+            "uk": "Стоматологія",
+            "en": "Dentist"
+          },
+          "doctors": {
+            "uk": "Лікар",
+            "en": "Doctor"
+          },
+          "laboratory": {
+            "uk": "Лабораторія",
+            "en": "Laboratory"
+          }
+        }
+      },
+      "meta": [
+        {
+          "key": "address",
+          "expr": "nullif(trim(\"tags.addr:street\" || coalesce(' ' || \"tags.addr:housenumber\", '')), '')",
+          "label": {
+            "uk": "Адреса",
+            "en": "Address"
+          }
+        },
+        {
+          "key": "hours",
+          "expr": "regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(regexp_replace(\"tags.opening_hours\", '(?i)^\\s*(closed|off)\\s*$', 'зачинено', 'g'), '(?i)\\bmo\\b', 'Пн', 'g'), '(?i)\\btu\\b', 'Вт', 'g'), '(?i)\\bwe\\b', 'Ср', 'g'), '(?i)\\bth\\b', 'Чт', 'g'), '(?i)\\bfr\\b', 'Пт', 'g'), '(?i)\\bsa\\b', 'Сб', 'g'), '(?i)\\bsu\\b', 'Нд', 'g'), '\\bPH\\b', 'свята', 'g'), '(?i)\\bsunrise\\b', 'схід сонця', 'g'), '(?i)\\bsunset\\b', 'захід сонця', 'g'), '24/7', 'цілодобово', 'g'), '(?i)\\b(off|closed)\\b', 'вихідний', 'g')",
+          "label": {
+            "uk": "Години",
+            "en": "Hours"
+          }
+        },
+        {
+          "key": "phone",
+          "expr": "coalesce(\"tags.phone\", \"tags.contact:phone\")",
+          "label": {
+            "uk": "Телефон",
+            "en": "Phone"
+          }
+        }
+      ],
+      "link": {
+        "key": "osm",
+        "expr": "'https://www.openstreetmap.org/' || type || '/' || id",
+        "format": "link"
+      },
+      "where": "coalesce(\"tags.name:uk\", \"tags.name\") IS NOT NULL",
+      "order_by": "(\"tags.addr:street\" IS NULL) ASC, (\"tags.opening_hours\" IS NULL) ASC, id DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "worldbank-ukraine-health-indicators",
+    "name": "World Bank WDI — Ukraine health system indicators",
+    "name_uk": "Світовий банк — показники охорони здоров'я України",
+    "publisher": "World Bank",
+    "publisher_uk": "Світовий банк",
+    "category": "health",
+    "subcategory": "indicators",
+    "website": "https://data.worldbank.org/country/ukraine",
+    "docs_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Health spending (% of GDP, per capita, out-of-pocket share), doctors, nurses, beds, deaths from noncommunicable diseases, smoking, alcohol, diabetes, tuberculosis and measles vaccination coverage — the baseline for sizing the market of any health venture.",
+    "business_value_uk": "Витрати на медицину, кількість лікарів і ліжок, поширеність хвороб і куріння — базові цифри для оцінки ринку в будь-якому медпроєкті.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (WDI revisions several times a year)",
+    "tags": [
+      "world-bank",
+      "health-spending",
+      "out-of-pocket",
+      "workforce",
+      "beds"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.worldbank.org/v2/country/UA/indicator/SH.XPD.CHEX.GD.ZS;SH.XPD.CHEX.PC.CD;SH.XPD.OOPC.CH.ZS;SH.XPD.GHED.CH.ZS;SH.MED.PHYS.ZS;SH.MED.NUMW.P3;SH.MED.BEDS.ZS;SP.DYN.LE00.IN;SH.DYN.NCOM.ZS;SH.PRV.SMOK;SH.ALC.PCAP.LI;SH.IMM.MEAS;SH.STA.DIAB.ZS;SH.TBS.INCD",
+      "params": {
+        "source": "2",
+        "format": "json",
+        "per_page": "1000",
+        "date": "2000:2030"
+      },
+      "records_path": "1",
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "indicator.id": "indicator_id",
+          "indicator.value": "indicator_name",
+          "country.id": "country_id",
+          "country.value": "country_name"
+        }
+      },
+      "key": [
+        "indicator_id",
+        "date"
+      ]
+    },
+    "notes": "14 health series in one request (~86 KB, 364 rows since 2000); complements world-bank-ukraine-indicators (macro). Spending series end in 2021, workforce in 2023.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "indicator",
+        "expr": "CASE indicator_id WHEN 'SH.ALC.PCAP.LI' THEN 'Алкоголь на особу 15+, л' WHEN 'SH.DYN.NCOM.ZS' THEN 'Смертність 30–70 р. від хронічних хвороб, %' WHEN 'SH.IMM.MEAS' THEN 'Щеплені від кору діти, %' WHEN 'SH.MED.BEDS.ZS' THEN 'Лікарняних ліжок на 1000 осіб' WHEN 'SH.MED.NUMW.P3' THEN 'Медсестер і акушерок на 1000 осіб' WHEN 'SH.MED.PHYS.ZS' THEN 'Лікарів на 1000 осіб' WHEN 'SH.PRV.SMOK' THEN 'Курять, % дорослих' WHEN 'SH.STA.DIAB.ZS' THEN 'Діабет, % людей 20–79 р.' WHEN 'SH.TBS.INCD' THEN 'Туберкульоз на 100 тис. осіб' WHEN 'SH.XPD.CHEX.GD.ZS' THEN 'Витрати на здоров''я, % ВВП' WHEN 'SH.XPD.CHEX.PC.CD' THEN 'Витрати на здоров''я на особу, $' WHEN 'SH.XPD.GHED.CH.ZS' THEN 'Частка держави у витратах, %' WHEN 'SH.XPD.OOPC.CH.ZS' THEN 'Платять самі пацієнти, % витрат' WHEN 'SP.DYN.LE00.IN' THEN 'Тривалість життя, років' ELSE indicator_name END",
+        "label": {
+          "uk": "Показник",
+          "en": "Indicator"
+        }
+      },
+      "value": {
+        "key": "value",
+        "label": {
+          "uk": "Значення",
+          "en": "Value"
+        },
+        "format": "number",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "date",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "value IS NOT NULL AND date = (SELECT max(w.date) FROM t_worldbank_ukraine_health_indicators w WHERE w.indicator_id = t_worldbank_ukraine_health_indicators.indicator_id AND w.value IS NOT NULL)",
+      "order_by": "indicator_id ASC",
+      "limit": 14
+    }
+  },
+  {
+    "id": "who-gho-ukraine-adult-obesity",
+    "name": "WHO Global Health Observatory — adult obesity prevalence in Ukraine",
+    "name_uk": "ВООЗ — ожиріння серед дорослих в Україні",
+    "publisher": "World Health Organization",
+    "publisher_uk": "Всесвітня організація охорони здоров'я",
+    "category": "health",
+    "subcategory": "indicators",
+    "website": "https://www.who.int/data/gho",
+    "docs_url": "https://www.who.int/data/gho/info/gho-odata-api",
+    "license": "CC BY-NC-SA 3.0 IGO",
+    "license_uk": "Некомерційне використання (CC BY-NC-SA 3.0 IGO)",
+    "business_value": "Estimated obesity prevalence by sex and age group through 2024 — market size for GLP-1 drugs, weight-loss clinics, diet food and fitness.",
+    "business_value_uk": "Поширеність ожиріння за статтю й віком до 2024 року — розмір ринку для препаратів GLP-1, клінік схуднення, дієтичної їжі та фітнесу.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly",
+    "tags": [
+      "who",
+      "gho",
+      "obesity",
+      "ncd",
+      "bmi"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://ghoapi.azureedge.net/api/NCD_BMI_30C",
+      "params": {
+        "$filter": "SpatialDim eq 'UKR'"
+      },
+      "records_path": "value",
+      "key": [
+        "Id"
+      ]
+    },
+    "notes": "GHO OData: one entity set per indicator code; swap NCD_BMI_30C for any code from https://ghoapi.azureedge.net/api/Indicator.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "row",
+        "expr": "CAST(\"TimeDim\" AS VARCHAR) || ' — ' || CASE \"Dim1\" WHEN 'SEX_BTSX' THEN 'усі дорослі' WHEN 'SEX_FMLE' THEN 'жінки' WHEN 'SEX_MLE' THEN 'чоловіки' ELSE 'дорослі' END",
+        "label": {
+          "uk": "Рік і група",
+          "en": "Year and group"
+        }
+      },
+      "value": {
+        "key": "NumericValue",
+        "label": {
+          "uk": "Ожиріння, % дорослих",
+          "en": "Obesity, % of adults"
+        },
+        "format": "percent",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "range",
+          "expr": "replace(printf('%.1f–%.1f %%', \"Low\", \"High\"), '.', ',')",
+          "label": {
+            "uk": "Можливий діапазон",
+            "en": "Likely range"
+          }
+        }
+      ],
+      "where": "\"NumericValue\" IS NOT NULL",
+      "order_by": "\"TimeDim\" DESC, CASE \"Dim1\" WHEN 'SEX_BTSX' THEN 0 WHEN 'SEX_FMLE' THEN 1 ELSE 2 END ASC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ukrstat-sdmx-healthcare-accounts",
+    "name": "Ukrstat SDMX — national health accounts (health spending by provider, function and payer)",
+    "name_uk": "Держстат — витрати на охорону здоров'я",
+    "publisher": "State Statistics Service of Ukraine (Ukrstat)",
+    "publisher_uk": "Державна служба статистики України",
+    "category": "health",
+    "subcategory": "health-spending",
+    "website": "https://stat.gov.ua/uk/topics/okhorona-zdorovya",
+    "docs_url": "https://stat.gov.ua/en/development-api/sdmx-api-v3",
+    "license": "CC BY 4.0",
+    "license_uk": "Відкриті дані (CC BY 4.0)",
+    "business_value": "Official split of total health spending between government, households and insurers, and between hospitals, pharmacies and outpatient care — shows how big the private-pay market really is.",
+    "business_value_uk": "Як витрати на здоров'я діляться між державою, родинами й страховиками, лікарнями й аптеками — реальний розмір платного ринку.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "yearly (with a multi-year lag)",
+    "tags": [
+      "ukrstat",
+      "sdmx",
+      "health-accounts",
+      "spending",
+      "out-of-pocket"
+    ],
+    "recipe": {
+      "kind": "csv",
+      "url": "https://stat.gov.ua/sdmx/workspaces/default:integration/registry/sdmx/3.0/data/dataflow/SSSU/DF_SATELLITE_HEALTHCARE_ACCOUNT/+/*",
+      "headers": {
+        "Accept": "application/vnd.sdmx.data+csv"
+      },
+      "delimiter": ",",
+      "key": [
+        "INDICATOR",
+        "REGION",
+        "BREAKDOWN_CATEGORY",
+        "BREAKDOWN",
+        "FREQ",
+        "TIME_PERIOD"
+      ],
+      "transform": {
+        "drop": [
+          "NOTES_DS[uk,en]",
+          "NOTES_TS[uk,en]",
+          "STRUCTURE[;]",
+          "ACTION",
+          "DSS_TYPE[uk,en]",
+          "DYNAMICS[uk,en]"
+        ],
+        "rename": {
+          "NOTES_OBS[uk,en]": "NOTES_OBS",
+          "TERRITORIAL_COVERAGE[uk,en]": "TERRITORIAL_COVERAGE",
+          "FREQUENCIES[uk,en]": "FREQUENCIES",
+          "MAIN_INDICATORS[uk,en]": "MAIN_INDICATORS"
+        }
+      }
+    },
+    "notes": "~216 rows, 2017–2020 as of Sep 2026 (the account is published with a long lag; NEXT_UPDATE column says when). Same SDMX 3.0 pattern as ukrstat-sdmx-cpi.",
+    "display": {
+      "kind": "table",
+      "title": {
+        "key": "source",
+        "expr": "CASE \"BREAKDOWN\" WHEN '_T' THEN 'Усього витрат на охорону здоров''я' WHEN 'GOVERNMENT' THEN 'Державні кошти' WHEN 'TERR_GOV' THEN 'Державний і місцеві бюджети' WHEN 'PRVT_SECT' THEN 'Приватні кошти' WHEN 'HOUSEHOLDS' THEN 'Домогосподарства (з власної кишені)' WHEN 'PRVT_FIRMS' THEN 'Роботодавці' WHEN 'PRVT_INSURANCE' THEN 'Добровільне медичне страхування' WHEN 'OTH' THEN 'Інші джерела' WHEN 'SOC_INSURANCE' THEN 'Соціальне страхування' WHEN 'ORG_HOUSEHOLDS' THEN 'Благодійні організації' WHEN 'HOSP_CASH' THEN 'Лікарняні каси' ELSE \"BREAKDOWN\" END",
+        "label": {
+          "uk": "Хто платить",
+          "en": "Who pays"
+        }
+      },
+      "value": {
+        "key": "OBS_VALUE",
+        "expr": "TRY_CAST(\"OBS_VALUE\" AS DOUBLE) / 1000",
+        "label": {
+          "uk": "Витрати",
+          "en": "Spending"
+        },
+        "format": "number",
+        "unit": "млрд ₴",
+        "digits": 1
+      },
+      "meta": [
+        {
+          "key": "share",
+          "expr": "100 * TRY_CAST(\"OBS_VALUE\" AS DOUBLE) / (SELECT max(TRY_CAST(h.\"OBS_VALUE\" AS DOUBLE)) FROM t_ukrstat_sdmx_healthcare_accounts h WHERE h.\"INDICATOR\" = 'HEALTHCARE_COSTS' AND h.\"BREAKDOWN_CATEGORY\" = 'HEALTHCARE_FINANCING_SOURCE' AND h.\"BREAKDOWN\" = '_T' AND h.\"TIME_PERIOD\" = t_ukrstat_sdmx_healthcare_accounts.\"TIME_PERIOD\")",
+          "label": {
+            "uk": "Частка",
+            "en": "Share"
+          },
+          "format": "percent",
+          "digits": 1
+        },
+        {
+          "key": "TIME_PERIOD",
+          "label": {
+            "uk": "Рік",
+            "en": "Year"
+          }
+        }
+      ],
+      "where": "\"INDICATOR\" = 'HEALTHCARE_COSTS' AND \"BREAKDOWN_CATEGORY\" = 'HEALTHCARE_FINANCING_SOURCE' AND TRY_CAST(\"OBS_VALUE\" AS DOUBLE) IS NOT NULL AND \"TIME_PERIOD\" = (SELECT max(h.\"TIME_PERIOD\") FROM t_ukrstat_sdmx_healthcare_accounts h WHERE h.\"INDICATOR\" = 'HEALTHCARE_COSTS')",
+      "order_by": "TRY_CAST(\"OBS_VALUE\" AS DOUBLE) DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "phc-news",
+    "name": "Public Health Center of Ukraine — news and epidemic alerts",
+    "name_uk": "Центр громадського здоров'я МОЗ — новини та епідемічні повідомлення",
+    "publisher": "Public Health Center of the Ministry of Health of Ukraine",
+    "publisher_uk": "ДУ «Центр громадського здоров'я МОЗ України»",
+    "category": "health",
+    "subcategory": "epidemiology",
+    "website": "https://phc.org.ua/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Official notices on flu, COVID, measles and outbreaks, vaccination campaigns and sanitary guidance — early demand signals for pharmacies, labs and vaccine distributors.",
+    "business_value_uk": "Офіційні повідомлення про грип, COVID, кір і спалахи, кампанії вакцинації — ранні сигнали попиту для аптек, лабораторій і дистриб'юторів.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "several posts a week",
+    "tags": [
+      "phc",
+      "epidemiology",
+      "alerts",
+      "vaccination",
+      "news"
+    ],
+    "recipe": {
+      "kind": "html",
+      "url": "https://phc.org.ua/news/all",
+      "selectors": {
+        "rows": ".one-news",
+        "fields": {
+          "date": ".news-data-top",
+          "time": ".news-data-time",
+          "title": ".one-news-link a",
+          "link": {
+            "css": ".one-news-link a",
+            "attr": "href"
+          },
+          "summary": ".one-news-link p"
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "notes": "The site's /rss.xml exists but is stale (newest item 2025-06), so the recipe scrapes the /news/all listing (18 newest items, dd.mm.yyyy date + hh:mm time). Links are site-relative (/news/<slug>).",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "CASE WHEN length(trim(regexp_replace(summary, '\\s+', ' ', 'g'))) > 170 THEN rtrim(left(trim(regexp_replace(summary, '\\s+', ' ', 'g')), 169)) || '…' ELSE trim(regexp_replace(summary, '\\s+', ' ', 'g')) END"
+      },
+      "date": {
+        "key": "published",
+        "expr": "((TRY_STRPTIME(date || ' ' || coalesce(CAST(time AS VARCHAR), '00:00:00'), '%d.%m.%Y %H:%M:%S')) AT TIME ZONE 'Europe/Kyiv') AT TIME ZONE 'UTC'",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "link": {
+        "key": "url",
+        "expr": "CASE WHEN link ILIKE 'http%' THEN link ELSE 'https://phc.org.ua' || link END",
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "TRY_STRPTIME(date, '%d.%m.%Y') DESC, time DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "apteka-ua-news-rss",
+    "name": "Apteka Weekly — pharma market and regulatory news (RSS)",
+    "name_uk": "Щотижневик АПТЕКА — новини фармринку",
+    "publisher": "Apteka Weekly (Morion)",
+    "publisher_uk": "Щотижневик АПТЕКА (Моріон)",
+    "category": "health",
+    "subcategory": "pharma-news",
+    "website": "https://www.apteka.ua/",
+    "license": "Publisher terms (headlines and links)",
+    "license_uk": "Умови видавця (заголовки й посилання)",
+    "business_value": "The trade press of the Ukrainian pharma market — new Ministry of Health orders, reimbursement changes, market figures and distributor news within a day.",
+    "business_value_uk": "Галузеве видання фармринку — нові накази МОЗ, зміни в реімбурсації, ринкові цифри й новини дистриб'юторів протягом доби.",
+    "refresh_seconds": 3600,
+    "upstream_refresh": "daily",
+    "tags": [
+      "pharma",
+      "news",
+      "regulation",
+      "rss",
+      "trade-press"
+    ],
+    "recipe": {
+      "kind": "rss",
+      "url": "https://www.apteka.ua/feed",
+      "key": [
+        "link"
+      ]
+    },
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "title",
+        "expr": "trim(title)"
+      },
+      "subtitle": {
+        "key": "summary",
+        "expr": "list_transform([trim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(trim(regexp_replace(summary, '\\s+', ' ', 'g')), '&#160;', ' '), '&nbsp;', ' '), '&#8220;', '“'), '&#8221;', '”'), '&#8217;', '’'), '&#8230;', '…'), '&#62;', '>'), '\\s+', ' ', 'g'))], lambda s: CASE WHEN length(s) > 170 THEN rtrim(left(s, 169)) || '…' ELSE s END)[1]"
+      },
+      "date": {
+        "key": "published_at",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "ago"
+      },
+      "meta": [
+        {
+          "key": "author",
+          "label": {
+            "uk": "Автор",
+            "en": "Author"
+          }
+        }
+      ],
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "published_at DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "dec-rmp-summaries",
+    "name": "State Expert Center (DEC) — published risk-management-plan summaries for medicines",
+    "name_uk": "ДЕЦ МОЗ — резюме планів управління ризиками лікарських засобів",
+    "publisher": "State Expert Center of the Ministry of Health of Ukraine",
+    "publisher_uk": "ДП «Державний експертний центр МОЗ України»",
+    "category": "health",
+    "subcategory": "pharma-regulatory",
+    "website": "https://www.dec.gov.ua/",
+    "docs_url": "https://www.dec.gov.ua/wp-json/wp/v2/types/materials",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "A weekly stream of products (trade name, form, applicant, country) whose registration dossiers carry a published risk management plan (RMP) summary — early view of new generics and brands entering Ukraine.",
+    "business_value_uk": "Щотижневий перелік препаратів із резюме плану управління ризиками — ранній погляд на нові генерики й бренди, що заходять в Україну.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "weekly batches",
+    "tags": [
+      "dec",
+      "registration",
+      "pharmacovigilance",
+      "rmp",
+      "pharma"
+    ],
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://www.dec.gov.ua/wp-json/wp/v2/materials",
+      "params": {
+        "per_page": "100",
+        "orderby": "date",
+        "order": "desc",
+        "_fields": "id,date,modified,link,title,patient,doctors,applicant"
+      },
+      "records_path": "",
+      "key": [
+        "id"
+      ],
+      "transform": {
+        "flatten": true,
+        "rename": {
+          "title.rendered": "title"
+        }
+      }
+    },
+    "notes": "WordPress custom post type 'materials' (~12.5k items). Files live under /wp-content/uploads/ResumePUR/ (Резюме ПУР). Title format: 'Trade name, form, Applicant, Country'. Taxonomy ids (patient/doctors/applicant) are year buckets. Newest 100 per fetch; history accumulates.",
+    "display": {
+      "kind": "cards",
+      "title": {
+        "key": "drug",
+        "expr": "trim(split_part(title, ',', 1))"
+      },
+      "subtitle": {
+        "key": "rest",
+        "expr": "nullif(trim(substr(title, length(split_part(title, ',', 1)) + 2)), '')",
+        "label": {
+          "uk": "Форма і заявник",
+          "en": "Form and applicant"
+        }
+      },
+      "date": {
+        "key": "date",
+        "label": {
+          "uk": "Опубліковано",
+          "en": "Published"
+        },
+        "format": "date"
+      },
+      "badge": {
+        "key": "kind",
+        "expr": "'rmp'",
+        "label": {
+          "uk": "Документ",
+          "en": "Document"
+        },
+        "format": "badge",
+        "map": {
+          "rmp": {
+            "uk": "Резюме плану управління ризиками",
+            "en": "Risk management plan summary"
+          }
+        }
+      },
+      "link": {
+        "key": "link",
+        "format": "link"
+      },
+      "where": "title IS NOT NULL",
+      "order_by": "date DESC",
+      "limit": 12
+    }
+  },
+  {
+    "id": "ehealth-drugs-register",
+    "name": "eHealth (ESOZ) API — drugs and INN dosages in state programs",
+    "name_uk": "eHealth — ліки в державних програмах",
+    "publisher": "Electronic Health (state enterprise) / National Health Service of Ukraine",
+    "publisher_uk": "ДП «Електронне здоров'я» / НСЗУ",
+    "category": "health",
+    "subcategory": "pharma",
+    "website": "https://ehealth.gov.ua/",
+    "docs_url": "https://docs.ehealth.gov.ua/specs/general-mis.yaml",
+    "license": "Access under eHealth MIS integration agreement",
+    "license_uk": "Доступ за договором з eHealth",
+    "business_value": "The current list of active-ingredient dosages and brands available for e-prescription in each program (Affordable Medicines, insulins…) — what pharmacies and health information system vendors must support.",
+    "business_value_uk": "Актуальний перелік МНН, дозувань і брендів, доступних для е-рецепта в кожній програмі, — що мають підтримувати аптеки й розробники МІС.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "ehealth",
+      "esoz",
+      "drugs",
+      "reimbursement",
+      "api"
+    ],
+    "status": "needs-key",
+    "auth": {
+      "type": "oauth",
+      "env": "EHEALTH_ACCESS_TOKEN",
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "signup_url": "https://ehealth.gov.ua/",
+      "notes": "Needs an MIS/pharmacy integration: OAuth bearer (scope drugs:read) plus the MIS pre-shared key in X-Custom-PSK (env EHEALTH_PSK)."
+    },
+    "recipe": {
+      "kind": "http_json",
+      "url": "https://api.ehealth.gov.ua/api/v3/drugs",
+      "params": {
+        "page_size": "500"
+      },
+      "headers": {
+        "X-Custom-PSK": "${EHEALTH_PSK}"
+      },
+      "records_path": "data",
+      "key": [
+        "innm_dosage_id"
+      ],
+      "pagination": {
+        "type": "page",
+        "param": "page",
+        "start": 1,
+        "max_pages": 20
+      },
+      "transform": {
+        "flatten": true
+      }
+    },
+    "notes": "api.ehealth.gov.ua also answers 403 (Cloudflare) from outside Ukraine. Key field name innm_dosage_id is from the spec; verify on first keyed run."
+  },
+  {
+    "id": "dls-pharmacy-licence-register",
+    "name": "DLS — license register for wholesale/retail trade in medicines (pharmacies)",
+    "name_uk": "Держлікслужба — ліцензії аптек на торгівлю ліками",
+    "publisher": "State Service of Ukraine on Medicines and Drugs Control (DLS)",
+    "publisher_uk": "Держлікслужба",
+    "category": "health",
+    "subcategory": "licences",
+    "website": "https://www.dls.gov.ua/en/state-registers/",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every licensed pharmacy and distributor with license status and addresses — the official pharmacy census and counterparty check.",
+    "business_value_uk": "Усі ліцензовані аптеки й дистриб'ютори зі статусом ліцензії та адресами — офіційний перепис аптек і перевірка контрагента.",
+    "refresh_seconds": 86400,
+    "upstream_refresh": "daily",
+    "tags": [
+      "dls",
+      "licences",
+      "pharmacy",
+      "distributors",
+      "register"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://pub-mex.dls.gov.ua/TradeLicense/TradeLicenseList.aspx",
+      "selectors": {
+        "rows": "table tr",
+        "skip": 1
+      }
+    },
+    "notes": "From a US IP the public root page of pub-mex.dls.gov.ua loads (200) but every register list answers 401 with a Basic-auth challenge from the 'Active Defense' gateway (www. does not resolve at all) — re-probe from the EU/UA host. The ASP.NET grid pages by postback, so a custom connector may be needed. Sister registers on the same host: /PrcLicense/PrcLicenseList.aspx (manufacturers), /ImlLicense/ImlLicenseList.aspx (importers), /QLA/DocList.aspx (quality-control documents). First full pull from the US development host (2026-09-26) was refused: RecipeError: dls-pharmacy-licence-register: HTTP 401. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  },
+  {
+    "id": "moz-medical-practice-licence-register",
+    "name": "Ministry of Health — electronic license register for medical practice (file links)",
+    "name_uk": "МОЗ — ліцензії на медичну практику",
+    "publisher": "Ministry of Health of Ukraine",
+    "publisher_uk": "Міністерство охорони здоров'я України",
+    "category": "health",
+    "subcategory": "licences",
+    "website": "https://moz.gov.ua/uk/licenzijnij-reyestr",
+    "license": "Public information",
+    "license_uk": "Публічна інформація",
+    "business_value": "Every clinic, dentist and private doctor licensed for medical practice — the full private-provider universe that NSZU contract lists do not cover.",
+    "business_value_uk": "Усі клініки, стоматології й приватні лікарі з ліцензією — повна картина приватної медицини, якої немає в списках НСЗУ.",
+    "refresh_seconds": 604800,
+    "upstream_refresh": "weekly",
+    "tags": [
+      "moz",
+      "licences",
+      "medical-practice",
+      "clinics",
+      "register"
+    ],
+    "status": "live",
+    "recipe": {
+      "kind": "html",
+      "url": "https://moz.gov.ua/uk/licenzijnij-reyestr",
+      "selectors": {
+        "rows": "a[href$='.xlsx'], a[href$='.xls'], a[href$='.csv']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "notes": "moz.gov.ua returns a Cloudflare 403 challenge from the US. The page publishes the register as downloadable files; this recipe lists the file links — follow the newest with an xlsx recipe once reachable. data.gov.ua has no MOZ copy (only a few hospitals' own licence scans). First full pull from the US development host (2026-09-26) was refused: RecipeError: moz-medical-practice-licence-register: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host. 2026-12-24: pulls fine from a Swiss IP (2 file links, newest ЛР-14.12.2026.xlsx); status set to live."
+  },
+  {
+    "id": "tabletki-ua-drug-prices",
+    "name": "Tabletki.ua — pharmacy price and availability aggregator",
+    "name_uk": "Tabletki.ua — ціни й наявність ліків в аптеках",
+    "publisher": "Tabletki.ua",
+    "publisher_uk": "Tabletki.ua",
+    "category": "health",
+    "subcategory": "pharmacy-prices",
+    "website": "https://tabletki.ua/",
+    "license": "Proprietary; site ToS, analytical use",
+    "license_uk": "Умови використання сайту",
+    "business_value": "Real shelf prices and stock of a medicine across thousands of pharmacies in each city — price benchmarking for pharmacies and over-the-counter brands.",
+    "business_value_uk": "Реальні ціни й наявність ліків у тисячах аптек кожного міста — бенчмарк цін для аптек і виробників безрецептурних брендів.",
+    "refresh_seconds": 21600,
+    "upstream_refresh": "realtime",
+    "tags": [
+      "pharmacy",
+      "prices",
+      "availability",
+      "aggregator",
+      "scrape"
+    ],
+    "status": "geo-blocked",
+    "recipe": {
+      "kind": "html",
+      "url": "https://tabletki.ua/uk/",
+      "selectors": {
+        "rows": "a[href*='/uk/'][href$='/']",
+        "fields": {
+          "title": {},
+          "link": {
+            "attr": "href"
+          }
+        }
+      },
+      "key": [
+        "link"
+      ]
+    },
+    "notes": "Cloudflare 403 for every path from the US; selectors are a placeholder that only lists catalogue links — re-derive product/price selectors from the EU host. liki24.com (same role) is blocked the same way. First full pull from the US development host (2026-09-26) was refused: RecipeError: tabletki-ua-drug-prices: HTTP 403. Still attempted by the scheduler; expected to work from a Ukrainian/EU host."
+  }
+]
