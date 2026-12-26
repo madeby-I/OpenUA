@@ -12,7 +12,9 @@ your process manager, or the container runtime.
 | `OPENUA_CATALOG_DIR` | `./catalog` | Source declarations |
 | `OPENUA_WEB_DIR` | `./web` | Static portal |
 | `OPENUA_HOST` / `OPENUA_PORT` | `127.0.0.1` / `8790` | Bind address |
-| `OPENUA_API_URL` | `http://$HOST:$PORT` | The one server `openua mcp` (stdio) may use. Unset: a server at the default address, or else the bundled sample |
+| `OPENUA_API_URL` | `http://$HOST:$PORT` | The one server `openua mcp` (stdio) may use. Unset: a server at the default address, or else the live site and the bundled sample |
+| `OPENUA_LIVE` | on | `0`: `openua mcp` never asks the live site, only a server of yours or the sample |
+| `OPENUA_LIVE_URL` | `https://openua.pages.dev` | The live site `openua mcp` reads when no server runs |
 | `OPENUA_SCHEDULER` | `1` | Run the refresh loop inside the API process |
 | `OPENUA_INCLUDE_PERSONAL_DATA` | `0` | Private installs only: show the personal data the policy hides (see docs/DATA_POLICY.md; robots and wartime rules stay) |
 | `OPENUA_FETCH_CONCURRENCY` | `12` | Parallel upstream fetches (each host is also paced separately; data.gov.ua at one request per 3 s) |

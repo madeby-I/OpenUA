@@ -59,8 +59,9 @@ The last line should start with `10 tools work`. Add `--show` to see the change 
   - What is the average wage in Ukraine?
   - Which business grants are open, and who can apply?
 - `openua demo` opens the same data as a website on this computer.
-- What they have now is a dated sample. `openua serve` collects live data for as long as it runs, and the tools
-  switch to it by themselves.
+- The tools read the live site https://openua.pages.dev, which checks its sources every 15 minutes. Searching all
+  records, SQL and `fetch_now` use the dated sample that came with the install, as does everything without internet; each answer says which. `openua serve` collects full live data
+  for as long as it runs, and the tools switch to it by themselves.
 
 ## If something goes wrong
 

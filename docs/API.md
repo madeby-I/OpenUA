@@ -103,7 +103,7 @@ curl -s -G http://127.0.0.1:8790/api/search --data-urlencode "q=дизель" -d
 
 | endpoint | what |
 |---|---|
-| `GET /api/health` | `{"ok": true, "version": "1.0.0", …}` |
+| `GET /api/health` | `{"ok": true, "version": "1.1.0", …}` |
 | `GET /api/stats` | counts: sources, fetchable, needing a key, off by policy, lake size, scheduler |
 | `GET /api/categories` | categories with source counts |
 | `GET /api/catalog.json` | the whole catalog |

@@ -20,10 +20,21 @@ else in them and saves the old file next to it as `.before-openua`.
 The apps start `openua mcp`, which talks over stdio. It looks for data on every call:
 
 1. a running `openua serve` or `openua demo` on this computer, if one answers;
-2. otherwise the bundled sample, which it unpacks once. The tools say which day the sample is from.
+2. otherwise the live site, https://openua.pages.dev (it checks its sources every 15 minutes), for pages, sources, categories, statistics and a source's newest
+   records;
+3. otherwise the bundled sample, which it unpacks once: `search_records`, `query_sql`, `fetch_now`, `get_records`
+   with `q`, and every tool while the site cannot be reached.
+
+Answers from the site or the sample carry `answered_from`: which of the two, and how old (a list carries it on its
+first item). For a page or a source the site's time is when it last checked, and, for a source, when the data last
+changed. One answer never mixes them. The site gives only a handful of records per source.
+
+What the site is sent: only the id of a page or a source, in a fixed address, plus what any web request shows (your
+IP address, the time, OpenUA's User-Agent). No search words, no SQL. Answers are kept in memory for a minute.
+`OPENUA_LIVE=0` switches the site off; `OPENUA_LIVE_URL` points at another copy of it.
 
 With `OPENUA_API_URL` set, it uses that server and nothing else. `openua mcp --check` tries the tools and prints
-one line:
+one line, naming what it read. With `OPENUA_LIVE=0`:
 
 ```
 10 tools work, reading a sample from <!--fact:demo_date-->2026-12-25<!--/fact-->: Inflation and prices, annual inflation 12.0%
@@ -60,7 +71,7 @@ claude mcp add --transport http openua http://127.0.0.1:8790/mcp
 | `query_sql` | read-only DuckDB SQL; each source has a typed table `t_<id with underscores>` |
 | `search_records` | full-text search across every record |
 | `fetch_now` | pull one source from its publisher now |
-| `lake_stats` | lake size and scheduler state |
+| `lake_stats` | lake totals and scheduler state |
 
 The resource `openua://catalog` is the whole catalog as JSON.
 

@@ -251,6 +251,8 @@ def install(demo_dir: Path, data_dir: Path, catalog: Catalog, force: bool = Fals
         if (data_dir / "snapshots").is_dir():
             shutil.rmtree(data_dir / "snapshots")
     data_dir.mkdir(parents=True, exist_ok=True)
+    # Claimed before anything is written: a process stopped half way leaves a folder that is installed again.
+    (data_dir / INSTALLED_MARKER).write_text("{}\n", encoding="utf-8")
     ids = [sid for sid in manifest.sources if (s := catalog.get(sid)) is not None and eligible(catalog, s)]
     dropped = sorted(set(manifest.sources) - set(ids))
     if dropped:

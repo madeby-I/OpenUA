@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,39 @@ def brief_row(row: dict[str, Any]) -> dict[str, Any]:
     if not policy.get("shown", True):
         brief |= {"typed_table": None, "off": (policy.get("reason") or {}).get("en")}
     return brief
+
+
+def brief_listing(rows: list[dict[str, Any]], q: str = "", limit: int = LIST_LIMIT) -> dict[str, Any]:
+    """Compact listing for tools (copilot, MCP): words ranked by openua.search (prefixes, stems,
+    synonyms in both languages, best first), capped, with a hint to filter when truncated."""
+    hint = "Truncated. Filter with q (free text) and/or category; list_categories shows the categories."
+    if search.concepts(q):
+        docs = search.index([{**search.source_doc(r), "_row": r} for r in rows], search.SOURCE_FIELDS)
+        ranked = search.rank(docs, q, has_data=lambda d: bool(d["_row"]["state"]["total_records"]))
+        rows = [d["_row"] for d in ranked]
+        limit = min(limit, SEARCH_LIMIT)
+        hint = f"The {limit} best matches of {len(rows)}. Add or change words, or give a category, to see others."
+    slim = [brief_row(r) for r in rows[:limit]]
+    result: dict[str, Any] = {"total": len(rows), "shown": len(slim), "sources": slim}
+    if len(rows) > limit:
+        result["hint"] = hint
+    return result
+
+
+def category_counts(sources: Iterable[tuple[str, int | None]]) -> list[dict[str, Any]]:
+    """(category, records) per source -> how many sources each category has, and how many of them hold data."""
+    counts: dict[str, list[int]] = {}
+    for category, records in sources:
+        count = counts.setdefault(category, [0, 0])
+        count[0] += 1
+        count[1] += bool(records)
+    return [{"category": category, "sources": n, "with_data": full} for category, (n, full) in sorted(counts.items())]
+
+
+def page_tiles(hubs: Iterable[tuple[dict[str, Any], dict[str, Any]]]) -> list[dict[str, Any]]:
+    """The MCP list of curated pages, from (topic, topic with its tiles) pairs."""
+    return [{"topic": hub["title"]["en"], "view_id": tile["id"], "title": tile["title"], "summary": tile["summary"]["en"]}
+            for hub, full in hubs for tile in full["tiles"]]
 
 
 def _changed_at(snapshot: str | None) -> str | None:
@@ -127,21 +161,7 @@ class Service:
         return {s.id: str(at)[:16] for s in self.catalog if (at := (states.get(s.id) or {}).get("last_success_at"))}
 
     def list_sources_brief(self, q: str = "", category: str | None = None, limit: int = LIST_LIMIT) -> dict[str, Any]:
-        """Compact listing for tools (copilot, MCP): words ranked by openua.search (prefixes, stems,
-        synonyms in both languages, best first), capped, with a hint to filter when truncated."""
-        rows = self.list_sources("", category)
-        hint = "Truncated. Filter with q (free text) and/or category; list_categories shows the categories."
-        if search.concepts(q):
-            docs = search.index([{**search.source_doc(r), "_row": r} for r in rows], search.SOURCE_FIELDS)
-            ranked = search.rank(docs, q, has_data=lambda d: bool(d["_row"]["state"]["total_records"]))
-            rows = [d["_row"] for d in ranked]
-            limit = min(limit, SEARCH_LIMIT)
-            hint = f"The {limit} best matches of {len(rows)}. Add or change words, or give a category, to see others."
-        slim = [brief_row(r) for r in rows[:limit]]
-        result: dict[str, Any] = {"total": len(rows), "shown": len(slim), "sources": slim}
-        if len(rows) > limit:
-            result["hint"] = hint
-        return result
+        return brief_listing(self.list_sources("", category), q, limit)
 
     def describe_source(self, source_id: str, sample: int = SAMPLE_RECORDS) -> dict[str, Any]:
         source = self.catalog.require(source_id)

@@ -415,7 +415,7 @@ def _add_server_commands(sub: argparse._SubParsersAction) -> None:
     p_serve.add_argument("--reload", action="store_true")
     p_serve.set_defaults(func=cmd_serve)
 
-    p_mcp = sub.add_parser("mcp", help="the MCP server an AI app starts (your running server, or the bundled sample)")
+    p_mcp = sub.add_parser("mcp", help="the MCP server an AI app starts (your running server, else the live site and the bundled sample)")
     p_mcp.add_argument("--check", action="store_true", help="try the tools once, print the result and stop")
     p_mcp.set_defaults(func=cmd_mcp)
 

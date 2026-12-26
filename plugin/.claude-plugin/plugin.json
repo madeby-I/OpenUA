@@ -1,6 +1,6 @@
 {
   "name": "openua",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ukraine's public data for your assistant: exchange rates, prices, tenders, budgets, jobs, energy and more",
   "author": { "name": "Ivan Serediuk" },
   "homepage": "https://github.com/madeby-I/openua",

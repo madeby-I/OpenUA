@@ -55,7 +55,7 @@ async def test_an_assistant_can_read_the_sample_right_after_the_install(tmp_path
         "from pathlib import Path; from openua import demo; from openua.mcp_server import main; "
         f"demo.DEFAULT_DATA_DIR = Path({str(tmp_path)!r}) / 'demo'; main()"
     )
-    env = {k: v for k, v in os.environ.items() if not k.startswith("OPENUA_")} | {"OPENUA_PORT": "1"}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("OPENUA_")} | {"OPENUA_PORT": "1", "OPENUA_LIVE": "0"}
     server = StdioServerParameters(command=sys.executable, args=["-c", code], env=env, cwd=str(PROJECT_ROOT))
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         hello = await session.initialize()

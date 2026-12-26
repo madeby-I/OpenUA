@@ -3,6 +3,15 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 (2026-12-27)
+
+- `openua mcp` without a server of your own now reads the live site, https://openua.pages.dev, which checks its sources
+  every 15 minutes. Searching all records, SQL, `fetch_now` and `get_records` with `q` still use the bundled sample, as does everything when the site cannot be
+  reached.
+- Every such answer says where it is from and how old it is (`answered_from`).
+- `lake_stats` over MCP gives the totals without the two long per-source lists, so an assistant can read it.
+- `OPENUA_LIVE=0` switches the site off; `OPENUA_LIVE_URL` points at another copy.
+
 ## 1.0.0 (2026-12-26)
 
 The first version.

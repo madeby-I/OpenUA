@@ -106,7 +106,9 @@ whose sources may not be copied say "Not in the demo data".
 
 It adds the MCP server, gives Claude Code and Codex a [skill](plugin/skills/openua/SKILL.md) on reading the data
 well, and tries the tools once. Add `--show` to see the change first, `--remove` to undo it. No server has to be
-running: without one the tools read the sample, and they switch to live data while `openua serve` runs.
+running: the tools read the [live site](https://openua.pages.dev), which checks its sources every 15 minutes, and the
+bundled sample for searching all records, for SQL, for `fetch_now` and when the site cannot be reached. Every such answer says where it is from and how old it is. While
+`openua serve` runs, they use it for everything.
 
 Then ask, in a new session:
 

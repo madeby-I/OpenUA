@@ -5,7 +5,8 @@ Two ways to run it:
 * mounted inside the API process at ``/mcp`` (Streamable HTTP) — same lake, no extra process;
 * standalone over stdio (``openua mcp`` / ``python -m openua.mcp_server``) for Claude Code, Codex,
   Claude Desktop and other local clients. It talks to the running API over HTTP, so the DuckDB file
-  has exactly one writer; with no server running it answers from the bundled sample (standalone.py).
+  has exactly one writer; with no server running it reads the public site, and the bundled sample for what the site cannot
+  answer or when it cannot be reached (standalone.py, live.py).
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from mcp.server.mcpserver import MCPServer
 from . import __version__
 from .config import get_settings
 from .copilot_lang import localize
-from .service import brief_row
+from .service import brief_row, page_tiles
 
 INSTRUCTIONS = (
     "OpenUA is a live open-data lake of Ukrainian public data for entrepreneurs. "
@@ -45,6 +46,11 @@ class Backend(Protocol):
     async def hubs(self) -> Any: ...
     async def hub(self, hub_id: str) -> Any: ...
     async def view(self, view_id: str) -> Any: ...
+    async def list_views(self) -> Any: ...
+
+
+async def _list_views(backend: Backend) -> list[dict[str, Any]]:
+    return page_tiles([(hub, await backend.hub(hub["id"])) for hub in await backend.hubs()])
 
 
 class LocalBackend:
@@ -87,6 +93,9 @@ class LocalBackend:
 
     async def hub(self, hub_id: str) -> Any:
         return await asyncio.to_thread(self.views.hub, hub_id)
+
+    async def list_views(self) -> Any:
+        return await _list_views(self)
 
     async def view(self, view_id: str) -> Any:
         data = await asyncio.to_thread(self.views.view, view_id)
@@ -147,8 +156,19 @@ class HttpBackend:
     async def hub(self, hub_id: str) -> Any:
         return await self._get(f"/api/hubs/{quote(hub_id, safe='')}")
 
+    async def list_views(self) -> Any:
+        return await _list_views(self)
+
     async def view(self, view_id: str) -> Any:
         return await self._get(f"/api/views/{quote(view_id, safe='')}")
+
+
+def _totals(stats: dict[str, Any]) -> dict[str, Any]:
+    """The statistics without their two per-source lists, which are too long for an assistant to read."""
+    for part, rows in (("lake", "per_source"), ("scheduler", "upcoming")):
+        if isinstance(stats.get(part), dict):
+            stats = {**stats, part: {key: value for key, value in stats[part].items() if key != rows}}
+    return stats
 
 
 def build_server(backend: Backend, note: str = "") -> MCPServer:
@@ -157,11 +177,7 @@ def build_server(backend: Backend, note: str = "") -> MCPServer:
 
     @server.tool(name="list_views", description="The portal's curated pages by topic (view_id, titles, one-line summary). Prefer these for common questions.")
     async def list_views() -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        for hub in await backend.hubs():
-            for tile in (await backend.hub(hub["id"]))["tiles"]:
-                out.append({"topic": hub["title"]["en"], "view_id": tile["id"], "title": tile["title"], "summary": tile["summary"]["en"]})
-        return out
+        return await backend.list_views()
 
     @server.tool(name="read_view", description="Read one curated page exactly as people see it: headline number and every block with its rows. "
                  "lang 'en' or 'uk' gives the page in that one language (English names and labels where the site has them).")
@@ -197,9 +213,9 @@ def build_server(backend: Backend, note: str = "") -> MCPServer:
     async def fetch_now(source_id: str) -> dict[str, Any]:
         return await backend.fetch_now(source_id)
 
-    @server.tool(name="lake_stats", description="Overall lake statistics and scheduler status.")
+    @server.tool(name="lake_stats", description="Overall lake totals and scheduler status. For numbers per source use list_sources or describe_source.")
     async def lake_stats() -> dict[str, Any]:
-        return await backend.lake_stats()
+        return _totals(await backend.lake_stats())
 
     @server.resource("openua://catalog", name="catalog", description="The full source catalog as JSON", mime_type="application/json")
     async def catalog_resource() -> str:

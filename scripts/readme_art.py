@@ -16,6 +16,7 @@ import io
 import json
 import logging
 import math
+import os
 import random
 import re
 import sys
@@ -348,6 +349,7 @@ async def _from_the_sample() -> tuple[dict[str, Any], int, str]:
     from openua.mcp_server import build_server
 
     with tempfile.TemporaryDirectory() as folder:
+        os.environ["OPENUA_LIVE"] = "0"  # the picture shows the bundled sample, the same on every run
         standalone.demo.DEFAULT_DATA_DIR = Path(folder) / "demo"
         sample = standalone.Sample(Path(folder))
         try:

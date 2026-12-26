@@ -1,6 +1,6 @@
 [project]
 name = "openua"
-version = "1.0.0"
+version = "1.1.0"
 description = "Ukrainian public data, pulled on a schedule into one DuckDB lake and shown as plain bilingual pages, a REST API and an MCP server"
 readme = "README.md"
 requires-python = ">=3.12"
