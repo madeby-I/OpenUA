@@ -286,3 +286,38 @@ test('our own address got plain page reads: no key, no question, nothing sent', 
     assert.deepEqual([r.method, r.body, Object.keys(r.headers)], ['GET', null, ['Accept']]);
   }
 });
+
+test('a page or source checked after it was sent is told as checked then; without the list its own time stands', async () => {
+  const { runTool } = await import('../../web/js/ownkey/tools.js');
+  const { setChecks } = await import('../../web/js/fresh.js');
+  const view = SITE['/api/views/exchange-rates'];
+  const paths = ['/api/views/exchange-rates', '/api/sources/nbu-exchange-rates', '/api/checks'];
+  const before = paths.map((path) => SITE[path]);
+  const floor = '2026-12-25T07:24:00';
+  SITE[paths[0]] = { ...view, headline: { ...view.headline, checked: floor, source: { id: 'nbu-exchange-rates' } },
+    blocks: [{ ...view.blocks[0], checked: floor, checked_source: 'nbu-exchange-rates' }] };
+  SITE[paths[1]] = { ...before[1], state: { ...before[1].state, last_success_at: floor } };
+  const times = async () => {
+    paths.forEach(forget);
+    fakeNetwork();
+    const read = JSON.parse(await runTool('read_view', { view_id: 'exchange-rates' }));
+    const source = JSON.parse(await runTool('describe_source', { source_id: 'nbu-exchange-rates' }));
+    const list = JSON.parse(await runTool('list_sources', {}));
+    const records = JSON.parse(await runTool('get_records', { source_id: 'nbu-exchange-rates' }));
+    return [read.headline.checked, read.blocks[0].checked, source.last_checked, list.sources.rows.find((r) => r[0] === source.id)[5], records.last_checked];
+  };
+  try {
+    delete SITE['/api/checks'];
+    setChecks({});
+    const without = await times();
+    // the source list is read once per page and keeps its own time, here the fake site's later one
+    assert.deepEqual(without.filter((_, i) => i !== 3).map((at) => at.slice(-10)), Array(4).fill('09:24 Kyiv'));
+    SITE['/api/checks'] = { 'nbu-exchange-rates': '2026-12-26T08:39:00' };
+    const withList = await times();
+    assert.equal(new Set(withList).size, 1, withList.join());
+    assert.match(withList[0], /26 .*10:39 Kyiv$/);
+  } finally {
+    paths.forEach((path, i) => { SITE[path] = before[i]; forget(path); });
+    setChecks({});
+  }
+});

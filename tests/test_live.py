@@ -271,3 +271,23 @@ async def test_an_own_server_wins(address: str, monkeypatch: pytest.MonkeyPatch,
     tools._remote = Stub("server")
     assert await getattr(tools, tool)(*args) == {"by": "server", "tool": tool}
     assert Site.asked == []
+
+
+async def test_the_body_carries_the_times_of_the_checks_list(address: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    fresh = ago(minutes=15)
+    old_page(monkeypatch, {"src-a": fresh})
+    floor = SITE["views/economy-inflation"]["updated"]
+    monkeypatch.setitem(SITE, "views/economy-inflation", {
+        **SITE["views/economy-inflation"], "headline": {**PAGE["headline"], "checked": floor, "source": {"id": "src-a"}},
+        "blocks": [{"checked": floor, "checked_source": "src-a", "rows": [{"updated": floor}]}]})
+    tools = chooser(address)
+    for _ in range(2):  # the second answer comes from the kept copy
+        page = await tools.view("economy-inflation")
+        assert page["headline"]["checked"] == page["blocks"][0]["checked"] == fresh
+        assert page["sources"][0]["updated"] == page["updated"] == fresh
+        assert page["blocks"][0]["rows"] == [{"updated": floor}]
+        state = (await tools.describe_source("src-a"))["state"]
+        assert state["last_success_at"] == state["last_fetch_at"] == fresh
+    kept = tools._live._kept
+    assert kept["views/economy-inflation"][1]["headline"]["checked"] == floor
+    assert kept["sources/src-a"][1]["state"]["last_success_at"] == floor

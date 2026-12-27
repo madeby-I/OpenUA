@@ -7,6 +7,7 @@ Only fixed addresses with a page or source id in them are asked for, never anyth
 from __future__ import annotations
 
 import asyncio
+import copy
 import datetime as dt
 import json
 import os
@@ -170,6 +171,8 @@ class LiveBackend:
             line = self._line(page_times(times), "checked")
         else:
             line = self._line(age(page["updated"]), "last changed")
+        if any(name in checks for name in times):
+            page = _checked(page, checks, times)
         return dict(page), line + (f"; headline number dated {dated}" if dated else "")
 
     async def _rows(self) -> list[dict[str, Any]]:
@@ -194,7 +197,15 @@ class LiveBackend:
         detail = await self._get(f"sources/{_known(source_id)}")
         if detail["id"] != source_id:
             raise LiveDown("not that source")
-        return dict(detail), await self._source_line(source_id, detail["state"])
+        line = await self._source_line(source_id, detail["state"])
+        checked = (await self._checks()).get(source_id)
+        if not checked:
+            return dict(detail), line
+        state = dict(detail["state"])
+        state["last_success_at"] = later(state["last_success_at"], checked)
+        if state.get("last_fetch_at"):
+            state["last_fetch_at"] = later(state["last_fetch_at"], checked)
+        return {**detail, "state": state}, line
 
     async def _source_line(self, source_id: str, state: dict[str, Any]) -> str:
         checked = (await self._checks()).get(source_id)
@@ -215,6 +226,23 @@ class LiveBackend:
         answer = {"source_id": source_id, "typed_table": detail["typed_table"], "policy": detail["policy"],
                   "total": total, "limit": limit, "offset": 0, "records": records}
         return answer, f"{line}; the site gives only the newest records: {len(records)} of {total} here"
+
+
+def _checked(page: dict[str, Any], checks: dict[str, Any], times: dict[str, Any]) -> dict[str, Any]:
+    """A copy of the page (the kept one stays as sent) with each check time brought up to the checks list."""
+    page = copy.deepcopy(page)
+    for item in [page.get("headline"), *page["blocks"]]:
+        if not item:
+            continue
+        at = checks.get(item.get("checked_source") or (item.get("source") or {}).get("id"))
+        for key in ("checked", "updated"):
+            if item.get(key):
+                item[key] = later(item[key], at)
+    for source in page["sources"]:
+        if source["id"] in times:
+            source["updated"] = times[source["id"]]
+    page["updated"] = later(*times.values())
+    return page
 
 
 def _known(value: Any) -> str:

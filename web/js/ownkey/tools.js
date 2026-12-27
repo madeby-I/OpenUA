@@ -4,8 +4,10 @@
 import { get } from '../api.js';
 import { formatPeriod } from '../dates.js';
 import { cadence, dataText, formatDateTime, localValue } from '../format.js';
+import { lastCheck } from '../fresh.js';
 import { lang, pick, sourceName } from '../i18n.js';
 import { PAGE_FIELDS, SOURCE_FIELDS, corpus, hasData, sourceDoc } from '../search.js';
+import { loadChecks } from '../sources.js';
 import { chipName, localize } from './copilot_lang.js';
 import { LIST_LIMIT, RECORDS_SHOWN, SEARCH_LIMIT } from './rules.js';
 
@@ -79,7 +81,7 @@ async function listSources({ q = '', category = '' }) {
   const found = byWords ? ranker.rank(inCategory.map(sourceDoc), SOURCE_FIELDS, q, hasData) : inCategory;
   const list = {
     rows: found.slice(0, byWords ? SEARCH_LIMIT : LIST_LIMIT)
-      .map((s) => [s.id, sourceName(s), own(s, 'publisher'), s.category, s.state?.total_records || 0, kyivTime(s.state?.last_success_at)]),
+      .map((s) => [s.id, sourceName(s), own(s, 'publisher'), s.category, s.state?.total_records || 0, kyivTime(lastCheck(s.id, s.state?.last_success_at))]),
   };
   const result = { total: found.length, columns: ['source_id', 'name', 'publisher', 'category', 'records', 'last_checked'], sources: list };
   if (found.length > list.rows.length) result.hint = byWords ? 'The best matches. Change the words, or give a category, to see others.' : 'Cut. Use q (key words) and/or category.';
@@ -106,9 +108,10 @@ function columnsOf(block) {
 /** What a figure is for, when it was checked, and whether it is older than usual: the line under it on the page. */
 function dated(item) {
   const live = !item.as_of || item.as_of.precision === 'live';
+  const checked = lastCheck(item.checked_source || item.source?.id, item.checked); // the page's own time is a floor
   return {
     ...(live ? {} : { period: plain(formatPeriod(item.as_of)) }),
-    ...(item.checked ? { checked: kyivTime(item.checked) } : {}),
+    ...(checked ? { checked: kyivTime(checked) } : {}),
     ...(item.stale ? { older_than_usual: true } : {}),
     ...(item.source ? { publisher: own(item.source, 'name') } : {}),
   };
@@ -137,7 +140,7 @@ async function describeSource({ source_id: id }) {
   return fit({
     id: s.id, name: sourceName(s), publisher: own(s, 'publisher'), about: own(s, 'business_value'), website: s.website, docs: s.docs_url,
     licence: own(s, 'license'), published: s.upstream_refresh, we_check: cadence(s.check_seconds), status: s.status, records: state.total_records || 0,
-    last_checked: kyivTime(state.last_success_at), last_changed: kyivTime(state.last_change_at),
+    last_checked: kyivTime(lastCheck(s.id, state.last_success_at)), last_changed: kyivTime(state.last_change_at),
     ...(s.fetchable === false ? { not_fetched_because: s.fetchable_reason } : {}), ...(policy.reason ? { not_shown_because: pick(policy.reason) } : {}),
     ...(s.notes ? { notes: s.notes } : {}), fields: (s.schema || []).map((c) => c.column), sample,
   }, [sample]);
@@ -166,7 +169,7 @@ async function getRecords({ source_id: id, limit = RECORDS_SHOWN, q = '' }) {
   const latest = { rows: shown.slice(0, Math.min(Math.max(limit, 1), RECORDS_SHOWN)) };
   const full = { rows: raw.slice(0, needle ? raw.length : SAMPLE_RECORDS) };
   return fit({
-    source: s.id, name: sourceName(s), publisher: own(s, 'publisher'), records_in_total: s.state?.total_records || 0, last_checked: kyivTime(s.state?.last_success_at),
+    source: s.id, name: sourceName(s), publisher: own(s, 'publisher'), records_in_total: s.state?.total_records || 0, last_checked: kyivTime(lastCheck(s.id, s.state?.last_success_at)),
     ...(preview.reason || s.policy?.reason ? { not_shown_because: pick(preview.reason || s.policy.reason) } : {}),
     ...(needle ? { searched_only: `the newest ${RECORDS_SHOWN} records` } : {}), latest, with_all_fields: full,
   }, [latest, full]);
@@ -184,7 +187,10 @@ async function lakeStats() {
 const RUN = { list_sources: listSources, list_views: listViews, read_view: readView, describe_source: describeSource, get_records: getRecords, lake_stats: lakeStats };
 
 /** Run a tool whose input was checked (rules.js wrongInput). Returns text for the model. */
-export const runTool = (name, input) => RUN[name](input);
+export async function runTool(name, input) {
+  await loadChecks(); // pages and sources carry older check times than this list; without it those stand
+  return RUN[name](input);
+}
 
 // ------------------------------------------------------------------ the map in the prompt
 const MAP_INTRO = `OpenUA map: the portal's topics and their pages, then the source categories.

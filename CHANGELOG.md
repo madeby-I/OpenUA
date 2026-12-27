@@ -3,6 +3,11 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 (2026-12-27)
+
+- AI assistants (`openua mcp` on the live site, and the copilot with your own key) are now told when a source was
+  really last checked, not the older time a page or source was last sent with.
+
 ## 1.1.0 (2026-12-27)
 
 - `openua mcp` without a server of your own now reads the live site, https://openua.pages.dev, which checks its sources

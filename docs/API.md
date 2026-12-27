@@ -57,6 +57,9 @@ curl -s "http://127.0.0.1:8790/api/sources/nbu-exchange-rates/records?limit=1&q=
 Every source answer carries its `policy`: whether it is shown, why not if it is off, whether personal
 fields were blanked, and its licence class ([DATA_POLICY.md](DATA_POLICY.md)).
 
+On the online copy, the check times inside a page or a source are a floor: `/api/checks` (`{source id: time}`) has
+the last check of every source.
+
 ## SQL
 
 Read-only DuckDB SQL over the lake. Each source has a typed table `t_<id with underscores>`; all sources
@@ -103,7 +106,7 @@ curl -s -G http://127.0.0.1:8790/api/search --data-urlencode "q=дизель" -d
 
 | endpoint | what |
 |---|---|
-| `GET /api/health` | `{"ok": true, "version": "1.1.0", …}` |
+| `GET /api/health` | `{"ok": true, "version": "1.1.1", …}` |
 | `GET /api/stats` | counts: sources, fetchable, needing a key, off by policy, lake size, scheduler |
 | `GET /api/categories` | categories with source counts |
 | `GET /api/catalog.json` | the whole catalog |
