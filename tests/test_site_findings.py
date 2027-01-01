@@ -432,7 +432,7 @@ def test_7_the_official_dollar_says_which_day_it_is_for(page) -> None:
 
 # ---------------------------------------------------------------------- 8: "checked 11 min ago" over data 13 h old
 def test_8_live_data_is_as_new_as_the_oldest_source_it_reads(page) -> None:
-    future = {"endDate": "2026-12-29T22:59:00+02:00"}
+    future = {"endDate": "2036-12-29T22:59:00+02:00"}
     portal = [{"id": "a", "title": "Ремонт", "value": {"amount": 108_100_000.0, "currency": "UAH"}, "tenderPeriod": future}]
     latest = [{"id": "b", "status": "active.tendering", "value": {"amount": 5_000.0, "currency": "UAH"}, "tenderPeriod": future}]
     view = page("latest-tenders", {"prozorro-tenders-latest": latest}, checked=dt.datetime(2026, 12, 25, 21, 39))
@@ -448,7 +448,7 @@ def test_8_live_data_is_as_new_as_the_oldest_source_it_reads(page) -> None:
 
 
 def test_8_live_data_turns_old_when_even_its_newest_check_is_late(page) -> None:
-    future = {"endDate": "2026-12-29T22:59:00+02:00"}
+    future = {"endDate": "2036-12-29T22:59:00+02:00"}
     portal = [{"id": "a", "title": "Ремонт", "value": {"amount": 108_100_000.0, "currency": "UAH"}, "tenderPeriod": future}]
     latest = [{"id": "b", "status": "active.tendering", "value": {"amount": 5_000.0, "currency": "UAH"}, "tenderPeriod": future}]
     page("latest-tenders", {"prozorro-tenders-latest": latest}, checked=dt.datetime(2026, 12, 25, 12, 0))
@@ -625,7 +625,7 @@ def test_29_gold_is_not_read_as_part_of_the_months_change(page) -> None:
 def test_29_grant_amounts_are_written_the_english_way(page) -> None:
     def grant(i: str, amount: str, cur: str) -> dict[str, Any]:
         attrs = [{"categoryAttribute": {"attribute": {"name": n}}, "value": v}
-                 for n, v in [("grantAmount", amount), ("currency", cur), ("finalProgramTerm", "до 28.12.2026")]]
+                 for n, v in [("grantAmount", amount), ("currency", cur), ("finalProgramTerm", "до 28.12.2036")]]
         return {"id": i, "title": f"Грант {i}", "companyName": "Дія.Бізнес", "externalLink": f"https://x/{i}", "serviceAttributes": attrs}
     view = page("business-grants", {"diia-business-grant-programs": [grant("a", "1000000", "UAH"), grant("b", "300000", "EUR")],
                                     "nbu-exchange-rates": [{"r030": 978, "cc": "EUR", "rate": 47.94, "exchangedate": "28.12.2026"}]})
@@ -636,7 +636,7 @@ def test_29_grant_amounts_are_written_the_english_way(page) -> None:
 def test_29_a_lot_without_a_title_says_what_is_sold(page) -> None:
     lot = {"_id": "1", "auctionId": "BRE001-UA-20261225-17081", "status": "active_tendering", "sellingMethod": "bankRuptcy-english",
            "title": {"uk_UA": None}, "description": {"uk_UA": None}, "value": {"amount": 1_315_200.0},
-           "tenderPeriod": {"endDate": "2027-01-03T20:00:00+02:00"},
+           "tenderPeriod": {"endDate": "2037-01-03T20:00:00+02:00"},
            "items": [{"classification": {"description": {"uk_UA": "Корпоративні права Товариства з обмеженою відповідальністю"}},
                       "description": {"uk_UA": "Склад майна: частка, що належить приватній особі"}, "address": {"region": {"uk_UA": "Київ"}}}]}
     view = page("tenders-asset-sales", {"prozorro-sale-active-auctions": [lot]})

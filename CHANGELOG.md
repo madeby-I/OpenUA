@@ -3,6 +3,15 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.1.2 (2027-01-01)
+
+- When DuckDB gives up on the database file ("database has been invalidated"), the server says so once in its log and
+  ends, so that launchd or systemd starts it again. Before, it ran on without one new number. `GET /api/health` answers
+  503 meanwhile. If it keeps happening, the server waits 5 to 60 minutes before it ends and asks no publisher.
+- The page "Who wins tenders" reads each tender once instead of once per field. It needed more than 5 GB of memory, now
+  about 1 GB, so its numbers no longer go missing on a server with a 4 GB limit. The figures are the same.
+- When a part of a page cannot be read, the log names the page and the part.
+
 ## 1.1.1 (2026-12-27)
 
 - AI assistants (`openua mcp` on the live site, and the copilot with your own key) are now told when a source was

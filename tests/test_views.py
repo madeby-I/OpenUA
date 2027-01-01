@@ -3,18 +3,20 @@ from __future__ import annotations
 import datetime as dt
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from openua.catalog import Catalog
 from openua.display import auto_display, build_sql, render_preview
-from openua.lake import Lake
+from openua.lake import Lake, QueryFailed
 from openua.mcp_server import LocalBackend, build_server
 from openua.presentation import Display
 from openua.views import ViewError, ViewService, load_hubs
 
 from .conftest import make_source
 
+ROOT = Path(__file__).resolve().parents[1]
 TEXT = {"uk": "Тест", "en": "Test"}
 
 
@@ -540,3 +542,62 @@ def test_the_state_registers_page_reads_what_its_publishers_send_now(tmp_path: P
     assert first["title"]["en"] == "Public services and lobbyists"  # named after what it still counts
     preview = render_preview(lake, register)
     assert preview["items"][0]["title"] == "ДП «ЗРАЗОК»"
+
+
+# ---------------------------------------------------------------------- the winners page on a large lake
+WINNERS_SOURCE = "prozorro-tenders-latest"
+
+
+def _tender(n: int, amount: float | None, **changes: Any) -> dict[str, Any]:
+    won = (dt.datetime.now(dt.UTC) - dt.timedelta(days=changes.pop("days", 1), minutes=n)).isoformat()
+    award = {"status": "active", "date": won, "value": {"amount": amount, "currency": changes.pop("currency", "UAH")},
+             "suppliers": changes.pop("suppliers", [{"name": f"ТОВ «Переможець {n}»", "scale": changes.pop("scale", "micro")}])}
+    return {"id": f"id-{n}", "title": f"Папір {n}", "tenderID": f"UA-{n}", "status": "complete", "procurementMethodType": "belowThreshold",
+            "procuringEntity": {"name": f"Школа {n}"}, "value": {"amount": 1000.0}, "awards": [award], **changes}
+
+
+@pytest.fixture
+def winners(tmp_path: Path):
+    catalog = Catalog.load(ROOT / "catalog")
+    lake = Lake(tmp_path / "lake.duckdb", tmp_path / "snapshots", policy=catalog.policy)
+    lake.ingest(catalog.require(WINNERS_SOURCE), [
+        _tender(1, 800.0), _tender(2, 500.0, scale="large"),
+        _tender(3, 9000.0, procurementMethodType="reporting"),  # a direct deal: big, but nobody competed
+        _tender(4, 7000.0, days=9), _tender(5, 7000.0, currency="USD"), _tender(6, 7000.0, status="cancelled"),
+        _tender(7, 7000.0, suppliers=[]), _tender(8, None), _tender(9, 1.0, awards=None), _tender(10, 1.0, awards=[]),
+        {k: v for k, v in _tender(11, 1.0).items() if k != "awards"},
+    ])
+    yield ViewService(ROOT / "views", lake, lambda: catalog, cache_seconds=0)
+    lake.close()
+
+
+def test_the_winners_page_counts_only_this_weeks_wins_in_hryvnias(winners: ViewService) -> None:
+    page = winners.view("tenders-winners")
+    assert page["headline"]["value"] == 800
+    totals, latest, biggest = (b["rows"] for b in page["blocks"])
+    assert (totals[0]["wins"], totals[0]["companies"], totals[0]["total"]) == (3, 3, 10300)
+    assert totals[0]["small_share"] == pytest.approx(200 / 3) and totals[0]["savings"] == pytest.approx(35)
+    assert [(r["amount"], r["buyer"], r["supplier"], r["saved"]) for r in latest] == [
+        (800, "Школа 1", "ТОВ «Переможець 1»", pytest.approx(20)), (500, "Школа 2", "ТОВ «Переможець 2»", pytest.approx(50))]
+    assert [(r["amount"], r["kind"]) for r in biggest] == [(9000, "direct"), (800, "tender"), (500, "tender")]
+
+
+def test_the_winners_page_reads_each_tender_once(winners: ViewService) -> None:
+    """A tender is up to 2 MB of JSON. Parsed again for every field it took over 5 GB, more than the engine may use."""
+    view = winners._view_by_id["tenders-winners"][1]
+    for sql in (view.headline.sql, *(b.sql for b in view.blocks)):
+        assert sql.count("(data, ") == 1 and "r AS MATERIALIZED" in sql
+
+
+def test_the_log_names_the_block_that_failed(winners: ViewService, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    view = winners._view_by_id["tenders-winners"][1]
+    rows = winners._rows
+
+    def fail(sql: str, limit: int) -> Any:
+        if sql == view.blocks[1].sql:
+            raise QueryFailed("out of memory")
+        return rows(sql, limit)
+
+    monkeypatch.setattr(winners, "_rows", fail)
+    assert winners.view("tenders-winners")["blocks"][1]["unavailable"] is True
+    assert "block 2 of tenders-winners (Latest competitive wins) failed: out of memory" in caplog.text

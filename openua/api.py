@@ -24,6 +24,7 @@ from .copilot import Copilot
 from .demo import Answers
 from .http import Http
 from .lake import Lake
+from .lake_watch import LakeWatch
 from .mcp_server import LocalBackend, build_server
 from .online import LocalReader
 from .push import HttpTransport, Pusher
@@ -113,6 +114,16 @@ def _lifespan(settings: Settings) -> Callable[[FastAPI], contextlib.AbstractAsyn
         app.state.copilot.translator = app.state.translator  # English twins of page rows for English readers
         translating = _start_translation(settings, store)
         push = start_push(settings, service, app.state.views, app.state.translator) if settings.push_enabled else None
+        loop = asyncio.get_running_loop()
+
+        def stop_working() -> None:
+            """A failed lake can store nothing: ask no publisher and send nothing until the program has ended."""
+            loop.call_soon_threadsafe(scheduler.halt)
+            if push is not None:
+                push[1].set()
+
+        watch = app.state.lake_watch = LakeWatch(lake, stop_working)
+        watch.start()
         log.info("OpenUA %s: %d sources, lake at %s", __version__, len(catalog), settings.db_path)
         mcp_server = getattr(app.state, "mcp_server", None)
         if mcp_server is not None:
@@ -122,6 +133,7 @@ def _lifespan(settings: Settings) -> Callable[[FastAPI], contextlib.AbstractAsyn
                 yield
         else:
             yield
+        watch.stop()
         if push is not None:
             await stop_push(*push)
         if translating is not None:

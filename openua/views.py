@@ -324,7 +324,8 @@ class ViewService:
         try:
             rows, dating = self.read(block, view, states)
         except (QueryRejected, QueryFailed, QueryTimeout) as exc:
-            log.log(self._miss_level, "view block failed: %s", exc)
+            place = next(i for i, other in enumerate(view.blocks, 1) if other is block)
+            log.log(self._miss_level, "block %d of %s (%s) failed: %s", place, view.id, block.title.en if block.title else block.type, exc)
             rows, dating = [], self._dating(block, [], view, states)
             payload["unavailable"] = True
         if dating["stale"] and payload["title"]:

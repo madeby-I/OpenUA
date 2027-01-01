@@ -402,6 +402,18 @@ class Lake:
         self._con.execute(f"SET max_temp_directory_size = '{temp}'")
         self._con.execute(f"SET threads = {int(threads) if threads else max(1, (os.cpu_count() or 2) - 1)}")
 
+    def fatal_error(self) -> str | None:
+        """DuckDB's words when it has given up on the lake: from then on every statement fails until the file is
+        opened again (see lake_watch). None while the lake works, also when it is merely busy or out of memory."""
+        try:
+            with contextlib.closing(self._con.cursor()) as cursor:
+                cursor.execute(NOTHING).fetchall()
+        except duckdb.FatalException as exc:
+            return str(exc).strip()
+        except duckdb.Error as exc:
+            log.debug("the lake could not be asked: %s", exc)
+        return None
+
     def close(self) -> None:
         """Ends the reads that still run (DuckDB refuses to close under them), then the lake."""
         with self._write_lock:

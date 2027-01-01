@@ -100,6 +100,15 @@ def test_a_second_install_of_the_same_build_is_skipped_and_a_new_build_replaces_
     assert demo.install(newer, data, catalog())["records"] == 3
 
 
+def test_an_installed_sample_gets_the_answers_of_a_new_release(tmp_path: Path) -> None:
+    folder, data = write_demo(tmp_path / "demo", {"open-src": [{"id": 1}]}), tmp_path / "data"
+    demo.Answers({"old wording": None}).save(folder)
+    demo.install(folder, data, catalog())
+    demo.Answers({"new wording": None}).save(folder)
+    assert demo.install(folder, data, catalog())["skipped"] is True
+    assert demo.Answers.load(data).items == {"new wording": None}
+
+
 def test_install_never_overwrites_a_lake_it_did_not_create(tmp_path: Path) -> None:
     data = tmp_path / "data"
     Lake(data / "lake.duckdb", data / "snapshots").close()

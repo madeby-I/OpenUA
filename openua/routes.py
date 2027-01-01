@@ -137,8 +137,11 @@ def add_meta_routes(app: FastAPI, settings: Settings, require_owner: Guard) -> N
         return HTMLResponse(render_reference(app.openapi()))
 
     @app.get("/api/health")
-    async def health() -> dict[str, Any]:
-        return {"ok": True, "version": __version__, "time": utcnow().isoformat()}
+    async def health(request: Request) -> Response:
+        """503 once the lake cannot be used any more: the program is about to end and start again."""
+        ok = request.app.state.lake_watch.failure is None
+        facts = {"ok": ok, "version": __version__, "time": utcnow().isoformat()}
+        return JSONResponse(facts if ok else {**facts, "error": "the database failed"}, status_code=200 if ok else 503)
 
     @app.get("/api/stats", dependencies=[Depends(limit_reads)])
     async def stats(request: Request, service: Service = Depends(_service)) -> Response:

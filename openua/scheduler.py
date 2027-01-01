@@ -393,8 +393,12 @@ class Scheduler:
         if self._loop_task is None:
             self._loop_task = asyncio.create_task(self.run_forever(), name="openua-scheduler")
 
-    async def stop(self) -> None:
+    def halt(self) -> None:
+        """Start no more pulls and cancel the running ones."""
         self._stop.set()
+
+    async def stop(self) -> None:
+        self.halt()
         if self._loop_task is not None:
             await self._loop_task
             self._loop_task = None

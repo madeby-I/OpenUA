@@ -168,6 +168,13 @@ def _copy_snapshots(demo_dir: Path, snapshots_dir: Path, ids: list[str]) -> None
             shutil.copy2(snapshot, target / snapshot.name)
 
 
+def _copy_answers(demo_dir: Path, data_dir: Path) -> None:
+    """Every time, also over an installed sample: answers are found by the text of a query, and a release may
+    write a query differently without a new sample."""
+    if (demo_dir / ANSWERS).is_file():
+        shutil.copy2(demo_dir / ANSWERS, data_dir / ANSWERS)
+
+
 def _create_empty_tables(demo_dir: Path, db_path: Path) -> int:
     """Column-only tables for sources a page reads but the demo may not carry (no rows ever ship for them)."""
     path = demo_dir / SCHEMAS
@@ -240,6 +247,7 @@ def install(demo_dir: Path, data_dir: Path, catalog: Catalog, force: bool = Fals
     """
     manifest = Manifest.load(demo_dir)
     if not force and _installed(data_dir, manifest):
+        _copy_answers(demo_dir, data_dir)
         return {"sources": len(manifest.sources), "records": None, "translations": None,
                 "data_as_of": manifest.data_as_of, "skipped": True}
     if (data_dir / "lake.duckdb").exists() and not (data_dir / INSTALLED_MARKER).exists():
@@ -268,8 +276,7 @@ def install(demo_dir: Path, data_dir: Path, catalog: Catalog, force: bool = Fals
         raise DemoError(f"demo restore failed for {len(failed)} sources, first: {failed[0]['source_id']}: {failed[0]['error']}")
     _create_empty_tables(demo_dir, data_dir / "lake.duckdb")
     translations = _import_translations(demo_dir, data_dir / "translations.sqlite")
-    if (demo_dir / ANSWERS).is_file():
-        shutil.copy2(demo_dir / ANSWERS, data_dir / ANSWERS)
+    _copy_answers(demo_dir, data_dir)
     (data_dir / INSTALLED_MARKER).write_text(json.dumps({"fingerprint": manifest.fingerprint(), "taken_at": manifest.taken_at()}) + "\n", encoding="utf-8")
     return {"sources": len(results), "records": sum(r["records"] for r in results), "translations": translations,
             "data_as_of": manifest.data_as_of, "skipped": False}
