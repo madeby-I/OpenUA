@@ -7,6 +7,7 @@ hidden name never selects a record and never counts as a match. Rows of switched
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterator
 from typing import Any
 
@@ -14,6 +15,7 @@ import duckdb
 import orjson
 
 from .policy import Policy
+from .public_records import Unreadable, parse
 
 MASKED_SCAN_LIMIT = 20_000  # rows of masked sources re-checked per search; enough for a page of answers
 BATCH = 500
@@ -45,7 +47,10 @@ def masked_rows(
     )
     while batch := cur.fetchmany(BATCH):
         for source_id, key, first_seen, last_seen, data in batch:
-            record = policy.mask(source_id, orjson.loads(data))
+            try:
+                record = policy.mask(source_id, parse(source_id, key, data))
+            except Unreadable:
+                continue
             if _still_matches(record, needle):
                 yield source_id, key, first_seen, last_seen, record
 
@@ -65,7 +70,9 @@ def search(cur: duckdb.DuckDBPyConnection, raw: str, policy: Policy, q: str, lim
         counts.update(dict(cur.fetchall()))
         cur.execute(f"SELECT source_id, record_key, last_seen, data FROM {raw} WHERE {where} ORDER BY last_seen DESC LIMIT ?",
                     [*params, limit])
-        hits = [{"source_id": r[0], "key": r[1], "last_seen": plain(r[2]), "data": orjson.loads(r[3])} for r in cur.fetchall()]
+        for sid, key, last_seen, data in cur.fetchall():
+            with contextlib.suppress(Unreadable):
+                hits.append({"source_id": sid, "key": key, "last_seen": plain(last_seen), "data": parse(sid, key, data)})
     masked = {source_id} & policy.masked_ids if source_id else set(policy.masked_ids)
     for sid, key, _first, last_seen, record in masked_rows(cur, raw, policy, masked, q):
         counts[sid] = counts.get(sid, 0) + 1

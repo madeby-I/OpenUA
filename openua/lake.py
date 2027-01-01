@@ -301,12 +301,22 @@ class Lake:
             for source_id in drop:
                 public_records.forget(self._con, source_id)
         rows = 0
+        rebuilt: list[str] = []
+        failed: list[str] = []
         for source_id in build:
-            with self._writing():  # per source, so pulls are not held up for the whole rebuild
-                rows += public_records.rebuild(self._con, self.policy, source_id, self._raw("records"), self._scratch)
-        if build:
-            log.info("data policy: masked copy rebuilt for %d sources (%d rows)", len(build), rows)
-        return {"rebuilt": build, "dropped": drop, "rows": rows}
+            try:
+                with self._writing():  # per source, so pulls are not held up for the whole rebuild
+                    rows += public_records.rebuild(self._con, self.policy, source_id, self._raw("records"), self._scratch)
+            except duckdb.FatalException:  # nothing works any more: see lake_watch
+                raise
+            except Exception as exc:  # noqa: BLE001 - one source must not keep the others hidden
+                log.error("data policy: the masked copy of %s failed; its raw records stay hidden until its next pull: %s", source_id, exc)
+                failed.append(source_id)
+            else:
+                rebuilt.append(source_id)
+        if rebuilt:
+            log.info("data policy: masked copy rebuilt for %d sources (%d rows)", len(rebuilt), rows)
+        return {"rebuilt": rebuilt, "failed": failed, "dropped": drop, "rows": rows}
 
     @property
     def _scratch(self) -> Path:
@@ -678,11 +688,12 @@ class Lake:
                 "ORDER BY last_seen DESC, record_key LIMIT ? OFFSET ?",
                 [*params, limit, offset],
             ).fetchall()
-        return [
-            {"key": row[0], "first_seen": _plain(row[1]), "last_seen": _plain(row[2]),
-             "data": self.policy.mask(source_id, orjson.loads(row[3]))}
-            for row in rows
-        ]
+        out = []
+        for key, first_seen, last_seen, data in rows:
+            with contextlib.suppress(public_records.Unreadable):
+                record = self.policy.mask(source_id, public_records.parse(source_id, key, data))
+                out.append({"key": key, "first_seen": _plain(first_seen), "last_seen": _plain(last_seen), "data": record})
+        return out
 
     def _raw(self, table: str) -> str:
         """The real table behind a policy view (internal SQL only; check_sql refuses this form)."""

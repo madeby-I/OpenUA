@@ -2466,6 +2466,7 @@
   "prozorro-agreements-latest": {
    "hide": [
     "procuringEntity.contactPoint",
+    "procuringEntity.additionalContactPoints",
     "contracts[].suppliers[].contactPoint",
     {
      "path": "contracts[].suppliers[].name_en",
@@ -2598,6 +2599,7 @@
     "procuringEntity.contactPoint",
     "suppliers[].contactPoint",
     "buyer.contactPoint",
+    "buyer.additionalContactPoints",
     {
      "path": "suppliers[].name_en",
      "if": "(?is)(.*(фоп|флп|фізичн(а|ої|ій|ою)[\\s-]{1,3}особ(а|и|і|ою)|ф\\.о\\.п|спд|суб.єкт підприємницької).*|.*[а-яіїєґ'’ʼ-]+(ович|евич|йович|івна|ївна|овна|ївич|ьович)([^а-яіїєґ].*|$))"
@@ -2692,6 +2694,8 @@
     "sellingEntity.contactPoint",
     "sellingEntity.representativeInfo",
     "assetHolder.contactPoint",
+    "contactPoint",
+    "organizationEntity.contactPoint",
     {
      "path": "sellingEntity.identifier.id",
      "if": "\\s*\\d{9,10}\\s*"
@@ -4464,6 +4468,8 @@
     "sellingEntity.contactPoint",
     "sellingEntity.representativeInfo",
     "assetHolder.contactPoint",
+    "contactPoint",
+    "organizationEntity.contactPoint",
     {
      "path": "sellingEntity.identifier.id",
      "if": "\\s*\\d{9,10}\\s*"
@@ -5887,9 +5893,11 @@
   "prozorro-tenders-latest": {
    "hide": [
     "procuringEntity.contactPoint",
+    "procuringEntity.additionalContactPoints",
     "awards[].suppliers[].contactPoint",
     "bids[].tenderers[].contactPoint",
     "contracts[].suppliers[].contactPoint",
+    "funders[].contactPoint",
     {
      "path": "awards[].suppliers[].name_en",
      "if": "(?is)(.*(фоп|флп|фізичн(а|ої|ій|ою)[\\s-]{1,3}особ(а|и|і|ою)|ф\\.о\\.п|спд|суб.єкт підприємницької).*|.*[а-яіїєґ'’ʼ-]+(ович|евич|йович|івна|ївна|овна|ївич|ьович)([^а-яіїєґ].*|$))"

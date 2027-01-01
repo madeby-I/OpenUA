@@ -3,6 +3,17 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.1.3 (2027-01-01)
+
+- The contact details of a tender's funders (`funders[].contactPoint`) are hidden, like those of buyers and bidders. The
+  stored copy is rebuilt at the next start; until then these records are not shown.
+- So are the further contacts of organisations in Prozorro tenders, contracts, framework agreements and Prozorro.Sale
+  auctions (`contactPoint`, `organizationEntity.contactPoint`, `additionalContactPoints`).
+- One damaged record in the database no longer stops its whole source, nor the other sources at the start. It is left
+  out, the log names its source and key, and it is back once the publisher sends it again.
+- Hiding fields in the largest sources needs about a fifth less memory, so saving new tenders fails less often on a
+  server with a 4 GB limit. The stored data is the same.
+
 ## 1.1.2 (2027-01-01)
 
 - When DuckDB gives up on the database file ("database has been invalidated"), the server says so once in its log and

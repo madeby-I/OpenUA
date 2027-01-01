@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
+import duckdb
+import orjson
 import pytest
 from fastapi.testclient import TestClient
 
@@ -392,6 +395,89 @@ def test_raw_json_of_masked_sources_fails_closed_until_rebuilt(policy_lake: Lake
     data = json.loads(rows(policy_lake, "SELECT data FROM records WHERE source_id = 'tenders'")[0][0])
     assert "buyer" not in data or data["buyer"] is None
     assert policy_lake.refresh_public()["rebuilt"] == []  # nothing left to do
+
+
+def test_the_masked_copy_stores_each_record_exactly_and_without_contacts(tmp_path: Path) -> None:
+    """Compared with the rules applied in Python, for keys and values that JSON writes in a special way."""
+    policy = Policy(PolicyFile.model_validate({"sources": {"deep": {"hide": ["buyer.contact", "bids[].contact"]}}}))
+    contact = {"name": SECRET, "phone": PHONE}
+    odd: list[dict[str, Any]] = [
+        {"id": "plain", "buyer": {"name": "Школа №1", "contact": contact}, "bids": [{"n": 1, "contact": contact}]},
+        {"id": 'a "quoted"\\key\n\t', "text": 'line\nтаб\t"лапки" \\ \u0000 😀', "buyer": {"contact": contact}},
+        {"id": "null", "buyer": None, "bids": [], "empty": {}, "nothing": None, "yes": True},
+        {"id": "5", "big": 9876543210987654321, "small": 1e-7, "price": 1.10, "k": "not the key", "d": {"d": 1}},
+    ]
+    lake = Lake(tmp_path / "m.duckdb", tmp_path / "ms", policy=policy)
+    try:
+        lake.ingest(make_source("deep"), odd)
+        raw = dict(lake._con.execute("SELECT record_key, data FROM records WHERE source_id = 'deep'").fetchall())
+        kept = dict(lake._con.execute("SELECT record_key, data FROM records_public WHERE source_id = 'deep'").fetchall())
+    finally:
+        lake.close()
+    assert len(raw) == len(odd) and any(leaks(text) for text in raw.values())
+    assert kept == {key: orjson.dumps(policy.mask("deep", orjson.loads(data))).decode() for key, data in raw.items()}
+    assert not leaks([orjson.loads(text) for text in kept.values()])
+
+
+@pytest.fixture
+def damaged(policy_lake: Lake, policy_dir: Path) -> Lake:
+    """Two tenders, one of them with zero bytes in the middle of its stored text, as found in a real lake."""
+    source = Catalog.load(policy_dir).require("tenders")
+    policy_lake.ingest(source, [*TENDERS, {**TENDERS[0], "id": "t2", "title": "Ремонт школи"}])
+    # DuckDB does not let such a text into a JSON column, so the column is plain text here.
+    policy_lake._con.execute("ALTER TABLE records ALTER data TYPE VARCHAR")
+    policy_lake._con.execute(
+        "UPDATE records SET data = replace(data, 'Ремонт даху', 'Рем' || repeat(chr(0), 16384)) "
+        "WHERE source_id = 'tenders' AND record_key = 't1'")
+    [(text,)] = policy_lake._con.execute("SELECT data::VARCHAR FROM records WHERE record_key = 't1'").fetchall()
+    assert text.count("\0") == 16384
+    return policy_lake
+
+
+def test_a_damaged_record_is_left_out_and_the_rest_goes_on(damaged: Lake, policy_dir: Path, caplog: pytest.LogCaptureFixture) -> None:
+    sources = {name: {**rules, "hide": [*rules.get("hide", []), "note"]} if name != "wanted-people" else rules
+               for name, rules in POLICY["sources"].items()}
+    damaged.set_policy(Policy(PolicyFile.model_validate({**POLICY, "sources": sources})))
+    with caplog.at_level(logging.WARNING, logger="openua.public_records"):
+        done = damaged.refresh_public()  # as at the start after the rules changed
+    assert (done["rebuilt"], done["failed"], done["rows"]) == (["bankrupts", "tenders"], [], 3)
+    assert "tenders: the stored record t1 is damaged" in caplog.text and not leaks(caplog.text)
+    assert rows(damaged, "SELECT record_key FROM records WHERE source_id = 'tenders'") == [["t2"]]
+    assert [r["key"] for r in damaged.records("tenders")] == ["t2"]
+    assert [r["key"] for r in damaged.records("tenders", q="Ромашка")] == ["t2"]
+    assert [h["key"] for h in damaged.search("Школа")["hits"]] == ["t2"]
+    assert not leaks(damaged.records("tenders"))
+
+    source = Catalog.load(policy_dir).require("tenders")  # a pull without the damaged record is stored as always
+    assert damaged.ingest(source, [{**TENDERS[0], "id": "t3"}]).new == 1
+    assert sorted(r["key"] for r in damaged.records("tenders")) == ["t2", "t3"]
+    damaged.ingest(source, TENDERS)  # the publisher sends it again: it is back, masked
+    assert sorted(r["key"] for r in damaged.records("tenders")) == ["t1", "t2", "t3"]
+    assert sorted(rows(damaged, "SELECT record_key FROM records WHERE source_id = 'tenders'")) == [["t1"], ["t2"], ["t3"]]
+    assert not leaks(damaged.records("tenders"))
+
+
+def test_a_source_whose_masked_copy_fails_stays_hidden_and_the_others_are_built(
+    policy_lake: Lake, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    from openua import public_records
+
+    stricter = {"tenders": {"hide": ["buyer", "bids"]}, "bankrupts": {"hide": ["name", "code"]}}
+    policy_lake.set_policy(Policy(PolicyFile.model_validate({**POLICY, "sources": {**POLICY["sources"], **stricter}})))
+    real = public_records.rebuild
+
+    def rebuild(con: Any, policy: Policy, source_id: str, *rest: Any) -> int:
+        if source_id == "bankrupts":
+            raise duckdb.OutOfMemoryException("out of memory")
+        return real(con, policy, source_id, *rest)
+
+    monkeypatch.setattr(public_records, "rebuild", rebuild)
+    with caplog.at_level(logging.ERROR, logger="openua.lake"):
+        done = policy_lake.refresh_public()
+    assert (done["rebuilt"], done["failed"]) == (["tenders"], ["bankrupts"]) and "masked copy of bankrupts failed" in caplog.text
+    assert rows(policy_lake, "SELECT source_id FROM records WHERE source_id IN ('tenders', 'bankrupts')") == [["tenders"]]
+    monkeypatch.setattr(public_records, "rebuild", real)
+    assert policy_lake.refresh_public()["rebuilt"] == ["bankrupts"]
 
 
 # ---------------------------------------------------------------------- source card previews

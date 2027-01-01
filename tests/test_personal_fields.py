@@ -93,6 +93,7 @@ ALWAYS_HIDDEN = [
     ("nazk-party-reporting-violation-summons", "familyName"),
     ("dart-tour-operators-register", "ultimateBeneficiary"),
     ("prozorro-plans-latest", "buyers[].contactPoint.name"),
+    ("prozorro-tenders-latest", "funders[].contactPoint"),
     ("prozorro-sale-arrested-land-active", "items[].itemProps.encumbrances"),
 ]
 
@@ -208,6 +209,34 @@ def test_declined_names_and_sole_traders_inside_a_sentence_are_blank(source: str
 def test_ordinary_sentences_with_similar_endings_stay() -> None:
     text = "основні роботи з ремонту головної будівлі, податок з доходів фізичних осіб"
     assert read(POLICY.mask("spending-gov-ua-transactions", record("payment_details", text)), "payment_details") == text
+
+
+def test_the_contact_of_a_tenders_funder_is_blank_and_the_funder_stays() -> None:
+    contact = {"name": "Петренко Іван Іванович", "email": "a@b.test", "telephone": "+380501234567"}
+    funder = {"name": "Світовий банк", "identifier": {"id": "44000"}}
+    masked = POLICY.mask("prozorro-tenders-latest", {"title": "Ремонт", "funders": [{**funder, "contactPoint": contact}, funder]})
+    assert masked == {"title": "Ремонт", "funders": [{**funder, "contactPoint": None}, funder]}
+
+
+@pytest.mark.parametrize(("source", "holder", "field"), [
+    ("prozorro-sale-active-auctions", None, "contactPoint"),
+    ("prozorro-sale-active-auctions", "organizationEntity", "contactPoint"),
+    ("prozorro-sale-procedures-latest", None, "contactPoint"),
+    ("prozorro-sale-procedures-latest", "organizationEntity", "contactPoint"),
+    ("prozorro-contracts-latest", "buyer", "additionalContactPoints"),
+    ("prozorro-agreements-latest", "procuringEntity", "additionalContactPoints"),
+    ("prozorro-tenders-latest", "procuringEntity", "additionalContactPoints"),
+])
+def test_further_contacts_of_an_organisation_are_blank_and_the_organisation_stays(source: str, holder: str | None, field: str) -> None:
+    contact = {"name": "Петренко Іван Іванович", "email": "a@b.test", "telephone": "+380501234567"}
+    organisation = {"name": "Школа №1", "identifier": {"id": "12345678", "legalName": "Школа №1"}}
+    value = {"amount": 1000.5}
+
+    def row(contacts: Any) -> dict[str, Any]:
+        inner = {**organisation, field: contacts}
+        return {"value": value, holder: inner} if holder else {"value": value, **inner}
+
+    assert POLICY.mask(source, row([contact, contact] if field.startswith("additional") else contact)) == row(None)
 
 
 def test_a_tax_number_with_a_stray_space_is_blank() -> None:

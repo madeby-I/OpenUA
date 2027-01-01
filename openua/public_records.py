@@ -7,7 +7,9 @@ same rules as every other read (``Policy.mask``), and kept next to the raw rows:
 * after a pull of a masked source, its rows are rebuilt;
 * when a source's rules change (or personal data is switched on), its fingerprint no longer matches and
   ``refresh`` rebuilds it;
-* until a source has been built, the view shows none of its rows: a gap fails closed, never open.
+* until a source has been built, the view shows none of its rows: a gap fails closed, never open;
+* a stored record that is no longer readable JSON is left out and named in the log, and
+  comes back when the publisher sends it again: a pull replaces the stored record with the same key.
 
 The raw rows in ``records`` are never changed.
 """
@@ -42,6 +44,10 @@ CREATE TABLE IF NOT EXISTS records_public_state (
 BATCH = 1000
 
 
+class Unreadable(ValueError):
+    """A stored record that is not JSON any more."""
+
+
 def fingerprint(policy: Policy, source_id: str) -> str:
     spec = policy.spec(source_id)
     text = (spec.model_dump_json() if spec else "") + f"|personal={policy.include_personal}"
@@ -52,6 +58,15 @@ def built(con: duckdb.DuckDBPyConnection, policy: Policy) -> set[str]:
     """Masked sources whose public copy matches their current rules."""
     rows = con.execute("SELECT source_id, fingerprint FROM records_public_state").fetchall()
     return {sid for sid, fp in rows if sid in policy.masked_ids and fp == fingerprint(policy, sid)}
+
+
+def parse(source_id: str, key: str, data: str) -> Any:
+    """One stored record; ``Unreadable`` when the stored text is damaged, which the log then says."""
+    try:
+        return orjson.loads(data)
+    except orjson.JSONDecodeError as exc:
+        log.warning("%s: the stored record %s is damaged and left out until the publisher sends it again (%s)", source_id, key, exc)
+        raise Unreadable(key) from exc
 
 
 def rebuild(con: duckdb.DuckDBPyConnection, policy: Policy, source_id: str, raw: str, scratch: Path) -> int:
@@ -65,7 +80,10 @@ def rebuild(con: duckdb.DuckDBPyConnection, policy: Policy, source_id: str, raw:
         with gzip.open(path, "wb", compresslevel=1) as out:
             while batch := cur.fetchmany(BATCH):
                 for key, data in batch:
-                    masked = policy.mask(source_id, orjson.loads(data))
+                    try:
+                        masked = policy.mask(source_id, parse(source_id, key, data))
+                    except Unreadable:
+                        continue
                     out.write(orjson.dumps({"k": key, "d": masked}) + b"\n")
                     count += 1
     finally:
@@ -76,9 +94,10 @@ def rebuild(con: duckdb.DuckDBPyConnection, policy: Policy, source_id: str, raw:
     try:
         write.execute("BEGIN TRANSACTION")
         write.execute("DELETE FROM records_public WHERE source_id = ?", [source_id])
+        # Both fields in one read: two calls parse every document twice and reached a 4 GB limit.
         write.execute(
-            "INSERT INTO records_public SELECT ?, json_extract_string(json, '$.k'), json_extract(json, '$.d') "
-            f"FROM read_ndjson_objects({literal}, maximum_object_size=67108864)",
+            "INSERT INTO records_public SELECT ?, f[1]->>'$', f[2] FROM (SELECT json_extract(json, ['$.k', '$.d']) AS f "
+            f"FROM read_ndjson_objects({literal}, maximum_object_size=67108864))",
             [source_id],
         )
         write.execute(
