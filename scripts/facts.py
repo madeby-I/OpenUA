@@ -134,7 +134,9 @@ def demo_pages_alive(catalog: Catalog) -> tuple[int, int]:
     from openua.lake import Lake
     from openua.views import ViewService
 
-    logging.getLogger("openua").setLevel(logging.ERROR)  # blocks over sources the demo lacks are expected
+    log = logging.getLogger("openua")
+    level = log.level
+    log.setLevel(logging.ERROR)  # blocks over sources the demo lacks are expected
     scratch = Path(tempfile.mkdtemp(prefix="openua-facts-"))
     try:
         install(ROOT / "demo", scratch / "data", catalog)
@@ -154,6 +156,7 @@ def demo_pages_alive(catalog: Catalog) -> tuple[int, int]:
         finally:
             lake.close()
     finally:
+        log.setLevel(level)
         shutil.rmtree(scratch, ignore_errors=True)
 
 
