@@ -33,6 +33,7 @@ import orjson
 
 from . import policy_search, public_records
 from .catalog import Source
+from .copy_check import clone
 from .folding import Folding
 from .policy import Policy
 from .policy_sql import CAP_MACROS, PolicyViolation, check_sql, shadow_statements
@@ -423,6 +424,22 @@ class Lake:
         except duckdb.Error as exc:
             log.debug("the lake could not be asked: %s", exc)
         return None
+
+    def clone_to(self, lake_copy: Path, log_copy: Path) -> tuple[dict[str, int], float]:
+        """Clone the lake file and its log as they are at one moment between two writes. Returns the rows each table
+        had then, and how long writes waited. Reads go on; nothing is folded (see lake_copy)."""
+        log_path = self.db_path.with_name(self.db_path.name + ".wal")
+        with self._write_lock:
+            started = time.monotonic()
+            for ending in (".checkpoint", ".recovery"):  # DuckDB's own, while it folds; never there between two writes
+                if log_path.with_name(log_path.name + ending).exists():
+                    raise duckdb.IOException("DuckDB has not finished folding its log")
+            clone(self.db_path, lake_copy)
+            if log_path.exists():
+                clone(log_path, log_copy)
+            with self._cursor() as cur:
+                rows = {name: cur.execute(f"SELECT count(*) FROM {self._raw(name)}").fetchall()[0][0] for name in self.tables(cur)}
+            return rows, time.monotonic() - started
 
     def close(self) -> None:
         """Ends the reads that still run (DuckDB refuses to close under them), then the lake."""

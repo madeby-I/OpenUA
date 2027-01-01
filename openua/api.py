@@ -24,6 +24,7 @@ from .copilot import Copilot
 from .demo import Answers
 from .http import Http
 from .lake import Lake
+from .lake_copy import DailyCopy
 from .lake_watch import LakeWatch
 from .mcp_server import LocalBackend, build_server
 from .online import LocalReader
@@ -114,6 +115,10 @@ def _lifespan(settings: Settings) -> Callable[[FastAPI], contextlib.AbstractAsyn
         app.state.copilot.translator = app.state.translator  # English twins of page rows for English readers
         translating = _start_translation(settings, store)
         push = start_push(settings, service, app.state.views, app.state.translator) if settings.push_enabled else None
+        copies = app.state.daily_copy = service.copies = (
+            DailyCopy(lake, settings.copy_dir, settings.copy_at, settings.copy_busy_lock) if settings.copy_dir else None
+        )
+        copying = asyncio.create_task(copies.run_forever(), name="openua-copy") if copies else None
         loop = asyncio.get_running_loop()
 
         def stop_working() -> None:
@@ -134,6 +139,9 @@ def _lifespan(settings: Settings) -> Callable[[FastAPI], contextlib.AbstractAsyn
         else:
             yield
         watch.stop()
+        if copying is not None:
+            copying.cancel()  # a check that runs is ended with it
+            await asyncio.gather(copying, return_exceptions=True)
         if push is not None:
             await stop_push(*push)
         if translating is not None:

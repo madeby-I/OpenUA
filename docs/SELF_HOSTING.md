@@ -96,6 +96,36 @@ launchctl kickstart -k gui/$(id -u)/org.openua.portal     # restart after an upd
 Replace `you` with your user name. Keys can go in the `EnvironmentVariables` dictionary; keep the file
 readable by you only.
 
+## A copy every day
+
+Set `OPENUA_COPY_DIR` to a folder on the lake's own disk, outside the data folder, and the server copies the lake once a
+day from `OPENUA_COPY_AT` (04:00) on. It keeps running: the copy is a clone, which takes well under a second, so the disk
+must be able to clone files (APFS on a Mac; btrfs or XFS on Linux). Elsewhere the log says that no copy was made.
+
+Every copy is then read from end to end by a separate process with low priority. Only one that passes counts, and only
+then does the oldest of more than three go. A copy that does not pass is kept as `damaged-…` and the log says what is
+wrong. No copy is made with less than 20 GB free. Count on three times the size of the lake: a clone shares its space at
+first, but a busy lake rewrites most of itself within a day.
+
+`GET /api/health` shows the state under `copy`; `"late": true` means no good copy for 30 hours.
+`GET /api/stats` has that one answer as `copy_late`, and a push takes it to the online copy, where an alarm can read it.
+
+The copies hold the personal details that the pages hide. Their folder is readable by its owner only: keep it so, and
+never serve or send it. They are on the same disk as the lake, so they help against a damaged file, not a lost disk.
+
+Going back to one:
+
+```bash
+openua copies                                       # daily-20270102-020000  good
+# stop the server, then, with the same OPENUA_DATA_DIR and OPENUA_COPY_DIR:
+openua copies --restore daily-20270102-020000
+# start the server
+```
+
+The lake that was in use is moved to `replaced-…` in the same folder; delete it once all is well. What was collected
+after the copy is asked for again in the next round of checks; what a publisher no longer shows from that time is not
+in the lake, but still in `data/snapshots/`.
+
 ## Who may use the expensive endpoints
 
 Reading pages, sources and records is open to anyone who can reach the server. SQL, search, fetching,

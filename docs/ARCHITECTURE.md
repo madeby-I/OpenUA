@@ -214,7 +214,7 @@ from there.
 |---|---|
 | `catalog.py`, `policy.py` | load and validate sources and the data policy |
 | `scheduler.py`, `checks.py`, `datasets.py`, `http.py`, `robots.py`, `recipes/`, `connectors/` | decide, check, fetch, parse |
-| `lake.py`, `folding.py`, `restore.py`, `public_records.py`, `policy_sql.py`, `policy_search.py` | store and read |
+| `lake.py`, `folding.py`, `restore.py`, `lake_copy.py`, `copy_check.py`, `public_records.py`, `policy_sql.py`, `policy_search.py` | store and read |
 | `views.py`, `display.py`, `autodisplay.py`, `presentation.py` | pages and source previews |
 | `vocab.py`, `romanize.py`, `translate.py`, `translate_engines.py` | English |
 | `api.py`, `service.py`, `access.py` | the HTTP API and who may call what |

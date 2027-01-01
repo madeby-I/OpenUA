@@ -141,6 +141,8 @@ def add_meta_routes(app: FastAPI, settings: Settings, require_owner: Guard) -> N
         """503 once the lake cannot be used any more: the program is about to end and start again."""
         ok = request.app.state.lake_watch.failure is None
         facts = {"ok": ok, "version": __version__, "time": utcnow().isoformat()}
+        if (copies := request.app.state.daily_copy) is not None:
+            facts["copy"] = await asyncio.to_thread(copies.status)
         return JSONResponse(facts if ok else {**facts, "error": "the database failed"}, status_code=200 if ok else 503)
 
     @app.get("/api/stats", dependencies=[Depends(limit_reads)])

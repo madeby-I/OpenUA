@@ -12,6 +12,7 @@ from .config import Settings
 from .demo import taken_at as demo_taken_at
 from .display import preview_or_unavailable
 from .lake import Lake
+from .lake_copy import DailyCopy
 from .restore import snapshot_time
 from .scheduler import Scheduler
 
@@ -80,6 +81,7 @@ class Service:
         self.catalog = catalog
         self.lake = lake
         self.scheduler = scheduler
+        self.copies: DailyCopy | None = None  # set by the server when OPENUA_COPY_DIR is
 
     # ------------------------------------------------------------------ sources
     def _summary(self, source: Source, state: dict[str, Any] | None) -> dict[str, Any]:
@@ -251,6 +253,8 @@ class Service:
             **({"demo": True, "snapshot_at": sampled} if sampled else {}),  # the page then dates its numbers and says so
             # The common round of checks the portal counts down to; absent when each source keeps its own interval.
             **({"round_seconds": self.settings.check_seconds} if self.settings.check_seconds else {}),
+            # Goes to the online copy too, for an alarm that cannot reach this server: yes or no, nothing else.
+            **({"copy_late": self.copies.status()["late"]} if self.copies else {}),
             "sources": len(self.catalog),
             "updated": max(checked, default=None),  # the latest successful check of any source
             "categories": len(self.catalog.categories()),

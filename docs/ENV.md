@@ -28,6 +28,9 @@ your process manager, or the container runtime.
 | `OPENUA_MCP_HTTP` | `1` | Mount the MCP server at `/mcp` |
 | `OPENUA_VIEWS_DIR` | `./views` | Topic and page definitions |
 | `OPENUA_DUCKDB_MEMORY` / `OPENUA_DUCKDB_THREADS` | half the RAM, at most 8 GB / all cores but one | Caps on the lake, e.g. `2GB` and `3` |
+| `OPENUA_COPY_DIR` | — | A folder for one checked copy of the lake a day (see "A copy every day" in [SELF_HOSTING.md](SELF_HOSTING.md)). Unset: no copies. On the same disk as the lake, outside `OPENUA_DATA_DIR` |
+| `OPENUA_COPY_AT` | `04:00` | From when, in the computer's local time. What is missed within 6 hours waits for the next day |
+| `OPENUA_COPY_BUSY_LOCK` | — | No copy while another program holds a lock (`flock`) on this file, e.g. your release script |
 | `OPENUA_DUCKDB_TEMP` | `10GB` | Most disk a query may spill to |
 | `OPENUA_ALLOW_PRIVATE_FETCH` | `0` | `1` lets sources fetch addresses on this machine or your network (only for your own sources) |
 

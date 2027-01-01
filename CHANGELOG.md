@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## 1.1.4 (2027-01-01)
+
+- The server can copy its database once a day and check every copy by reading all of it. The three newest good copies are
+  kept. It is off until you set `OPENUA_COPY_DIR`, and the disk must be able to clone files (APFS, btrfs or XFS).
+- `openua copies` lists them, and `openua copies --restore` goes back to one. How: docs/SELF_HOSTING.md, "A copy every day".
+- With copies on, `GET /api/health` says how they are, and `GET /api/stats` has `copy_late`: `true` when there was no good
+  copy for 30 hours. The online copy shows that one answer too.
+
 ## 1.1.3 (2027-01-01)
 
 - The contact details of a tender's funders (`funders[].contactPoint`) are hidden, like those of buyers and bidders. The

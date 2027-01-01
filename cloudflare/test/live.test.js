@@ -173,6 +173,18 @@ test('stats say when the engine last reported, and the full source list stays a 
   assert.deepEqual(apiRead('/api/sources'), { key: null, column: 'body', file: '/api/sources.json' });
 });
 
+test('copy_late passes through as pushed, and is absent when the engine does not send it', async () => {
+  const e = env({ '/api/stats.json': '{"sources":5}' });
+  const seen = async () => (await (await visit(e, '/api/stats')).json()).copy_late;
+  assert.equal(await seen(), undefined);
+  await push(e, { at: 't', rows: [row('stats', 'a.a', { sources: 5, copy_late: true })] });
+  assert.equal(await seen(), true);
+  await push(e, { at: 't', rows: [row('stats', 'b.b', { sources: 5, copy_late: false })] });
+  assert.equal(await seen(), false);
+  await push(e, { at: 't', rows: [row('stats', 'c.c', { sources: 5 })] });
+  assert.equal(await seen(), undefined);
+});
+
 test('REPO_URL gives the About page its code link, from the file and from a pushed row', async () => {
   const code = 'https://github.com/example/openua';
   const files = { '/api/stats.json': '{"repo_url":""}' };

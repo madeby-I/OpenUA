@@ -106,8 +106,8 @@ curl -s -G http://127.0.0.1:8790/api/search --data-urlencode "q=дизель" -d
 
 | endpoint | what |
 |---|---|
-| `GET /api/health` | `{"ok": true, "version": "1.1.3", …}`; 503 with `"ok": false` once the database has failed and the server is about to end |
-| `GET /api/stats` | counts: sources, fetchable, needing a key, off by policy, lake size, scheduler |
+| `GET /api/health` | `{"ok": true, "version": "1.1.4", …}`; 503 with `"ok": false` once the database has failed and the server is about to end. With `OPENUA_COPY_DIR` set also `copy`: the daily copies (`last_good`, `last_try`, `good`, `damaged`, `late`) |
+| `GET /api/stats` | counts: sources, fetchable, needing a key, off by policy, lake size, scheduler. With `OPENUA_COPY_DIR` set also `copy_late`: `true` when there was no good daily copy for 30 hours. The online copy shows it too |
 | `GET /api/categories` | categories with source counts |
 | `GET /api/catalog.json` | the whole catalog |
 | `GET /api/tables` | tables in the lake |

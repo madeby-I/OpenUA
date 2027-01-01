@@ -6,6 +6,7 @@ in the process manager, or in the container runtime. See docs/ENV.md for the lis
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import os
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ DEFAULT_CHECK_DAILY_MB = 200
 MIN_CHECK_SECONDS = 60
 DEFAULT_TRANSLATE_MODEL = "qwen3.5:9b"  # a local Ollama model; see docs/ENV.md for the benchmark
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
+DEFAULT_COPY_AT = dt.time(4, 0)
 DEFAULT_PUSH_INTERVAL_SECONDS = 600
 DEFAULT_PUSH_DAILY_ROWS = 25_000
 MIN_PUSH_INTERVAL_SECONDS = 60
@@ -73,6 +75,21 @@ def _env_float(name: str, default: float) -> float:
         raise ValueError(f"{name} must be a number, got {raw!r}") from exc
 
 
+def _env_path(name: str) -> Path | None:
+    raw = os.environ.get(name, "").strip()
+    return Path(raw).expanduser().resolve() if raw else None
+
+
+def _env_time(name: str, default: dt.time) -> dt.time:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return dt.datetime.strptime(raw, "%H:%M").time()
+    except ValueError as exc:
+        raise ValueError(f"{name} must be a time like 04:00, got {raw!r}") from exc
+
+
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
@@ -104,6 +121,9 @@ class Settings:
     translate_engine: str = ""  # "" = off, "ollama", or "anthropic" (paid; only when set explicitly)
     translate_model: str = DEFAULT_TRANSLATE_MODEL
     ollama_url: str = DEFAULT_OLLAMA_URL
+    copy_dir: Path | None = None  # one checked copy of the lake a day goes here; None = off (openua.lake_copy)
+    copy_at: dt.time = DEFAULT_COPY_AT  # local time
+    copy_busy_lock: Path | None = None  # no copy while another program holds a lock on this file
 
     @property
     def translations_path(self) -> Path:
@@ -176,6 +196,9 @@ def get_settings() -> Settings:
         translate_engine=os.environ.get("OPENUA_TRANSLATE", "").strip().lower(),
         translate_model=os.environ.get("OPENUA_TRANSLATE_MODEL", "").strip() or DEFAULT_TRANSLATE_MODEL,
         ollama_url=os.environ.get("OPENUA_OLLAMA_URL", DEFAULT_OLLAMA_URL),
+        copy_dir=_env_path("OPENUA_COPY_DIR"),
+        copy_at=_env_time("OPENUA_COPY_AT", DEFAULT_COPY_AT),
+        copy_busy_lock=_env_path("OPENUA_COPY_BUSY_LOCK"),
         push_url=os.environ.get("OPENUA_PUSH_URL", "").strip(),
         repo_url=os.environ.get("OPENUA_REPO_URL", "").strip(),
         push_key=read_key(os.environ.get("OPENUA_PUSH_KEY", ""), os.environ.get("OPENUA_PUSH_KEY_FILE", "")),

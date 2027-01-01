@@ -253,6 +253,28 @@ def cmd_restore(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+def cmd_copies(args: argparse.Namespace) -> int:
+    """List the daily copies of the lake, or put one back (server must be stopped)."""
+    from .lake_copy import NoCopy, copies, restore_copy
+
+    settings = get_settings()
+    if settings.copy_dir is None:
+        print("no copies are made here: OPENUA_COPY_DIR is not set (docs/SELF_HOSTING.md)", file=sys.stderr)
+        return 1
+    if not args.restore:
+        for kind, what in (("daily", "good"), ("damaged", "damaged")):
+            for copy in copies(settings.copy_dir, kind):
+                print(f"{copy.name}  {what}")
+        return 0
+    try:
+        aside = restore_copy(args.restore, settings.copy_dir, settings.db_path, settings.snapshots_dir)
+    except (NoCopy, OSError) as exc:
+        print(f"nothing was restored: {exc}", file=sys.stderr)
+        return 1
+    print(f"{args.restore} is the lake now; the old one is in {aside}. Start the server.")
+    return 0
+
+
 def cmd_translate(args: argparse.Namespace) -> int:
     """The English translation store: counts, a worker run, import and export (JSON)."""
     from pathlib import Path
@@ -457,6 +479,10 @@ def _add_source_commands(sub: argparse._SubParsersAction) -> None:
     p_restore = sub.add_parser("restore", help="rebuild the lake from archived snapshots (server stopped)")
     p_restore.add_argument("ids", nargs="*", help="only these sources (default: every source with a snapshot)")
     p_restore.set_defaults(func=cmd_restore)
+
+    p_copies = sub.add_parser("copies", help="the daily copies of the lake (OPENUA_COPY_DIR), and the way back to one")
+    p_copies.add_argument("--restore", metavar="NAME", help="put this copy in the place of the lake (server stopped); the old lake is kept")
+    p_copies.set_defaults(func=cmd_copies)
 
 
 def _add_data_commands(sub: argparse._SubParsersAction) -> None:
